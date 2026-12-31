@@ -617,7 +617,7 @@ for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
    v = re.sub(r'\bq\.', 'query.', v)
    if p.parent.name == 'deoxys_legendsmyths':
     # Bedrock accepts the source's leading unary plus and mixed-case Math calls.
-    v = re.sub(r'^\s*\+\s*', '', v).replace('Math.', 'math.')
+    v = re.sub(r'^\s*\+\s*', '', v).replace('Math.', 'math.').replace('++', '+').replace('--', '+')
    if '_cobblemon_1_8_4' in p.parent.name:
     # Repair malformed source arithmetic operators and parentheses for GeckoLib.
     v = re.sub(r'(math\.sin\([^)]*\)\*[12]-1)\)\+6\*\((math\.sin\([^)]*\)\*-?\d+)$',
