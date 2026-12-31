@@ -402,14 +402,14 @@ public final class NaturalMovementGoals {
     static final class AirPatrol extends Goal {
         private final MinemonCreature mob;
         private BlockPos destination;
-        private int cooldown;
+        private int nextPatrolTick;
         private Path selectedPath;
         private net.minecraft.world.phys.Vec3 progressPosition;
         private int lastProgressTick;
 
         AirPatrol(MinemonCreature mob) {
             this.mob = mob;
-            this.cooldown = fluidFloater()?0:20 + mob.getRandom().nextInt(40);
+            this.nextPatrolTick = fluidFloater()?0:20 + mob.getRandom().nextInt(40);
             this.setFlags(this.mob.getSpeciesSlug().equals("haunter")
                     ? EnumSet.of(Goal.Flag.MOVE,Goal.Flag.LOOK) : EnumSet.of(Goal.Flag.MOVE));
         }
@@ -417,11 +417,13 @@ public final class NaturalMovementGoals {
         private boolean fluidFloater(){return this.mob.getSpeciesSlug().equals("haunter")||this.mob.getSpeciesSlug().equals("gengar");}
 
         @Override public boolean canUse() {
-            if (this.cooldown > 0) { this.cooldown--; return false; }
+            // Goal selection runs less often than entity ticks. Keep delays in
+            // game ticks so failed searches do not consume the entire flight phase.
+            if (this.mob.tickCount < this.nextPatrolTick) return false;
             if (!eligible() || this.mob.getTarget() != null || !this.mob.getNavigation().isDone()
                     || !fluidFloater()&&this.mob.getRandom().nextInt(4) != 0) return false;
             if (chooseDestination()) return true;
-            this.cooldown = 40;
+            this.nextPatrolTick = this.mob.tickCount + 40;
             return false;
         }
 
@@ -452,7 +454,9 @@ public final class NaturalMovementGoals {
             if(this.mob.getSpeciesSlug().equals("haunter"))this.mob.getNavigation().stop();
             this.selectedPath=null;
             this.destination = null;
-            this.cooldown = fluidFloater()?1+this.mob.getRandom().nextInt(5):70 + this.mob.getRandom().nextInt(150);
+            boolean progressed = progressPosition != null && mob.position().distanceToSqr(progressPosition) > .0625D;
+            this.nextPatrolTick = mob.tickCount + (fluidFloater() ? 1+mob.getRandom().nextInt(5)
+                    : progressed ? 70+mob.getRandom().nextInt(150) : 20);
         }
 
         private boolean eligible() {
@@ -493,7 +497,7 @@ public final class NaturalMovementGoals {
                         || !this.mob.level().noCollision(this.mob, this.mob.getBoundingBox().move(
                                 x + 0.5D - this.mob.getX(), y - this.mob.getY(), z + 0.5D - this.mob.getZ()))) continue;
                 Path path = this.mob.getNavigation().createPath(candidate, 0);
-                if (path != null && path.canReach()) { this.destination = candidate; this.selectedPath=path; return true; }
+                if (path != null && !path.isDone() && path.canReach()) { this.destination = candidate; this.selectedPath=path; return true; }
             }
             return false;
         }

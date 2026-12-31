@@ -156,6 +156,26 @@ public final class CompanionTests {
   });
  }
 
+ public static void blockedRetaliation(GameTestHelper h,String slug) {
+  floor(h);
+  for(int y=1;y<5;y++){
+   h.setBlock(new BlockPos(10,y,8),net.minecraft.world.level.block.Blocks.STONE);
+   for(int z=0;z<16;z++)h.setBlock(new BlockPos(15,y,z),net.minecraft.world.level.block.Blocks.STONE);
+  }
+  var mob=h.spawn(ModEntities.SPECIES.get(slug).get(),new BlockPos(12,1,8));
+  mob.setPos(mob.getX()+.5,mob.getY(),mob.getZ());
+  check(h,h.getLevel().noCollision(mob,mob.getBoundingBox()),"Shooter must fit between wall and pillar");
+  Cow cow=h.spawn(EntityType.COW,new BlockPos(8,1,8));
+  cow.setNoAi(true);
+  float health=cow.getHealth();
+  check(h,!mob.canSeeHitbox(cow),"The pillar must block the initial shot");
+  mob.hurtOrSimulate(cow.damageSources().mobAttack(cow),1);
+  h.runAfterDelay(160,()->{
+   check(h,cow.getHealth()<health,slug+" failed to find a firing lane beside cover, pos="+mob.position()+" target="+mob.getTarget());
+   h.succeed();
+  });
+ }
+
  public static void wideLedgeSleep(GameTestHelper h) {
   floor(h);
   h.getLevel().setDayTime(18000);

@@ -50,6 +50,8 @@ public final class MinemonTests {
     }
 
     static {
+        for (String slug : java.util.List.of("doduo","rhyhorn"))
+            test("minemon_gen1","blockedretaliation"+slug,"default",200,h -> CompanionTests.blockedRetaliation(h,slug));
         test("minemon_gen1","wideledgesleep","default",160,CompanionTests::wideLedgeSleep);
         test("minemon_bottom","comparecatalog","catalog",1800,CatalogComparison::compare);
         for(int depth : new int[]{8,14,20})

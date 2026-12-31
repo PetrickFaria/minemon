@@ -72,7 +72,12 @@ public final class CatalogComparison {
             if(attacker!=null && tick<=1560){
                 if(mob.getTarget()==attacker)responded|=2;
                 if(attacker.getHealth()<attacker.getMaxHealth())responded|=4;
-                if(tick==1560)attacker.discard();
+                if(tick==1560){
+                    if(responded!=7)System.out.println("[RETALIATION] "+slug+" shooter="+mob.position()
+                        +" target="+attacker.position()+" ready="+mob.combatReady()+" canFire="+mob.canFireAt(attacker)
+                        +" aim="+mob.attackAimPoint(attacker)+" hp="+attacker.getHealth()+" bits="+responded);
+                    attacker.discard();
+                }
             }
             if(tick==1620)returned=mob.getTarget()==null;
             if(tick%60==0)System.out.printf(Locale.ROOT,"[TRAJECTORY] %s,%d,%.3f,%.3f,%.3f,%.4f,%s,%s,%s,%s%n",

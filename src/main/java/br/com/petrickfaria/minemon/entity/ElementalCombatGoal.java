@@ -12,6 +12,8 @@ final class ElementalCombatGoal extends Goal {
     private final MinemonCreature pokemon;
     private int repositionCooldown;
     private boolean retreating;
+    private Vec3 lateralGoal;
+    private int lateralTicks;
 
     ElementalCombatGoal(MinemonCreature pokemon) {
         this.pokemon = pokemon;
@@ -30,6 +32,7 @@ final class ElementalCombatGoal extends Goal {
     @Override public void start() {
         repositionCooldown = 0;
         retreating = false;
+        lateralGoal = null;
         // Clear a follow-owner route before combat chooses its own firing point.
         pokemon.getNavigation().stop();
     }
@@ -64,6 +67,17 @@ final class ElementalCombatGoal extends Goal {
         // Never suppress a ready shot merely because the target entered the danger zone.
         if (pokemon.combatReady() && pokemon.canFireAt(target)) {
             pokemon.fireElementalProjectile(target);
+        }
+
+        if (lateralGoal != null) {
+            if (pokemon.combatReady() && lateralTicks-- > 0 && pokemon.onGround()
+                    && lateralGoal.distanceToSqr(pokemon.position()) > .16
+                    && horizontalDistance(lateralGoal,target.position()) >= horizontalDistance(pokemon.position(),target.position())
+                    && clearLane(lateralGoal)) {
+                pokemon.getMoveControl().setWantedPosition(lateralGoal.x,lateralGoal.y,lateralGoal.z,1.0);
+                return;
+            }
+            lateralGoal = null;
         }
 
         // Movement is independent of the attack cooldown. Retreat first even while
@@ -120,6 +134,40 @@ final class ElementalCombatGoal extends Goal {
         if (away.lengthSqr() < 1.0E-6D) away = new Vec3(1.0D, 0.0D, 0.0D);
         away = away.normalize();
 
+        // At a wall, a long retreat may lead to an unreachable node. When
+        // cover also blocks fire, look for a lateral firing lane without
+        // approaching the attacker or walking through the obstruction.
+        if (retreat && pokemon.onGround() && pokemon.combatReady() && !pokemon.canFireAt(target)) {
+            var lanes = new java.util.LinkedHashSet<BlockPos>();
+            var aim = target.getBoundingBox().getCenter();
+            double gap = horizontalDistance(pokemon.position(), target.position());
+            for (int offset : new int[]{2,-2,4,-4,6,-6}) {
+                var center = pokemon.position().add(-away.z*offset, 0, away.x*offset);
+                var feet = BlockPos.containing(center);
+                if (!pokemon.level().hasChunkAt(feet)) continue;
+                var start = center.add(0,pokemon.getEyeHeight()-.1,0);
+                if (horizontalDistance(center,target.position()) >= gap && start.distanceTo(aim) <= pokemon.attackRange()
+                        && pokemon.clearShot(start,aim)) {
+                    // A wide mob's navigation node can be offset into a wall.
+                    // Steer directly through a checked, level corridor instead.
+                    if (clearLane(center)) {
+                        lateralGoal = center;
+                        lateralTicks = 60;
+                        pokemon.getMoveControl().setWantedPosition(center.x,center.y,center.z,1.0);
+                        return;
+                    }
+                    if (WaterMovementGoal.safeLanding(pokemon,feet)) lanes.add(feet);
+                }
+            }
+            if (!lanes.isEmpty()) {
+                var path = navigation.createPath(lanes,0);
+                if (path != null && path.canReach() && path.getNodeCount() > 1
+                        && horizontalDistance(path.getEntityPosAtNode(pokemon,1),target.position()) >= gap) {
+                    navigation.moveTo(path,1.0);
+                    return;
+                }
+            }
+        }
         double desired = retreat ? safeDistance + 1.0D : Math.min(pokemon.attackRange() - 1.0D, safeDistance + 1.5D);
         // Try every straight retreat radius first. At a wall, accept a
         // diagonal escape on the same side of the threat. Never choose a
@@ -181,6 +229,17 @@ final class ElementalCombatGoal extends Goal {
         // Do not cancel an already valid retreat path just because a fresh
         // navigation candidate could not be computed on this tick.
         if (navigation.isDone()) navigation.stop();
+    }
+
+    private boolean clearLane(Vec3 end) {
+        Vec3 delta = end.subtract(pokemon.position());
+        if (Math.abs(delta.y) > .01 || !pokemon.level().noCollision(pokemon,pokemon.getBoundingBox().expandTowards(delta))) return false;
+        int steps = (int)Math.ceil(delta.length());
+        for (int i=1;i<=steps;i++) {
+            var cell = BlockPos.containing(pokemon.position().add(delta.scale((double)i/steps)));
+            if (!WaterMovementGoal.safeDryRestingSupport(pokemon,cell)) return false;
+        }
+        return true;
     }
 
     private static double horizontalDistance(Vec3 first, Vec3 second) {

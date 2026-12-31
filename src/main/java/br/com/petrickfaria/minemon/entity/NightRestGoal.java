@@ -45,7 +45,7 @@ final class NightRestGoal extends Goal {
    // A wide mob can balance on the lip of a block outside its center
    // column. A path to the nearest flat cell may already count as done.
    // Walk off that lip only across clear space onto a floor one step down.
-   if(mob.onGround() && !mob.isFlyingSpecies() && mob.getBbWidth()>1
+   if(mob.onGround() && mob.getBbWidth()>1
        && mob.level().isEmptyBlock(mob.blockPosition().below())){
     var below=mob.blockPosition().below();
     for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL){

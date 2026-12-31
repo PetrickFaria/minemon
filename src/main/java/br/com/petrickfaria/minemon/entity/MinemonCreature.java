@@ -1470,7 +1470,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         }
         return null;
     }
-    private boolean clearShot(net.minecraft.world.phys.Vec3 start,net.minecraft.world.phys.Vec3 point){
+    boolean clearShot(net.minecraft.world.phys.Vec3 start,net.minecraft.world.phys.Vec3 point){
         return level().clip(new net.minecraft.world.level.ClipContext(start,point,
                 net.minecraft.world.level.ClipContext.Block.COLLIDER,
                 net.minecraft.world.level.ClipContext.Fluid.NONE,this)).getType()==net.minecraft.world.phys.HitResult.Type.MISS;
