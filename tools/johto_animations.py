@@ -107,11 +107,11 @@ def pose_at_start(clip):
     return pose
 
 
-def make_animations(slug, geometry, data, behavior):
+def make_animations(slug, geometry, data, behavior, prefix="minemon_johto"):
     bones = {bone['name']: bone for bone in geometry['minecraft:geometry'][0]['bones']}
     root = next((bone for bone in ('body', 'torso') if bone in bones), next(iter(bones)))
     source = {name.rsplit('.', 1)[-1]: (name, clip)
-              for name, clip in data['animations'].items() if clip.get('bones')}
+              for name, clip in data['animations'].items() if bones.keys() & clip.get('bones', {}).keys()}
     clips, provenance, adapted = {}, {}, {}
 
     def select(key, *names):
@@ -123,7 +123,7 @@ def make_animations(slug, geometry, data, behavior):
         return None
 
     def add(key, clip, description):
-        name = f'animation.{slug}.minemon_johto_{key}'
+        name = f'animation.{slug}.{prefix}_{key}'
         adapted[name] = clip
         clips[key] = name
         provenance[key] = description

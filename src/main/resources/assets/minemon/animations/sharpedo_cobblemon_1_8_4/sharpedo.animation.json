@@ -1,0 +1,1038 @@
+{
+  "animations": {
+    "animation.sharpedo.ground_idle": {
+      "bones": {
+        "body": {
+          "position": [
+            "0+Math.cos((query.anim_time) * 90 * 4 - 90) * 0.5",
+            "2+Math.cos((query.anim_time) * 90 * 8 - 90) * -0.1",
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            "-52.5+Math.cos((query.anim_time) * 90 * 4 - 90) * 2"
+          ]
+        },
+        "fin_bottom": {
+          "rotation": [
+            0,
+            0,
+            "-15+Math.cos((query.anim_time) * 90 * 4 - 90) * -2"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * -1",
+            "45+Math.cos((query.anim_time) * 90 * 4 - 90) * -3"
+          ]
+        },
+        "gills_left": {
+          "rotation": [
+            "-2.5+Math.cos((query.anim_time) * 90 * 8 - 90) * -2",
+            0,
+            0
+          ]
+        },
+        "gills_right": {
+          "rotation": [
+            "-2.5+Math.cos((query.anim_time) * 90 * 8 - 90) * -2",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * -3",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "20+Math.cos((query.anim_time) * 90 * 8 - 90) * 3",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            5,
+            -4,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            52.5
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.sharpedo.surfacewater_idle": {
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 2) * 0.5",
+            0
+          ],
+          "rotation": [
+            "-5+Math.cos((query.anim_time) * 90 * 2 - 90) * -1",
+            0,
+            0
+          ]
+        },
+        "gills_left": {
+          "rotation": [
+            -7.5,
+            0,
+            0
+          ]
+        },
+        "gills_right": {
+          "rotation": [
+            -7.5,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            0,
+            -0.5
+          ],
+          "rotation": [
+            -15,
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "5+Math.cos((query.anim_time) * 90 * 2) * 2",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            0,
+            -2,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.sharpedo.surfacewater_swim": {
+      "bones": {
+        "body": {
+          "position": [
+            "0+Math.cos((query.anim_time) * 90 * 16 - 90) * 1",
+            "0+Math.cos((query.anim_time) * 90 * 8) * -1",
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * -1"
+          ],
+          "rotation": [
+            "-10+Math.cos((query.anim_time) * 90 * 8) * -4",
+            "0+Math.cos((query.anim_time) * 90 * 16) * -5",
+            "0+Math.cos((query.anim_time) * 90 * 16 - 90) * -2"
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 16 - 90) * 4"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 16 - 90) * 4"
+          ]
+        },
+        "gills_left": {
+          "position": [
+            0,
+            -0.75,
+            -0.5
+          ],
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "gills_right": {
+          "position": [
+            0,
+            -0.75,
+            -0.5
+          ],
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            0.5,
+            -1
+          ],
+          "rotation": [
+            -22.5,
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "2.5+Math.cos((query.anim_time) * 90 * 16 - 90) * 2",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            0,
+            -3,
+            0
+          ],
+          "rotation": [
+            "Math.cos((query.anim_time) * 90 * 8) * 5",
+            "0+Math.cos((query.anim_time) * 90 * 16) * 7",
+            "0+Math.cos((query.anim_time) * 90 * 16 - 90) * 2"
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.sharpedo.water_idle": {
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 2) * 0.5",
+            0
+          ],
+          "rotation": [
+            "0+Math.cos((query.anim_time) * 90 * 2 - 90) * -1",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "0+Math.cos((query.anim_time) * 90 * 2) * 2",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            0,
+            -2,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.sharpedo.water_swim": {
+      "bones": {
+        "body": {
+          "position": [
+            "0+Math.cos((query.anim_time) * 90 * 8 - 45) * 1",
+            "0+Math.cos((query.anim_time) * 90 * 4) * 1",
+            0
+          ],
+          "rotation": [
+            "0+Math.cos((query.anim_time) * 90 * 4 + 90) * -3",
+            "0+Math.cos((query.anim_time) * 90 * 8) * -5",
+            0
+          ]
+        },
+        "fin_bottom": {
+          "rotation": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * 3",
+            "0+Math.cos((query.anim_time) * 90 * 8) * 3"
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 8 + 90) * -3"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 8 + 90) * 3"
+          ]
+        },
+        "fin_top": {
+          "rotation": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 8 + 90) * 3",
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * 3"
+          ]
+        },
+        "gills_left": {
+          "rotation": [
+            "-7.5+Math.cos((query.anim_time) * 90 * 4) * 2",
+            0,
+            0
+          ]
+        },
+        "gills_right": {
+          "rotation": [
+            "-7.5+Math.cos((query.anim_time) * 90 * 4) * 2",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-10+Math.cos((query.anim_time) * 90 * 4) * 2",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "12.5+Math.cos((query.anim_time) * 90 * 4) * -5",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            0,
+            -2,
+            0
+          ],
+          "rotation": [
+            "0+Math.cos((query.anim_time) * 90 * 4 + 90) * 2",
+            "0+Math.cos((query.anim_time) * 90 * 8) * 2",
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.sharpedo.minemon_regional_water_fast": {
+      "bones": {
+        "body": {
+          "position": [
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8 - 45) * 1",
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 4) * 1",
+            0
+          ],
+          "rotation": [
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 4 + 90) * -3",
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8) * -5",
+            0
+          ]
+        },
+        "fin_bottom": {
+          "rotation": [
+            0,
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8 - 90) * 3",
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8) * 3"
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8 + 90) * -3"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8 + 90) * 3"
+          ]
+        },
+        "fin_top": {
+          "rotation": [
+            0,
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8 + 90) * 3",
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8 - 90) * 3"
+          ]
+        },
+        "gills_left": {
+          "rotation": [
+            "-7.5+Math.cos(((query.anim_time*1.55)) * 90 * 4) * 2",
+            0,
+            0
+          ]
+        },
+        "gills_right": {
+          "rotation": [
+            "-7.5+Math.cos(((query.anim_time*1.55)) * 90 * 4) * 2",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-10+Math.cos(((query.anim_time*1.55)) * 90 * 4) * 2",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "12.5+Math.cos(((query.anim_time*1.55)) * 90 * 4) * -5",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            0,
+            -2,
+            0
+          ],
+          "rotation": [
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 4 + 90) * 2",
+            "0+Math.cos(((query.anim_time*1.55)) * 90 * 8) * 2",
+            0
+          ]
+        },
+        "sharpedo": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0.0
+            ],
+            "0.08064": [
+              0,
+              0,
+              4.243
+            ],
+            "0.16129": [
+              0,
+              0,
+              6.0
+            ],
+            "0.24193": [
+              0,
+              0,
+              4.243
+            ],
+            "0.32258": [
+              0,
+              0,
+              0.0
+            ],
+            "0.40322": [
+              0,
+              0,
+              -4.243
+            ],
+            "0.48387": [
+              0,
+              0,
+              -6.0
+            ],
+            "0.56451": [
+              0,
+              0,
+              -4.243
+            ],
+            "0.64516": [
+              0,
+              0,
+              -0.0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 0.64516
+    },
+    "animation.sharpedo.minemon_regional_sleep": {
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              -0.75,
+              0
+            ],
+            "1.6": [
+              0,
+              -0.5,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.75,
+              0
+            ]
+          },
+          "rotation": [
+            0,
+            0,
+            "-52.5+Math.cos((query.anim_time) * 90 * 4 - 90) * 2"
+          ]
+        },
+        "fin_bottom": {
+          "rotation": [
+            0,
+            0,
+            "-15+Math.cos((query.anim_time) * 90 * 4 - 90) * -2"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * -1",
+            "45+Math.cos((query.anim_time) * 90 * 4 - 90) * -3"
+          ]
+        },
+        "gills_left": {
+          "rotation": [
+            "-2.5+Math.cos((query.anim_time) * 90 * 8 - 90) * -2",
+            0,
+            0
+          ]
+        },
+        "gills_right": {
+          "rotation": [
+            "-2.5+Math.cos((query.anim_time) * 90 * 8 - 90) * -2",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "20+Math.cos((query.anim_time) * 90 * 8 - 90) * 3",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            5,
+            -4,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            52.5
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 3.2
+    },
+    "animation.sharpedo.minemon_regional_water_sleep": {
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 2) * 0.5",
+            0
+          ],
+          "rotation": [
+            "0+Math.cos((query.anim_time) * 90 * 2 - 90) * -1",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "0+Math.cos((query.anim_time) * 90 * 2) * 2",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            0,
+            -2,
+            0
+          ]
+        },
+        "fin_top": {
+          "rotation": {
+            "0.0": [
+              0,
+              0.0,
+              0
+            ],
+            "0.4": [
+              0,
+              2.121,
+              0
+            ],
+            "0.8": [
+              0,
+              3.0,
+              0
+            ],
+            "1.2": [
+              0,
+              2.121,
+              0
+            ],
+            "1.6": [
+              0,
+              0.0,
+              0
+            ],
+            "2.0": [
+              0,
+              -2.121,
+              0
+            ],
+            "2.4": [
+              0,
+              -3.0,
+              0
+            ],
+            "2.8": [
+              0,
+              -2.121,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.0,
+              0
+            ]
+          }
+        },
+        "fin_bottom": {
+          "rotation": {
+            "0.0": [
+              0,
+              1.928,
+              0
+            ],
+            "0.4": [
+              0,
+              2.989,
+              0
+            ],
+            "0.8": [
+              0,
+              2.298,
+              0
+            ],
+            "1.2": [
+              0,
+              0.261,
+              0
+            ],
+            "1.6": [
+              0,
+              -1.928,
+              0
+            ],
+            "2.0": [
+              0,
+              -2.989,
+              0
+            ],
+            "2.4": [
+              0,
+              -2.298,
+              0
+            ],
+            "2.8": [
+              0,
+              -0.261,
+              0
+            ],
+            "3.2": [
+              0,
+              1.928,
+              0
+            ]
+          }
+        },
+        "tail": {
+          "rotation": {
+            "0.0": [
+              0,
+              2.954,
+              0
+            ],
+            "0.4": [
+              0,
+              2.457,
+              0
+            ],
+            "0.8": [
+              0,
+              0.521,
+              0
+            ],
+            "1.2": [
+              0,
+              -1.721,
+              0
+            ],
+            "1.6": [
+              0,
+              -2.954,
+              0
+            ],
+            "2.0": [
+              0,
+              -2.457,
+              0
+            ],
+            "2.4": [
+              0,
+              -0.521,
+              0
+            ],
+            "2.8": [
+              0,
+              1.721,
+              0
+            ],
+            "3.2": [
+              0,
+              2.954,
+              0
+            ]
+          }
+        },
+        "fin_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              2.598,
+              0
+            ],
+            "0.4": [
+              0,
+              0.776,
+              0
+            ],
+            "0.8": [
+              0,
+              -1.5,
+              0
+            ],
+            "1.2": [
+              0,
+              -2.898,
+              0
+            ],
+            "1.6": [
+              0,
+              -2.598,
+              0
+            ],
+            "2.0": [
+              0,
+              -0.776,
+              0
+            ],
+            "2.4": [
+              0,
+              1.5,
+              0
+            ],
+            "2.8": [
+              0,
+              2.898,
+              0
+            ],
+            "3.2": [
+              0,
+              2.598,
+              0
+            ]
+          }
+        },
+        "fin_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              1.026,
+              0
+            ],
+            "0.4": [
+              0,
+              -1.268,
+              0
+            ],
+            "0.8": [
+              0,
+              -2.819,
+              0
+            ],
+            "1.2": [
+              0,
+              -2.719,
+              0
+            ],
+            "1.6": [
+              0,
+              -1.026,
+              0
+            ],
+            "2.0": [
+              0,
+              1.268,
+              0
+            ],
+            "2.4": [
+              0,
+              2.819,
+              0
+            ],
+            "2.8": [
+              0,
+              2.719,
+              0
+            ],
+            "3.2": [
+              0,
+              1.026,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 3.2
+    },
+    "animation.sharpedo.minemon_regional_physical_attack": {
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": [
+            0,
+            0,
+            "-52.5+Math.cos((query.anim_time) * 90 * 4 - 90) * 2"
+          ]
+        },
+        "fin_bottom": {
+          "rotation": [
+            0,
+            0,
+            "-15+Math.cos((query.anim_time) * 90 * 4 - 90) * -2"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * -1",
+            "45+Math.cos((query.anim_time) * 90 * 4 - 90) * -3"
+          ]
+        },
+        "gills_left": {
+          "rotation": [
+            "-2.5+Math.cos((query.anim_time) * 90 * 8 - 90) * -2",
+            0,
+            0
+          ]
+        },
+        "gills_right": {
+          "rotation": [
+            "-2.5+Math.cos((query.anim_time) * 90 * 8 - 90) * -2",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "jaw": {
+          "rotation": [
+            "20+Math.cos((query.anim_time) * 90 * 8 - 90) * 3",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            5,
+            -4,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            52.5
+          ]
+        }
+      },
+      "loop": false,
+      "animation_length": 0.65
+    },
+    "animation.sharpedo.minemon_regional_recoil": {
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0.6,
+              -1.6
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -11,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "fin_bottom": {
+          "rotation": [
+            0,
+            0,
+            "-15+Math.cos((query.anim_time) * 90 * 4 - 90) * -2"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * -1",
+            "45+Math.cos((query.anim_time) * 90 * 4 - 90) * -3"
+          ]
+        },
+        "gills_left": {
+          "rotation": [
+            "-2.5+Math.cos((query.anim_time) * 90 * 8 - 90) * -2",
+            0,
+            0
+          ]
+        },
+        "gills_right": {
+          "rotation": [
+            "-2.5+Math.cos((query.anim_time) * 90 * 8 - 90) * -2",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "0+Math.cos((query.anim_time) * 90 * 8 - 90) * -3",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "20+Math.cos((query.anim_time) * 90 * 8 - 90) * 3",
+            0,
+            0
+          ]
+        },
+        "locator_seat_1": {
+          "position": [
+            5,
+            -4,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            52.5
+          ]
+        }
+      },
+      "loop": false,
+      "animation_length": 0.4
+    }
+  },
+  "format_version": "1.8.0"
+}

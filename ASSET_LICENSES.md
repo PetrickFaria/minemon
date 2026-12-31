@@ -48,3 +48,12 @@ at `assets/minemon_gen1/licenses/pokemon/johto/cobblemon-assets-cc-by-nc-3.0.txt
 Minemon adapters retime tracks, add channels on existing joints and translate
 Bedrock keyframes for GeckoLib. The models and textures are copied from the selected
 base variants. See [archive member paths, checksums and clip attributions](docs/port/cobblemon-1.8.4-audit.json).
+
+## Minemon 2.22 regional artwork
+
+The regional expansion reuses artwork from the public Cobblemon NeoForge 1.8.4
+edition, adapted to Minemon's entity and animation controllers. The CC BY-NC
+3.0 notices in the original generation folders and available species notices were
+verified against the bundled license. The regional audit records the selected
+archive members, SHA-256 digests and whether each clip is authored or adapted.
+[Cobblemon contributors and artwork repository](https://gitlab.com/cable-mc/cobblemon-assets).

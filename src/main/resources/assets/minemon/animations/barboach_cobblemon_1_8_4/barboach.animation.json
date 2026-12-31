@@ -1,0 +1,1405 @@
+{
+  "animations": {
+    "animation.barboach.blink": {
+      "animation_length": 0.1667,
+      "bones": {
+        "eyelid_left": {
+          "position": {
+            "0.0": [
+              0.1,
+              0,
+              -0.1
+            ],
+            "0.125": [
+              0.1,
+              0,
+              -0.1
+            ],
+            "0.1667": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "eyelid_right": {
+          "position": {
+            "0.0": [
+              -0.1,
+              0,
+              -0.1
+            ],
+            "0.125": [
+              -0.1,
+              0,
+              -0.1
+            ],
+            "0.1667": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false
+    },
+    "animation.barboach.cry": {
+      "animation_length": 1.5,
+      "bones": {
+        "mouth_closed": {
+          "position": {
+            "0.25": [
+              0,
+              0,
+              0
+            ],
+            "0.3333": [
+              0,
+              0,
+              0.1
+            ],
+            "1.1667": [
+              0,
+              0,
+              0.1
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "mouth_open": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.25": [
+              0,
+              0,
+              -0.1
+            ],
+            "1.25": [
+              0,
+              0,
+              -0.1
+            ],
+            "1.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false
+    },
+    "animation.barboach.ground_idle": {
+      "animation_length": 1,
+      "bones": {
+        "beard_left": {
+          "rotation": [
+            0,
+            0,
+            "-20*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "beard_right": {
+          "rotation": [
+            0,
+            0,
+            "20*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              "7-8*math.sin(q.anim_time*90*8)",
+              0
+            ],
+            "0.125": [
+              0,
+              "7-8*math.sin(q.anim_time*90*8)",
+              2
+            ],
+            "0.375": [
+              0,
+              "7-8*math.sin(q.anim_time*90*8)",
+              2
+            ],
+            "0.5": [
+              0,
+              "7-8*math.sin(q.anim_time*90*8)",
+              0
+            ],
+            "0.625": [
+              0,
+              "7-8*math.sin(q.anim_time*90*8)",
+              2
+            ],
+            "0.875": [
+              0,
+              "7-8*math.sin(q.anim_time*90*8)",
+              2
+            ],
+            "1.0": [
+              0,
+              "7-8*math.sin(q.anim_time*90*8)",
+              0
+            ]
+          },
+          "rotation": [
+            0,
+            "14+40*math.cos(q.anim_time*90*8)",
+            90
+          ]
+        },
+        "fin": {
+          "rotation": [
+            0,
+            0,
+            "-40*math.cos(q.anim_time*90*8-30)"
+          ]
+        },
+        "fin2": {
+          "rotation": [
+            0,
+            0,
+            "40*math.cos(q.anim_time*90*8-30)"
+          ]
+        },
+        "fin3": {
+          "rotation": [
+            0,
+            0,
+            "45*math.cos(q.anim_time*90*8-50)"
+          ]
+        },
+        "head": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8-60)",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8-0)",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            0,
+            "-8-20*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "whisker_left": {
+          "rotation": [
+            "5+10*math.sin(q.anim_time*90*8)",
+            0,
+            "-15-15*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "whisker_left2": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+30)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-40)"
+          ]
+        },
+        "whisker_left3": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+60)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-80)"
+          ]
+        },
+        "whisker_right": {
+          "rotation": [
+            "5+10*math.sin(q.anim_time*90*8)",
+            0,
+            "-10-25*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "whisker_right2": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+30)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-40)"
+          ]
+        },
+        "whisker_right3": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+60)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-80)"
+          ]
+        }
+      },
+      "loop": true
+    },
+    "animation.barboach.water_idle": {
+      "bones": {
+        "beard_left": {
+          "rotation": [
+            0,
+            0,
+            "-5*math.cos(q.anim_time*90*2-30)"
+          ]
+        },
+        "beard_right": {
+          "rotation": [
+            0,
+            0,
+            "5*math.cos(q.anim_time*90*2-30)"
+          ]
+        },
+        "body": {
+          "position": [
+            "-2*math.sin(q.anim_time*90*1)",
+            "5-1*math.sin(q.anim_time*90*2)",
+            0
+          ]
+        },
+        "fin": {
+          "rotation": [
+            0,
+            0,
+            "15*math.cos(q.anim_time*90*1-0)"
+          ]
+        },
+        "fin2": {
+          "rotation": [
+            0,
+            0,
+            "-15*math.sin(q.anim_time*90*1)"
+          ]
+        },
+        "fin3": {
+          "rotation": [
+            0,
+            0,
+            "-15*math.sin(q.anim_time*90*1-30)"
+          ]
+        },
+        "head": {
+          "rotation": [
+            "3*math.cos(q.anim_time*90*2-30-0)",
+            "5*math.cos(q.anim_time*90*1-0)",
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            "3*math.cos(q.anim_time*90*2-30-60)",
+            "5*math.cos(q.anim_time*90*1-60)",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "3*math.cos(q.anim_time*90*2-30-90)",
+            "5*math.cos(q.anim_time*90*1-90)",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "3*math.cos(q.anim_time*90*2-30-120)",
+            "5*math.cos(q.anim_time*90*1-120)",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "3*math.cos(q.anim_time*90*2-30-150)",
+            "5*math.cos(q.anim_time*90*1-150)",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "3*math.cos(q.anim_time*90*2-30-180)",
+            "5*math.cos(q.anim_time*90*1-180)",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            "3*math.cos(q.anim_time*90*2-30-30)",
+            "5*math.cos(q.anim_time*90*1-30)",
+            0
+          ]
+        },
+        "whisker_left": {
+          "rotation": [
+            "-5+3*math.cos(q.anim_time*90*2-0)",
+            0,
+            "10+5*math.cos(q.anim_time*90*1-0)"
+          ]
+        },
+        "whisker_left2": {
+          "rotation": [
+            "-30+3*math.cos(q.anim_time*90*2-0)",
+            0,
+            "5*math.cos(q.anim_time*90*1-0)"
+          ]
+        },
+        "whisker_left3": {
+          "rotation": [
+            "-45+3*math.cos(q.anim_time*90*2-0)",
+            0,
+            "5*math.cos(q.anim_time*90*1-0)"
+          ]
+        },
+        "whisker_right": {
+          "rotation": [
+            "-5+3*math.cos(q.anim_time*90*2-0)",
+            0,
+            "-10+5*math.cos(q.anim_time*90*1-0)"
+          ]
+        },
+        "whisker_right2": {
+          "rotation": [
+            "-30+3*math.cos(q.anim_time*90*2-0)",
+            0,
+            "5*math.cos(q.anim_time*90*1-0)"
+          ]
+        },
+        "whisker_right3": {
+          "rotation": [
+            "-45+3*math.cos(q.anim_time*90*2-0)",
+            0,
+            "5*math.cos(q.anim_time*90*1-0)"
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.barboach.water_sleep": {
+      "bones": {
+        "beard_left": {
+          "rotation": [
+            0,
+            0,
+            "-8*math.sin(q.anim_time*90*0.5)"
+          ]
+        },
+        "beard_right": {
+          "rotation": [
+            0,
+            0,
+            "-8*math.sin(q.anim_time*90*0.5)"
+          ]
+        },
+        "body": {
+          "position": [
+            "-2*math.sin(q.anim_time*90*0.5)",
+            "5-0.5*math.cos(q.anim_time*90*1)",
+            0
+          ],
+          "rotation": [
+            "5+2*math.cos(q.anim_time*90*1)",
+            "12*math.cos(q.anim_time*90*0.5)",
+            0
+          ]
+        },
+        "eyelid_left": {
+          "position": [
+            0.1,
+            0,
+            -0.1
+          ]
+        },
+        "eyelid_right": {
+          "position": [
+            -0.1,
+            0,
+            -0.1
+          ]
+        },
+        "fin": {
+          "rotation": [
+            0,
+            0,
+            "16*math.cos(q.anim_time*90*0.5)"
+          ]
+        },
+        "fin2": {
+          "rotation": [
+            0,
+            0,
+            "16*math.cos(q.anim_time*90*0.5)"
+          ]
+        },
+        "fin3": {
+          "rotation": [
+            0,
+            0,
+            "16*math.cos(q.anim_time*90*0.5)"
+          ]
+        },
+        "head": {
+          "rotation": [
+            "1+1*math.cos(q.anim_time*90*1)",
+            "4*math.sin(q.anim_time*90*0.5)",
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            "-1-1*math.cos(q.anim_time*90*1-40)",
+            "4*math.sin(q.anim_time*90*0.5-40)",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "-1-1*math.cos(q.anim_time*90*1-60)",
+            "4*math.sin(q.anim_time*90*0.5-60)",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "-1-1*math.cos(q.anim_time*90*1-80)",
+            "4*math.sin(q.anim_time*90*0.5-80)",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "-1-1*math.cos(q.anim_time*90*1-100)",
+            "4*math.sin(q.anim_time*90*0.5-100)",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            0,
+            "12*math.sin(q.anim_time*90*0.5-100)",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            "-1-1*math.cos(q.anim_time*90*1-20)",
+            "4*math.sin(q.anim_time*90*0.5-20)",
+            0
+          ]
+        },
+        "whisker_left": {
+          "rotation": [
+            "-7-4*math.sin(q.anim_time*90*1)",
+            0,
+            "-8*math.sin(q.anim_time*90*0.5)"
+          ]
+        },
+        "whisker_left2": {
+          "rotation": [
+            "-20-4*math.sin(q.anim_time*90*1)",
+            0,
+            "-8*math.sin(q.anim_time*90*0.5)"
+          ]
+        },
+        "whisker_left3": {
+          "rotation": [
+            "-40-4*math.sin(q.anim_time*90*1)",
+            0,
+            "-8*math.sin(q.anim_time*90*0.5)"
+          ]
+        },
+        "whisker_right": {
+          "rotation": [
+            "-7-4*math.sin(q.anim_time*90*1)",
+            0,
+            "-8*math.sin(q.anim_time*90*0.5)"
+          ]
+        },
+        "whisker_right2": {
+          "rotation": [
+            "-20-4*math.sin(q.anim_time*90*1)",
+            0,
+            "-8*math.sin(q.anim_time*90*0.5)"
+          ]
+        },
+        "whisker_right3": {
+          "rotation": [
+            "-40-4*math.sin(q.anim_time*90*1)",
+            0,
+            "-8*math.sin(q.anim_time*90*0.5)"
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.barboach.water_swim": {
+      "bones": {
+        "beard_left": {
+          "rotation": [
+            "10+10*math.cos(q.anim_time*90*2)",
+            0,
+            "-10-10*math.sin(q.anim_time*90*2)"
+          ]
+        },
+        "beard_right": {
+          "rotation": [
+            "10-10*math.sin(q.anim_time*90*2)",
+            0,
+            "10+10*math.sin(q.anim_time*90*2)"
+          ]
+        },
+        "body": {
+          "position": [
+            "3*math.sin(q.anim_time*90*4)",
+            "7-3*math.sin(q.anim_time*90*2)",
+            0
+          ]
+        },
+        "fin": {
+          "rotation": [
+            0,
+            0,
+            "-15*math.sin(q.anim_time*90*4)"
+          ]
+        },
+        "fin2": {
+          "rotation": [
+            0,
+            0,
+            "15*math.cos(q.anim_time*90*4)"
+          ]
+        },
+        "fin3": {
+          "rotation": [
+            0,
+            0,
+            "15*math.cos(q.anim_time*90*4-60)"
+          ]
+        },
+        "head": {
+          "rotation": [
+            "5*math.cos(q.anim_time*90*2)",
+            "-8*math.cos(q.anim_time*90*4)",
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            "5*math.cos(q.anim_time*90*2-60)",
+            "-8*math.cos(q.anim_time*90*4-60)",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "5*math.cos(q.anim_time*90*2-90)",
+            "-8*math.cos(q.anim_time*90*4-90)",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "5*math.cos(q.anim_time*90*2-120)",
+            "-8*math.cos(q.anim_time*90*4-120)",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "5*math.cos(q.anim_time*90*2-150)",
+            "-8*math.cos(q.anim_time*90*4-150)",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "5*math.cos(q.anim_time*90*2-180)",
+            "-20*math.cos(q.anim_time*90*4-180)",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            "5*math.cos(q.anim_time*90*2-30)",
+            "-8*math.cos(q.anim_time*90*4-30)",
+            0
+          ]
+        },
+        "whisker_left": {
+          "rotation": [
+            "-5+5*math.cos(q.anim_time*90*2)",
+            0,
+            "15-10*math.cos(q.anim_time*90*4)"
+          ]
+        },
+        "whisker_left2": {
+          "rotation": [
+            "-35+5*math.cos(q.anim_time*90*2-20)",
+            0,
+            "-5*math.cos(q.anim_time*90*4-20)"
+          ]
+        },
+        "whisker_left3": {
+          "rotation": [
+            "-45+5*math.cos(q.anim_time*90*2-40)",
+            0,
+            "-5*math.cos(q.anim_time*90*4-40)"
+          ]
+        },
+        "whisker_right": {
+          "rotation": [
+            "-5+5*math.cos(q.anim_time*90*2)",
+            0,
+            "-15-10*math.cos(q.anim_time*90*4)"
+          ]
+        },
+        "whisker_right2": {
+          "rotation": [
+            "-35+5*math.cos(q.anim_time*90*2-20)",
+            0,
+            "-5*math.cos(q.anim_time*90*4-20)"
+          ]
+        },
+        "whisker_right3": {
+          "rotation": [
+            "-45+5*math.cos(q.anim_time*90*2-40)",
+            0,
+            "-5*math.cos(q.anim_time*90*4-40)"
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.barboach.minemon_regional_water_fast": {
+      "bones": {
+        "beard_left": {
+          "rotation": [
+            "10+10*math.cos((query.anim_time*1.55)*90*2)",
+            0,
+            "-10-10*math.sin((query.anim_time*1.55)*90*2)"
+          ]
+        },
+        "beard_right": {
+          "rotation": [
+            "10-10*math.sin((query.anim_time*1.55)*90*2)",
+            0,
+            "10+10*math.sin((query.anim_time*1.55)*90*2)"
+          ]
+        },
+        "body": {
+          "position": [
+            "3*math.sin((query.anim_time*1.55)*90*4)",
+            "7-3*math.sin((query.anim_time*1.55)*90*2)",
+            0
+          ]
+        },
+        "fin": {
+          "rotation": [
+            0,
+            0,
+            "-15*math.sin((query.anim_time*1.55)*90*4)"
+          ]
+        },
+        "fin2": {
+          "rotation": [
+            0,
+            0,
+            "15*math.cos((query.anim_time*1.55)*90*4)"
+          ]
+        },
+        "fin3": {
+          "rotation": [
+            0,
+            0,
+            "15*math.cos((query.anim_time*1.55)*90*4-60)"
+          ]
+        },
+        "head": {
+          "rotation": [
+            "5*math.cos((query.anim_time*1.55)*90*2)",
+            "-8*math.cos((query.anim_time*1.55)*90*4)",
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            "5*math.cos((query.anim_time*1.55)*90*2-60)",
+            "-8*math.cos((query.anim_time*1.55)*90*4-60)",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "5*math.cos((query.anim_time*1.55)*90*2-90)",
+            "-8*math.cos((query.anim_time*1.55)*90*4-90)",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "5*math.cos((query.anim_time*1.55)*90*2-120)",
+            "-8*math.cos((query.anim_time*1.55)*90*4-120)",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "5*math.cos((query.anim_time*1.55)*90*2-150)",
+            "-8*math.cos((query.anim_time*1.55)*90*4-150)",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "5*math.cos((query.anim_time*1.55)*90*2-180)",
+            "-20*math.cos((query.anim_time*1.55)*90*4-180)",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            "5*math.cos((query.anim_time*1.55)*90*2-30)",
+            "-8*math.cos((query.anim_time*1.55)*90*4-30)",
+            0
+          ]
+        },
+        "whisker_left": {
+          "rotation": [
+            "-5+5*math.cos((query.anim_time*1.55)*90*2)",
+            0,
+            "15-10*math.cos((query.anim_time*1.55)*90*4)"
+          ]
+        },
+        "whisker_left2": {
+          "rotation": [
+            "-35+5*math.cos((query.anim_time*1.55)*90*2-20)",
+            0,
+            "-5*math.cos((query.anim_time*1.55)*90*4-20)"
+          ]
+        },
+        "whisker_left3": {
+          "rotation": [
+            "-45+5*math.cos((query.anim_time*1.55)*90*2-40)",
+            0,
+            "-5*math.cos((query.anim_time*1.55)*90*4-40)"
+          ]
+        },
+        "whisker_right": {
+          "rotation": [
+            "-5+5*math.cos((query.anim_time*1.55)*90*2)",
+            0,
+            "-15-10*math.cos((query.anim_time*1.55)*90*4)"
+          ]
+        },
+        "whisker_right2": {
+          "rotation": [
+            "-35+5*math.cos((query.anim_time*1.55)*90*2-20)",
+            0,
+            "-5*math.cos((query.anim_time*1.55)*90*4-20)"
+          ]
+        },
+        "whisker_right3": {
+          "rotation": [
+            "-45+5*math.cos((query.anim_time*1.55)*90*2-40)",
+            0,
+            "-5*math.cos((query.anim_time*1.55)*90*4-40)"
+          ]
+        },
+        "barboach": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0.0
+            ],
+            "0.08064": [
+              0,
+              0,
+              4.243
+            ],
+            "0.16129": [
+              0,
+              0,
+              6.0
+            ],
+            "0.24193": [
+              0,
+              0,
+              4.243
+            ],
+            "0.32258": [
+              0,
+              0,
+              0.0
+            ],
+            "0.40322": [
+              0,
+              0,
+              -4.243
+            ],
+            "0.48387": [
+              0,
+              0,
+              -6.0
+            ],
+            "0.56451": [
+              0,
+              0,
+              -4.243
+            ],
+            "0.64516": [
+              0,
+              0,
+              -0.0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 0.64516
+    },
+    "animation.barboach.minemon_regional_sleep": {
+      "animation_length": 3.2,
+      "bones": {
+        "beard_left": {
+          "rotation": [
+            0,
+            0,
+            "-20*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "beard_right": {
+          "rotation": [
+            0,
+            0,
+            "20*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              -0.75,
+              0
+            ],
+            "1.6": [
+              0,
+              -0.5,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.75,
+              0
+            ]
+          },
+          "rotation": [
+            0,
+            "14+40*math.cos(q.anim_time*90*8)",
+            90
+          ]
+        },
+        "fin": {
+          "rotation": [
+            0,
+            0,
+            "-40*math.cos(q.anim_time*90*8-30)"
+          ]
+        },
+        "fin2": {
+          "rotation": [
+            0,
+            0,
+            "40*math.cos(q.anim_time*90*8-30)"
+          ]
+        },
+        "fin3": {
+          "rotation": [
+            0,
+            0,
+            "45*math.cos(q.anim_time*90*8-50)"
+          ]
+        },
+        "head": {
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8-60)",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8-0)",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            0,
+            "-8-20*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "whisker_left": {
+          "rotation": [
+            "5+10*math.sin(q.anim_time*90*8)",
+            0,
+            "-15-15*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "whisker_left2": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+30)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-40)"
+          ]
+        },
+        "whisker_left3": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+60)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-80)"
+          ]
+        },
+        "whisker_right": {
+          "rotation": [
+            "5+10*math.sin(q.anim_time*90*8)",
+            0,
+            "-10-25*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "whisker_right2": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+30)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-40)"
+          ]
+        },
+        "whisker_right3": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+60)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-80)"
+          ]
+        }
+      },
+      "loop": true
+    },
+    "animation.barboach.minemon_regional_physical_attack": {
+      "animation_length": 0.65,
+      "bones": {
+        "beard_left": {
+          "rotation": [
+            0,
+            0,
+            "-20*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "beard_right": {
+          "rotation": [
+            0,
+            0,
+            "20*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": [
+            0,
+            "14+40*math.cos(q.anim_time*90*8)",
+            90
+          ]
+        },
+        "fin": {
+          "rotation": [
+            0,
+            0,
+            "-40*math.cos(q.anim_time*90*8-30)"
+          ]
+        },
+        "fin2": {
+          "rotation": [
+            0,
+            0,
+            "40*math.cos(q.anim_time*90*8-30)"
+          ]
+        },
+        "fin3": {
+          "rotation": [
+            0,
+            0,
+            "45*math.cos(q.anim_time*90*8-50)"
+          ]
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8-60)",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8-0)",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            0,
+            "-8-20*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "whisker_left": {
+          "rotation": [
+            "5+10*math.sin(q.anim_time*90*8)",
+            0,
+            "-15-15*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "whisker_left2": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+30)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-40)"
+          ]
+        },
+        "whisker_left3": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+60)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-80)"
+          ]
+        },
+        "whisker_right": {
+          "rotation": [
+            "5+10*math.sin(q.anim_time*90*8)",
+            0,
+            "-10-25*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "whisker_right2": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+30)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-40)"
+          ]
+        },
+        "whisker_right3": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+60)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-80)"
+          ]
+        }
+      },
+      "loop": false
+    },
+    "animation.barboach.minemon_regional_recoil": {
+      "animation_length": 0.4,
+      "bones": {
+        "beard_left": {
+          "rotation": [
+            0,
+            0,
+            "-20*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "beard_right": {
+          "rotation": [
+            0,
+            0,
+            "20*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0.6,
+              -1.6
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -11,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "fin": {
+          "rotation": [
+            0,
+            0,
+            "-40*math.cos(q.anim_time*90*8-30)"
+          ]
+        },
+        "fin2": {
+          "rotation": [
+            0,
+            0,
+            "40*math.cos(q.anim_time*90*8-30)"
+          ]
+        },
+        "fin3": {
+          "rotation": [
+            0,
+            0,
+            "45*math.cos(q.anim_time*90*8-50)"
+          ]
+        },
+        "head": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8-60)",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8-0)",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            0,
+            "-8-20*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            0,
+            "-4-12*math.cos(q.anim_time*90*8)",
+            0
+          ]
+        },
+        "whisker_left": {
+          "rotation": [
+            "5+10*math.sin(q.anim_time*90*8)",
+            0,
+            "-15-15*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "whisker_left2": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+30)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-40)"
+          ]
+        },
+        "whisker_left3": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+60)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-80)"
+          ]
+        },
+        "whisker_right": {
+          "rotation": [
+            "5+10*math.sin(q.anim_time*90*8)",
+            0,
+            "-10-25*math.cos(q.anim_time*90*8)"
+          ]
+        },
+        "whisker_right2": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+30)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-40)"
+          ]
+        },
+        "whisker_right3": {
+          "rotation": [
+            "-5+10*math.sin(q.anim_time*90*8+60)",
+            0,
+            "-15*math.cos(q.anim_time*90*8-80)"
+          ]
+        }
+      },
+      "loop": false
+    }
+  },
+  "format_version": "1.8.0"
+}

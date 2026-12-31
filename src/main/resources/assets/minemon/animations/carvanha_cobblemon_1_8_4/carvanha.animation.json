@@ -1,0 +1,900 @@
+{
+  "animations": {
+    "animation.carvanha.blink": {
+      "animation_length": 0.1667,
+      "bones": {
+        "eyelid_left": {
+          "position": {
+            "0.0": [
+              0.1,
+              0,
+              -0.1
+            ],
+            "0.125": {
+              "post": [
+                0.1,
+                0,
+                -0.1
+              ],
+              "pre": [
+                0.1,
+                0,
+                -0.1
+              ]
+            },
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                0.1,
+                0,
+                -0.1
+              ]
+            }
+          }
+        },
+        "eyelid_right": {
+          "position": {
+            "0.0": [
+              -0.1,
+              0,
+              -0.1
+            ],
+            "0.125": {
+              "post": [
+                -0.1,
+                0,
+                -0.1
+              ],
+              "pre": [
+                -0.1,
+                0,
+                -0.1
+              ]
+            },
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                -0.1,
+                0,
+                -0.1
+              ]
+            }
+          }
+        }
+      },
+      "loop": false
+    },
+    "animation.carvanha.ground_idle": {
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            0,
+            "0+math.sin( q.anim_time * 90 * 2 - 100)*-0.2"
+          ],
+          "rotation": [
+            "-0+ math.sin( q.anim_time * 90 * 2 - 100)*2",
+            0,
+            "0- math.sin( q.anim_time * 90 * 2 - 190)*1"
+          ],
+          "scale": [
+            1,
+            "1.0 + math.sin( q.anim_time * 90 * 2 )*0.01",
+            1
+          ]
+        },
+        "bottom_fin": {
+          "position": [
+            0,
+            -0.8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            "-92- math.sin( q.anim_time * 90 * 2 - 190)*-1"
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            "-(math.sin( q.anim_time * 90 * 2 )*5)"
+          ]
+        },
+        "fin_left2": {
+          "rotation": [
+            0,
+            0,
+            "-(math.sin( q.anim_time * 90 * 2 - 30)*5)"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            "math.sin( q.anim_time * 90 * 2 )*5"
+          ]
+        },
+        "fin_right2": {
+          "rotation": [
+            0,
+            0,
+            "math.sin( q.anim_time * 90 * 2 - 30)*5"
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "4 + math.sin( q.anim_time * 90 * 2 - 60)*4",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "20+math.sin( q.anim_time * 90 * 2 -30)*5",
+            "-0+math.sin( q.anim_time * 90 * 2 -120)*2",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "10+math.sin( q.anim_time * 90 * 2 - 75)*5",
+            "math.sin( q.anim_time * 90 * 2 - 165)*2",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.carvanha.ground_sleep": {
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            "1.0 + math.sin( q.anim_time * 90 * 1 )*0.01",
+            1
+          ]
+        },
+        "bottom_fin": {
+          "position": [
+            0,
+            -1,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            -92.5
+          ]
+        },
+        "eyelid_left": {
+          "position": [
+            0.1,
+            0,
+            -0.1
+          ]
+        },
+        "eyelid_right": {
+          "position": [
+            -0.1,
+            0,
+            -0.1
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            32
+          ]
+        },
+        "fin_left2": {
+          "rotation": [
+            0,
+            0,
+            -12.5
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            -32
+          ]
+        },
+        "fin_right2": {
+          "rotation": [
+            0,
+            0,
+            12.5
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "4 + math.sin( q.anim_time * 90 * 1 )*4",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "10+math.sin( q.anim_time * 90 * 1 )*1",
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "5+math.sin( q.anim_time * 90 * 1 - 45)*1",
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.carvanha.water_idle": {
+      "bones": {
+        "bottom_fin": {
+          "rotation": [
+            0,
+            0,
+            "math.cos( q.anim_time * 90 * 1 + 90)*3"
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            "math.cos( q.anim_time * 90 * 1 + 45)*10",
+            0,
+            "math.cos( q.anim_time * 90 * 2 +90)*-10"
+          ]
+        },
+        "fin_left2": {
+          "rotation": [
+            0,
+            0,
+            "math.cos( q.anim_time * 90 * 2 + 45)*-10"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            "math.cos( q.anim_time * 90 * 1 + 45)*10",
+            0,
+            "-(math.cos( q.anim_time * 90 * 2 +90)*-10)"
+          ]
+        },
+        "fin_right2": {
+          "rotation": [
+            0,
+            0,
+            "-(math.cos( q.anim_time * 90 * 2 + 45)*-10)"
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "math.clamp(10 + math.sin( q.anim_time * 90 * 2.1 - 45)*5 + math.sin( q.anim_time * 90 * 0.9 - 45)*5, 0, 360)",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin( q.anim_time * 90 * 2 - 90 - 45)*2",
+            "math.cos( q.anim_time * 90 * 1 - 135)*4",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            0,
+            "math.cos( q.anim_time * 90 * 1 - 145)*4",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            0,
+            "math.cos( q.anim_time * 90 * 1 - 175)*4",
+            0
+          ]
+        },
+        "torso": {
+          "position": [
+            "math.sin( q.anim_time * 90 * 1 - 90)*-0.5",
+            "math.sin( q.anim_time * 90 * 2)*1",
+            "math.sin( q.anim_time * 90 * 1)*0.5"
+          ],
+          "rotation": [
+            "math.sin( q.anim_time * 90 * 2 - 90)*2 + math.cos( q.anim_time * 90 * 1)*-2",
+            "math.cos( q.anim_time * 90 * 1 - 90)*2",
+            "math.sin( q.anim_time * 90 * 0.8 - 90)*3"
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.carvanha.water_sleep": {
+      "bones": {
+        "bottom_fin": {
+          "rotation": [
+            0,
+            0,
+            "math.cos( q.anim_time * 90 * 1 + 90)*3"
+          ]
+        },
+        "eyelid_left": {
+          "position": [
+            0.1,
+            0,
+            -0.1
+          ]
+        },
+        "eyelid_right": {
+          "position": [
+            -0.1,
+            0,
+            -0.1
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            "math.cos( q.anim_time * 90 * 1 + 45)*-4",
+            0,
+            "math.cos( q.anim_time * 90 * 1 +90)*-10"
+          ]
+        },
+        "fin_left2": {
+          "rotation": [
+            0,
+            0,
+            "math.cos( q.anim_time * 90 * 1 + 45)*-10"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            "math.cos( q.anim_time * 90 * 1 + 45)*-4",
+            0,
+            "-(math.cos( q.anim_time * 90 * 1 +90)*-10)"
+          ]
+        },
+        "fin_right2": {
+          "rotation": [
+            0,
+            0,
+            "-(math.cos( q.anim_time * 90 * 1 + 45)*-10)"
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "20 + math.sin( q.anim_time * 90 * 1)*5 ",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin( q.anim_time * 90 * 2 - 90 - 45)*2",
+            "math.cos( q.anim_time * 90 * 1 - 135)*4",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            0,
+            "math.cos( q.anim_time * 90 * 1 - 145)*2",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            0,
+            "math.cos( q.anim_time * 90 * 1 - 175)*2",
+            0
+          ]
+        },
+        "torso": {
+          "position": [
+            0,
+            "math.sin( q.anim_time * 90 * 1)*1",
+            "math.sin( q.anim_time * 90 * 1)*0.5"
+          ],
+          "rotation": [
+            "math.sin( q.anim_time * 90 * 1 - 90)*2 ",
+            "math.cos( q.anim_time * 90 * 1 - 90)*2",
+            "math.sin( q.anim_time * 90 * 0.8 - 90)*3"
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.carvanha.water_swim": {
+      "bones": {
+        "bottom_fin": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            "-(math.cos( q.anim_time * 90 * 1 - 90)*10)"
+          ]
+        },
+        "fin_left2": {
+          "rotation": [
+            0,
+            0,
+            "-(math.cos( q.anim_time * 90 * 1 - 135)*5)"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            "math.cos( q.anim_time * 90 * 1 - 90)*10"
+          ]
+        },
+        "fin_right2": {
+          "rotation": [
+            0,
+            0,
+            "math.cos( q.anim_time * 90 * 1 - 135)*5"
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.cos( q.anim_time * 90 * 4 - 135)*6",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            0,
+            "math.cos( q.anim_time * 90 * 4 - 135)*12",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            0,
+            "math.cos( q.anim_time * 90 * 4 - 145)*12",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            0,
+            "math.cos( q.anim_time * 90 * 4 - 175)*20",
+            0
+          ]
+        },
+        "torso": {
+          "position": [
+            "math.sin( q.anim_time * 90 * 4 - 90)*-2",
+            "math.sin( q.anim_time * 90 * 1 - 90)*-1.5",
+            0
+          ],
+          "rotation": [
+            "math.sin( q.anim_time * 90 * 1)*5",
+            "math.cos( q.anim_time * 90 * 4 - 45)*8",
+            "math.cos( q.anim_time * 90 * 4 )*-4"
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.carvanha.minemon_regional_water_fast": {
+      "bones": {
+        "bottom_fin": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            "-(math.cos( (query.anim_time*1.55) * 90 * 1 - 90)*10)"
+          ]
+        },
+        "fin_left2": {
+          "rotation": [
+            0,
+            0,
+            "-(math.cos( (query.anim_time*1.55) * 90 * 1 - 135)*5)"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            "math.cos( (query.anim_time*1.55) * 90 * 1 - 90)*10"
+          ]
+        },
+        "fin_right2": {
+          "rotation": [
+            0,
+            0,
+            "math.cos( (query.anim_time*1.55) * 90 * 1 - 135)*5"
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.cos( (query.anim_time*1.55) * 90 * 4 - 135)*6",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            0,
+            "math.cos( (query.anim_time*1.55) * 90 * 4 - 135)*12",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            0,
+            "math.cos( (query.anim_time*1.55) * 90 * 4 - 145)*12",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            0,
+            "math.cos( (query.anim_time*1.55) * 90 * 4 - 175)*20",
+            0
+          ]
+        },
+        "torso": {
+          "position": [
+            "math.sin( (query.anim_time*1.55) * 90 * 4 - 90)*-2",
+            "math.sin( (query.anim_time*1.55) * 90 * 1 - 90)*-1.5",
+            0
+          ],
+          "rotation": [
+            "math.sin( (query.anim_time*1.55) * 90 * 1)*5",
+            "math.cos( (query.anim_time*1.55) * 90 * 4 - 45)*8",
+            "math.cos( (query.anim_time*1.55) * 90 * 4 )*-4"
+          ]
+        },
+        "carvanha": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0.0
+            ],
+            "0.08064": [
+              0,
+              0,
+              4.243
+            ],
+            "0.16129": [
+              0,
+              0,
+              6.0
+            ],
+            "0.24193": [
+              0,
+              0,
+              4.243
+            ],
+            "0.32258": [
+              0,
+              0,
+              0.0
+            ],
+            "0.40322": [
+              0,
+              0,
+              -4.243
+            ],
+            "0.48387": [
+              0,
+              0,
+              -6.0
+            ],
+            "0.56451": [
+              0,
+              0,
+              -4.243
+            ],
+            "0.64516": [
+              0,
+              0,
+              -0.0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 0.64516
+    },
+    "animation.carvanha.minemon_regional_physical_attack": {
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": [
+            "-0+ math.sin( q.anim_time * 90 * 2 - 100)*2",
+            0,
+            "0- math.sin( q.anim_time * 90 * 2 - 190)*1"
+          ],
+          "scale": [
+            1,
+            "1.0 + math.sin( q.anim_time * 90 * 2 )*0.01",
+            1
+          ]
+        },
+        "bottom_fin": {
+          "position": [
+            0,
+            -0.8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            "-92- math.sin( q.anim_time * 90 * 2 - 190)*-1"
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            "-(math.sin( q.anim_time * 90 * 2 )*5)"
+          ]
+        },
+        "fin_left2": {
+          "rotation": [
+            0,
+            0,
+            "-(math.sin( q.anim_time * 90 * 2 - 30)*5)"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            "math.sin( q.anim_time * 90 * 2 )*5"
+          ]
+        },
+        "fin_right2": {
+          "rotation": [
+            0,
+            0,
+            "math.sin( q.anim_time * 90 * 2 - 30)*5"
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "4 + math.sin( q.anim_time * 90 * 2 - 60)*4",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "20+math.sin( q.anim_time * 90 * 2 -30)*5",
+            "-0+math.sin( q.anim_time * 90 * 2 -120)*2",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "10+math.sin( q.anim_time * 90 * 2 - 75)*5",
+            "math.sin( q.anim_time * 90 * 2 - 165)*2",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false,
+      "animation_length": 0.65
+    },
+    "animation.carvanha.minemon_regional_recoil": {
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0.6,
+              -1.6
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -11,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": [
+            1,
+            "1.0 + math.sin( q.anim_time * 90 * 2 )*0.01",
+            1
+          ]
+        },
+        "bottom_fin": {
+          "position": [
+            0,
+            -0.8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            "-92- math.sin( q.anim_time * 90 * 2 - 190)*-1"
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            0,
+            "-(math.sin( q.anim_time * 90 * 2 )*5)"
+          ]
+        },
+        "fin_left2": {
+          "rotation": [
+            0,
+            0,
+            "-(math.sin( q.anim_time * 90 * 2 - 30)*5)"
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            0,
+            "math.sin( q.anim_time * 90 * 2 )*5"
+          ]
+        },
+        "fin_right2": {
+          "rotation": [
+            0,
+            0,
+            "math.sin( q.anim_time * 90 * 2 - 30)*5"
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "4 + math.sin( q.anim_time * 90 * 2 - 60)*4",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "20+math.sin( q.anim_time * 90 * 2 -30)*5",
+            "-0+math.sin( q.anim_time * 90 * 2 -120)*2",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "10+math.sin( q.anim_time * 90 * 2 - 75)*5",
+            "math.sin( q.anim_time * 90 * 2 - 165)*2",
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": false,
+      "animation_length": 0.4
+    }
+  },
+  "format_version": "1.8.0"
+}

@@ -616,10 +616,11 @@ for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
   if isinstance(v,str):
    v = re.sub(r'\bq\.', 'query.', v)
    if '_cobblemon_1_8_4' in p.parent.name:
-    # Fix two source expression typos rejected by GeckoLib's parser.
-    v = re.sub(r'(math\.sin\([^)]*\)\*[12]-1)\)\+6\*\((math\.sin\([^)]*\)\*10)$',
+    # Repair malformed source arithmetic operators and parentheses for GeckoLib.
+    v = re.sub(r'(math\.sin\([^)]*\)\*[12]-1)\)\+6\*\((math\.sin\([^)]*\)\*-?\d+)$',
                r'(\1)+6*(\2)', v)
     v = re.sub(r'\)0$', ')', v.replace('*+1', '*1'))
+    v = re.sub(r'\)([1-9]\d*)$', r')*\1', v)
    return v
   if isinstance(v,list): return [normalize(x) for x in v]
   if isinstance(v,dict): return {k:normalize(x) for k,x in v.items()}

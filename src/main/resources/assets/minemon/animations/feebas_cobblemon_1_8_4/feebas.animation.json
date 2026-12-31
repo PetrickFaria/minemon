@@ -1,0 +1,1058 @@
+{
+  "animations": {
+    "animation.feebas.blink": {
+      "animation_length": 0.1667,
+      "bones": {
+        "eyelid_left": {
+          "position": {
+            "0.0": [
+              0.1,
+              0,
+              0
+            ],
+            "0.125": [
+              0.1,
+              0,
+              0
+            ],
+            "0.1667": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "eyelid_right": {
+          "position": {
+            "0.0": [
+              -0.1,
+              0,
+              0
+            ],
+            "0.125": [
+              -0.1,
+              0,
+              0
+            ],
+            "0.1667": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false
+    },
+    "animation.feebas.cry": {
+      "animation_length": 1,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.0417": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                0.9,
+                0,
+                0
+              ],
+              "pre": [
+                0.9,
+                0,
+                0
+              ]
+            },
+            "0.0833": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                -4,
+                0,
+                0
+              ]
+            },
+            "0.1667": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                -2.2,
+                0,
+                0
+              ]
+            },
+            "0.2083": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                -4,
+                0,
+                0
+              ]
+            },
+            "0.3333": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                -4.5,
+                0,
+                0
+              ]
+            },
+            "0.4167": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                -3,
+                0,
+                0
+              ]
+            },
+            "0.625": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                -0.3,
+                0,
+                0
+              ]
+            },
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "lip_lower": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.0833": [
+              25,
+              0,
+              0
+            ],
+            "0.1667": [
+              10,
+              0,
+              0
+            ],
+            "0.25": [
+              25,
+              0,
+              0
+            ],
+            "0.375": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "lip_upper": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.0833": [
+              -7,
+              0,
+              0
+            ],
+            "0.1667": [
+              -5,
+              0,
+              0
+            ],
+            "0.25": [
+              -7,
+              0,
+              0
+            ],
+            "0.375": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false
+    },
+    "animation.feebas.ground_idle": {
+      "animation_length": 2,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            -3.2,
+            0
+          ],
+          "rotation": [
+            0,
+            2.5,
+            -90
+          ],
+          "scale": 1
+        },
+        "fin_left": {
+          "position": [
+            0.22,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            -87.5,
+            0
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            72.5,
+            0
+          ]
+        },
+        "head_fin": {
+          "rotation": [
+            -2.5,
+            0,
+            -30
+          ]
+        },
+        "lip_lower": {
+          "rotation": [
+            "5+math.sin(q.anim_time*90*2)*0.75",
+            0,
+            0
+          ]
+        },
+        "lip_upper": {
+          "rotation": [
+            "-2.5-math.sin(q.anim_time*90*2)*0.5",
+            0,
+            0
+          ]
+        },
+        "lips": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            -5,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            -2.5,
+            0,
+            0
+          ]
+        },
+        "tail_fin": {
+          "rotation": [
+            0,
+            -17.5,
+            0
+          ]
+        }
+      },
+      "loop": true
+    },
+    "animation.feebas.recoil": {
+      "animation_length": 0.5,
+      "bones": {
+        "eyelid_recoil_left": {
+          "position": [
+            0.1,
+            0,
+            0
+          ]
+        },
+        "eyelid_recoil_right": {
+          "position": [
+            -0.1,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": false
+    },
+    "animation.feebas.sleep": {
+      "animation_length": 2,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            -3.2,
+            0
+          ],
+          "rotation": [
+            0,
+            2.5,
+            -90
+          ],
+          "scale": 1
+        },
+        "eyelid_left": {
+          "position": [
+            0.1,
+            0,
+            0
+          ]
+        },
+        "eyelid_right": {
+          "position": [
+            -0.1,
+            0,
+            0
+          ]
+        },
+        "fin_left": {
+          "position": [
+            0.22,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            -87.5,
+            0
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            72.5,
+            0
+          ]
+        },
+        "head_fin": {
+          "rotation": [
+            -2.5,
+            0,
+            -30
+          ]
+        },
+        "lip_lower": {
+          "rotation": [
+            "5+math.sin(q.anim_time*90*2)*0.75",
+            0,
+            0
+          ]
+        },
+        "lip_upper": {
+          "rotation": [
+            "-2.5-math.sin(q.anim_time*90*2)*0.5",
+            0,
+            0
+          ]
+        },
+        "lips": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            -5,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            -2.5,
+            0,
+            0
+          ]
+        },
+        "tail_fin": {
+          "rotation": [
+            0,
+            -17.5,
+            0
+          ]
+        }
+      },
+      "loop": true
+    },
+    "animation.feebas.water_idle": {
+      "animation_length": 2,
+      "bones": {
+        "body": {
+          "position": [
+            "math.sin(q.anim_time*90*2+80)*0.2",
+            "1+math.sin(q.anim_time*90*4+10)*0.05",
+            0
+          ],
+          "rotation": [
+            "1+math.sin(q.anim_time*90*4-90)*0.5",
+            "math.sin(q.anim_time*90*2)*1.5",
+            0
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            "-55+math.sin(q.anim_time*90*4-60)*1",
+            0
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            "55-math.sin(q.anim_time*90*4-60)*1",
+            0
+          ]
+        },
+        "head_fin": {
+          "rotation": [
+            -2.5,
+            0,
+            0
+          ]
+        },
+        "lip_lower": {
+          "rotation": [
+            "10+math.sin(q.anim_time*90*4)*2",
+            0,
+            0
+          ]
+        },
+        "lip_upper": {
+          "rotation": [
+            "-5-math.sin(q.anim_time*90*4)*1",
+            0,
+            0
+          ]
+        },
+        "lips": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(q.anim_time*90*2-60)*1",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            -1,
+            "math.sin(q.anim_time*90*2-120)*1",
+            0
+          ]
+        },
+        "tail_fin": {
+          "rotation": [
+            0,
+            "math.sin(q.anim_time*90*2-160)*4",
+            0
+          ]
+        }
+      },
+      "loop": true
+    },
+    "animation.feebas.water_swim": {
+      "animation_length": 2,
+      "bones": {
+        "body": {
+          "position": [
+            "math.sin(q.anim_time*90*4+80)*0.8",
+            "1+math.sin(q.anim_time*90*8+10)*0.1",
+            0
+          ],
+          "rotation": [
+            "1+math.sin(q.anim_time*90*8-90)*0.5",
+            "math.sin(q.anim_time*90*4)*7",
+            0
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            "-65+math.sin(q.anim_time*90*8-60)*2",
+            0
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            "65-math.sin(q.anim_time*90*8-60)*2",
+            0
+          ]
+        },
+        "head_fin": {
+          "rotation": [
+            -2.5,
+            0,
+            "math.sin(q.anim_time*90*4-60)*3"
+          ]
+        },
+        "lip_lower": {
+          "rotation": [
+            "10+math.sin(q.anim_time*90*8)*3",
+            0,
+            0
+          ]
+        },
+        "lip_upper": {
+          "rotation": [
+            "-5-math.sin(q.anim_time*90*8)*1",
+            0,
+            0
+          ]
+        },
+        "lips": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(q.anim_time*90*4-90)*4",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            -1,
+            "math.sin(q.anim_time*90*4-150)*6",
+            0
+          ]
+        },
+        "tail_fin": {
+          "rotation": [
+            0,
+            "math.sin(q.anim_time*90*4-180)*10",
+            0
+          ]
+        }
+      },
+      "loop": true
+    },
+    "animation.feebas.minemon_regional_water_fast": {
+      "animation_length": 1.29032,
+      "bones": {
+        "body": {
+          "position": [
+            "math.sin((query.anim_time*1.55)*90*4+80)*0.8",
+            "1+math.sin((query.anim_time*1.55)*90*8+10)*0.1",
+            0
+          ],
+          "rotation": [
+            "1+math.sin((query.anim_time*1.55)*90*8-90)*0.5",
+            "math.sin((query.anim_time*1.55)*90*4)*7",
+            0
+          ]
+        },
+        "fin_left": {
+          "rotation": [
+            0,
+            "-65+math.sin((query.anim_time*1.55)*90*8-60)*2",
+            0
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            "65-math.sin((query.anim_time*1.55)*90*8-60)*2",
+            0
+          ]
+        },
+        "head_fin": {
+          "rotation": [
+            -2.5,
+            0,
+            "math.sin((query.anim_time*1.55)*90*4-60)*3"
+          ]
+        },
+        "lip_lower": {
+          "rotation": [
+            "10+math.sin((query.anim_time*1.55)*90*8)*3",
+            0,
+            0
+          ]
+        },
+        "lip_upper": {
+          "rotation": [
+            "-5-math.sin((query.anim_time*1.55)*90*8)*1",
+            0,
+            0
+          ]
+        },
+        "lips": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin((query.anim_time*1.55)*90*4-90)*4",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            -1,
+            "math.sin((query.anim_time*1.55)*90*4-150)*6",
+            0
+          ]
+        },
+        "tail_fin": {
+          "rotation": [
+            0,
+            "math.sin((query.anim_time*1.55)*90*4-180)*10",
+            0
+          ]
+        },
+        "feebas": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0.0
+            ],
+            "0.16129": [
+              0,
+              0,
+              4.243
+            ],
+            "0.32258": [
+              0,
+              0,
+              6.0
+            ],
+            "0.48387": [
+              0,
+              0,
+              4.243
+            ],
+            "0.64516": [
+              0,
+              0,
+              0.0
+            ],
+            "0.80645": [
+              0,
+              0,
+              -4.243
+            ],
+            "0.96774": [
+              0,
+              0,
+              -6.0
+            ],
+            "1.12903": [
+              0,
+              0,
+              -4.243
+            ],
+            "1.29032": [
+              0,
+              0,
+              -0.0
+            ]
+          }
+        }
+      },
+      "loop": true
+    },
+    "animation.feebas.minemon_regional_water_sleep": {
+      "animation_length": 3.2,
+      "bones": {
+        "body": {
+          "position": [
+            "math.sin(q.anim_time*90*2+80)*0.2",
+            "1+math.sin(q.anim_time*90*4+10)*0.05",
+            0
+          ],
+          "rotation": [
+            "1+math.sin(q.anim_time*90*4-90)*0.5",
+            "math.sin(q.anim_time*90*2)*1.5",
+            0
+          ]
+        },
+        "fin_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0.0,
+              0
+            ],
+            "0.4": [
+              0,
+              2.121,
+              0
+            ],
+            "0.8": [
+              0,
+              3.0,
+              0
+            ],
+            "1.2": [
+              0,
+              2.121,
+              0
+            ],
+            "1.6": [
+              0,
+              0.0,
+              0
+            ],
+            "2.0": [
+              0,
+              -2.121,
+              0
+            ],
+            "2.4": [
+              0,
+              -3.0,
+              0
+            ],
+            "2.8": [
+              0,
+              -2.121,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.0,
+              0
+            ]
+          }
+        },
+        "fin_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              1.928,
+              0
+            ],
+            "0.4": [
+              0,
+              2.989,
+              0
+            ],
+            "0.8": [
+              0,
+              2.298,
+              0
+            ],
+            "1.2": [
+              0,
+              0.261,
+              0
+            ],
+            "1.6": [
+              0,
+              -1.928,
+              0
+            ],
+            "2.0": [
+              0,
+              -2.989,
+              0
+            ],
+            "2.4": [
+              0,
+              -2.298,
+              0
+            ],
+            "2.8": [
+              0,
+              -0.261,
+              0
+            ],
+            "3.2": [
+              0,
+              1.928,
+              0
+            ]
+          }
+        },
+        "head_fin": {
+          "rotation": [
+            -2.5,
+            0,
+            0
+          ]
+        },
+        "lip_lower": {
+          "rotation": [
+            "10+math.sin(q.anim_time*90*4)*2",
+            0,
+            0
+          ]
+        },
+        "lip_upper": {
+          "rotation": [
+            "-5-math.sin(q.anim_time*90*4)*1",
+            0,
+            0
+          ]
+        },
+        "lips": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": {
+            "0.0": [
+              0,
+              2.954,
+              0
+            ],
+            "0.4": [
+              0,
+              2.457,
+              0
+            ],
+            "0.8": [
+              0,
+              0.521,
+              0
+            ],
+            "1.2": [
+              0,
+              -1.721,
+              0
+            ],
+            "1.6": [
+              0,
+              -2.954,
+              0
+            ],
+            "2.0": [
+              0,
+              -2.457,
+              0
+            ],
+            "2.4": [
+              0,
+              -0.521,
+              0
+            ],
+            "2.8": [
+              0,
+              1.721,
+              0
+            ],
+            "3.2": [
+              0,
+              2.954,
+              0
+            ]
+          }
+        },
+        "tail2": {
+          "rotation": {
+            "0.0": [
+              0,
+              2.598,
+              0
+            ],
+            "0.4": [
+              0,
+              0.776,
+              0
+            ],
+            "0.8": [
+              0,
+              -1.5,
+              0
+            ],
+            "1.2": [
+              0,
+              -2.898,
+              0
+            ],
+            "1.6": [
+              0,
+              -2.598,
+              0
+            ],
+            "2.0": [
+              0,
+              -0.776,
+              0
+            ],
+            "2.4": [
+              0,
+              1.5,
+              0
+            ],
+            "2.8": [
+              0,
+              2.898,
+              0
+            ],
+            "3.2": [
+              0,
+              2.598,
+              0
+            ]
+          }
+        },
+        "tail_fin": {
+          "rotation": [
+            0,
+            "math.sin(q.anim_time*90*2-160)*4",
+            0
+          ]
+        }
+      },
+      "loop": true
+    },
+    "animation.feebas.minemon_regional_physical_attack": {
+      "animation_length": 0.65,
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": 1
+        },
+        "fin_left": {
+          "position": [
+            0.22,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            -87.5,
+            0
+          ]
+        },
+        "fin_right": {
+          "rotation": [
+            0,
+            72.5,
+            0
+          ]
+        },
+        "head_fin": {
+          "rotation": [
+            -2.5,
+            0,
+            -30
+          ]
+        },
+        "lip_lower": {
+          "rotation": [
+            "5+math.sin(q.anim_time*90*2)*0.75",
+            0,
+            0
+          ]
+        },
+        "lip_upper": {
+          "rotation": [
+            "-2.5-math.sin(q.anim_time*90*2)*0.5",
+            0,
+            0
+          ]
+        },
+        "lips": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            -5,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            -2.5,
+            0,
+            0
+          ]
+        },
+        "tail_fin": {
+          "rotation": [
+            0,
+            -17.5,
+            0
+          ]
+        }
+      },
+      "loop": false
+    }
+  },
+  "format_version": "1.8.0"
+}

@@ -1,0 +1,1596 @@
+{
+  "animations": {
+    "animation.mawile.blink": {
+      "animation_length": 0.1667,
+      "bones": {
+        "eye_ditto_closed_left": {
+          "position": {
+            "0.0": [
+              0.1,
+              0,
+              0
+            ],
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                0.1,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "eye_ditto_closed_right": {
+          "position": {
+            "0.0": [
+              -0.1,
+              0,
+              0
+            ],
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                -0.1,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "eye_ditto_open_left": {
+          "position": {
+            "0.0": [
+              -0.1,
+              0,
+              0
+            ],
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                -0.1,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "eye_ditto_open_right": {
+          "position": {
+            "0.0": [
+              0.1,
+              0,
+              0
+            ],
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                0.1,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "eye_left": {
+          "position": {
+            "0.0": [
+              -0.1,
+              0,
+              0
+            ],
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                -0.1,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "eye_right": {
+          "position": {
+            "0.0": [
+              0.1,
+              0,
+              0
+            ],
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                0.1,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "eyelid_left": {
+          "position": {
+            "0.0": [
+              0.1,
+              0,
+              0
+            ],
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                0.1,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "eyelid_right": {
+          "position": {
+            "0.0": [
+              -0.1,
+              0,
+              0
+            ],
+            "0.1667": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                -0.1,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "loop": false
+    },
+    "animation.mawile.ground_idle": {
+      "bones": {
+        "arm_left": {
+          "rotation": [
+            0,
+            0,
+            40
+          ]
+        },
+        "arm_left2": {
+          "rotation": [
+            0,
+            18,
+            0
+          ]
+        },
+        "arm_right": {
+          "rotation": [
+            0,
+            0,
+            -40
+          ]
+        },
+        "arm_right2": {
+          "rotation": [
+            0,
+            -18,
+            0
+          ]
+        },
+        "finger_left1": {
+          "rotation": [
+            0,
+            8,
+            23
+          ]
+        },
+        "finger_left2": {
+          "rotation": [
+            0,
+            0,
+            18
+          ]
+        },
+        "finger_left3": {
+          "rotation": [
+            0,
+            -5,
+            30
+          ]
+        },
+        "finger_right1": {
+          "rotation": [
+            0,
+            -8,
+            -23
+          ]
+        },
+        "finger_right3": {
+          "rotation": [
+            0,
+            5,
+            -30
+          ]
+        },
+        "foot_left": {
+          "rotation": [
+            0,
+            0,
+            3
+          ]
+        },
+        "foot_right": {
+          "rotation": [
+            -3,
+            0,
+            0
+          ]
+        },
+        "hair_left": {
+          "rotation": [
+            2,
+            12,
+            8
+          ]
+        },
+        "hair_left2": {
+          "rotation": [
+            0,
+            0,
+            53
+          ]
+        },
+        "hair_left3": {
+          "rotation": [
+            0,
+            0,
+            15
+          ]
+        },
+        "hair_right": {
+          "rotation": [
+            2,
+            -12,
+            -8
+          ]
+        },
+        "hair_right2": {
+          "rotation": [
+            0,
+            0,
+            -53
+          ]
+        },
+        "hair_right3": {
+          "rotation": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "hand_left": {
+          "rotation": [
+            0,
+            0,
+            8
+          ]
+        },
+        "hand_right": {
+          "rotation": [
+            0,
+            0,
+            -8
+          ]
+        },
+        "head": {
+          "rotation": [
+            10,
+            0,
+            0
+          ]
+        },
+        "head_jaw": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "head_mouth": {
+          "rotation": [
+            -35,
+            2,
+            -1
+          ]
+        },
+        "head_mouth_neck": {
+          "rotation": [
+            -50,
+            0,
+            0
+          ]
+        },
+        "head_mouth_neck2": {
+          "rotation": [
+            -55,
+            0,
+            0
+          ]
+        },
+        "leg_left": {
+          "rotation": [
+            -5,
+            0,
+            -2
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right": {
+          "rotation": [
+            -3,
+            0,
+            0
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "mouth_open": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.mawile.hurt": {
+      "bones": {
+        "eye_left": {
+          "position": [
+            -0.1,
+            0,
+            0
+          ]
+        },
+        "eye_right": {
+          "position": [
+            0.1,
+            0,
+            0
+          ]
+        },
+        "eyelid_recoil_left": {
+          "position": [
+            0.1,
+            0,
+            0
+          ]
+        },
+        "eyelid_recoil_right": {
+          "position": [
+            -0.1,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": false,
+      "animation_length": 1.0
+    },
+    "animation.mawile.minemon_regional_ground_walk": {
+      "bones": {
+        "arm_left": {
+          "rotation": [
+            0,
+            0,
+            40
+          ]
+        },
+        "arm_left2": {
+          "rotation": [
+            0,
+            18,
+            0
+          ]
+        },
+        "arm_right": {
+          "rotation": [
+            0,
+            0,
+            -40
+          ]
+        },
+        "arm_right2": {
+          "rotation": [
+            0,
+            -18,
+            0
+          ]
+        },
+        "finger_left1": {
+          "rotation": [
+            0,
+            8,
+            23
+          ]
+        },
+        "finger_left2": {
+          "rotation": [
+            0,
+            0,
+            18
+          ]
+        },
+        "finger_left3": {
+          "rotation": [
+            0,
+            -5,
+            30
+          ]
+        },
+        "finger_right1": {
+          "rotation": [
+            0,
+            -8,
+            -23
+          ]
+        },
+        "finger_right3": {
+          "rotation": [
+            0,
+            5,
+            -30
+          ]
+        },
+        "foot_left": {
+          "rotation": [
+            0,
+            0,
+            3
+          ]
+        },
+        "foot_right": {
+          "rotation": [
+            -3,
+            0,
+            0
+          ]
+        },
+        "hair_left": {
+          "rotation": [
+            2,
+            12,
+            8
+          ]
+        },
+        "hair_left2": {
+          "rotation": [
+            0,
+            0,
+            53
+          ]
+        },
+        "hair_left3": {
+          "rotation": [
+            0,
+            0,
+            15
+          ]
+        },
+        "hair_right": {
+          "rotation": [
+            2,
+            -12,
+            -8
+          ]
+        },
+        "hair_right2": {
+          "rotation": [
+            0,
+            0,
+            -53
+          ]
+        },
+        "hair_right3": {
+          "rotation": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "hand_left": {
+          "rotation": [
+            0,
+            0,
+            8
+          ]
+        },
+        "hand_right": {
+          "rotation": [
+            0,
+            0,
+            -8
+          ]
+        },
+        "head": {
+          "rotation": [
+            10,
+            0,
+            0
+          ]
+        },
+        "head_jaw": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "head_mouth": {
+          "rotation": [
+            -35,
+            2,
+            -1
+          ]
+        },
+        "head_mouth_neck": {
+          "rotation": [
+            -50,
+            0,
+            0
+          ]
+        },
+        "head_mouth_neck2": {
+          "rotation": [
+            -55,
+            0,
+            0
+          ]
+        },
+        "leg_left": {
+          "rotation": {
+            "0.0": [
+              0.0,
+              0,
+              0
+            ],
+            "0.11875": [
+              -16.263,
+              0,
+              0
+            ],
+            "0.2375": [
+              -23.0,
+              0,
+              0
+            ],
+            "0.35625": [
+              -16.263,
+              0,
+              0
+            ],
+            "0.475": [
+              -0.0,
+              0,
+              0
+            ],
+            "0.59375": [
+              16.263,
+              0,
+              0
+            ],
+            "0.7125": [
+              23.0,
+              0,
+              0
+            ],
+            "0.83125": [
+              16.263,
+              0,
+              0
+            ],
+            "0.95": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        },
+        "leg_left2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right": {
+          "rotation": {
+            "0.0": [
+              0.0,
+              0,
+              0
+            ],
+            "0.11875": [
+              16.263,
+              0,
+              0
+            ],
+            "0.2375": [
+              23.0,
+              0,
+              0
+            ],
+            "0.35625": [
+              16.263,
+              0,
+              0
+            ],
+            "0.475": [
+              0.0,
+              0,
+              0
+            ],
+            "0.59375": [
+              -16.263,
+              0,
+              0
+            ],
+            "0.7125": [
+              -23.0,
+              0,
+              0
+            ],
+            "0.83125": [
+              -16.263,
+              0,
+              0
+            ],
+            "0.95": [
+              -0.0,
+              0,
+              0
+            ]
+          }
+        },
+        "leg_right2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "mouth_open": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2375": [
+              0,
+              0.7,
+              0
+            ],
+            "0.475": [
+              0,
+              0,
+              0
+            ],
+            "0.7125": [
+              0,
+              0.7,
+              0
+            ],
+            "0.95": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 0.95
+    },
+    "animation.mawile.minemon_regional_ground_run": {
+      "bones": {
+        "arm_left": {
+          "rotation": [
+            0,
+            0,
+            40
+          ]
+        },
+        "arm_left2": {
+          "rotation": [
+            0,
+            18,
+            0
+          ]
+        },
+        "arm_right": {
+          "rotation": [
+            0,
+            0,
+            -40
+          ]
+        },
+        "arm_right2": {
+          "rotation": [
+            0,
+            -18,
+            0
+          ]
+        },
+        "finger_left1": {
+          "rotation": [
+            0,
+            8,
+            23
+          ]
+        },
+        "finger_left2": {
+          "rotation": [
+            0,
+            0,
+            18
+          ]
+        },
+        "finger_left3": {
+          "rotation": [
+            0,
+            -5,
+            30
+          ]
+        },
+        "finger_right1": {
+          "rotation": [
+            0,
+            -8,
+            -23
+          ]
+        },
+        "finger_right3": {
+          "rotation": [
+            0,
+            5,
+            -30
+          ]
+        },
+        "foot_left": {
+          "rotation": [
+            0,
+            0,
+            3
+          ]
+        },
+        "foot_right": {
+          "rotation": [
+            -3,
+            0,
+            0
+          ]
+        },
+        "hair_left": {
+          "rotation": [
+            2,
+            12,
+            8
+          ]
+        },
+        "hair_left2": {
+          "rotation": [
+            0,
+            0,
+            53
+          ]
+        },
+        "hair_left3": {
+          "rotation": [
+            0,
+            0,
+            15
+          ]
+        },
+        "hair_right": {
+          "rotation": [
+            2,
+            -12,
+            -8
+          ]
+        },
+        "hair_right2": {
+          "rotation": [
+            0,
+            0,
+            -53
+          ]
+        },
+        "hair_right3": {
+          "rotation": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "hand_left": {
+          "rotation": [
+            0,
+            0,
+            8
+          ]
+        },
+        "hand_right": {
+          "rotation": [
+            0,
+            0,
+            -8
+          ]
+        },
+        "head": {
+          "rotation": [
+            10,
+            0,
+            0
+          ]
+        },
+        "head_jaw": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "head_mouth": {
+          "rotation": [
+            -35,
+            2,
+            -1
+          ]
+        },
+        "head_mouth_neck": {
+          "rotation": [
+            -50,
+            0,
+            0
+          ]
+        },
+        "head_mouth_neck2": {
+          "rotation": [
+            -55,
+            0,
+            0
+          ]
+        },
+        "leg_left": {
+          "rotation": {
+            "0.0": [
+              0.0,
+              0,
+              0
+            ],
+            "0.07812": [
+              -16.263,
+              0,
+              0
+            ],
+            "0.15625": [
+              -23.0,
+              0,
+              0
+            ],
+            "0.23438": [
+              -16.263,
+              0,
+              0
+            ],
+            "0.3125": [
+              -0.0,
+              0,
+              0
+            ],
+            "0.39062": [
+              16.263,
+              0,
+              0
+            ],
+            "0.46875": [
+              23.0,
+              0,
+              0
+            ],
+            "0.54688": [
+              16.263,
+              0,
+              0
+            ],
+            "0.625": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        },
+        "leg_left2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right": {
+          "rotation": {
+            "0.0": [
+              0.0,
+              0,
+              0
+            ],
+            "0.07812": [
+              16.263,
+              0,
+              0
+            ],
+            "0.15625": [
+              23.0,
+              0,
+              0
+            ],
+            "0.23438": [
+              16.263,
+              0,
+              0
+            ],
+            "0.3125": [
+              0.0,
+              0,
+              0
+            ],
+            "0.39062": [
+              -16.263,
+              0,
+              0
+            ],
+            "0.46875": [
+              -23.0,
+              0,
+              0
+            ],
+            "0.54688": [
+              -16.263,
+              0,
+              0
+            ],
+            "0.625": [
+              -0.0,
+              0,
+              0
+            ]
+          }
+        },
+        "leg_right2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "mouth_open": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15625": [
+              0,
+              0.7,
+              0
+            ],
+            "0.3125": [
+              0,
+              0,
+              0
+            ],
+            "0.46875": [
+              0,
+              0.7,
+              0
+            ],
+            "0.625": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              8,
+              0,
+              0
+            ],
+            "0.3125": [
+              13,
+              0,
+              0
+            ],
+            "0.625": [
+              8,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 0.625
+    },
+    "animation.mawile.minemon_regional_sleep": {
+      "bones": {
+        "arm_left": {
+          "rotation": [
+            0,
+            0,
+            40
+          ]
+        },
+        "arm_left2": {
+          "rotation": [
+            0,
+            18,
+            0
+          ]
+        },
+        "arm_right": {
+          "rotation": [
+            0,
+            0,
+            -40
+          ]
+        },
+        "arm_right2": {
+          "rotation": [
+            0,
+            -18,
+            0
+          ]
+        },
+        "finger_left1": {
+          "rotation": [
+            0,
+            8,
+            23
+          ]
+        },
+        "finger_left2": {
+          "rotation": [
+            0,
+            0,
+            18
+          ]
+        },
+        "finger_left3": {
+          "rotation": [
+            0,
+            -5,
+            30
+          ]
+        },
+        "finger_right1": {
+          "rotation": [
+            0,
+            -8,
+            -23
+          ]
+        },
+        "finger_right3": {
+          "rotation": [
+            0,
+            5,
+            -30
+          ]
+        },
+        "foot_left": {
+          "rotation": [
+            0,
+            0,
+            3
+          ]
+        },
+        "foot_right": {
+          "rotation": [
+            -3,
+            0,
+            0
+          ]
+        },
+        "hair_left": {
+          "rotation": [
+            2,
+            12,
+            8
+          ]
+        },
+        "hair_left2": {
+          "rotation": [
+            0,
+            0,
+            53
+          ]
+        },
+        "hair_left3": {
+          "rotation": [
+            0,
+            0,
+            15
+          ]
+        },
+        "hair_right": {
+          "rotation": [
+            2,
+            -12,
+            -8
+          ]
+        },
+        "hair_right2": {
+          "rotation": [
+            0,
+            0,
+            -53
+          ]
+        },
+        "hair_right3": {
+          "rotation": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "hand_left": {
+          "rotation": [
+            0,
+            0,
+            8
+          ]
+        },
+        "hand_right": {
+          "rotation": [
+            0,
+            0,
+            -8
+          ]
+        },
+        "head": {
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        },
+        "head_jaw": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "head_mouth": {
+          "rotation": [
+            -35,
+            2,
+            -1
+          ]
+        },
+        "head_mouth_neck": {
+          "rotation": [
+            -50,
+            0,
+            0
+          ]
+        },
+        "head_mouth_neck2": {
+          "rotation": [
+            -55,
+            0,
+            0
+          ]
+        },
+        "leg_left": {
+          "rotation": [
+            -5,
+            0,
+            -2
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right": {
+          "rotation": [
+            -3,
+            0,
+            0
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "mouth_open": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              -0.75,
+              0
+            ],
+            "1.6": [
+              0,
+              -0.5,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.75,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 3.2
+    },
+    "animation.mawile.minemon_regional_physical_attack": {
+      "bones": {
+        "arm_left": {
+          "rotation": [
+            0,
+            0,
+            40
+          ]
+        },
+        "arm_left2": {
+          "rotation": [
+            0,
+            18,
+            0
+          ]
+        },
+        "arm_right": {
+          "rotation": [
+            0,
+            0,
+            -40
+          ]
+        },
+        "arm_right2": {
+          "rotation": [
+            0,
+            -18,
+            0
+          ]
+        },
+        "finger_left1": {
+          "rotation": [
+            0,
+            8,
+            23
+          ]
+        },
+        "finger_left2": {
+          "rotation": [
+            0,
+            0,
+            18
+          ]
+        },
+        "finger_left3": {
+          "rotation": [
+            0,
+            -5,
+            30
+          ]
+        },
+        "finger_right1": {
+          "rotation": [
+            0,
+            -8,
+            -23
+          ]
+        },
+        "finger_right3": {
+          "rotation": [
+            0,
+            5,
+            -30
+          ]
+        },
+        "foot_left": {
+          "rotation": [
+            0,
+            0,
+            3
+          ]
+        },
+        "foot_right": {
+          "rotation": [
+            -3,
+            0,
+            0
+          ]
+        },
+        "hair_left": {
+          "rotation": [
+            2,
+            12,
+            8
+          ]
+        },
+        "hair_left2": {
+          "rotation": [
+            0,
+            0,
+            53
+          ]
+        },
+        "hair_left3": {
+          "rotation": [
+            0,
+            0,
+            15
+          ]
+        },
+        "hair_right": {
+          "rotation": [
+            2,
+            -12,
+            -8
+          ]
+        },
+        "hair_right2": {
+          "rotation": [
+            0,
+            0,
+            -53
+          ]
+        },
+        "hair_right3": {
+          "rotation": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "hand_left": {
+          "rotation": [
+            0,
+            0,
+            8
+          ]
+        },
+        "hand_right": {
+          "rotation": [
+            0,
+            0,
+            -8
+          ]
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "head_jaw": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "head_mouth": {
+          "rotation": [
+            -35,
+            2,
+            -1
+          ]
+        },
+        "head_mouth_neck": {
+          "rotation": [
+            -50,
+            0,
+            0
+          ]
+        },
+        "head_mouth_neck2": {
+          "rotation": [
+            -55,
+            0,
+            0
+          ]
+        },
+        "leg_left": {
+          "rotation": [
+            -5,
+            0,
+            -2
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right": {
+          "rotation": [
+            -3,
+            0,
+            0
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "mouth_open": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false,
+      "animation_length": 0.65
+    }
+  },
+  "format_version": "1.8.0"
+}

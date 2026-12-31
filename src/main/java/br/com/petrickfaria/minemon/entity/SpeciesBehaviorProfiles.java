@@ -35,6 +35,8 @@ public final class SpeciesBehaviorProfiles {
             "heracross", "delibird", "skarmory", "lugia", "hooh");
     private static final Set<String> NOCTURNAL = Set.of("gastly", "haunter", "gengar", "zubat", "golbat",
             "hoothoot", "noctowl", "crobat", "umbreon", "murkrow", "misdreavus", "sneasel");
+    private static final Set<String> REGIONAL_NOCTURNAL = new java.util.HashSet<>();
+    private static final Set<String> REGIONAL_LAND_FOR_NIGHT_REST = new java.util.HashSet<>();
     private static final Set<String> TWO_VISIT_SURFACE = Set.of("staryu", "starmie");
 
     static {
@@ -63,6 +65,10 @@ public final class SpeciesBehaviorProfiles {
                 if (definition.has("behaviorProfile")) {
                     var profile = Profile.valueOf(definition.get("behaviorProfile").getAsString());
                     assign(profile, slug);
+                    if (definition.has("nocturnal") && definition.get("nocturnal").getAsBoolean())
+                        REGIONAL_NOCTURNAL.add(slug);
+                    if (definition.has("landForNightRest") && definition.get("landForNightRest").getAsBoolean())
+                        REGIONAL_LAND_FOR_NIGHT_REST.add(slug);
                 }
             }
             if (!registered.equals(PROFILES.keySet()))
@@ -87,7 +93,7 @@ public final class SpeciesBehaviorProfiles {
     }
 
     public static Map<String, Profile> all() { return Collections.unmodifiableMap(PROFILES); }
-    public static boolean isNocturnal(String slug) { return NOCTURNAL.contains(slug); }
+    public static boolean isNocturnal(String slug) { return NOCTURNAL.contains(slug) || REGIONAL_NOCTURNAL.contains(slug); }
     public static boolean getsTwoSurfaceVisits(String slug) { return TWO_VISIT_SURFACE.contains(slug); }
     public static boolean isAirborne(String slug) {
         return switch (profile(slug)) {
@@ -126,7 +132,7 @@ public final class SpeciesBehaviorProfiles {
     public static boolean sleepsAtWaterBottom(String slug) {
         return restsAtWaterBottom(slug);
     }
-    public static boolean landsForNightRest(String slug) { return LAND_FOR_NIGHT_REST.contains(slug); }
+    public static boolean landsForNightRest(String slug) { return LAND_FOR_NIGHT_REST.contains(slug) || REGIONAL_LAND_FOR_NIGHT_REST.contains(slug); }
     public static boolean hoversDuringNightRest(String slug) {
         if (landsForNightRest(slug)) return false;
         return profile(slug) == Profile.FLOAT_HALF || profile(slug) == Profile.FLOAT_LOW || profile(slug) == Profile.FLOAT_CYCLE;

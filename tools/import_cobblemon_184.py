@@ -74,13 +74,20 @@ def source_version_diff(current, upstream, visuals, packaged):
     return row
 
 
-def import_species(number, target, paths, visuals, catalog):
+def import_species(number, target, paths, visuals, catalog, *, behavior=None, license_path=LICENSE,
+                   clip_prefix="minemon_johto", bound_only=False):
     slug, name = target['slug'], target['name']
     metadata = read(visuals / paths['species'])
     geometry = read(visuals / paths['model'])
     animation = read(visuals / paths['animation'])
-    kind = profile(slug)
-    clips, provenance, ticks = make_animations(slug, geometry, animation, kind)
+    kind = behavior or profile(slug)
+    clips, provenance, ticks = make_animations(slug, geometry, animation, kind, clip_prefix)
+    if bound_only:
+        referenced = set(clips.values())
+        animation['animations'] = {name: clip for name, clip in animation['animations'].items() if name in referenced}
+        for clip in animation['animations'].values():
+            for channel in ('sound_effects', 'particle_effects', 'timeline'):
+                clip.pop(channel, None)
     folder = f'{slug}_cobblemon_1_8_4'
     runtime = {'nationalPokedexNumber': number, 'slug': slug, 'name': name}
     for key, directory, filename in (
@@ -114,7 +121,7 @@ def import_species(number, target, paths, visuals, catalog):
         health=round(12+stats['hp']*0.12, 2), attack=round(2+stats['attack']*0.035, 2),
         speed=round(min(0.32, 0.19+stats['speed']*0.00085), 3),
         eggBase=EGG_COLORS[primary], eggSpots=EGG_COLORS.get(secondary, 0xe2cba3),
-        clips=clips, attackTicks=ticks, sounds=[], licenses=[LICENSE],
+        clips=clips, attackTicks=ticks, sounds=[], licenses=[license_path],
         geckolib3_bedrock_keyframes=True, strip_bedrock_locators=True,
     )
     idle_key, move_key = (
