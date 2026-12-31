@@ -201,6 +201,7 @@ public final class MinemonTests {
         test("minemon_gen1", "compatiblegrasstreattamesandbonedoesnot", "taming_treat", 100, PokemonTreatGameTests::compatibleGrassTreatTamesAndBoneDoesNot);
         test("minemon_gen1", "treathealsonlycompatibleownedpokemonandconsumesone", "default", 100, PokemonTreatGameTests::treatHealsOnlyCompatibleOwnedPokemonAndConsumesOne);
         test("minemon_gen1", "fullhealthtreatstartsbreedingwithoutconsumingincreative", "default", 100, PokemonTreatGameTests::fullHealthTreatStartsBreedingWithoutConsumingInCreative);
+        test("minemon_gen1", "breedwithoneactivepokemon", "stored_breeding", 150, PokemonTreatGameTests::breedWithOneActivePokemon);
         test("minemon_gen1", "successfulbreedingcreatesoneownedincubatingeggwithcooldown", "default", 100, PokemonTreatGameTests::successfulBreedingCreatesOneOwnedIncubatingEggWithCooldown);
         test("minemon_gen1", "differentownersandmythicalscannotbreed", "default", 100, PokemonTreatGameTests::differentOwnersAndMythicalsCannotBreed);
         test("minemon_gen1", "levelattributespersistwithouthealingorduplicating", "refinement_stats", 40, RefinementGameTests::levelAttributesPersistWithoutHealingOrDuplicating);

@@ -22,6 +22,7 @@ public final class BreedingEggBlockEntity extends BlockEntity {
     public static final int INCUBATION_TICKS = 12_000;
     private int remainingTicks = INCUBATION_TICKS;
     private boolean hatched;
+    private long retryHatchAt;
 
     public BreedingEggBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.BREEDING_EGG.get(), pos, state);
@@ -33,9 +34,42 @@ public final class BreedingEggBlockEntity extends BlockEntity {
         this.owner = owner;
         this.remainingTicks = Math.max(1, incubationTicks);
         this.hatched = false;
+        this.retryHatchAt = 0;
         setChanged();
         if(this.level!=null)this.level.sendBlockUpdated(this.worldPosition,getBlockState(),getBlockState(),3);
     }
+    /** Places an incubator without spawning any Pokémon. */
+    public static BreedingEggBlockEntity placeEgg(ServerLevel level, BlockPos origin, String species, UUID owner,
+                                                 net.minecraft.server.level.ServerPlayer player) {
+        var state = ModBlocks.BREEDING_EGG.get().defaultBlockState();
+        for (int radius = 0; radius <= 1; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                for (int dy = 0; dy <= 1; dy++) {
+                    BlockPos pos = origin.offset(dx, dy, dz);
+                    if (!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
+                            || !level.isEmptyBlock(pos) || !state.canSurvive(level, pos)
+                            || MinemonCreature.isUnsafeBabyBlock(level, pos.below())
+                            || (player != null && !level.mayInteract(player, pos))) continue;
+                    var box = state.getCollisionShape(level, pos).bounds().move(pos);
+                    if (!level.noCollision(box)) continue;
+                    var previous = net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(), level, pos);
+                    if (!level.setBlock(pos, state, 3)) continue;
+                    if (player != null && net.neoforged.neoforge.event.EventHooks.onBlockPlace(player, previous, net.minecraft.core.Direction.UP)) {
+                        previous.restore(3);
+                        return null;
+                    }
+                    if (level.getBlockEntity(pos) instanceof BreedingEggBlockEntity egg) {
+                        egg.initialize(species, owner, INCUBATION_TICKS);
+                        return egg;
+                    }
+                    previous.restore(3);
+                }
+            }
+        }
+        return null;
+    }
+
     public String species() { return species; }
     public UUID owner() { return owner; }
     public int remainingTicks() { return remainingTicks; }
@@ -46,7 +80,7 @@ public final class BreedingEggBlockEntity extends BlockEntity {
             egg.setChanged();
             if (egg.remainingTicks > 0) return;
         }
-        egg.tryHatch(server, pos);
+        if (server.getGameTime() >= egg.retryHatchAt) egg.tryHatch(server, pos);
     }
     /** Client-only visual clock. The server remains authoritative for hatching and persistence. */
     public static void clientTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, BreedingEggBlockEntity egg) {
@@ -63,30 +97,31 @@ public final class BreedingEggBlockEntity extends BlockEntity {
         int capacity = trainer == null ? 1 : br.com.petrickfaria.minemon.pokec.PokecPlayerData.trainerLevel(trainer);
         if (!roster.canActivate(owner, null) || !roster.hasCapacity(owner, capacity)) {
             // The finished egg remains intact until both slots are available.
-            remainingTicks = 20;
-            setChanged();
+            retryHatchAt = level.getGameTime() + 20;
             return;
         }
         MinemonCreature pokemon = registryType.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (pokemon == null) return;
         BlockPos safe = safePosition(level, pokemon, pos);
-        if (safe == null) { pokemon.discard(); remainingTicks = 20; setChanged(); return; }
+        if (safe == null) { retryHatchAt = level.getGameTime() + 20; return; }
 
-        hatched = true;
-        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         pokemon.snapTo(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D, 0, 0);
         pokemon.setAge(0);
         pokemon.setPokemonLevel(1);
         pokemon.setOwnerUUID(owner);
         pokemon.setTame(true,true);
-        pokemon.setOrderedToSit(false);
+        // Commit the egg only when the level accepts its Pokémon. An event
+        // veto must preserve both the incubator and the free active slot.
+        hatched = true;
         if (!level.addFreshEntity(pokemon)) {
-            pokemon.discard();
-            level.setBlock(pos, ModBlocks.BREEDING_EGG.get().defaultBlockState(), 3);
-            BlockEntity restored = level.getBlockEntity(pos);
-            if (restored instanceof BreedingEggBlockEntity replacement) { replacement.initialize(species, owner, 20); replacement.elementType=this.elementType; replacement.setChanged(); }
+            hatched = false;
+            retryHatchAt = level.getGameTime() + 20;
+            return;
         }
+        setChanged();
+        if (level.getBlockEntity(pos) == this) level.removeBlock(pos, false);
     }
+
     private static BlockPos safePosition(ServerLevel level, Entity entity, BlockPos origin) {
         for (int radius = 0; radius <= 2; radius++)
             for (int dx = -radius; dx <= radius; dx++)
@@ -94,7 +129,7 @@ public final class BreedingEggBlockEntity extends BlockEntity {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
                     BlockPos feet = origin.offset(dx, 0, dz);
                     BlockPos floor = feet.below();
-                    if (!level.getWorldBorder().isWithinBounds(feet)
+                    if (!level.hasChunkAt(feet) || !level.getWorldBorder().isWithinBounds(feet)
                             || !level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
                             || level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()
                             || !level.getFluidState(feet).isEmpty() || !level.getFluidState(feet.above()).isEmpty()) continue;

@@ -4,5 +4,14 @@
   "message.minemon.capture_capacity": "Você atingiu o limite de Pokémon capturados do seu nível de Treinador.",
   "message.minemon.cannot_store": "Não foi possível armazenar esta criatura com segurança.",
   "message.minemon.wrong_work_dimension": "O vínculo desta criatura exige a dimensão de origem.",
-  "message.minemon.no_release_space": "Não há espaço seguro para liberar esta criatura."
+  "message.minemon.no_release_space": "Não há espaço seguro para liberar esta criatura.",
+  "message.minemon.breeding.active": "Use um Pokémon ativo do qual você é o treinador.",
+  "message.minemon.breeding.prepare": "Prepare seu Pokémon ativo com o petisco dele. Ele deve estar saudável e disponível.",
+  "message.minemon.breeding.partner": "A mão secundária deve segurar uma Pokébola válida com outro Pokémon seu apto à reprodução.",
+  "message.minemon.breeding.partner_unready": "O parceiro guardado deve ser adulto, estar com a vida cheia e ter concluído o descanso entre reproduções.",
+  "message.minemon.breeding.treat": "Use um petisco compatível com o tipo do Pokémon guardado.",
+  "message.minemon.breeding.space": "Não há espaço seguro para colocar o ovo perto do Pokémon ativo.",
+  "message.minemon.breeding.egg": "Ovo em incubação. Recolha o Pokémon ativo para liberar a vaga da eclosão.",
+  "message.minemon.breeding.waiting": "Aguardando vaga ou espaço",
+  "tooltip.minemon.breeding.stored": "Prepare o Pokémon ativo. Agache-se e use o petisco do parceiro com a Pokébola dele na outra mão."
 }

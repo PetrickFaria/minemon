@@ -3,6 +3,12 @@ package br.com.petrickfaria.minemon.gametest;
 import br.com.petrickfaria.minemon.Minemon;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
 import br.com.petrickfaria.minemon.item.PokemonTreatItem;
+import br.com.petrickfaria.minemon.item.PokeballItem;
+import br.com.petrickfaria.minemon.item.PokemonBallLedger;
+import br.com.petrickfaria.minemon.pokec.ActivePokemonData;
+import br.com.petrickfaria.minemon.pokec.PokecPlayerData;
+import br.com.petrickfaria.minemon.pokec.TrainerProgression;
+import net.minecraft.world.item.ItemStack;
 import br.com.petrickfaria.minemon.item.PokemonTreatType;
 import br.com.petrickfaria.minemon.pokec.PokemonTreatTypes;
 import br.com.petrickfaria.minemon.registry.ModEntities;
@@ -128,6 +134,125 @@ public final class PokemonTreatGameTests {
         check(h,bug.getCount()==1,"Creative use must not consume the second parent's treat");
         check(h, first.canMate(second), "Different species with the same owner and separate compatible treats should be able to mate");
         h.succeed();
+    }
+
+    public static void breedWithOneActivePokemon(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        level.setDayTime(1000);
+        var trainer = player(h, new BlockPos(5, 1, 3), GameType.SURVIVAL);
+        UUID owner = trainer.getUUID();
+        var roster = ActivePokemonData.get(level);
+        PokecPlayerData.addTrainerXp(trainer, TrainerProgression.xpToNext(1));
+
+        var partner = spawn(h, "squirtle", new BlockPos(7, 1, 5));
+        tame(partner, trainer);
+        var partnerBall = recall(h, trainer, partner);
+        var capture = PokeballItem.readStoredEntity(partnerBall);
+        check(h,level.getEntity(partner.getUUID()) == null && roster.count(owner) == 0,
+                "The stored parent must leave the world before the active parent is created");
+        var active = spawn(h, "charmander", new BlockPos(5, 1, 5));
+        tame(active, trainer);
+        active.setNoAi(true);
+        active.setNoGravity(true);
+        BlockPos origin = active.blockPosition();
+        trainer.setItemInHand(InteractionHand.OFF_HAND, partnerBall);
+
+        var fireTreat = new ItemStack(ModItems.TREATS.get(PokemonTreatType.FIRE).get(), 2);
+        trainer.setItemInHand(InteractionHand.MAIN_HAND, fireTreat);
+        trainer.interactOn(active, InteractionHand.MAIN_HAND);
+        check(h,active.isInLove() && fireTreat.getCount() == 1, "Normal feeding prepares the active parent");
+        trainer.setShiftKeyDown(true);
+        trainer.interactOn(active, InteractionHand.MAIN_HAND);
+        check(h,fireTreat.getCount() == 1 && active.isInLove() && nearbyEggs(level, origin).isEmpty(),
+                "A treat for the active parent must not be consumed by an incompatible stored parent");
+
+        var waterTreat = new ItemStack(ModItems.TREATS.get(PokemonTreatType.AQUATIC).get(), 2);
+        trainer.setItemInHand(InteractionHand.MAIN_HAND, waterTreat);
+        trainer.interactOn(active, InteractionHand.MAIN_HAND);
+        check(h,roster.capturedCount(owner) == 2 && waterTreat.getCount() == 2 && nearbyEggs(level, origin).isEmpty(),
+                "Breeding at the total capture limit must keep the treat, parents and slots intact");
+        PokecPlayerData.addTrainerXp(trainer, TrainerProgression.xpToNext(2));
+
+        // An unsuccessful placement must leave the stored parent's timer and the active parent's readiness intact.
+        for (int x=-1; x<=1; x++) for (int z=-1; z<=1; z++) level.setBlockAndUpdate(origin.offset(x,-1,z),Blocks.AIR.defaultBlockState());
+        trainer.interactOn(active, InteractionHand.MAIN_HAND);
+        check(h,waterTreat.getCount() == 2 && active.isInLove() && nearbyEggs(level, origin).isEmpty(),
+                "No safe placement means no cooldown, egg or treat consumption");
+        for (int x=-1; x<=1; x++) for (int z=-1; z<=1; z++) level.setBlockAndUpdate(origin.offset(x,-1,z),Blocks.STONE.defaultBlockState());
+
+        trainer.interactOn(active, InteractionHand.MAIN_HAND);
+        var eggs = nearbyEggs(level, origin);
+        check(h,eggs.size() == 1 && waterTreat.getCount() == 1 && roster.count(owner) == 1
+                && roster.capturedCount(owner) == 2 && level.getEntity(partner.getUUID()) == null,
+                "One egg costs one additional treat without releasing the partner or consuming its ball");
+        var egg = eggs.getFirst();
+        var eggPos = egg.getBlockPos();
+        String species = egg.species();
+        check(h,owner.equals(egg.owner()) && (species.equals("charmander") || species.equals("squirtle"))
+                && egg.remainingTicks() == 12000, "Egg must inherit a valid lineage and use the existing saved incubation time");
+        var ledger = PokemonBallLedger.get(level);
+        long now = level.getGameTime();
+        var reloaded = PokemonBallLedger.load(ledger.save(new net.minecraft.nbt.CompoundTag()));
+        int cooldown = active.getAge();
+        check(h,cooldown > 0
+                && reloaded.body(capture.identity(), capture.token(), now).getIntOr("Age", 0) == cooldown
+                && reloaded.body(capture.identity(), capture.token(), now + cooldown).getIntOr("Age", -1) == 0,
+                "Both parents must cool down and the stored timer must persist in world data");
+
+        trainer.setItemInHand(InteractionHand.OFF_HAND, partnerBall.copy());
+        active.setAge(0);
+        active.setInLove(trainer);
+        trainer.interactOn(active, InteractionHand.MAIN_HAND);
+        check(h,waterTreat.getCount() == 1 && nearbyEggs(level, origin).size() == 1,
+                "A copied ball must share the authoritative cooldown and produce no extra egg");
+        trainer.setItemInHand(InteractionHand.OFF_HAND, partnerBall);
+        trainer.setShiftKeyDown(false);
+        active.resetLove();
+        active.setAge(cooldown);
+
+        // A capture after laying the egg can fill the remaining space. Hatching must check both limits.
+        var wild = spawn(h, "pidgey", new BlockPos(8, 1, 5));
+        var master = new ItemStack(ModItems.MASTER_BALL.get());
+        trainer.setItemInHand(InteractionHand.MAIN_HAND, master);
+        check(h,master.getItem().interactLivingEntity(master, trainer, wild, InteractionHand.MAIN_HAND).consumesAction(),
+                "Fill the last capture slot with a stored wild Pokémon");
+        var extra = trainer.getMainHandItem();
+        egg.initialize(species, owner, 1);
+        h.runAfterDelay(5, () -> {
+            check(h,level.getBlockEntity(eggPos) == egg && egg.remainingTicks() == 0 && roster.count(owner) == 1,
+                    "Ready incubation cannot introduce a second active Pokémon");
+            var activeBall = recall(h, trainer, active);
+            trainer.getInventory().placeItemBackInInventory(activeBall);
+        });
+        h.runAfterDelay(25, () -> {
+            check(h,level.getBlockEntity(eggPos) == egg && roster.count(owner) == 0 && roster.capturedCount(owner) == 3,
+                    "After recall a full capture roster still blocks hatching");
+            check(h,PokeballItem.destroyStored(extra, level), "Free one capture slot");
+        });
+        h.runAfterDelay(50, () -> {
+            check(h,level.getBlockState(eggPos).isAir() && roster.count(owner) == 1 && roster.capturedCount(owner) == 3,
+                    "Exactly one hatchling appears only when both slots are free");
+            check(h,level.getEntity(partner.getUUID()) == null && PokeballItem.isOccupied(trainer.getOffhandItem()),
+                    "The second parent remains stored through incubation");
+            trainer.discard();
+            h.succeed();
+        });
+    }
+
+    private static ItemStack recall(GameTestHelper h, ServerPlayer owner, MinemonCreature pokemon) {
+        var ball = new ItemStack(ModItems.POKEBALL.get());
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ball);
+        check(h,ball.getItem().interactLivingEntity(ball, owner, pokemon, InteractionHand.MAIN_HAND).consumesAction(),
+                "Recall owned Pokémon to its ball");
+        return owner.getMainHandItem();
+    }
+
+    private static List<BreedingEggBlockEntity> nearbyEggs(net.minecraft.server.level.ServerLevel level, BlockPos origin) {
+        var eggs = new ArrayList<BreedingEggBlockEntity>();
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-2, 0, -2), origin.offset(2, 2, 2)))
+            if (level.getBlockEntity(pos) instanceof BreedingEggBlockEntity egg) eggs.add(egg);
+        return eggs;
     }
 
     public static void successfulBreedingCreatesOneOwnedIncubatingEggWithCooldown(GameTestHelper h) {

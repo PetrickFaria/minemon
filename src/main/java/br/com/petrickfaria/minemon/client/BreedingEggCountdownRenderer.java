@@ -30,7 +30,8 @@ public final class BreedingEggCountdownRenderer {
         if(mc.player.distanceToSqr(hit.getLocation().x,hit.getLocation().y,hit.getLocation().z)>reach*reach)return;
 
         int seconds=Math.max(0,(egg.remainingTicks()+19)/20);
-        String text=String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);
+        Component text = seconds == 0 ? Component.translatable("message.minemon.breeding.waiting")
+                : Component.literal(String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60));
         PoseStack pose=event.getPoseStack();
         var camera=mc.gameRenderer.getMainCamera().position();
         pose.pushPose();
@@ -39,7 +40,7 @@ public final class BreedingEggCountdownRenderer {
         pose.scale(-0.025F,-0.025F,0.025F);
         var buffers=mc.renderBuffers().bufferSource();
         float x=-mc.font.width(text)/2.0F;
-        mc.font.drawInBatch(Component.literal(text),x,0.0F,0xFFFFFFFF,false,pose.last().pose(),buffers,
+        mc.font.drawInBatch(text,x,0.0F,0xFFFFFFFF,false,pose.last().pose(),buffers,
                 net.minecraft.client.gui.Font.DisplayMode.NORMAL,0x70000000,15728880);
         buffers.endBatch();
         pose.popPose();

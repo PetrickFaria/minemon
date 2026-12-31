@@ -16,6 +16,7 @@ public final class PokemonBallLedger extends SavedData {
                     CompoundTag.CODEC.xmap(PokemonBallLedger::load, data -> data.save(new CompoundTag())));
     private static final String DATA_NAME = "minemon_pokeball_ledger";
     private static final String TOKENS_KEY = "ConsumedTokens";
+    private static final String READY_AT = "BreedingReadyAt";
     private final Set<UUID> consumed = new HashSet<>();
 
     private final CompoundTag storedBodies = new CompoundTag();
@@ -56,10 +57,28 @@ public final class PokemonBallLedger extends SavedData {
         return dead.contains(entity) || storedBodies.contains(entity.toString()) && !transitioning.contains(entity);
     }
 
-    public CompoundTag body(UUID entity, UUID token) {
+    private CompoundTag matchingEntry(UUID entity, UUID token) {
         CompoundTag entry = storedBodies.getCompoundOrEmpty(entity.toString());
-        return entry.read("Token", net.minecraft.core.UUIDUtil.CODEC).filter(token::equals)
-                .map(ignored -> entry.getCompoundOrEmpty("Body").copy()).orElse(null);
+        return entry.read("Token", net.minecraft.core.UUIDUtil.CODEC).filter(token::equals).isPresent() ? entry : null;
+    }
+
+    public CompoundTag body(UUID entity, UUID token, long gameTime) {
+        var entry = matchingEntry(entity, token);
+        if (entry == null || dead.contains(entity) || isConsumed(token)) return null;
+        var body = entry.getCompoundOrEmpty("Body").copy();
+        if (entry.contains(READY_AT)) {
+            long remaining = Math.max(0, entry.getLongOr(READY_AT, gameTime) - gameTime);
+            body.putInt("Age", (int) Math.min(Integer.MAX_VALUE, remaining));
+        }
+        return body;
+    }
+
+    public boolean setBreedingCooldown(UUID entity, UUID token, long readyAt) {
+        var entry = matchingEntry(entity, token);
+        if (entry == null || dead.contains(entity) || isConsumed(token) || isReleasing(entity)) return false;
+        entry.putLong(READY_AT, readyAt);
+        setDirty();
+        return true;
     }
 
     public boolean isReleasing(UUID entity) { return transitioning.contains(entity); }
@@ -69,7 +88,7 @@ public final class PokemonBallLedger extends SavedData {
     public void endRelease(UUID entity) { transitioning.remove(entity); }
 
     public boolean finish(UUID entity, UUID token) {
-        if (storedBodies.contains(entity.toString()) && body(entity, token) == null) return false;
+        if (storedBodies.contains(entity.toString()) && matchingEntry(entity, token) == null) return false;
         if (!consume(token)) return false;
         rollback(entity);
         return true;

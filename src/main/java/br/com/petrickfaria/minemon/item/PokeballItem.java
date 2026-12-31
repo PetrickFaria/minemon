@@ -247,7 +247,7 @@ public final class PokeballItem extends Item {
         PokemonBallLedger ledger = PokemonBallLedger.get(level);
         UUID identity = stored.identity();
         if (ledger.isConsumed(stored.token()) || exists(level, identity)) return false;
-        CompoundTag entityData = ledger.body(identity, stored.token());
+        CompoundTag entityData = ledger.body(identity, stored.token(), level.getGameTime());
         if (entityData == null) {
             if (ledger.blocksJoin(identity)) return false;
             entityData = stored.entityData();
@@ -322,6 +322,11 @@ public final class PokeballItem extends Item {
         if (record == null || record.identity() == null
                 || !PokemonBallLedger.get(level).reserve(record.identity(), record.token(), record.entityData()))
             return false;
+        if (readStored(ball) != null) {
+            int age = record.entityData().getIntOr("Age", 0);
+            if (age > 0)
+                PokemonBallLedger.get(level).setBreedingCooldown(record.identity(), record.token(), level.getGameTime() + age);
+        }
         recordCaptured(ball, record, level);
         return true;
     }

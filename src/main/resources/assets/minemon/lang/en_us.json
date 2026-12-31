@@ -345,5 +345,14 @@
   "message.minemon.capture_capacity": "You have reached your Trainer level’s capture limit.",
   "message.minemon.cannot_store": "This creature cannot be safely stored.",
   "message.minemon.wrong_work_dimension": "This creature must be released in the dimension of its linked workplace or home.",
-  "message.minemon.no_release_space": "There is no safe space to release this creature."
+  "message.minemon.no_release_space": "There is no safe space to release this creature.",
+  "message.minemon.breeding.active": "Use an active Pokémon you own.",
+  "message.minemon.breeding.prepare": "Prepare your active Pokémon with its treat. It must be healthy and available.",
+  "message.minemon.breeding.partner": "Hold a valid ball with another eligible Pokémon of yours in your offhand.",
+  "message.minemon.breeding.partner_unready": "The stored partner must be an adult at full health with its breeding cooldown complete.",
+  "message.minemon.breeding.treat": "Use a treat compatible with the type of the stored Pokémon.",
+  "message.minemon.breeding.space": "There is no safe space for an egg near the active Pokémon.",
+  "message.minemon.breeding.egg": "Egg incubating. Return your active Pokémon to make room for the hatchling.",
+  "message.minemon.breeding.waiting": "Waiting for room",
+  "tooltip.minemon.breeding.stored": "Prepare the active Pokémon, then sneak and use the partner’s treat with its ball in your offhand."
 }

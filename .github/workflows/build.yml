@@ -218,17 +218,17 @@ jobs:
               assert z.testzip() is None
               meta = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
               mod, = meta["mods"]
-              assert mod["modId"]=="minemon_gen1" and mod["version"]=="2.19"
+              assert mod["modId"]=="minemon_gen1" and mod["version"]=="2.20"
               versions={d["modId"]: d["versionRange"] for d in meta["dependencies"][mod["modId"]]}
               assert versions=={"minecraft":"[1.21.11]","neoforge":"[21.11.48]","geckolib":"[5.4.7,6)"}
               assert not any("/gametest/" in f or f.endswith("test_arena.nbt") for f in z.namelist())
               assert any(f.endswith("jlayer-1.0.1.jar") for f in z.namelist())
-          jar.rename("distribution/minemon-2.19-1.21.11-neoforge.jar")
+          jar.rename("distribution/minemon-2.20-1.21.11-neoforge.jar")
           PYTHON
           cd distribution
           sha256sum *.jar | tee SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: minemon-2.19-1.21.11-neoforge
+          name: minemon-2.20-1.21.11-neoforge
           path: distribution/
           if-no-files-found: error

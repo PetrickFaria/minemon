@@ -30,6 +30,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import br.com.petrickfaria.minemon.item.PokemonTreatItem;
+import br.com.petrickfaria.minemon.item.PokeballItem;
+import br.com.petrickfaria.minemon.registry.ModEntities;
+import br.com.petrickfaria.minemon.item.PokemonBallLedger;
+import br.com.petrickfaria.minemon.pokec.ActivePokemonData;
 import br.com.petrickfaria.minemon.pokec.PokemonTreatTypes;
 import br.com.petrickfaria.minemon.pokec.PokemonBreeding;
 import net.minecraft.core.BlockPos;
@@ -110,7 +114,6 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     private static final int WILD_UNREACHABLE_LIMIT_TICKS = 20 * 5;
     private final AnimatableInstanceCache animationFactory = GeckoLibUtil.createInstanceCache(this);
     private int wildAggressionTicks;
-    private UUID pendingBreedOffspring;
     private static final java.util.Set<String> NON_BREEDABLE_SPECIES = java.util.Set.of("articuno", "zapdos", "moltres", "mewtwo", "mew");
     private int wildUnreachableTicks;
     private int blinkCooldownTicks;
@@ -597,7 +600,6 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        this.pendingBreedOffspring = null;
         if (!(partner instanceof MinemonCreature other)
                 || !this.isTame() || !other.isTame()
                 || this.getOwnerUUID() == null || !this.getOwnerUUID().equals(other.getOwnerUUID())
@@ -610,8 +612,6 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         if (child != null) {
             child.setOwnerUUID(this.getOwnerUUID());
             child.setTame(true,true);
-            child.setOrderedToSit(false);
-            this.pendingBreedOffspring = child.getUUID();
         }
         return child;
     }
@@ -642,7 +642,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
                 && !MinemonConfig.TREAT_DISABLED_BREEDING_SPECIES.get().contains(species);
     }
 
-    private static boolean isUnsafeBabyBlock(Level level, BlockPos pos) {
+    static boolean isUnsafeBabyBlock(Level level, BlockPos pos) {
         var state = level.getBlockState(pos);
         return state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE) || state.is(Blocks.LAVA)
                 || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH)
@@ -671,47 +671,107 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
 
     @Override
     public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
-        super.spawnChildFromBreeding(level, partner);
-        UUID offspringId = this.pendingBreedOffspring;
-        this.pendingBreedOffspring = null;
-        if (offspringId == null) return;
-        int cooldown = MinemonConfig.TREAT_BREEDING_COOLDOWN_TICKS.get();
-        this.setAge(cooldown);
-        partner.setAge(cooldown);
-        net.minecraft.world.entity.Entity spawned = level().getEntity(offspringId);
-        if (spawned instanceof MinemonCreature baby) {
-            BlockPos safe = findSafeBabyPosition(level, this, baby);
-            if (safe != null && level().getBlockState(safe).canBeReplaced(level().getFluidState(safe).getType())) {
-                var eggBlock = br.com.petrickfaria.minemon.registry.ModBlocks.BREEDING_EGG.get();
-                if (level().setBlock(safe, eggBlock.defaultBlockState(), 3)) {
-                    var blockEntity = level().getBlockEntity(safe);
-                    if (blockEntity instanceof BreedingEggBlockEntity egg) {
-                        egg.initialize(baby.getSpeciesSlug(), baby.getOwnerUUID(), BreedingEggBlockEntity.INCUBATION_TICKS);
-                        baby.discard();
-                    } else {
-                        level().setBlock(safe, Blocks.AIR.defaultBlockState(), 3);
-                    }
-                }
-            }
+        if (!canMate(partner)) return;
+        var event = new net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent(
+                this, partner, getBreedOffspring(level, partner));
+        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).isCanceled()) {
+            setAge(6000);
+            partner.setAge(6000);
+            resetLove();
+            partner.resetLove();
+            return;
         }
+        if (!(event.getChild() instanceof MinemonCreature child)) return;
+        var owner = level.getPlayerByUUID(getOwnerUUID());
+        if (BreedingEggBlockEntity.placeEgg(level, blockPosition(), child.getSpeciesSlug(), getOwnerUUID(),
+                owner instanceof ServerPlayer trainer ? trainer : null) == null) return;
+        child.setBaby(true);
+        finalizeSpawnChildFromBreeding(level, partner, child);
+        int cooldown = MinemonConfig.TREAT_BREEDING_COOLDOWN_TICKS.get();
+        setAge(cooldown);
+        partner.setAge(cooldown);
     }
 
-    private static BlockPos findSafeBabyPosition(ServerLevel level, MinemonCreature parent, MinemonCreature baby) {
-        BlockPos origin = parent.blockPosition();
-        int[][] offsets = {{0,0},{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}};
-        for (int[] offset : offsets) {
-            for (int dy = 0; dy <= 1; dy++) {
-                BlockPos feet = origin.offset(offset[0], dy, offset[1]);
-                BlockPos floor = feet.below();
-                if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) continue;
-                if (!level.getFluidState(feet).isEmpty() || !level.getFluidState(feet.above()).isEmpty()) continue;
-                if (isUnsafeBabyBlock(level, floor) || isUnsafeBabyBlock(level, feet) || isUnsafeBabyBlock(level, feet.above())) continue;
-                baby.setPos(feet.getX() + 0.5D, feet.getY(), feet.getZ() + 0.5D);
-                AABB box = baby.getBoundingBox();
-                if (level.getWorldBorder().isWithinBounds(box) && level.noCollision(baby, box)) return feet;
-            }
+    private void breedWithStoredPokemon(ServerPlayer trainer, ServerLevel level, ItemStack treat,
+                                        PokemonTreatItem food, ItemStack ball) {
+        UUID owner = trainer.getUUID();
+        var roster = ActivePokemonData.get(level);
+        if (trainer.isSpectator() || !isOwnedBy(trainer) || level.getEntity(getUUID()) != this
+                || !roster.canActivate(owner, getUUID())) {
+            breedingMessage(trainer, "active");
+            return;
         }
-        return null;
+        if (!isInLove() || !canPrepareForBreeding()) {
+            breedingMessage(trainer, "prepare");
+            return;
+        }
+
+        PokeballItem.countLegacyInventory(trainer);
+        var stored = PokeballItem.readStoredEntity(ball);
+        var ledger = PokemonBallLedger.get(level);
+        if (ball.getCount() != 1 || stored == null || stored.identity() == null || !owner.equals(stored.owner())
+                || getUUID().equals(stored.identity()) || ledger.isReleasing(stored.identity())) {
+            breedingMessage(trainer, "partner");
+            return;
+        }
+        var body = ledger.body(stored.identity(), stored.token(), level.getGameTime());
+        if (body == null || body.read("Owner", net.minecraft.core.UUIDUtil.CODEC).filter(owner::equals).isEmpty()) {
+            breedingMessage(trainer, "partner");
+            return;
+        }
+        var id = Identifier.tryParse(body.getStringOr("id", ""));
+        if (id == null || !id.getNamespace().equals(br.com.petrickfaria.minemon.Minemon.MOD_ID)
+                || !ModEntities.SPECIES.containsKey(id.getPath()) || !isBreedingPermitted(id.getPath())) {
+            breedingMessage(trainer, "partner");
+            return;
+        }
+        String partner = id.getPath();
+        float maxHealth = (float) PokemonProgression.healthForRarity(
+                br.com.petrickfaria.minemon.pokec.PokecEconomy.get().rarity(partner),
+                body.getIntOr("MinemonPokemonLevel", 1));
+        if (body.getIntOr("Age", 0) != 0 || body.getBooleanOr("MinemonDefeated", false)
+                || !(body.getFloatOr("Health", 0) >= maxHealth)) {
+            breedingMessage(trainer, "partner_unready");
+            return;
+        }
+        if (!PokemonTreatTypes.accepts(partner, food.getTreatType().pokemonType())) {
+            breedingMessage(trainer, "treat");
+            return;
+        }
+        if (!ActivePokemonData.hasCapacity(trainer)) {
+            trainer.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.minemon.capture_capacity"), true);
+            return;
+        }
+
+        String species = PokemonBreeding.chooseInitialForm(getSpeciesSlug(), partner, getRandom()::nextDouble);
+        var egg = BreedingEggBlockEntity.placeEgg(level, blockPosition(), species, owner, trainer);
+        if (egg == null) {
+            breedingMessage(trainer, "space");
+            return;
+        }
+        int cooldown = MinemonConfig.TREAT_BREEDING_COOLDOWN_TICKS.get();
+        if (!ledger.setBreedingCooldown(stored.identity(), stored.token(), level.getGameTime() + cooldown)) {
+            if (level.getBlockEntity(egg.getBlockPos()) == egg) level.removeBlock(egg.getBlockPos(), false);
+            breedingMessage(trainer, "partner");
+            return;
+        }
+        resetLove();
+        setAge(cooldown);
+        consumeTreat(trainer, treat);
+        trainer.awardStat(net.minecraft.stats.Stats.ANIMALS_BRED);
+        level.broadcastEntityEvent(this, (byte) 18);
+        if (level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS))
+            level.addFreshEntity(new net.minecraft.world.entity.ExperienceOrb(level, getX(), getY(), getZ(), getRandom().nextInt(7) + 1));
+        breedingMessage(trainer, "egg");
+    }
+
+    private boolean canPrepareForBreeding() {
+        return isAlive() && getHealth() >= getMaxHealth() && !isBaby() && getAge() == 0
+                && !isBreedingBusy() && isBreedingPermitted(getSpeciesSlug());
+    }
+
+    private static void breedingMessage(ServerPlayer player, String result) {
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.minemon.breeding." + result), true);
     }
 
     @Override
@@ -889,6 +949,12 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             }
         }
         if (held.getItem() instanceof PokemonTreatItem treat) {
+            ItemStack partnerBall = player.getOffhandItem();
+            if (hand == InteractionHand.MAIN_HAND && player.isShiftKeyDown() && PokeballItem.isOccupied(partnerBall)) {
+                if (player instanceof ServerPlayer trainer)
+                    breedWithStoredPokemon(trainer, trainer.level(), held, treat, partnerBall);
+                return InteractionResult.SUCCESS;
+            }
             boolean compatible = PokemonTreatTypes.accepts(this.getSpeciesSlug(), treat.getTreatType().pokemonType());
             if (this.level().isClientSide()) return compatible ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
             if (!compatible || this.getTarget() != null || this.attackAnimationTicks > 0)
@@ -933,8 +999,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
                 if (recoveringFromDefeat && !isDefeated()) resetCustomSoundTimerAndPlay();
                 return InteractionResult.SUCCESS_SERVER;
             }
-            if (!this.isInLove() && !this.isBaby() && this.getAge() == 0 && !this.isBreedingBusy()
-                    && isBreedingPermitted(this.getSpeciesSlug()) && hasSafeBabyPosition((ServerLevel)this.level(), this)) {
+            if (!this.isInLove() && canPrepareForBreeding() && hasSafeBabyPosition((ServerLevel)this.level(), this)) {
                 this.setInLove(player);
                 consumeTreat(player, held);
                 resetCustomSoundTimerAndPlay();
