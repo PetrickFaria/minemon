@@ -156,6 +156,26 @@ public final class CompanionTests {
   });
  }
 
+ public static void projectileMarginContact(GameTestHelper h, String species) {
+  floor(h);
+  h.getLevel().setDayTime(1000);
+  var shooter=h.spawn(ModEntities.SPECIES.get(species).get(),new BlockPos(4,1,5));
+  shooter.setNoAi(true);
+  shooter.setNoGravity(true);
+  var cow=h.spawn(EntityType.COW,new BlockPos(7,1,5));
+  cow.setNoAi(true);
+  cow.setNoGravity(true);
+  cow.setPos(shooter.getX()+3.112,shooter.getEyeY()-.1-cow.getBbHeight()*.5,shooter.getZ());
+  var shot = new br.com.petrickfaria.minemon.entity.ElementalProjectile(shooter,cow);
+  check(h,h.getLevel().addFreshEntity(shot),"Spawn one precise ranged shot");
+  float before = cow.getHealth();
+  h.runAfterDelay(30,()->{
+   check(h,cow.getHealth()<before,"Growing projectile margin must hit "+species+" target at fractional range");
+   check(h,shot.isRemoved(),"Landed projectile must be consumed");
+   h.succeed();
+  });
+ }
+
  public static void blockedRetaliation(GameTestHelper h,String slug) {
   floor(h);
   for(int y=1;y<5;y++){

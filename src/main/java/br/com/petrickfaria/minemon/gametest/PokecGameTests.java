@@ -432,6 +432,14 @@ public final class PokecGameTests {
     }
 
     public static void kraftCityAquarist(GameTestHelper h) throws Exception {
+        kraftCityAquarist(h, false);
+    }
+
+    public static void kraftCityStoreForRestart(GameTestHelper h) throws Exception {
+        kraftCityAquarist(h, true);
+    }
+
+    private static void kraftCityAquarist(GameTestHelper h, boolean prepareRestart) throws Exception {
         floor(h);
         var level = h.getLevel();
         var owner = player(h, h.absolutePos(new BlockPos(6, 1, 6)));
@@ -477,6 +485,18 @@ public final class PokecGameTests {
         check(PokeballItem.isOccupied(occupied) && level.getEntity(identity) == null, "Worker becomes physically absent");
         check(assigned.invoke(employment, identity) == station
                 && !(boolean) stationClass.getMethod("canHire").invoke(station), "The original position stays reserved");
+        if (prepareRestart) {
+            BlockPos chest = h.absolutePos(new BlockPos(7, 1, 7));
+            level.setBlockAndUpdate(chest, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            ((net.minecraft.world.Container) level.getBlockEntity(chest)).setItem(0, occupied);
+            owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            java.nio.file.Files.writeString(java.nio.file.Path.of("master-ball-restart.txt"), chest.getX()+" "+chest.getY()+" "+chest.getZ()
+                    +" "+owner.getUUID()+" "+identity+" "+professionId+" "+post.getX()+" "+post.getY()+" "+post.getZ());
+            owner.discard();
+            level.getServer().saveEverything(true, true, true);
+            h.succeed();
+            return;
+        }
         owner.setItemInHand(InteractionHand.MAIN_HAND, occupied);
         check(releaseFromHand(h, owner, new BlockPos(7, 0, 5)).consumesAction(), "Release the original worker");
         var restored = (net.minecraft.world.entity.npc.villager.Villager) level.getEntity(identity);

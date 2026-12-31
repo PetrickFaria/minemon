@@ -71,6 +71,10 @@ public final class ElementalProjectile extends ThrowableProjectile {
             net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon_gen1", "elemental"));
     @Override protected void onHitBlock(BlockHitResult result){if(!level().isClientSide())discard();}
     @Override public void tick(){
+        // In 1.21.11 ProjectileUtil grows its hit margin each tick. The
+        // projectile can start inside the expanded box after narrowly missing
+        // its previous edge. The vanilla entry-only ray then skips the target.
+        if (hitTargetAlreadyInsideMargin()) return;
         super.tick();
         // ThrowableProjectile applies 0.8 water drag after each movement. Restore
         // the normal 0.99 air retention so a straight shot keeps its intended range.
@@ -86,6 +90,26 @@ public final class ElementalProjectile extends ThrowableProjectile {
         // keep the projectile alive long enough to cover that configured range.
         if(!level().isClientSide() && tickCount>60)discard();
     }
+    private boolean hitTargetAlreadyInsideMargin() {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel server) || targetId == null
+                || !(server.getEntity(targetId) instanceof LivingEntity target) || !canHitEntity(target)) return false;
+        Vec3 start = position();
+        AABB body = target.getBoundingBox();
+        float margin = net.minecraft.world.entity.projectile.ProjectileUtil.computeMargin(this);
+        if (!body.inflate(margin).contains(start)) return false;
+        Vec3 contact = CombatGeometry.closestPoint(start, body);
+        if (launchPosition != null && launchPosition.distanceToSqr(contact) > maxTravelDistance * maxTravelDistance)
+            return false;
+        var blocked = server.clipIncludingBorder(new net.minecraft.world.level.ClipContext(start, contact,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, this));
+        if (blocked.getType() != HitResult.Type.MISS) return false;
+        var impact = new EntityHitResult(target, start);
+        if (net.neoforged.neoforge.event.EventHooks.onProjectileImpact(this, impact)) return false;
+        hitTargetOrDeflectSelf(impact);
+        return true;
+    }
+
     @Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag){
         super.addAdditionalSaveData(tag);tag.putInt("ElementColor",color());tag.putFloat("Damage",damage);
         if(targetId!=null)tag.store("Target", net.minecraft.core.UUIDUtil.CODEC,targetId);

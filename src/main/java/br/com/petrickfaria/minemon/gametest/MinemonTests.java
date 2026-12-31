@@ -50,6 +50,8 @@ public final class MinemonTests {
     }
 
     static {
+        for (String slug : java.util.List.of("blastoise","voltorb"))
+            test("minemon_gen1","projectilemargin"+slug,"default",100,h -> CompanionTests.projectileMarginContact(h,slug));
         for (String slug : java.util.List.of("doduo","rhyhorn"))
             test("minemon_gen1","blockedretaliation"+slug,"default",200,h -> CompanionTests.blockedRetaliation(h,slug));
         test("minemon_gen1","wideledgesleep","default",160,CompanionTests::wideLedgeSleep);
@@ -159,6 +161,8 @@ public final class MinemonTests {
         test("minemon_gen1", "trainerlimitandballidentity", "default", 200, PokecGameTests::trainerLimitAndBallIdentity);
         if (net.neoforged.fml.ModList.get().isLoaded("residenciasaldeoes")) {
             test("minemon_gen1", "kraftcityaquarist", "default", 200, PokecGameTests::kraftCityAquarist);
+            if ("kraftcitystoreforrestart".equals(System.getProperty("minemon.testFilter")))
+                test("minemon_gen1", "kraftcitystoreforrestart", "default", 200, PokecGameTests::kraftCityStoreForRestart);
             test("minemon_gen1", "kraftcitymodentity", "default", 200, PokecGameTests::kraftCityModEntity);
         }
         test("minemon_gen1", "masterballstoresandrestoresserializablewildmobs", "default", 200, PokecGameTests::masterBallStoresAndRestoresSerializableWildMobs);
