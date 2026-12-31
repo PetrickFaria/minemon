@@ -42,6 +42,21 @@ final class NightRestGoal extends Goal {
   if(!SpeciesBehaviorProfiles.hoversDuringNightRest(mob.getSpeciesSlug())&&!mob.isSleeping()
       &&!WaterMovementGoal.safeDry(mob,mob.blockPosition())){
    if(!mob.getNavigation().isDone())return;
+   // A wide mob can balance on the lip of a block outside its center
+   // column. A path to the nearest flat cell may already count as done.
+   // Walk off that lip only across clear space onto a floor one step down.
+   if(mob.onGround() && !mob.isFlyingSpecies() && mob.getBbWidth()>1
+       && mob.level().isEmptyBlock(mob.blockPosition().below())){
+    var below=mob.blockPosition().below();
+    for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL){
+     var feet=below.relative(direction);
+     if(!WaterMovementGoal.safeLanding(mob,feet))continue;
+     double x=feet.getX()+.5,z=feet.getZ()+.5;
+     if(!mob.level().noCollision(mob,mob.getBoundingBox().expandTowards(x-mob.getX(),0,z-mob.getZ())))continue;
+     mob.getMoveControl().setWantedPosition(x,mob.getY(),z,.7);
+     return;
+    }
+   }
    if(unsafeLandingSearchDelay>0){unsafeLandingSearchDelay--;return;}
    unsafeLandingSearchDelay=40;
    var landings=new java.util.LinkedHashSet<net.minecraft.core.BlockPos>();

@@ -50,6 +50,7 @@ public final class MinemonTests {
     }
 
     static {
+        test("minemon_gen1","wideledgesleep","default",160,CompanionTests::wideLedgeSleep);
         test("minemon_bottom","comparecatalog","catalog",1800,CatalogComparison::compare);
         for(int depth : new int[]{8,14,20})
             test("minemon_bottom","cycle"+depth,"cycle_"+depth,4600,h -> GyaradosCycles.run(h,depth));

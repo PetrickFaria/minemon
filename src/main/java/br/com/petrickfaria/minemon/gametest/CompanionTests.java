@@ -156,6 +156,20 @@ public final class CompanionTests {
   });
  }
 
+ public static void wideLedgeSleep(GameTestHelper h) {
+  floor(h);
+  h.getLevel().setDayTime(18000);
+  for(int z=6;z<10;z++)h.setBlock(new BlockPos(10,1,z),net.minecraft.world.level.block.Blocks.STONE);
+  var mob=h.spawn(ModEntities.SPECIES.get("snorlax").get(),new BlockPos(7,2,11));
+  var base=h.absolutePos(BlockPos.ZERO);
+  mob.setPos(base.getX()+7.344,base.getY()+2,base.getZ()+11.793);
+  h.runAfterDelay(120,()->{
+   check(h,mob.isSleeping() && mob.onGround() && mob.getY()==base.getY()+1 && h.getLevel().noCollision(mob,mob.getBoundingBox()),
+       "Snorlax should leave the lip and sleep on solid ground, pos="+mob.position()+" width="+mob.getBbWidth()+" sleeping="+mob.isSleeping());
+   h.succeed();
+  });
+ }
+
  public static void pidgeyAttacksAndDescendsToItsCombatFlightLimit(GameTestHelper h) {
   floor(h);
   ServerPlayer owner=player(h);
