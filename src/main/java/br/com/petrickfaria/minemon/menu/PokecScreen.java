@@ -233,6 +233,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     public PokemonRegion regionForSmokeTest() { return region; }
     public List<UUID> visibleRosterForSmokeTest() { return collectionRows().stream().map(CapturedPokemon::id).toList(); }
     public UUID selectedCaptureForSmokeTest() { var selected = selectedCapture(); return selected == null ? null : selected.id(); }
+    public String selectedTextureFormForSmokeTest() { var selected = selectedCapture(); return selected == null ? "" : selected.textureForm(); }
     public List<String> visibleSpeciesForSmokeTest() { return collectionRows().stream().map(CapturedPokemon::species).toList(); }
     public int collectionScrollForSmokeTest() { return collectionScroll; }
     public boolean scrollCollectionForSmokeTest(double wheel) {
@@ -458,7 +459,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     private void drawCapturedDetails(GuiGraphics pose, CapturedPokemon selected, int mouseX, int mouseY, float partialTick) {
         var species = PokecSpecies.get(selected.species());
         drawPanel(pose, 152, 44, 232, 88);
-        renderPreview(pose, species, 268, 88, partialTick, selected.shiny());
+        renderPreview(pose, species, 268, 88, partialTick, selected.shiny(), selected.textureForm());
         String name = selected.name() + (selected.shiny() ? " ✦" : "");
         MinemonGui.text(pose, font, fitText(name, 228), 157, 135, 0xFF404040);
         String stats = String.format(Locale.ROOT, "Nível %d  ·  XP %s", selected.level(),
@@ -492,7 +493,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         boolean unlocked = syncedUnlocked.contains(species.slug());
         if (unlocked) {
             drawPanel(pose, 152, 44, 232, 88);
-            renderPreview(pose, species, 268, 88, partialTick, false);
+            renderPreview(pose, species, 268, 88, partialTick, false, "");
         } else {
             drawPanel(pose, 152, 44, 232, 88);
             pose.fill(154, 46, 382, 130, 0xFFC6C6C6);
@@ -704,7 +705,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         MinemonGui.text(pose, font, text, x - font.width(text) / 2.0F, y, color);
     }
 
-    private void renderPreview(GuiGraphics pose, PokecSpecies.Entry species, int x, int y, float partialTick, boolean shiny) {
+    private void renderPreview(GuiGraphics pose, PokecSpecies.Entry species, int x, int y, float partialTick, boolean shiny, String form) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             drawCentered(pose, "Modelo disponível no mundo", x, y, 0xFF404040);
@@ -723,6 +724,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         });
         if (entity == null) return;
         if (entity.isShiny() != shiny) entity.setShiny(shiny);
+        if (!entity.textureForm().equals(form)) entity.setTextureForm(form);
         entity.tickCount = (int) mc.level.getGameTime();
         entity.setYRot(0.0F);
         entity.yRotO = entity.getYRot();

@@ -62,9 +62,12 @@ public final class CatalogComparison {
         int slept, obstruction, moved, awake, responded;
         Cow attacker;
         boolean returned;
+        final boolean fixedHover;
 
         Sample(ServerLevel level,String slug,BlockPos base){
             cell=base;
+            var profile = SpeciesBehaviorProfiles.profile(slug);
+            fixedHover = profile == SpeciesBehaviorProfiles.Profile.FLOAT_HALF || profile == SpeciesBehaviorProfiles.Profile.FLOAT_LOW;
             boolean water=SpeciesBehaviorProfiles.isAquatic(slug);
             for(int x=0;x<16;x++)for(int z=0;z<16;z++){
                 boolean border=x==0||z==0||x==15||z==15;
@@ -84,12 +87,19 @@ public final class CatalogComparison {
         }
 
         void tick(ServerLevel level,int tick) {
+            // These species travel vertically to a fixed hover height. Start their
+            // displacement after the entire catalog is present, independent of setup time.
+            if (tick == 0 && fixedHover) {
+                mob.snapTo(mob.getX(), cell.getY() + 4, mob.getZ(), mob.getYRot(), mob.getXRot());
+                mob.setDeltaMovement(Vec3.ZERO);
+                previous = mob.position();
+            }
             var pos=mob.position();
             double step=pos.distanceTo(previous);
             previous=pos;
             var slug=mob.getSpeciesSlug();
             boolean nocturnal=SpeciesBehaviorProfiles.isNocturnal(slug);
-            if(tick>=20 && tick<260){
+            if(tick >= (fixedHover ? 1 : 20) && tick < 260){
                 distance+=step;
                 if(step>.01)moved++;
                 minY=Math.min(minY,pos.y-cell.getY());

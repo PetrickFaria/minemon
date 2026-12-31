@@ -20519,7 +20519,21 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "idle": "animation.deerling.ground_idle",
-    "walk": "animation.deerling.minemon_regional_ground_walk"
+    "walk": "animation.deerling.minemon_regional_ground_walk",
+    "texture_forms": {
+      "summer": {
+        "texture": "assets/minemon/textures/pokemon/deerling_cobblemon_1_8_4/deerling_summer.png",
+        "shiny_texture": "assets/minemon/textures/pokemon/deerling_cobblemon_1_8_4/deerling_summer_shiny.png"
+      },
+      "autumn": {
+        "texture": "assets/minemon/textures/pokemon/deerling_cobblemon_1_8_4/deerling_autumn.png",
+        "shiny_texture": "assets/minemon/textures/pokemon/deerling_cobblemon_1_8_4/deerling_autumn_shiny.png"
+      },
+      "winter": {
+        "texture": "assets/minemon/textures/pokemon/deerling_cobblemon_1_8_4/deerling_winter.png",
+        "shiny_texture": "assets/minemon/textures/pokemon/deerling_cobblemon_1_8_4/deerling_winter_shiny.png"
+      }
+    }
   },
   {
     "nationalPokedexNumber": 586,

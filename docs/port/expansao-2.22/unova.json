@@ -1065,7 +1065,39 @@
         "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
       },
       "license_scope": "CC BY-NC 3.0 artwork, gen5",
-      "region": "UNOVA"
+      "region": "UNOVA",
+      "texture_forms": {
+        "summer": {
+          "texture": {
+            "path": "assets/cobblemon/textures/pokemon/0585_deerling/deerling_summer.png",
+            "sha256": "ec3cc5ac597b407eecb975684933c1770dd673d3122ac11327d43b3a9e23c871"
+          },
+          "shiny_texture": {
+            "path": "assets/cobblemon/textures/pokemon/0585_deerling/deerling_summer_shiny.png",
+            "sha256": "ee5caf65e6dc37fd7b63cbd3ea5e71cffacdc2db587075abe12d1de20a3bc48d"
+          }
+        },
+        "autumn": {
+          "texture": {
+            "path": "assets/cobblemon/textures/pokemon/0585_deerling/deerling_autumn.png",
+            "sha256": "5f71a52da48cd9144302189d2fc53fe27ac5a98fc338617a8be356501f39fdea"
+          },
+          "shiny_texture": {
+            "path": "assets/cobblemon/textures/pokemon/0585_deerling/deerling_autumn_shiny.png",
+            "sha256": "9fb43b1bc4e464b66340bb2dfa2292f4c6595c66762fcac76905f3f8a917c0fc"
+          }
+        },
+        "winter": {
+          "texture": {
+            "path": "assets/cobblemon/textures/pokemon/0585_deerling/deerling_winter.png",
+            "sha256": "8241c2fde5fdd642391a7a9c133b65c9e14ab04970d98462473f3facccd4a128"
+          },
+          "shiny_texture": {
+            "path": "assets/cobblemon/textures/pokemon/0585_deerling/deerling_winter_shiny.png",
+            "sha256": "93e6de2ffa1fbe08d5c7f339d056a381fbe5bb451b288c8b0bd33807d545cee3"
+          }
+        }
+      }
     },
     {
       "number": 586,

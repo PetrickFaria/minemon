@@ -47,12 +47,13 @@ def investigate(row):
         ('survival', row[12] != 'true')] if issue}
 
 
-def main(a, b, folder):
+def main(a, b, folder, baseline_manifest=None):
     dest = Path(folder)
     dest.mkdir(parents=True, exist_ok=True)
     manifest = Path(__file__).resolve().parents[1] / 'src/main/resources/data/minemon_gen1/runtime_species.json'
     definitions = json.loads(manifest.read_text())
-    original = {d['slug'] for d in definitions if d['nationalPokedexNumber'] <= 151}
+    original = ({row['slug'] for row in json.loads(Path(baseline_manifest).read_text())}
+                if baseline_manifest else {d['slug'] for d in definitions if d['nationalPokedexNumber'] <= 151})
     all_species = {d['slug'] for d in definitions}
     first = observations(a, dest, 'reference', original)
     second = observations(b, dest, 'neoforge', all_species)

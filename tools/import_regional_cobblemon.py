@@ -2,6 +2,7 @@
 """Append the requested regional species using inspected and licensed visual files."""
 import argparse
 import json
+import shutil
 from pathlib import Path
 
 from import_cobblemon_184 import (
@@ -147,6 +148,37 @@ def pack_files(entry, visuals, packs):
     return None, None
 
 
+def import_deerling_forms(index, roster, visuals):
+    definition = next((row for row in roster if row['slug'] == 'deerling'), None)
+    if definition is None:
+        return
+    source = candidate_files(index['585'], visuals)
+    if source is None:
+        return
+    available = index['585']['resources']['textures']
+    variations = read(visuals / source['resolver'])['variations']
+    forms = {}
+    evidence = {}
+    for season in ('summer', 'autumn', 'winter'):
+        forms[season], evidence[season] = {}, {}
+        for key, aspects in [('texture', [season]), ('shiny_texture', [season, 'shiny'])]:
+            authored = next(v for v in variations if v['aspects'] == aspects)
+            if authored.get('model') or authored.get('poser'):
+                raise ValueError(f'Deerling {season} no longer uses the base rig')
+            paths = {}
+            texture_paths(authored['texture'], available, key, paths)
+            src = paths[key]
+            dest = str(Path(definition[key]).with_name(Path(src).name))
+            shutil.copyfile(visuals / src, RESOURCES / dest)
+            forms[season][key] = dest
+            evidence[season][key] = dict(path=src, sha256=sha(visuals / src))
+    definition['texture_forms'] = forms
+    report = ROOT / 'docs/port/expansao-2.22/unova.json'
+    audit = read(report)
+    next(row for row in audit['added'] if row['slug'] == 'deerling')['texture_forms'] = evidence
+    write(report, audit)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('audit_dir', type=Path)
@@ -247,6 +279,8 @@ def main():
             entry['evolvesFrom'] = None
 
     roster.sort(key=lambda entry:entry['nationalPokedexNumber'])
+    if 'UNOVA' in args.region:
+        import_deerling_forms(index, roster, visuals)
     dex.sort(key=lambda entry:entry['nationalPokedexNumber'])
     pokec.sort(key=lambda entry:entry['number'])
     for name, value in [('runtime_species',roster),('pokedex',dex),('pokec_species',pokec)]:

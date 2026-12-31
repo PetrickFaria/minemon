@@ -135,7 +135,7 @@ public final class ActivePokemonData extends SavedData {
                         && owner.equals(pokemon.getOwnerUUID())) {
                     return new CapturedPokemon(entry.id(), entry.species(), pokemon.getName().getString(),
                             pokemon.getPokemonLevel(), pokemon.getPokemonExperienceHalfUnits(), pokemon.getHealth(),
-                            pokemon.getMaxHealth(), pokemon.isShiny(), false, behaviorOf(pokemon));
+                            pokemon.getMaxHealth(), pokemon.isShiny(), false, behaviorOf(pokemon), pokemon.textureForm());
                 }
             }
         }
@@ -148,7 +148,7 @@ public final class ActivePokemonData extends SavedData {
         String name = entry.name().isEmpty() ? PokecSpecies.get(entry.species()).name() : entry.name();
         return new CapturedPokemon(entry.id(), entry.species(), name, entry.level(), Math.max(0, experience),
                 body.getFloatOr("Health", maxHealth), maxHealth, body.getBooleanOr("MinemonShiny", false),
-                stored, entry.behavior());
+                stored, entry.behavior(), body.getStringOr("MinemonTextureForm", ""));
     }
 
     private List<Entry> entries(UUID owner, boolean includeStored) {

@@ -102,6 +102,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     private static final EntityDataAccessor<Boolean> FOLLOWING_RUN = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SPONTANEOUS_RUN = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SHINY = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> TEXTURE_FORM = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> ROCKET_SPECIAL = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> POKEMON_LEVEL = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> POKEMON_XP = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.INT);
@@ -370,6 +371,11 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
 
     public boolean isShiny() { return this.entityData.get(SHINY); }
     public void setShiny(boolean shiny) { this.entityData.set(SHINY, shiny); }
+    public String textureForm() { return entityData.get(TEXTURE_FORM); }
+    public void setTextureForm(String form) {
+        var definition = SpeciesDefinitions.get(getSpeciesSlug());
+        entityData.set(TEXTURE_FORM, definition != null && definition.textureForms().containsKey(form) ? form : "");
+    }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -392,6 +398,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         builder.define(FOLLOWING,false);
         builder.define(ROCKET_SPECIAL, false);
         builder.define(SHINY, false);
+        builder.define(TEXTURE_FORM, "");
         builder.define(POKEMON_LEVEL, 1);
         builder.define(POKEMON_XP, 0);
         builder.define(POKEMON_XP_TO_NEXT, 5);
@@ -402,6 +409,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("MinemonDefeated",isDefeated());
         if (isShiny()) tag.putBoolean("MinemonShiny", true);
+        if (!textureForm().isEmpty()) tag.putString("MinemonTextureForm", textureForm());
         tag.putBoolean("MinemonAiBeforeDefeat",aiBeforeDefeat);
         rangedCharges.save(tag);
         tag.putInt("MinemonMeleeSequence",successfulMeleeAttacks);
@@ -443,6 +451,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         });
         this.entityData.set(ORDERED_SIT, super.isOrderedToSit());
         this.setShiny(tag.getBooleanOr("MinemonShiny", false));
+        setTextureForm(tag.getStringOr("MinemonTextureForm", ""));
         this.entityData.set(FREE_MODE, tag.getBooleanOr("MinemonFreeMode", false));
         this.loadingPokemonData=true;
         this.entityData.set(DEFEATED,tag.getBooleanOr("MinemonDefeated", false));

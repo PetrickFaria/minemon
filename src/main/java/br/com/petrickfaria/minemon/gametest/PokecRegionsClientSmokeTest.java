@@ -1,24 +1,10 @@
 package br.com.petrickfaria.minemon.gametest;
 
-import br.com.petrickfaria.minemon.block.PokecBlock;
 import br.com.petrickfaria.minemon.menu.PokecScreen;
 import br.com.petrickfaria.minemon.pokec.PokecPlayerData;
 import br.com.petrickfaria.minemon.pokec.PokemonRegion;
-import br.com.petrickfaria.minemon.registry.ModBlocks;
-import br.com.petrickfaria.minemon.registry.ModEntities;
-import br.com.petrickfaria.minemon.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.nio.file.Files;
@@ -30,8 +16,9 @@ import java.util.UUID;
 /** Checks the real terminal, owner-scoped packets, and a second-process world reopen. */
 final class PokecRegionsClientSmokeTest {
     private static final boolean REOPEN = Boolean.getBoolean("minemon.clientSmokeRegionsReopen");
+    private static final boolean MULTIPLAYER = Boolean.getBoolean("minemon.clientSmokeRegionsMultiplayer");
     private static final int KANTO_COUNT = 48;
-    private static final List<String> OTHER_SPECIES = List.of("chikorita", "treecko", "shinx", "snivy", "inkay", "cyclizar");
+    private static final List<String> OTHER_SPECIES = List.of("chikorita", "treecko", "shinx", "deerling", "inkay", "cyclizar");
     private static boolean openingWorld, openingTerminal, done;
     private static int phase, ticks;
     private static volatile boolean captureReady;
@@ -40,6 +27,11 @@ final class PokecRegionsClientSmokeTest {
     static void tick(ClientTickEvent.Post event) {
         if (done) return;
         var mc = Minecraft.getInstance();
+        if (MULTIPLAYER) {
+            if (mc.player != null && ++ticks > 1600) throw new IllegalStateException("Timed out checking multiplayer PokéC");
+            multiplayerTick(mc);
+            return;
+        }
         if (++ticks > 1600) throw new IllegalStateException("Timed out checking regional PokéC at phase " + phase);
         if (mc.level == null || mc.player == null) {
             if (!openingWorld && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
@@ -59,7 +51,7 @@ final class PokecRegionsClientSmokeTest {
                     PokecPlayerData.claimStarter(player, "pikachu");
                     PokecPlayerData.addTrainerXp(player, 50000);
                 }
-                openTerminal(player);
+                PokecRegionsFixture.openTerminal(player);
             });
             return;
         }
@@ -88,8 +80,8 @@ final class PokecRegionsClientSmokeTest {
                 var id = mc.player.getUUID();
                 server.execute(() -> {
                     var owner = server.getPlayerList().getPlayer(id);
-                    for (int i = 0; i < KANTO_COUNT; i++) recall(owner, "pikachu", i == 1);
-                    for (var slug : OTHER_SPECIES) recall(owner, slug, false);
+                    for (int i = 0; i < KANTO_COUNT; i++) PokecRegionsFixture.recall(owner, "pikachu", i == 1);
+                    for (var slug : OTHER_SPECIES) PokecRegionsFixture.recall(owner, slug, false);
                 });
                 return;
             }
@@ -112,7 +104,7 @@ final class PokecRegionsClientSmokeTest {
                 phase = 2;
                 var id = mc.player.getUUID();
                 server.execute(() -> {
-                    recall(server.getPlayerList().getPlayer(id), "inkay", false);
+                    PokecRegionsFixture.recall(server.getPlayerList().getPlayer(id), "inkay", false);
                     captureReady = true;
                 });
                 return;
@@ -136,42 +128,23 @@ final class PokecRegionsClientSmokeTest {
         }
     }
 
-    private static void openTerminal(ServerPlayer player) {
-        var level = player.level();
-        var pos = player.blockPosition().relative(Direction.SOUTH, 2);
-        level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
-        var block = ModBlocks.POKEC.get();
-        var base = block.defaultBlockState().setValue(PokecBlock.HALF, DoubleBlockHalf.LOWER);
-        level.setBlockAndUpdate(pos, base);
-        level.setBlockAndUpdate(pos.above(), base.setValue(PokecBlock.HALF, DoubleBlockHalf.UPPER));
-        base.useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
-    }
-
-    private static void recall(ServerPlayer owner, String slug, boolean shiny) {
-        var level = owner.level();
-        var pokemon = ModEntities.SPECIES.get(slug).get().create(level, EntitySpawnReason.TRIGGERED);
-        check(pokemon != null, "Could not create " + slug);
-        pokemon.setShiny(shiny);
-        pokemon.snapTo(owner.getX()+2, owner.getY(), owner.getZ()+2, 0, 0);
-        check(level.addFreshEntity(pokemon), "Could not spawn " + slug);
-        pokemon.tame(owner);
-        var ball = ModItems.POKEBALL.get();
-        var empty = new ItemStack(ball);
-        var previous = owner.getMainHandItem();
-        owner.setItemInHand(InteractionHand.MAIN_HAND, empty);
-        check(ball.interactLivingEntity(empty, owner, pokemon, InteractionHand.MAIN_HAND).consumesAction(),
-                "Could not store " + slug);
-        var filled = owner.getMainHandItem();
-        owner.setItemInHand(InteractionHand.MAIN_HAND, previous);
-        if (!owner.getInventory().add(filled)) {
-            var storage = owner.getEnderChestInventory();
-            for (int slot = 0; slot < storage.getContainerSize(); slot++) {
-                if (storage.getItem(slot).isEmpty()) {
-                    storage.setItem(slot, filled);
-                    return;
-                }
-            }
-            throw new IllegalStateException("Fixture needs an empty storage slot");
+    private static void multiplayerTick(Minecraft mc) {
+        if (mc.player == null || !(mc.screen instanceof PokecScreen screen) || !screen.starterChosenForSmokeTest()) return;
+        if (!screen.collectionOpenForSmokeTest()) screen.toggleCollectionForSmokeTest();
+        if (screen.visibleRosterForSmokeTest().isEmpty()) return;
+        var name = mc.player.getGameProfile().name();
+        var own = name.equals("MinemonRed") ? "treecko" : "cyclizar";
+        var ownTab = name.equals("MinemonRed") ? PokemonRegion.HOENN : PokemonRegion.PALDEA;
+        var otherTab = name.equals("MinemonRed") ? PokemonRegion.PALDEA : PokemonRegion.HOENN;
+        check(screen.visibleSpeciesForSmokeTest().equals(List.of(own)), "Wrong capture roster for " + name);
+        screen.selectRegionForSmokeTest(otherTab);
+        check(screen.visibleRosterForSmokeTest().isEmpty(), "Another trainer's capture appeared for " + name);
+        screen.selectRegionForSmokeTest(ownTab);
+        check(screen.visibleSpeciesForSmokeTest().equals(List.of(own)), "Own capture missing in " + ownTab);
+        try {
+            finish(mc, "PASS POKEC REGIONS MULTIPLAYER: " + name + " saw only " + own + " in " + ownTab);
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("Could not save multiplayer evidence", ex);
         }
     }
 
@@ -191,6 +164,10 @@ final class PokecRegionsClientSmokeTest {
             check(visible.size() == expected.get(tab) && all.containsAll(visible), "Unexpected count for " + tab);
             var slug = tab == PokemonRegion.KANTO ? "pikachu" : OTHER_SPECIES.get(tab.ordinal()-2);
             check(screen.visibleSpeciesForSmokeTest().stream().allMatch(slug::equals), "Wrong species in " + tab);
+            if (tab == PokemonRegion.UNOVA) {
+                check(screen.clickCaptureRowForSmokeTest(0), "Could not select Deerling");
+                check("winter".equals(screen.selectedTextureFormForSmokeTest()), "Stored winter form was lost");
+            }
             for (var id : visible) check(seen.add(id), "An individual appeared in multiple regions");
         }
         check(seen.size() == expected.get(PokemonRegion.ALL), "Regional counts do not match Todos");

@@ -21,7 +21,7 @@ import java.util.*;
 /** Directional play payloads. Only a playback cue crosses the wire for custom audio. */
 public final class MinemonNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("10");
+        var registrar = event.registrar("11");
         registrar.playToClient(PlayCreatureSound.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PlayCreatureSound msg) -> PlayCreatureSound.encode(msg, buffer), PlayCreatureSound::decode), PlayCreatureSound::handle);
         registrar.playToClient(PokecCollection.TYPE, StreamCodec.of(PokecCollection::encode, PokecCollection::decode), PokecCollection::handle);
         registrar.playToServer(PokecRequest.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokecRequest msg) -> PokecRequest.encode(msg, buffer), PokecRequest::decode), PokecRequest::handle);
@@ -146,6 +146,7 @@ public final class MinemonNetwork {
                 buffer.writeBoolean(row.shiny());
                 buffer.writeBoolean(row.stored());
                 buffer.writeUtf(row.behavior(), 16);
+                buffer.writeUtf(row.textureForm(), 32);
             }
         }
 
@@ -156,7 +157,7 @@ public final class MinemonNetwork {
             for (int i = 0; i < count; i++) {
                 rows.add(new CapturedPokemon(buffer.readUUID(), buffer.readUtf(64), buffer.readUtf(256),
                         buffer.readVarInt(), buffer.readVarInt(), buffer.readFloat(), buffer.readFloat(),
-                        buffer.readBoolean(), buffer.readBoolean(), buffer.readUtf(16)));
+                        buffer.readBoolean(), buffer.readBoolean(), buffer.readUtf(16), buffer.readUtf(32)));
             }
             return new PokecCollection(id, List.copyOf(rows));
         }

@@ -187,6 +187,9 @@ public final class WildEncounterManager {
             pokemon.setPokemonLevel(spawnLevel(species, player));
             if (br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get(species.slug()).shinyTexture() != null
                     && level.random.nextInt(4096) == 0) pokemon.setShiny(true);
+            if (species.slug().equals("deerling")) {
+                pokemon.setTextureForm(java.util.List.of("", "summer", "autumn", "winter").get(level.random.nextInt(4)));
+            }
             var data = pokemon.getPersistentData();
             data.putBoolean(MARKER, true); data.store(OWNER, net.minecraft.core.UUIDUtil.CODEC, player.getUUID()); data.putString(STATE, "active");
             pokemon.setWildEncounter(true);
