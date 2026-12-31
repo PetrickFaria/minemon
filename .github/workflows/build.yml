@@ -8,7 +8,7 @@ on:
       suite:
         description: Additional checks after producing the development artifact
         type: choice
-        options: [unit, followup, server, catalog, all]
+        options: [unit, followup, server, catalog, scenarios, comparison, all]
         default: unit
 permissions:
   contents: read
@@ -64,7 +64,7 @@ jobs:
             run-neo/logs
             build/reports/tests
   server:
-    if: inputs.suite == 'server' || inputs.suite == 'all'
+    if: inputs.suite == 'server' || inputs.suite == 'all' || inputs.suite == 'comparison'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -111,5 +111,81 @@ jobs:
           path: |
             catalog.log
             run-neo/client-validation*.txt
+            run-neo/screenshots
+            run-neo/crash-reports
+  original:
+    if: inputs.suite == 'comparison'
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ['1 38', '39 76', '77 114', '115 151']
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14a743cf315c0fb69e5be4cd24fccb4913a1dcf2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Reference client on Forge 43.5.0
+        shell: bash
+        run: |
+          set -eo pipefail
+          python3 tools/prepare_client_world.py
+          species=$(seq -s, ${{ matrix.range }})
+          timeout 25m xvfb-run -a bash ./gradlew --max-workers=3 -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest "-PclientSmokeSpecies=$species" 2>&1 | tee catalog.log
+          grep -F 'PASS LOCOMOTION' run/client-validation.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-${{ strategy.job-index }}
+          path: |
+            catalog.log
+            run/client-validation*.txt
+            run/screenshots
+            run/crash-reports
+  scenarios:
+    if: inputs.suite == 'scenarios' || inputs.suite == 'comparison' || inputs.suite == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [Sleep, PokemonManagement, Treats, GhostLine, RocketProfession, AlakazamPose, FirstGroup]
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test integrated server and client
+        shell: bash
+        env:
+          CASE: ${{ matrix.scenario }}
+        run: |
+          set -eo pipefail
+          mkdir -p run-neo
+          printf 'onboardAccessibility:false\nrenderDistance:4\nenableVsync:false\nmaxFps:40\n' >run-neo/options.txt
+          function run_client() {
+            timeout 18m xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest "$@" 2>&1 | tee -a client.log
+          }
+          case "$CASE" in
+            FirstGroup) run_client -PclientSmokeSpecies="$(seq -s, 1 25)" ;;
+            AlakazamPose) run_client -PclientSmokeAlakazamPose -PclientSmokeSpecies=alakazam ;;
+            Sleep) run_client -PclientSmokeSleep && run_client -PclientSmokeReopen ;;
+            GhostLine) run_client -PclientSmokeGhostLine && run_client -PclientSmokeGhostLinePersistence ;;
+            *) run_client "-PclientSmoke$CASE" ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scenario-${{ matrix.scenario }}
+          path: |
+            client.log
+            run-neo/*.txt
             run-neo/screenshots
             run-neo/crash-reports

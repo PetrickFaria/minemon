@@ -103,7 +103,12 @@ final class WildCaptureClientSmokeTest {
                 screenshots[3] = true;
                 Screenshot.grab(mc.gameDirectory, "wild-capture-stars.png", mc.getMainRenderTarget(),1, message -> {});
             }
-            if (interactionSent && ticks > 85) {
+            // Under software rendering the client can catch up while the server
+            // is still animating the projectile. Wait for the transaction packet
+            // and removal, retaining the original 500 tick hard timeout.
+            if (interactionSent && ticks > 85 && (ticks >= 500 || (balls.isEmpty()
+                    && mc.level.getEntity(encounterId) == null
+                    && br.com.petrickfaria.minemon.item.PokeballItem.isOccupied(mc.player.getMainHandItem())))) {
                 if (!br.com.petrickfaria.minemon.item.PokeballItem.isOccupied(mc.player.getMainHandItem()))
                     throw new IllegalStateException("Captured Pokémon was not committed to the Pokébola");
                 var stored = br.com.petrickfaria.minemon.item.PokeballItem.readStoredEntity(mc.player.getMainHandItem());
@@ -164,6 +169,8 @@ final class WildCaptureClientSmokeTest {
         var owner = server.getPlayerList().getPlayer(mc.player.getUUID());
         var level = server.getLevel(Level.OVERWORLD);
         if (owner == null || level == null) throw new IllegalStateException("Client player/overworld unavailable");
+        // In creative the empty ball is retained, so the captured Pokémon goes to another slot.
+        owner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         BlockPos floor = owner.blockPosition().below();
         for (int dx = -2; dx <= 5; dx++) for (int dz = -2; dz <= 2; dz++) {
             level.setBlock(floor.offset(dx, 0, dz), Blocks.STONE.defaultBlockState(), 3);

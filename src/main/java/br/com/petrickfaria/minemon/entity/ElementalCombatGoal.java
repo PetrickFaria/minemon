@@ -127,6 +127,8 @@ final class ElementalCombatGoal extends Goal {
         double[] angles = retreat ? new double[]{0, .65, -.65, 1.05, -1.05, 1.25, -1.25}
                 : new double[]{0.75D, -0.75D, 1.3D, -1.3D, Math.PI};
         double nearestSafeRadius = retreat ? safeDistance : desired;
+        var straight = new java.util.LinkedHashSet<BlockPos>();
+        var alternatives = new java.util.LinkedHashSet<BlockPos>();
         for (double angle : angles) {
             for (double radius = desired; radius + 1.0E-6D >= nearestSafeRadius; radius -= 0.5D) {
                 double cos = Math.cos(angle), sin = Math.sin(angle);
@@ -139,27 +141,39 @@ final class ElementalCombatGoal extends Goal {
                 double destinationZ = target.getZ() + dz * radius;
                 BlockPos destination = BlockPos.containing((int)Math.floor(destinationX),
                         (int)Math.floor(pokemon.getY()), (int)Math.floor(destinationZ));
-                var path = navigation.createPath(destination, 0);
-                if (path != null && path.canReach() && endsAtSafeDistance(path, target, safeDistance)) {
-                    if (retreat && angle != 0 && path.getNodeCount()>1) {
-                        var first=path.getNode(1);
-                        if (horizontalDistance(new Vec3(first.x+.5, first.y, first.z+.5), target.position())
-                                < horizontalDistance(pokemon.position(),target.position())) continue;
-                    }
-                    // Spider's natural movement-speed attribute is 0.30. The
-                    // GameTests compare actual distance traveled against a live
-                    // vanilla Spider to validate controller-specific movement.
-                    // without changing the Pokémon's natural movement attribute.
-                    double actualSpeed = pokemon.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-                    // Match the spider's native movement-speed attribute. The
-                    // measured displacement test validates the path controller
-                    // rather than applying an extra speed boost to the Pokémon.
-                    double speedModifier = retreat ? 0.30D / Math.max(0.01D, actualSpeed) : 1.0D;
-                    navigation.moveTo(path, speedModifier);
-                    return;
-                }
+                if (horizontalDistance(Vec3.atBottomCenterOf(destination), target.position()) < safeDistance) continue;
+                // A solid cell cannot be a flight/swim node. Ground navigation
+                // can step up and still needs its native destination adjustment.
+                if ((pokemon instanceof MinemonFlyingCreature || pokemon.isInWater())
+                        && pokemon.level().getBlockState(destination).isCollisionShapeFullBlock(pokemon.level(), destination)) continue;
+                (angle == 0 ? straight : alternatives).add(destination);
             }
         }
+        // Search the same graph once for a group of escape points. In confined
+        // spaces an independent A* per angle and radius exhausted the server tick.
+        // Try the furthest straight node first. The native navigator stops
+        // just short of the node, so a route to the exact boundary may never
+        // put the creature outside the attacker's safety radius.
+        var groups = new java.util.ArrayList<java.util.Set<BlockPos>>();
+        if (!straight.isEmpty()) groups.add(java.util.Set.of(straight.removeFirst()));
+        groups.add(straight);
+        groups.add(alternatives);
+        for (var group : groups) {
+            if (group.isEmpty()) continue;
+            var path = group.size() == 1 ? navigation.createPath(group.iterator().next(), 0) : navigation.createPath(group, 0);
+            if (path == null || !path.canReach() || !endsAtSafeDistance(path, target, safeDistance)) continue;
+            if (retreat && group == alternatives && path.getNodeCount() > 1) {
+                var first = path.getNode(1);
+                if (horizontalDistance(new Vec3(first.x + .5, first.y, first.z + .5), target.position())
+                        < horizontalDistance(pokemon.position(), target.position())) continue;
+            }
+            double actualSpeed = pokemon.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            double speedModifier = retreat ? 0.30D / Math.max(0.01D, actualSpeed) : 1.0D;
+            navigation.moveTo(path, speedModifier);
+            return;
+        }
+        // Only unsuccessful searches back off. Shooting continues every tick.
+        if (retreat) repositionCooldown = 8 + (pokemon.getId() & 3);
         // Do not cancel an already valid retreat path just because a fresh
         // navigation candidate could not be computed on this tick.
         if (navigation.isDone()) navigation.stop();

@@ -422,6 +422,15 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
 
     @Override public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
+        // Only bridge Minemon's own persistent fields on the first Forge load.
+        // Modern saves deliberately omit ForgeData, including after a reset.
+        tag.read("ForgeData", CompoundTag.CODEC).ifPresent(legacy -> {
+            CompoundTag current = getPersistentData();
+            for (String key : legacy.keySet()) {
+                if ((key.startsWith("Minemon") || key.equals("RocketVillager")) && !current.contains(key))
+                    current.put(key, legacy.get(key).copy());
+            }
+        });
         this.entityData.set(ORDERED_SIT, super.isOrderedToSit());
         this.entityData.set(FREE_MODE, tag.getBooleanOr("MinemonFreeMode", false));
         this.loadingPokemonData=true;

@@ -431,9 +431,7 @@ public final class NaturalMovementGoals {
 
         @Override public void start() {
             this.progressPosition=this.mob.position();this.lastProgressTick=this.mob.tickCount;
-            if(this.mob.getSpeciesSlug().equals("haunter"))this.mob.getNavigation().moveTo(this.selectedPath,0.82D);
-            else if (this.destination != null) this.mob.getNavigation().moveTo(
-                    this.destination.getX() + 0.5D, this.destination.getY(), this.destination.getZ() + 0.5D, 0.82D);
+            this.mob.getNavigation().moveTo(this.selectedPath,0.82D);
         }
 
         @Override public void tick() {
@@ -479,8 +477,10 @@ public final class NaturalMovementGoals {
                     x=x0+(int)Math.round(-Math.sin(yaw)*distance);
                     z=z0+(int)Math.round(Math.cos(yaw)*distance);
                 }else{
-                    x=x0+this.mob.getRandom().nextInt(25)-12;
-                    z=z0+this.mob.getRandom().nextInt(25)-12;
+                    int radius = attempt < 8 ? 12 : 4;
+                    x=x0+this.mob.getRandom().nextInt(radius*2+1)-radius;
+                    z=z0+this.mob.getRandom().nextInt(radius*2+1)-radius;
+                    if (Math.abs(x-x0)+Math.abs(z-z0)<2) continue;
                 }
                 if (!this.mob.level().hasChunkAt(BlockPos.containing(x, this.mob.blockPosition().getY(), z))) continue;
                 int surfaceY = this.mob.level().getHeight(
@@ -510,19 +510,33 @@ public final class NaturalMovementGoals {
     }
     static final class AquaticLandWander extends RandomStrollGoal {
         private final MinemonCreature mob;
-        AquaticLandWander(MinemonCreature mob) { super(mob, 0.65D, 1); this.mob = mob; }
+        AquaticLandWander(MinemonCreature mob) { super(mob, 0.65D, 1, false); this.mob = mob; }
+        private int retryAt;
         @Override protected net.minecraft.world.phys.Vec3 getPosition(){
-            var candidate=net.minecraft.world.entity.ai.util.LandRandomPos.getPos(this.mob,10,7);
-            if(candidate==null)return null;
-            if(SpeciesBehaviorProfiles.isVisitor(this.mob.getSpeciesSlug())){
-                var path=this.mob.getNavigation().createPath(BlockPos.containing(candidate),0);
-                if(path==null||!path.canReach())return null;
-                for(int i=0;i<path.getNodeCount();i++){
-                    var node=path.getNode(i);
-                    if(!this.mob.level().getFluidState(BlockPos.containing(node.x,node.y,node.z)).isEmpty())return null;
-                }
+            if (mob.tickCount < retryAt) return null;
+            var candidate=net.minecraft.world.entity.ai.util.LandRandomPos.getPos(mob,10,7);
+            if (candidate != null && dryRoute(BlockPos.containing(candidate))) return candidate;
+            // Enclosed banks often have no valid point in the wide random
+            // sample. Try a short dry walk without crossing wet path nodes.
+            int start = mob.getRandom().nextInt(8);
+            for (int i=0; i<8; i++) {
+                double angle = (start + i) * Math.PI / 4;
+                var feet = mob.blockPosition().offset((int)Math.round(3*Math.cos(angle)), 0, (int)Math.round(3*Math.sin(angle)));
+                if (!WaterMovementGoal.safeDry(mob, feet)) continue;
+                if (dryRoute(feet)) return net.minecraft.world.phys.Vec3.atBottomCenterOf(feet);
+                break;
             }
-            return candidate;
+            retryAt = mob.tickCount + 12;
+            return null;
+        }
+        private boolean dryRoute(BlockPos feet) {
+            var path=mob.getNavigation().createPath(feet,0);
+            if(path==null||!path.canReach()||path.getNodeCount()<2)return false;
+            for(int i=0;i<path.getNodeCount();i++){
+                var node=path.getNode(i);
+                if(!mob.level().getFluidState(new BlockPos(node.x,node.y,node.z)).isEmpty())return false;
+            }
+            return true;
         }
         @Override public boolean canUse() {
             return SpeciesBehaviorProfiles.isVisitor(this.mob.getSpeciesSlug())&&!this.mob.isInWater()

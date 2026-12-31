@@ -555,7 +555,9 @@ public final class ClientSmokeTest {
         // The adapted pose lifts the head, straightens both legs and keeps
         // opposite wing orientation while the native rig's wing chains beat.
         float pitch=(float)Math.toRadians(22.0D),legSplay=(float)Math.toRadians(5.0D);
-        float lookPitch=head==null?Float.NaN:head.getRotX();
+        // GeckoLib 5 stores a delta. Match RenderUtil.translateAndRotateMatrixForBone,
+        // including the source head's 90-degree bind rotation.
+        float lookPitch=head==null?Float.NaN:head.getBone().baseRotX()+head.getRotX();
         if(body==null||head==null||leftLeg==null||rightLeg==null||left==null||right==null
            ||Math.abs(Math.abs(body.getRotX())-pitch)>0.02F
            ||!Float.isFinite(lookPitch)||lookPitch<(float)Math.toRadians(95.0D)-0.02F

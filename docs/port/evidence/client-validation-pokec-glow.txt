@@ -1,0 +1,7 @@
+PASS POKEC GLOW day-north: glowing=40 ordinary=244 side patches=10 sky=15; original textures/geometry and inventory sprite retained.
+PASS POKEC GLOW night-north: glowing=40 ordinary=244 side patches=10 sky=15; original textures/geometry and inventory sprite retained.
+PASS POKEC GLOW dark-north: glowing=40 ordinary=244 side patches=10 sky=0; original textures/geometry and inventory sprite retained.
+PASS POKEC GLOW dark-east: glowing=40 ordinary=244 side patches=10 sky=0; original textures/geometry and inventory sprite retained.
+PASS POKEC GLOW dark-south: glowing=40 ordinary=244 side patches=10 sky=0; original textures/geometry and inventory sprite retained.
+PASS POKEC GLOW dark-west: glowing=40 ordinary=244 side patches=10 sky=0; original textures/geometry and inventory sprite retained.
+PASS POKEC GLOW ambient-north: glowing=40 ordinary=244 side patches=10 sky=0; original textures/geometry and inventory sprite retained.

@@ -44,14 +44,19 @@ final class NightRestGoal extends Goal {
    if(!mob.getNavigation().isDone())return;
    if(unsafeLandingSearchDelay>0){unsafeLandingSearchDelay--;return;}
    unsafeLandingSearchDelay=40;
+   var landings=new java.util.LinkedHashSet<net.minecraft.core.BlockPos>();
+   var origin=net.minecraft.core.BlockPos.containing(mob.getX(),mob.naturalSurface(),mob.getZ());
    for(int radius=1;radius<=8;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
     if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
-    var feet=net.minecraft.core.BlockPos.containing(mob.getX(),mob.naturalSurface(),mob.getZ()).offset(dx,0,dz);
+    var feet=origin.offset(dx,0,dz);
     for(int dy=0;dy>=-2;dy--){
      var p=feet.offset(0,dy,0);if(!WaterMovementGoal.safeDry(mob,p))continue;
-     var path=mob.getNavigation().createPath(p,0);
-     if(path!=null&&path.canReach()){mob.getNavigation().moveTo(path,.7);return;}
+     landings.add(p);
     }
+   }
+   if(!landings.isEmpty()){
+    var path=mob.getNavigation().createPath(landings,0);
+    if(path!=null&&path.canReach())mob.getNavigation().moveTo(path,.7);
    }
    return;
   }

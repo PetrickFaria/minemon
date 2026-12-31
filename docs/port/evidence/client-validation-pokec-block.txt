@@ -1,0 +1,2 @@
+PASS POKÉC BLOCK: seven in-world screenshots, eight baked models and twelve textures.
+PASS POKÉC INVENTORY: registered item baked with 2D sprite and rendered in inventory screenshot.
