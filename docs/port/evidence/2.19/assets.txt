@@ -1,0 +1,3 @@
+Minemon-1.19.2-2.18.jar c48900477c79d244cfa1ffb5af1d0c4a79b974adc182fd38b422e51654b1213e
+minemon-2.19-1.21.11-neoforge.jar b0eb219c1ffa5fab5a184b4eb361ba35d759cf50e354a0936a7b0f4688e26e29
+{'licenses': 295, 'geo': 151, 'textures': 213, 'clips': 2267, 'adaptedMolangFiles': 16, 'animations': 151}

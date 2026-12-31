@@ -1,0 +1,3 @@
+[18:57:49] [Server thread/ERROR] [minecraft/LogTestReporter]: minemon_gen1:projectilemarginblastoise failed at 3240089, -59, -4883248! Growing projectile margin must hit blastoise target at fractional range on tick 30
+[18:57:49] [Server thread/ERROR] [minecraft/LogTestReporter]: minemon_gen1:projectilemarginvoltorb failed at 3240142, -59, -4883248! Growing projectile margin must hit voltorb target at fractional range on tick 30
+[18:57:50] [Server thread/INFO] [minecraft/GameTestServer]: ========= 3 GAME TESTS COMPLETE IN 8.873 s ======================

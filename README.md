@@ -14,7 +14,7 @@ Install Java 21 and Python 3 with Pillow. Use the Gradle 8.14.3 wrapper in this 
 xvfb-run -a ./gradlew runClient -PstartupCheck
 ```
 
-Install `build/libs/minemon-2.19-1.21.11-neoforge.jar` and GeckoLib 5.4.7 for NeoForge 1.21.11 on the client and server. JLayer ships inside the distribution. Client and server fixtures are excluded from the JAR. Use a fresh world or a separate copy for migration tests. See [evidence and reproduction instructions](docs/port/README.md).
+Install `build/libs/minemon-2.19-1.21.11-neoforge.jar` and GeckoLib 5.4.7 for NeoForge 1.21.11 on the client and server. JLayer ships inside the distribution. Client and server fixtures are excluded from the JAR. Use a fresh world or a separate copy for migration tests. See the [2.19 changes and validation](docs/port/minemon-2.19.md) and the [original port evidence](docs/port/README.md).
 
 ## Generation namespace
 

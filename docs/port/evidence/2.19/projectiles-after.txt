@@ -1,0 +1,2 @@
+[18:54:16] [Server thread/INFO] [minecraft/GameTestServer]: ========= 16 GAME TESTS COMPLETE IN 11.94 s ======================
+[18:54:16] [Server thread/INFO] [minecraft/GameTestServer]: All 16 required tests passed :)

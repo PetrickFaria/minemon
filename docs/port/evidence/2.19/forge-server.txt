@@ -1,0 +1,5 @@
+[CATALOG] blastoise,WATER_VISITOR,0,0.0000,1.0000,1.0000,0.5387,0,180,60,7,true,true
+[CATALOG] voltorb,GROUND,140,15.1829,1.0000,1.0000,0.5387,0,180,60,7,true,true
+[CATALOG] gyarados,AQUATIC_NEAR_SURFACE,152,9.8061,9.8900,12.5839,0.0977,0,180,60,7,true,true
+[18:46:47] [Server thread/ERROR] [minecraft/LogTestReporter]: compare failed! Catalog observations requiring review: [blastoise, psyduck, golduck, poliwag, poliwhirl, poliwrath, seel, dewgong, kingler, starmie, vaporeon, omanyte, omastar, kabuto, kabutops, zapdos, dratini]
+[18:47:32] [Server thread/INFO] [minecraft/GameTestServer]: ========= 5 GAME TESTS COMPLETE ======================

@@ -1,0 +1,9 @@
+PASS FOLLOWUP DAY: seated Pidgey hovers one block above support beside unprovoked wild Geodude.
+PASS FOLLOWUP GOLDEEN: wild/free underwater sleep, nearby elevated owner, closed rendered lids; stable client step=0.0 arrival step=0.09405894061874057 anchor error=0.0055817681459186 stable client/server samples=149/103 shallow=false delayed=false
+PASS FOLLOWUP GYARADOS: wild/free/seated native sleep at safe submerged support; closed rendered lids.
+PASS FOLLOWUP PIDGEY NIGHT: stable landed sleep and closed eyes beside awake/sleeping wild Geodude; no unprovoked target.
+PASS FOLLOWUP PIDGEY COMBAT: actual ranged damage defeated the hostile zombie while keeping the sit command.
+PASS FOLLOWUP PIDGEY RECOVERY: stable landed sleep and closed eyes resumed after the zombie died.
+PASS FOLLOWUP DAWN: Goldeen and Gyarados resume natural swimming; seated Pidgey resumes its one-block hover.
+PASS FOLLOWUP SAVE: natural night states restored; saving the real world for a separate process reopen.
+PASS FOLLOWUP REOPEN: actual saved world preserved free Goldeen, seated Pidgey, wild/free/seated Gyarados bottom sleep; rendered closed eyes and server/client stability.
