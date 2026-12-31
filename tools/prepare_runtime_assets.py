@@ -612,7 +612,14 @@ for d in definitions.values():
 for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
  data=json.loads(p.read_text())
  def normalize(v):
-  if isinstance(v,str): return re.sub(r'\bq\.', 'query.',v)
+  if isinstance(v,str):
+   v = re.sub(r'\bq\.', 'query.', v)
+   if '_cobblemon_1_8_4' in p.parent.name:
+    # Fix two source expression typos rejected by GeckoLib's parser.
+    v = re.sub(r'(math\.sin\([^)]*\)\*[12]-1)\)\+6\*\((math\.sin\([^)]*\)\*10)$',
+               r'(\1)+6*(\2)', v)
+    v = re.sub(r'\)0$', ')', v.replace('*+1', '*1'))
+   return v
   if isinstance(v,list): return [normalize(x) for x in v]
   if isinstance(v,dict): return {k:normalize(x) for k,x in v.items()}
   return v
@@ -663,3 +670,31 @@ print('GeckoLib 3 runtime animations prepared:',count)
 preview_path=root/"data/minemon_gen1/preview_bounds.json"
 preview_path.parent.mkdir(parents=True,exist_ok=True)
 preview_path.write_text(json.dumps(preview_bounds,indent=2)+"\n")
+
+# Preserve the hand-tuned Kanto pivots, and measure the additional rigs as
+# part of the same pass that computes their rotation-safe preview bounds.
+pivots_path = preview_path.with_name("preview_body_pivots.json")
+pivots = json.loads(pivots_path.read_text())
+for slug, bounds in preview_bounds.items():
+ if slug not in pivots:
+  pivots[slug] = {"bone": "geometry_center", "center": [(bounds[i] + bounds[i+3])/2 for i in range(3)]}
+pivots_path.write_text(json.dumps(pivots, indent=2) + "\n")
+
+# The registered collision dimensions come from the selected species data.
+# Render offsets and labels still need each rig's measured model-space bounds.
+measurements_path = preview_path.with_name("model_metrics.json")
+rest_path = preview_path.with_name("defeated_rest_metrics.json")
+measurements = json.loads(measurements_path.read_text())
+rest = json.loads(rest_path.read_text())
+for d in definitions.values():
+ slug = d["slug"]
+ if slug in measurements:
+  continue
+ bounds = preview_bounds[slug]
+ measurements[slug] = {
+  "width": d["width"] / d["scale"], "height": d["height"] / d["scale"],
+  "bottom": bounds[1], "top": bounds[4], "core_bounds": bounds, "source": d["model"]
+ }
+ rest[slug] = {"bottom": bounds[1], "centerY": (bounds[1] + bounds[4])/2}
+measurements_path.write_text(json.dumps(measurements, indent=2) + "\n")
+rest_path.write_text(json.dumps(rest, indent=2) + "\n")

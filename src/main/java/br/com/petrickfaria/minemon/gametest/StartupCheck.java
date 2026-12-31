@@ -31,7 +31,15 @@ public final class StartupCheck {
             ModEntities.SPECIES.get(d.slug()).get();
             if (!GeckoLibResources.getBakedModels().cache().containsKey(model) || mc.getResourceManager().getResource(texture).isEmpty())
                 throw new IllegalStateException("Missing model or texture for "+d.slug());
+            if (d.shinyTexture() != null && mc.getResourceManager().getResource(id(
+                    d.shinyTexture().replace("assets/minemon/", ""))).isEmpty())
+                throw new IllegalStateException("Missing shiny texture for " + d.slug());
             var baked = GeckoLibResources.getBakedAnimations().cache().get(file);
+            for (var binding : d.clips().entrySet()) {
+                if (d.nationalPokedexNumber() <= 151 && !binding.getValue().contains(".minemon_kanto_")) continue;
+                if (baked == null || baked.getAnimation(binding.getValue()) == null)
+                    throw new IllegalStateException("Missing " + binding.getKey() + " clip for " + d.slug());
+            }
             try (var reader = mc.getResourceManager().openAsReader(id(d.animation().replace("assets/minemon/", "geckolib/")))) {
                 var expected = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("animations");
                 for(String name : expected.keySet()) {

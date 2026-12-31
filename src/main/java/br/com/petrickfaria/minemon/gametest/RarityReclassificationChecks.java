@@ -12,7 +12,7 @@ import net.neoforged.fml.loading.FMLPaths;
 import java.nio.file.*;
 
 public final class RarityReclassificationChecks {
- public static void all151EntitiesUseCatalogStatsAndSavedProgress(GameTestHelper h){
+ public static void allEntitiesUseCatalogStatsAndSavedProgress(GameTestHelper h){
   for(var s:PokecSpecies.ordered()){
    var m=ModEntities.SPECIES.get(s.slug()).get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
    m.setPokemonLevel(5);
@@ -39,7 +39,7 @@ public final class RarityReclassificationChecks {
    Files.writeString(file,"economyVersion = 4\nrarityVersion = 3\nspecies.bulbasaur.rarity = \"common\"\nspecies.mewtwo.rarity = \"legendary\"\nspecies.mewtwo.rarity = \"rare\"\nspecies.bulbasaur.coins = 37\nyield.stage.initial = 7\n");
    PokecEconomy.load();String migrated=Files.readString(file);
    for(var s:PokecSpecies.ordered())if(!PokecEconomy.get().rarity(s.slug()).equals(s.rarity()))h.fail("Old override retained: "+s.slug());
-   if(migrated.lines().filter(l->l.startsWith("species.")&&l.contains(".rarity")).count()!=151
+   if(migrated.lines().filter(l->l.startsWith("species.")&&l.contains(".rarity")).count()!=br.com.petrickfaria.minemon.pokec.PokecSpecies.ALL.size()
     ||!migrated.contains("rarityVersion = 4")||PokecEconomy.get().coins("bulbasaur")!=37
     ||PokecEconomy.get().stageSouls(PokemonSoulConversion.Stage.INITIAL)!=7)h.fail("Migration duplicated rarities or changed unrelated settings");
    PokecEconomy.load();if(!Files.readString(file).equals(migrated))h.fail("Migration is not idempotent");

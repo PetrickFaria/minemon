@@ -31,7 +31,6 @@ public final class CustomSoundFolders {
                 throw new IOException("Sounds root must be a real directory, not a symbolic link");
             var species = SpeciesDefinitions.ALL.values().stream()
                     .sorted(Comparator.comparingInt(SpeciesDefinitions.Definition::nationalPokedexNumber)).toList();
-            if (species.size() != 151) throw new IllegalStateException("Expected 151 registered Kanto species, got " + species.size());
             for (var definition : species) {
                 Path folder = folder(definition);
                 if (!folder.startsWith(root)) throw new IllegalStateException("Unsafe species folder " + folder);

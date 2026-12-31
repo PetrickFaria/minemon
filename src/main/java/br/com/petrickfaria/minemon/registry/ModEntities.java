@@ -22,7 +22,9 @@ public final class ModEntities {
   for(var d:SpeciesDefinitions.ALL.values())map.put(d.slug(),ENTITIES.register(d.slug(),id->{
    EntityType.EntityFactory<MinemonCreature> factory=SpeciesBehaviorProfiles.canFly(d.slug())?MinemonFlyingCreature::new:
        SpeciesBehaviorProfiles.waterCapable(d.slug())?MinemonAquaticCreature::new:MinemonCreature::new;
-   return EntityType.Builder.of(factory,MobCategory.CREATURE).sized(ModelMetrics.width(d.slug(),d.scale()),ModelMetrics.height(d.slug(),d.scale())).clientTrackingRange(10).build(ResourceKey.create(Registries.ENTITY_TYPE,id));
+   float width = d.nationalPokedexNumber() > 151 ? d.width() : ModelMetrics.width(d.slug(), d.scale());
+   float height = d.nationalPokedexNumber() > 151 ? d.height() : ModelMetrics.height(d.slug(), d.scale());
+   return EntityType.Builder.of(factory,MobCategory.CREATURE).sized(width,height).clientTrackingRange(10).build(ResourceKey.create(Registries.ENTITY_TYPE,id));
   }));
   return Collections.unmodifiableMap(map);
  }

@@ -21,11 +21,19 @@ public final class PokecSpecies {
                 var e=new Entry(o.get("number").getAsInt(),o.get("slug").getAsString(),o.get("name").getAsString(),List.copyOf(typeList),o.get("rarity").getAsString(),o.get("evolvesFrom").isJsonNull()?null:o.get("evolvesFrom").getAsString());
                 if(out.put(e.slug(),e)!=null)throw new IllegalStateException("duplicate PokéC species: "+e.slug());
             }
-            if(out.size()!=151)throw new IllegalStateException("PokéC catalog must contain all 151 species; found "+out.size());
+            var runtime = br.com.petrickfaria.minemon.entity.SpeciesDefinitions.ALL;
+            if (!out.keySet().equals(runtime.keySet()))
+                throw new IllegalStateException("PokéC catalog does not match the registered species");
+            for (Entry entry : out.values()) {
+                if (entry.number() != runtime.get(entry.slug()).nationalPokedexNumber()
+                        || entry.isEvolution() && !out.containsKey(entry.evolvesFrom()))
+                    throw new IllegalStateException("Invalid PokéC entry " + entry.slug());
+            }
             return Collections.unmodifiableMap(out);
         }catch(Exception e){throw new IllegalStateException("Unable to load PokéC species data",e);}
     }
+    private static final List<Entry> ORDERED = ALL.values().stream().sorted(Comparator.comparingInt(Entry::number)).toList();
     public static Entry get(String slug){return ALL.get(slug);}
-    public static List<Entry> ordered(){return ALL.values().stream().sorted(Comparator.comparingInt(Entry::number)).toList();}
+    public static List<Entry> ordered(){return ORDERED;}
     private PokecSpecies(){}
 }

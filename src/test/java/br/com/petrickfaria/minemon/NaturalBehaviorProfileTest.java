@@ -14,11 +14,15 @@ public final class NaturalBehaviorProfileTest {
         assertEquals("duplicate expected slug for " + profile, csv.split(",").length, names.size());
         assertEquals("exact species membership for " + profile, names,
                 SpeciesBehaviorProfiles.all().entrySet().stream().filter(e -> e.getValue() == profile)
-                        .map(java.util.Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()));
+                        .map(java.util.Map.Entry::getKey).filter(NaturalBehaviorProfileTest::isKanto).collect(java.util.stream.Collectors.toSet()));
     }
 
-    @Test public void all151RosterEntriesHaveExactCategoryAndExpectedSpecificAssignments() {
-        assertEquals(151, SpeciesDefinitions.ALL.size());
+    private static boolean isKanto(String slug) {
+        return SpeciesDefinitions.get(slug).nationalPokedexNumber() <= 151;
+    }
+
+    @Test public void allKantoRosterEntriesKeepApprovedAssignments() {
+        assertEquals(151, SpeciesDefinitions.ALL.keySet().stream().filter(NaturalBehaviorProfileTest::isKanto).count());
         assertEquals(SpeciesDefinitions.ALL.keySet(), SpeciesBehaviorProfiles.all().keySet());
         assertProfile(SpeciesBehaviorProfiles.Profile.GROUND,
                 "bulbasaur,ivysaur,venusaur,charmander,charmeleon,caterpie,weedle,rattata,raticate,ekans,arbok,pikachu,raichu,sandshrew,sandslash,nidoranf,nidorina,nidoqueen,nidoranm,nidorino,nidoking,clefairy,clefable,vulpix,ninetales,jigglypuff,wigglytuff,oddish,gloom,vileplume,paras,parasect,venonat,diglett,dugtrio,meowth,persian,mankey,primeape,growlithe,arcanine,machop,machoke,machamp,bellsprout,weepinbell,victreebel,graveler,golem,ponyta,rapidash,farfetchd,doduo,dodrio,grimer,muk,onix,drowzee,hypno,voltorb,electrode,exeggcute,exeggutor,cubone,marowak,hitmonlee,hitmonchan,lickitung,rhyhorn,rhydon,chansey,tangela,kangaskhan,mrmime,jynx,electabuzz,magmar,pinsir,tauros,ditto,eevee,jolteon,flareon,snorlax,kadabra");
@@ -39,7 +43,7 @@ public final class NaturalBehaviorProfileTest {
         assertProfile(SpeciesBehaviorProfiles.Profile.AQUATIC_SURFACE, "lapras");
         Set<String> land = SpeciesBehaviorProfiles.all().entrySet().stream()
                 .filter(e -> e.getValue() == SpeciesBehaviorProfiles.Profile.GROUND)
-                .map(java.util.Map.Entry::getKey).collect(java.util.stream.Collectors.toSet());
+                .map(java.util.Map.Entry::getKey).filter(NaturalBehaviorProfileTest::isKanto).collect(java.util.stream.Collectors.toSet());
         assertEquals(85, land.size());
         for (String slug : Set.of("charizard", "scyther", "dragonite"))
             assertEquals(SpeciesBehaviorProfiles.Profile.GROUND_FLIGHT, SpeciesBehaviorProfiles.profile(slug));
@@ -78,18 +82,18 @@ public final class NaturalBehaviorProfileTest {
         assertEquals(Set.of("squirtle", "wartortle", "blastoise", "psyduck", "golduck", "poliwag", "poliwhirl", "poliwrath",
                         "slowpoke", "slowbro", "seel", "dewgong", "krabby", "kingler", "staryu", "starmie", "vaporeon",
                         "omanyte", "omastar", "kabuto", "kabutops", "dratini", "dragonair", "gyarados"),
-                SpeciesBehaviorProfiles.all().keySet().stream().filter(SpeciesBehaviorProfiles::restsAtWaterBottom)
+                SpeciesBehaviorProfiles.all().keySet().stream().filter(NaturalBehaviorProfileTest::isKanto).filter(SpeciesBehaviorProfiles::restsAtWaterBottom)
                         .collect(java.util.stream.Collectors.toSet()));
         assertEquals(Set.of("charizard", "scyther", "dragonite", "butterfree", "beedrill", "pidgey", "pidgeotto", "pidgeot",
                         "spearow", "fearow", "zubat", "golbat", "venomoth", "aerodactyl", "articuno", "zapdos", "moltres",
                         "metapod", "kakuna", "geodude", "kadabra", "alakazam", "gengar"),
-                SpeciesBehaviorProfiles.all().keySet().stream().filter(SpeciesBehaviorProfiles::landsForNightRest)
+                SpeciesBehaviorProfiles.all().keySet().stream().filter(NaturalBehaviorProfileTest::isKanto).filter(SpeciesBehaviorProfiles::landsForNightRest)
                         .collect(java.util.stream.Collectors.toSet()));
         assertEquals(1.0D/3.0D, SpeciesBehaviorProfiles.nightRestHoverHeight("abra"), 0.0D);
         assertEquals(1.0D/3.0D, SpeciesBehaviorProfiles.nightRestHoverHeight("porygon"), 0.0D);
         assertEquals(1.0D, SpeciesBehaviorProfiles.nightRestHoverHeight("gastly"), 0.0D);
         assertEquals(Set.of("abra", "porygon", "gastly", "haunter", "magnemite", "magneton", "koffing", "weezing", "mewtwo", "mew"),
-                SpeciesBehaviorProfiles.all().keySet().stream().filter(SpeciesBehaviorProfiles::hoversDuringNightRest)
+                SpeciesBehaviorProfiles.all().keySet().stream().filter(NaturalBehaviorProfileTest::isKanto).filter(SpeciesBehaviorProfiles::hoversDuringNightRest)
                         .collect(java.util.stream.Collectors.toSet()));
     }
 

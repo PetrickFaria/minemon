@@ -41,7 +41,8 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
     }
 
     public Identifier getTextureResource(MinemonCreature entity) {
-        return location(entity, "textures", "textures/pokemon/" + entity.getSpeciesSlug() + "/" + entity.getSpeciesSlug() + ".png");
+        String normal = location(entity, "textures", "textures/pokemon/" + entity.getSpeciesSlug() + "/" + entity.getSpeciesSlug() + ".png").getPath();
+        return entity.isShiny() ? location(entity, "shiny", normal) : Identifier.fromNamespaceAndPath(Minemon.MOD_ID, normal);
     }
 
     @Override

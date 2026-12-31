@@ -185,6 +185,8 @@ public final class WildEncounterManager {
             pokemon.snapTo(pos.getX() + .5D, pos.getY(), pos.getZ() + .5D, player.getRandom().nextFloat() * 360, 0);
             if (!level.noCollision(pokemon) || !safeEntityVolume(level, pokemon)) { pokemon.discard(); continue; }
             pokemon.setPokemonLevel(spawnLevel(species, player));
+            if (br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get(species.slug()).shinyTexture() != null
+                    && level.random.nextInt(4096) == 0) pokemon.setShiny(true);
             var data = pokemon.getPersistentData();
             data.putBoolean(MARKER, true); data.store(OWNER, net.minecraft.core.UUIDUtil.CODEC, player.getUUID()); data.putString(STATE, "active");
             pokemon.setWildEncounter(true);

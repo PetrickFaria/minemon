@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Explicit, mutually exclusive routine assignments for the National Pokédex 001–151. */
+/** Explicit, mutually exclusive routine assignments for the registered National Pokédex roster. */
 public final class SpeciesBehaviorProfiles {
     public enum Profile {
         GROUND,
@@ -30,8 +30,11 @@ public final class SpeciesBehaviorProfiles {
     private static final Set<String> LAND_FOR_NIGHT_REST = Set.of(
             "charizard", "scyther", "dragonite", "butterfree", "beedrill", "pidgey", "pidgeotto", "pidgeot",
             "spearow", "fearow", "zubat", "golbat", "venomoth", "aerodactyl", "articuno", "zapdos", "moltres",
-            "metapod", "kakuna", "geodude", "kadabra", "alakazam", "gengar");
-    private static final Set<String> NOCTURNAL = Set.of("gastly", "haunter", "gengar", "zubat", "golbat");
+            "metapod", "kakuna", "geodude", "kadabra", "alakazam", "gengar",
+            "hoothoot", "noctowl", "ledyba", "ledian", "crobat", "yanma", "murkrow", "gligar", "scizor",
+            "heracross", "delibird", "skarmory", "lugia", "hooh");
+    private static final Set<String> NOCTURNAL = Set.of("gastly", "haunter", "gengar", "zubat", "golbat",
+            "hoothoot", "noctowl", "crobat", "umbreon", "murkrow", "misdreavus", "sneasel");
     private static final Set<String> TWO_VISIT_SURFACE = Set.of("staryu", "starmie");
 
     static {
@@ -49,8 +52,24 @@ public final class SpeciesBehaviorProfiles {
         assign(Profile.AQUATIC_NEAR_SURFACE, "gyarados");
         assign(Profile.AQUATIC_SURFACE, "lapras");
 
-        if (PROFILES.size() != 151) throw new ExceptionInInitializerError(
-                "Behavior profiles must assign each of the 151 species exactly once; assigned=" + PROFILES.size());
+        try (var input = SpeciesBehaviorProfiles.class.getResourceAsStream("/data/minemon_gen1/runtime_species.json")) {
+            var entries = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(input, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonArray();
+            var registered = new java.util.HashSet<String>();
+            for (var entry : entries) {
+                var definition = entry.getAsJsonObject();
+                var slug = definition.get("slug").getAsString();
+                registered.add(slug);
+                if (definition.has("behaviorProfile")) {
+                    var profile = Profile.valueOf(definition.get("behaviorProfile").getAsString());
+                    assign(profile, slug);
+                }
+            }
+            if (!registered.equals(PROFILES.keySet()))
+                throw new IllegalStateException("Behavior profile roster does not match the manifest");
+        } catch (java.io.IOException exception) {
+            throw new ExceptionInInitializerError(exception);
+        }
     }
 
     private static void assign(Profile profile, String names) {

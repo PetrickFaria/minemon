@@ -159,8 +159,10 @@ public final class PokemonManagementClientSmokeTest {
             if(number<0||number<=previous)throw new IllegalStateException("N ordering is not strictly Pokédex numeric: "+id+" #"+number);
             previous=number;
         }
-        if(numeric.size()!=151||!numeric.get(0).getPath().equals("bulbasaur")||!numeric.get(numeric.size()-1).getPath().equals("mew"))
-            throw new IllegalStateException("Minemon N ordering did not retain the complete 001–151 sequence");
+        var dexOrder = br.com.petrickfaria.minemon.pokec.PokecSpecies.ordered().stream()
+                .map(br.com.petrickfaria.minemon.pokec.PokecSpecies.Entry::slug).toList();
+        if (!numeric.stream().map(id -> id.getPath()).toList().equals(dexOrder))
+            throw new IllegalStateException("Minemon N did not preserve National Pokédex ordering");
         if(screen.selectedForSmokeTest(zombie)!=zombieSelected||screen.selectedForSmokeTest(cow)!=cowSelected)
             throw new IllegalStateException("Changing filters or ordering altered mob permissions");
         // N without a published number uses deterministic registry-ID order.
@@ -431,8 +433,8 @@ public final class PokemonManagementClientSmokeTest {
                     if(++ticks>120)throw new IllegalStateException("PokéC test screen did not open");
                     return;
                 }
-                if(pokec.catalogSizeForSmokeTest()!=151||pokec.listScrollMaxForSmokeTest()<1)
-                    throw new IllegalStateException("PokéC scrollbar test requires the full 151-species list");
+                if(pokec.catalogSizeForSmokeTest()!=br.com.petrickfaria.minemon.pokec.PokecSpecies.ALL.size()||pokec.listScrollMaxForSmokeTest()<1)
+                    throw new IllegalStateException("PokéC scrollbar test requires the full species list");
                 if(!pokec.starterChosenForSmokeTest()){
                     if(++ticks>120)throw new IllegalStateException("PokéC did not receive the server's starter-selection state");
                     return;

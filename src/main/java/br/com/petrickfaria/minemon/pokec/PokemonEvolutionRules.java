@@ -2,7 +2,7 @@ package br.com.petrickfaria.minemon.pokec;
 
 import java.util.List;
 
-/** Evolution edges and level requirements derived from the shipped Gen I catalog. */
+/** Evolution edges and level requirements derived from the registered catalog. */
 public final class PokemonEvolutionRules {
     private PokemonEvolutionRules() {}
 

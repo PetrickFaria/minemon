@@ -101,6 +101,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     private static final EntityDataAccessor<Boolean> FOLLOWING = SynchedEntityData.defineId(MinemonCreature.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> FOLLOWING_RUN = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SPONTANEOUS_RUN = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHINY = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ROCKET_SPECIAL = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> POKEMON_LEVEL = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> POKEMON_XP = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.INT);
@@ -114,7 +115,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     private static final int WILD_UNREACHABLE_LIMIT_TICKS = 20 * 5;
     private final AnimatableInstanceCache animationFactory = GeckoLibUtil.createInstanceCache(this);
     private int wildAggressionTicks;
-    private static final java.util.Set<String> NON_BREEDABLE_SPECIES = java.util.Set.of("articuno", "zapdos", "moltres", "mewtwo", "mew");
+    private static final java.util.Set<String> NON_BREEDABLE_SPECIES = java.util.Set.of("articuno", "zapdos", "moltres", "mewtwo", "mew", "lugia", "hooh", "raikou", "entei", "suicune", "celebi");
     private int wildUnreachableTicks;
     private int blinkCooldownTicks;
     private boolean blinkPending;
@@ -367,6 +368,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         }
     }
 
+    public boolean isShiny() { return this.entityData.get(SHINY); }
+    public void setShiny(boolean shiny) { this.entityData.set(SHINY, shiny); }
+
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(RANGED_CHARGES,3);
@@ -387,6 +391,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         builder.define(FOLLOWING_RUN, false);
         builder.define(FOLLOWING,false);
         builder.define(ROCKET_SPECIAL, false);
+        builder.define(SHINY, false);
         builder.define(POKEMON_LEVEL, 1);
         builder.define(POKEMON_XP, 0);
         builder.define(POKEMON_XP_TO_NEXT, 5);
@@ -396,6 +401,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     @Override public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("MinemonDefeated",isDefeated());
+        if (isShiny()) tag.putBoolean("MinemonShiny", true);
         tag.putBoolean("MinemonAiBeforeDefeat",aiBeforeDefeat);
         rangedCharges.save(tag);
         tag.putInt("MinemonMeleeSequence",successfulMeleeAttacks);
@@ -436,6 +442,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             }
         });
         this.entityData.set(ORDERED_SIT, super.isOrderedToSit());
+        this.setShiny(tag.getBooleanOr("MinemonShiny", false));
         this.entityData.set(FREE_MODE, tag.getBooleanOr("MinemonFreeMode", false));
         this.loadingPokemonData=true;
         this.entityData.set(DEFEATED,tag.getBooleanOr("MinemonDefeated", false));
@@ -1666,6 +1673,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         } else if (this.attackAnimationTicks>0 && attack!=null) {
             clip=attack;loop=false;
             if(this.playedAttackSequence!=this.attackSequence){controller.reset();this.playedAttackSequence=this.attackSequence;}
+        } else if (this.hurtTime > 0 && !this.isSleeping() && definition.clips().containsKey("recoil")) {
+            clip = definition.clips().get("recoil");
+            loop = false;
         } else if (this.isSleeping() && SpeciesBehaviorProfiles.usesSwimmingSleepAnimation(slug)
                 && this.isInWater()) {
             // These species have native sleep clips in the imported rigs. Keep
@@ -1675,6 +1685,8 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             } else if(Set.of("seadra","tentacool","tentacruel").contains(slug)) {
                 clip=firstClip(slug,"water_sleep","water_idle","water_swim","surface_water_swim","surfacewater_swim","water_surface_swim");
             } else if(Set.of("magikarp","goldeen","seaking").contains(slug)) {                clip=firstClip(slug,"water_sleep","water_swim","surface_water_swim","surfacewater_swim","water_surface_swim","water_idle");
+            } else if (definition.nationalPokedexNumber() > 151) {
+                clip = firstClip(slug, "water_sleep", "water_idle");
             } else {
                 // Unmentioned aquatic species retain the approved 1.64 clip.
                 clip=firstClip(slug,"water_swim","surface_water_swim","surfacewater_swim","water_surface_swim");
@@ -1700,6 +1712,8 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
                     : firstClip(slug,"water_swim","water_surface_swim","surface_water_swim","surfacewater_swim");
             String waterIdle = this.isNaturalSurface() ? firstClip(slug,"surface_water_idle","surfacewater_idle","water_surface_idle","water_idle")
                     : firstClip(slug,"water_idle","water_surface_idle","surface_water_idle","surfacewater_idle");
+            String fast = definition.clips().get("water_fast");
+            if (fast != null && usesFastTravelClip()) swim = fast;
             clip = this.isMoving(event) ? (swim!=null?swim:definition.walk()) : (waterIdle != null ? waterIdle : definition.idle());
         } else if (slug.equals("geodude") && this.isFlyingSpecies()) {
             // Both source ground gaits rotate the torso through 360 degrees.
@@ -1709,7 +1723,8 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             clip=SpeciesAssetIndex.clip(slug,key,key);
         } else if (this.isMoving(event)) {
             if (this.isFlyingSpecies()) {
-                String fly = firstClip(slug, "air_fly", "air_glide", "air_idle");
+                String fly = usesFastTravelClip() ? definition.clips().get("air_fast") : null;
+                if (fly == null) fly = firstClip(slug, "air_fly", "air_glide", "air_idle");
                 clip = fly != null ? fly : definition.walk();
             } else {
                 clip = definition.walk();
@@ -1888,6 +1903,13 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         event.controller().setAnimation(RawAnimation.begin().thenLoop(clip));
         if (Boolean.getBoolean("minemon.clientSmokeTest")) this.selectedTailFlameAnimationForValidation=clip;
         return PlayState.CONTINUE;
+    }
+
+    private boolean usesFastTravelClip() {
+        double dx = getX() - xo;
+        double dz = getZ() - zo;
+        return this.isFollowingRun() || this.isSpontaneouslyRunning()
+                || Math.max(this.getDeltaMovement().horizontalDistanceSqr(), dx*dx + dz*dz) > 0.073D;
     }
 
     private boolean isMoving(AnimationTest<?> event) {

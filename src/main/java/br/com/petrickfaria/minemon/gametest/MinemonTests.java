@@ -112,7 +112,7 @@ public final class MinemonTests {
         test("minemon_gen1", "airbornepokemonretaliatesagainstrealplayer", "default", 300, CompanionTests::airbornePokemonRetaliatesAgainstRealPlayer);
         test("minemon_gen1", "swimmingpokemonretaliatesagainstrealplayer", "default", 300, CompanionTests::swimmingPokemonRetaliatesAgainstRealPlayer);
         test("minemon_gen1", "nativegroundrunnerusesspontaneousrunonlyduringtravel", "default", 1000, CompanionTests::nativeGroundRunnerUsesSpontaneousRunOnlyDuringTravel);
-        test("minemon_gen1", "createsexactly151foldersfromnationaldex", "default", 30, CustomSoundTimerTests::createsExactly151FoldersFromNationalDex);
+        test("minemon_gen1", "createsfoldersfromnationaldex", "default", 30, CustomSoundTimerTests::createsFoldersFromNationalDex);
         test("minemon_gen1", "customsoundintervalsstaybetweenoneandfiveminutes", "default", 30, CustomSoundTimerTests::customSoundIntervalsStayBetweenOneAndFiveMinutes);
         test("minemon_gen1", "onlysuccessfulrecoveryorbreedingcantriggermanualsound", "default", 30, CustomSoundTimerTests::onlySuccessfulRecoveryOrBreedingCanTriggerManualSound);
         test("minemon_gen1", "flyeralternatestwoaltitudebandsandpausesforsleep", "default", 700, IndividualBehaviorTests::flyerAlternatesTwoAltitudeBandsAndPausesForSleep);

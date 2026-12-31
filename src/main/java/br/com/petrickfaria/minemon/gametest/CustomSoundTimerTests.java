@@ -19,13 +19,14 @@ import java.util.UUID;
 
 public final class CustomSoundTimerTests {
 
-    public static void createsExactly151FoldersFromNationalDex(GameTestHelper helper) {
+    public static void createsFoldersFromNationalDex(GameTestHelper helper) {
         try {
             br.com.petrickfaria.minemon.sound.CustomSoundFolders.createAll();
             var root = br.com.petrickfaria.minemon.sound.CustomSoundFolders.root();
             try (var folders = java.nio.file.Files.list(root)) {
                 long count = folders.filter(path -> java.nio.file.Files.isDirectory(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)).count();
-                if (count != 151) helper.fail("expected 151 folders, found " + count);
+                long expected = br.com.petrickfaria.minemon.entity.SpeciesDefinitions.ALL.size();
+                if (count != expected) helper.fail("expected " + expected + " folders, found " + count);
             }
             for (var definition : br.com.petrickfaria.minemon.entity.SpeciesDefinitions.ALL.values()) {
                 var path = br.com.petrickfaria.minemon.sound.CustomSoundFolders.folder(definition);

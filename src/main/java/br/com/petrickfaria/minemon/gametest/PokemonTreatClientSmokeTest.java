@@ -98,7 +98,7 @@ public final class PokemonTreatClientSmokeTest {
                     if (!br.com.petrickfaria.minemon.item.PokeballItem.isOccupied(held)) return;
                     java.nio.file.Files.writeString(java.nio.file.Path.of("client-validation-treats.txt"),
                             "[TREAT CLIENT] PASS: grass treat resources, PokéC locked/unlocked preview rules, and live Pokébola entity interaction captured an owned creature\n"
-                                    + "PASS POKÉC PREVIEW: 24 repeated selections plus all 151 species rendered in settled idle with framebuffer size and centering checks; consistent 23° three-quarter yaw and 10° downward tilt.\n"
+                                    + "PASS POKÉC PREVIEW: 24 repeated selections plus all registered species rendered in settled idle with framebuffer size and centering checks; consistent 23° three-quarter yaw and 10° downward tilt.\n"
                                     + "PASS POKÉC SCROLLBAR: conventional wheel, track click, drag outside the track in both directions, boundary clamping, release, and selection preservation.\n"
                                     + "PokéCoin and Pokébola models, translations, textures, and creative entries loaded\n");
                     done = true;
@@ -138,7 +138,7 @@ public final class PokemonTreatClientSmokeTest {
                         return;
                     }
                     if(!CATALOG_PREVIEWS.stream().allMatch(screen::speciesUnlockedForSmokeTest)){
-                        if(++clientTicks>80)throw new IllegalStateException("All 151 preview unlocks did not synchronize");
+                        if(++clientTicks>80)throw new IllegalStateException("All catalog preview unlocks did not synchronize");
                         return;
                     }
                 }
@@ -170,7 +170,7 @@ public final class PokemonTreatClientSmokeTest {
                     net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,"pokec-preview-"+slug+".png",minecraft.getMainRenderTarget(),1,message->{});
                 previewSwitchIndex++;previewStableFrames=0;clientTicks=0;
                 if(previewSwitchIndex>=PREVIEW_SELECTIONS+CATALOG_PREVIEWS.size()){
-                    if(validatedCatalog.size()!=151)throw new IllegalStateException("Only "+validatedCatalog.size()+" catalog previews were validated");
+                    if(validatedCatalog.size()!=br.com.petrickfaria.minemon.pokec.PokecSpecies.ALL.size())throw new IllegalStateException("Only "+validatedCatalog.size()+" catalog previews were validated");
                     pokecPreviewSequence=false;pokeballPhase=true;pokeballFixtureEntityId=-1;clientTicks=0;
                 }
                 return;
@@ -222,8 +222,8 @@ public final class PokemonTreatClientSmokeTest {
                     if(clientTicks<200)return;
                     throw new IllegalStateException("PokéC server menu did not open during focused UI render check");
                 }
-                if (screen.catalogSizeForSmokeTest() != 151)
-                    throw new IllegalStateException("PokéC UI did not load the complete 151-species list");
+                if (screen.catalogSizeForSmokeTest() != br.com.petrickfaria.minemon.pokec.PokecSpecies.ALL.size())
+                    throw new IllegalStateException("PokéC UI did not load the complete species list");
                 if (!screen.conversionPanelFitsAboveInventoryForSmokeTest())
                     throw new IllegalStateException("PokéC conversion panel must remain above the player inventory");
                 if (!screen.inventorySlotsForSmokeTest())
@@ -360,7 +360,7 @@ public final class PokemonTreatClientSmokeTest {
             if(player==null)throw new IllegalStateException("Pokec test player not loaded on server");
             // This world is copied from the preceding GameTest run. Its hostile
             // fixtures can otherwise kill the survival-mode test player while
-            // the real client iterates all 151 previews, closing the screen and
+            // the real client iterates all registered previews, closing the screen and
             // aborting the render assertions before they finish.
             player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             player.setHealth(player.getMaxHealth());

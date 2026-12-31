@@ -277,7 +277,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         drawPanel(pose, 150, 24, 248, TOP_HEIGHT - 28);
         drawPanel(pose, 410, 24, 222, 118);
         drawPanel(pose, 410, 146, 222, totalHeight()-154);
-        MinemonGui.text(pose, font, "ESPÉCIES   001–151", LIST_X + 5, LIST_Y - 1, 0xFF404040);
+        MinemonGui.text(pose, font, "ESPÉCIES", LIST_X + 5, LIST_Y - 1, 0xFF404040);
         int visible = visibleRows();
         for (int row = 0; row < visible; row++) {
             int index = scrollOffset + row;

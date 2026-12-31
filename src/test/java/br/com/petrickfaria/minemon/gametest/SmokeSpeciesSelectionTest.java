@@ -10,9 +10,10 @@ import static org.junit.Assert.*;
 public class SmokeSpeciesSelectionTest {
     @Test public void emptySelectionMeansCompletePokédex() {
         var all = SmokeSpeciesSelection.select(SpeciesDefinitions.ALL.values(), null);
-        assertEquals(151, all.size());
+        assertEquals(SpeciesDefinitions.ALL.size(), all.size());
         assertEquals("bulbasaur", all.get(0));
         assertEquals("mew", all.get(150));
+        assertEquals(List.of("chikorita", "hooh"), SmokeSpeciesSelection.select(SpeciesDefinitions.ALL.values(), "#152,Ho-Oh"));
     }
 
     @Test public void acceptsSlugNumberAndNationalDexPrefix() {

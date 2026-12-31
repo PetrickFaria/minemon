@@ -35,3 +35,16 @@ The Mew geometry, base texture, and animation JSON were extracted from Cobblemon
 The four normal animated fire overlay frames for Ponyta and Rapidash were also extracted from that archive and are retained under each source texture directory. The runtime renderer applies these existing images to the source fire bones using their original UV coordinates and transforms. This is a technical rendering adaptation; it does not replace the underlying geometry or add fire meshes. Credit: **Cobblemon Assets contributors**. These visual assets remain under the upstream CC BY-NC 3.0 terms linked above; the built JAR is a non-commercial development artifact and includes this notice.
 
 The Gastly `ghostly_smoke` effect uses the original Cobblemon Fabric 1.8.2 particle sheet `assets/cobblemon/textures/particle/generic/smoke/smoke.png` from `Cobblemon-fabric-1.8.2+1.21.1.jar` (archive SHA-256 `cae8ac328b61354fbe415208b8c6ffc12e7155094d0a87082e85e7914fb380c2`; source texture SHA-256 `ae6b0f7aba6209c14202cbedfac44e9d56ccfac323f0e9af052a3a0c169a593b`). Its six 16×16 frames are retained unchanged as Minemon particle textures. The client adapter follows the source idle/walk emitter rate (two 10 particles/s emitters), 0.8 s lifetime, 0.34 disc radius, purple tint gradient, and `variable.shrink` size curve. Credit: **Cobblemon Assets contributors**; upstream assets remain under CC BY-NC 3.0. This distribution is a non-commercial development artifact.
+
+### Cobblemon 1.8.4 Johto visuals
+
+The additional models, animation tracks, base textures and shiny textures come from
+[Cobblemon 1.8.4 for NeoForge](https://modrinth.com/mod/cobblemon/version/xsVHrAsY).
+Original artwork is credited to the Cobblemon team and its contributors.
+The [generation 2 source directory](https://gitlab.com/cable-mc/cobblemon-assets/-/tree/master/blockbench/pokemon/gen2)
+contains the CC BY-NC 3.0 notice and the original art project files.
+Species-local notices in the archive match that license. The license is packaged
+at `assets/minemon_gen1/licenses/pokemon/johto/cobblemon-assets-cc-by-nc-3.0.txt`.
+Minemon adapters retime tracks, add channels on existing joints and translate
+Bedrock keyframes for GeckoLib. The models and textures are copied from the selected
+base variants. See [archive member paths, checksums and clip attributions](docs/port/cobblemon-1.8.4-audit.json).

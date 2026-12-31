@@ -142,10 +142,12 @@ public final class CatalogComparison {
         level.setDayTime(1000);
         long[] started={0};
         int[] counter={0};
+        int setupTicks = Math.ceilDiv(species.size(), 10);
         h.onEachTick(()->{
-            int t=counter[0]++-16;
+            int t=counter[0]++-setupTicks;
             if(t<0){
-                for(int i=(t+16)*10;i<Math.min((t+17)*10,species.size());i++){
+                int batchStart = (t + setupTicks) * 10;
+                for(int i=batchStart;i<Math.min(batchStart + 10,species.size());i++){
                     var base=origin.offset((i%13)*16,0,(i/13)*16);
                     for(int dx:new int[]{0,15})for(int dz:new int[]{0,15}){
                         var chunk=new ChunkPos(base.offset(dx,0,dz));

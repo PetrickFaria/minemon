@@ -22,7 +22,7 @@ public class RefinementGameTests {
   copy.setPokemonProgress(5,copy.getPokemonExperience());if(copy.getHealth()!=3)h.fail("Same-level update must not heal");
   // Keep rarity checks in the existing persistence batch: new named batches
   // reorder shared-world legacy arenas and contaminate their water/time fixtures.
-  RarityReclassificationChecks.all151EntitiesUseCatalogStatsAndSavedProgress(h);
+  RarityReclassificationChecks.allEntitiesUseCatalogStatsAndSavedProgress(h);
   RarityReclassificationChecks.reclassificationKeepsOverflowXpUntilNextAward(h);
   RarityReclassificationChecks.oldConfigCannotOverrideCatalogAndUnrelatedSettingsSurvive(h);
   TwelveAdjustmentChecks.verify(h);

@@ -42,7 +42,9 @@ public final class BehaviorCycleTest {
                 Map.entry(AQUATIC_NEAR_SURFACE, 1L), Map.entry(AQUATIC_SURFACE, 1L));
         for (var profile : SpeciesBehaviorProfiles.Profile.values())
             assertEquals(profile.name(), expected.get(profile).longValue(),
-                    SpeciesBehaviorProfiles.all().values().stream().filter(profile::equals).count());
+                    SpeciesBehaviorProfiles.all().entrySet().stream()
+                            .filter(entry -> SpeciesDefinitions.get(entry.getKey()).nationalPokedexNumber() <= 151)
+                            .filter(entry -> entry.getValue() == profile).count());
     }
 
     @Test public void landRoutineUsesIndependentThreeToFiveSecondWalkAndThreeToSevenSecondPause() {

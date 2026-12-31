@@ -29,7 +29,7 @@ public class PreviewRotationTest {
         Path root = Path.of(System.getProperty("minemon.testResources"));
         JsonObject bounds = JsonParser.parseString(Files.readString(root.resolve("data/minemon_gen1/preview_bounds.json"))).getAsJsonObject();
         JsonObject pivots = JsonParser.parseString(Files.readString(root.resolve("data/minemon_gen1/preview_body_pivots.json"))).getAsJsonObject();
-        assertEquals(151, pivots.size());
+        assertEquals(SpeciesDefinitions.ALL.size(), pivots.size());
         for (var definition : SpeciesDefinitions.ALL.values()) {
             String slug = definition.slug();
             JsonArray b = bounds.getAsJsonArray(slug);

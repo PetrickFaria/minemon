@@ -4,7 +4,7 @@ license="See ASSET_LICENSES.md; bundled assets are CC BY-NC 3.0"
 [[mods]]
 modId="minemon_gen1"
 version="${version}"
-displayName="Minemon (1ª Geração)"
+displayName="Minemon"
 authors="PetrickFaria"
 description='''A standalone creature companion framework for Minecraft 1.21.11.'''
 [[dependencies.minemon_gen1]]

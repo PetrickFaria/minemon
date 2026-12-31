@@ -37,7 +37,8 @@ jobs:
           mkdir -p run-neo/startup
           printf 'onboardAccessibility:false\nrenderDistance:4\n' >run-neo/startup/options.txt
           timeout 20m xvfb-run -a ./gradlew --max-workers=3 jar runClient -PstartupCheck 2>&1 | tee startup.log
-          grep -F 'MINEMON STARTUP PASS species=151' startup.log
+          count=$(python3 -c 'import json; print(len(json.load(open("src/main/resources/data/minemon_gen1/runtime_species.json"))))')
+          grep -F "MINEMON STARTUP PASS species=$count " startup.log
           mkdir development
           cp build/libs/minemon-*-1.21.11-neoforge.jar "development/minemon-$(python3 tools/minemon_version.py)-1.21.11-neoforge-dev.jar"
       - uses: actions/upload-artifact@v4
@@ -87,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        range: ['1 25', '26 50', '51 75', '76 100', '101 125', '126 151']
+        range: ['1 25', '26 50', '51 75', '76 100', '101 125', '126 151', '152 181', '182 214', '215 251']
     runs-on: ubuntu-latest
     timeout-minutes: 28
     steps:
@@ -103,7 +104,7 @@ jobs:
           set -eo pipefail
           mkdir -p run-neo
           printf 'onboardAccessibility:false\nrenderDistance:3\nenableVsync:false\nmaxFps:40\n' >run-neo/options.txt
-          species=$(seq -s, ${{ matrix.range }})
+          species=$(python3 -c 'import json,sys; lo,hi=map(int,sys.argv[1:]); roster=json.load(open("src/main/resources/data/minemon_gen1/runtime_species.json")); print(",".join(str(d["nationalPokedexNumber"]) for d in roster if lo<=d["nationalPokedexNumber"]<=hi))' ${{ matrix.range }})
           timeout 24m xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest "-PclientSmokeSpecies=$species" 2>&1 | tee catalog.log
           grep -F 'PASS LOCOMOTION' run-neo/client-validation.txt
       - uses: actions/upload-artifact@v4
@@ -202,33 +203,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: Minemon-1.21.11-NeoForge-DEV-incomplete-validation
           path: candidate
       - name: Verify the tested binary and package without rebuilding
+        id: package
         shell: bash
         run: |
           set -eo pipefail
           mkdir distribution
           python3 - <<'PYTHON'
           import pathlib, tomllib, zipfile
+          version = pathlib.Path("tools/minemon_release_version.txt").read_text().strip()
           jar, = pathlib.Path("candidate").glob("*.jar")
           with zipfile.ZipFile(jar) as z:
               assert z.testzip() is None
               meta = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
               mod, = meta["mods"]
-              assert mod["modId"]=="minemon_gen1" and mod["version"]=="2.20"
+              assert mod["modId"]=="minemon_gen1" and mod["version"]==version
               versions={d["modId"]: d["versionRange"] for d in meta["dependencies"][mod["modId"]]}
               assert versions=={"minecraft":"[1.21.11]","neoforge":"[21.11.48]","geckolib":"[5.4.7,6)"}
               assert not any("/gametest/" in f or f.endswith("test_arena.nbt") for f in z.namelist())
               assert any(f.endswith("jlayer-1.0.1.jar") for f in z.namelist())
-          jar.rename("distribution/minemon-2.20-1.21.11-neoforge.jar")
+          jar.rename(f"distribution/minemon-{version}-1.21.11-neoforge.jar")
           PYTHON
+          version=$(python3 tools/minemon_version.py)
+          echo "name=minemon-$version-1.21.11-neoforge" >> "$GITHUB_OUTPUT"
           cd distribution
           sha256sum *.jar | tee SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: minemon-2.20-1.21.11-neoforge
+          name: ${{ steps.package.outputs.name }}
           path: distribution/
           if-no-files-found: error
