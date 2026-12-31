@@ -120,8 +120,15 @@ public final class MinemonNetwork {
     public static void requestPokecState(BlockPos pos){ClientPacketDistributor.sendToServer(new PokecRequest(pos));}
     public static void performPokecAction(BlockPos pos,String slug,PokecTransactions.Action action){ClientPacketDistributor.sendToServer(new PokecAction(pos,slug,action.ordinal(),java.util.concurrent.ThreadLocalRandom.current().nextLong()));}
     private static void syncPokec(ServerPlayer player){
-        var unlocked=PokecPlayerData.unlocked(player);var data=new LinkedHashMap<String,Integer>();var prices=new LinkedHashMap<String,Integer>();var requirements=new LinkedHashMap<String,Integer>();
-        for(var species:PokecSpecies.ordered()){data.put(species.slug(),PokecPlayerData.deposited(player,species.slug()));prices.put(species.slug(),PokecEconomy.get().coins(species.slug()));requirements.put(species.slug(),PokecEconomy.get().souls(species.slug()));}
+        var unlocked = PokecPlayerData.unlocked(player);
+        var data = PokecPlayerData.catalogDeposits(player);
+        var prices = new LinkedHashMap<String,Integer>();
+        var requirements = new LinkedHashMap<String,Integer>();
+        var economy = PokecEconomy.get();
+        for (var species : PokecSpecies.ordered()) {
+            prices.put(species.slug(), economy.coins(species.slug()));
+            requirements.put(species.slug(), economy.souls(species.slug()));
+        }
         boolean free=false;
         PokecMenu menu=(PokecMenu)player.containerMenu;
         var preview = menu.conversionPreview();

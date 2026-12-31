@@ -57,6 +57,8 @@ public final class MinemonTests {
         test("minemon_gen1","wideledgesleep","default",160,h -> CompanionTests.wideLedgeSleep(h, "snorlax"));
         test("minemon_gen1","wideflyerledgesleep","night_ledge_flyer",160,h -> CompanionTests.wideLedgeSleep(h, "zapdos"));
         test("minemon_bottom","comparecatalog","catalog",1800,CatalogComparison::compare);
+        test("minemon_gen1", "catalogcaptureandrelease", "catalog_capture", 200, PokecGameTests::catalogCaptureAndRelease);
+        test("minemon_gen1", "johtoevolution", "johto_evolution", 200, PokecGameTests::johtoEvolutionRetainsOwnerAndProgress);
         for(int depth : new int[]{8,14,20})
             test("minemon_bottom","cycle"+depth,"cycle_"+depth,4600,h -> GyaradosCycles.run(h,depth));
         test("minemon_gen1", "uncommonleveltwocharmanderdealsexactlyfivepointsfortwentyhits", "pokemon_fixed_damage", 260, br.com.petrickfaria.minemon.entity.PokemonCombatGameTests::uncommonLevelTwoCharmanderDealsExactlyFivePointsForTwentyHits);

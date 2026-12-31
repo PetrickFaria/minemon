@@ -44,7 +44,10 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "female",
     "tail_flame_animation": false,
-    "stripped_bones": {}
+    "stripped_bones": {},
+    "supplementalClips": {
+      "ground_run": "animation.bulbasaur.minemon_kanto_ground_run"
+    }
   },
   {
     "slug": "ivysaur",
@@ -93,6 +96,9 @@
       "animation.ivysaur.render": [
         "undefined"
       ]
+    },
+    "supplementalClips": {
+      "ground_run": "animation.ivysaur.minemon_kanto_ground_run"
     }
   },
   {
@@ -138,7 +144,8 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "female",
     "tail_flame_animation": false,
-    "stripped_bones": {}
+    "stripped_bones": {},
+    "supplementalClips": {}
   },
   {
     "slug": "charmander",
@@ -209,7 +216,11 @@
         37
       ]
     },
-    "stripped_bones": {}
+    "stripped_bones": {},
+    "supplementalClips": {
+      "recoil": "animation.charmander.minemon_kanto_recoil",
+      "ground_run": "animation.charmander.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 5,
@@ -290,6 +301,10 @@
       "animation.charmeleon.sleep": [
         "fire2"
       ]
+    },
+    "supplementalClips": {
+      "recoil": "animation.charmeleon.minemon_kanto_recoil",
+      "ground_run": "animation.charmeleon.minemon_kanto_ground_run"
     }
   },
   {
@@ -365,7 +380,10 @@
         105
       ]
     },
-    "stripped_bones": {}
+    "stripped_bones": {},
+    "supplementalClips": {
+      "air_fast": "animation.charizard.minemon_kanto_air_fast"
+    }
   },
   {
     "slug": "squirtle",
@@ -415,7 +433,10 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "default",
     "tail_flame_animation": false,
-    "stripped_bones": {}
+    "stripped_bones": {},
+    "supplementalClips": {
+      "water_fast": "animation.squirtle.minemon_kanto_water_fast"
+    }
   },
   {
     "slug": "wartortle",
@@ -465,7 +486,10 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "default",
     "tail_flame_animation": false,
-    "stripped_bones": {}
+    "stripped_bones": {},
+    "supplementalClips": {
+      "water_fast": "animation.wartortle.minemon_kanto_water_fast"
+    }
   },
   {
     "slug": "blastoise",
@@ -515,7 +539,10 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "default",
     "tail_flame_animation": false,
-    "stripped_bones": {}
+    "stripped_bones": {},
+    "supplementalClips": {
+      "water_fast": "animation.blastoise.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 10,
@@ -559,7 +586,11 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "default",
     "tail_flame_animation": false,
-    "stripped_bones": {}
+    "stripped_bones": {},
+    "supplementalClips": {
+      "recoil": "animation.caterpie.minemon_kanto_recoil",
+      "ground_run": "animation.caterpie.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 11,
@@ -604,7 +635,10 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "metapod.geo.json",
     "source_cobblemon_version": "1.8.2",
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "recoil": "animation.metapod.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 12,
@@ -647,7 +681,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "butterfree_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.butterfree.minemon_kanto_recoil",
+      "air_fast": "animation.butterfree.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 13,
@@ -694,7 +732,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "weedle.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.weedle.minemon_kanto_recoil",
+      "ground_run": "animation.weedle.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 14,
@@ -739,7 +781,10 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "kakuna.geo.json",
     "source_cobblemon_version": "1.8.2",
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "recoil": "animation.kakuna.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 15,
@@ -782,7 +827,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "beedrill.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.beedrill.minemon_kanto_recoil",
+      "air_fast": "animation.beedrill.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 16,
@@ -864,7 +913,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "pidgey.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "air_fast": "animation.pidgey.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 17,
@@ -915,7 +967,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "pidgeotto.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "air_fast": "animation.pidgeotto.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 18,
@@ -1026,7 +1081,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "pidgeot.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "air_fast": "animation.pidgeot.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 19,
@@ -1070,7 +1128,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "rattata_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.rattata.minemon_kanto_recoil",
+      "ground_run": "animation.rattata.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 20,
@@ -1124,7 +1186,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "raticate_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.raticate.minemon_kanto_recoil",
+      "ground_run": "animation.raticate.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 21,
@@ -1191,6 +1257,10 @@
       ],
       "head_look": "q.look",
       "adaptation": "native ground stance plus opposed 30-degree leg cycle at 720 degrees per second; head look handled by MinemonModel"
+    },
+    "supplementalClips": {
+      "recoil": "animation.spearow.minemon_kanto_recoil",
+      "air_fast": "animation.spearow.minemon_kanto_air_fast"
     }
   },
   {
@@ -1256,6 +1326,10 @@
       ],
       "head_look": "q.look",
       "adaptation": "native ground stance plus opposed 30-degree leg cycle at 720 degrees per second; head look handled by MinemonModel"
+    },
+    "supplementalClips": {
+      "recoil": "animation.fearow.minemon_kanto_recoil",
+      "air_fast": "animation.fearow.minemon_kanto_air_fast"
     }
   },
   {
@@ -1306,7 +1380,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "ekans.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "slug": "arbok",
@@ -1360,7 +1435,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "arbok.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "slug": "pikachu",
@@ -1496,7 +1572,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "pikachu_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 26,
@@ -1558,7 +1635,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "raichu_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 27,
@@ -1607,7 +1685,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "sandshrew.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 28,
@@ -1663,7 +1742,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "sandslash.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.sandslash.minemon_kanto_recoil",
+      "ground_run": "animation.sandslash.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 29,
@@ -1714,7 +1797,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "nidoranf.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 30,
@@ -1763,7 +1847,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "nidorina.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 31,
@@ -1819,7 +1904,11 @@
         "right_shoulder": -1
       }
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.nidoqueen.minemon_kanto_recoil",
+      "ground_run": "animation.nidoqueen.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 32,
@@ -1870,7 +1959,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "nidoranm.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 33,
@@ -1928,6 +2018,10 @@
         "leg_back_left": -1,
         "leg_back_right": 1
       }
+    },
+    "supplementalClips": {
+      "recoil": "animation.nidorino.minemon_kanto_recoil",
+      "ground_run": "animation.nidorino.minemon_kanto_ground_run"
     }
   },
   {
@@ -2008,7 +2102,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "nidoking.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 35,
@@ -2075,7 +2170,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "clefairy.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.clefairy.minemon_kanto_recoil",
+      "ground_run": "animation.clefairy.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 36,
@@ -2155,7 +2254,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "clefable.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.clefable.minemon_kanto_recoil",
+      "ground_run": "animation.clefable.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 37,
@@ -2210,7 +2313,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "vulpix.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 38,
@@ -2273,7 +2377,11 @@
         "leg_back_right": 1
       }
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.ninetales.minemon_kanto_recoil",
+      "ground_run": "animation.ninetales.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 39,
@@ -2346,7 +2454,11 @@
         "foot_right": 1
       }
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.jigglypuff.minemon_kanto_recoil",
+      "ground_run": "animation.jigglypuff.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 40,
@@ -2406,7 +2518,11 @@
         "foot_right": 1
       }
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.wigglytuff.minemon_kanto_recoil",
+      "ground_run": "animation.wigglytuff.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 41,
@@ -2547,7 +2663,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "zubat_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.zubat.minemon_kanto_recoil",
+      "air_fast": "animation.zubat.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 42,
@@ -2632,7 +2752,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "golbat_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.golbat.minemon_kanto_recoil",
+      "air_fast": "animation.golbat.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 43,
@@ -2695,7 +2819,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "oddish.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 44,
@@ -2754,7 +2879,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "gloom_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "ground_run": "animation.gloom.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 45,
@@ -2831,7 +2959,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "vileplume_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "ground_run": "animation.vileplume.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 46,
@@ -2884,7 +3015,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "paras.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.paras.minemon_kanto_recoil",
+      "ground_run": "animation.paras.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 47,
@@ -2946,7 +3081,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "parasect.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.parasect.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 48,
@@ -3001,7 +3139,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "venonat.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.venonat.minemon_kanto_recoil",
+      "ground_run": "animation.venonat.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 49,
@@ -3124,7 +3266,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "venomoth.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.venomoth.minemon_kanto_recoil",
+      "air_fast": "animation.venomoth.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 50,
@@ -3180,7 +3326,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "diglett.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.diglett.minemon_kanto_recoil",
+      "ground_run": "animation.diglett.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 51,
@@ -3253,7 +3403,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "dugtrio.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.dugtrio.minemon_kanto_recoil",
+      "ground_run": "animation.dugtrio.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 52,
@@ -3309,7 +3463,10 @@
     "source_model_variant": "meowth.geo.json",
     "source_cobblemon_version": "1.8.2",
     "movement_fallback": "idle",
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.meowth.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 53,
@@ -3362,7 +3519,10 @@
     "source_model_variant": "persian.geo.json",
     "source_cobblemon_version": "1.8.2",
     "movement_fallback": "idle",
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.persian.minemon_kanto_recoil"
+    }
   },
   {
     "slug": "psyduck",
@@ -3419,7 +3579,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "psyduck.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.psyduck.minemon_kanto_recoil",
+      "ground_run": "animation.psyduck.minemon_kanto_ground_run",
+      "water_fast": "animation.psyduck.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 55,
@@ -3473,7 +3638,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "golduck.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.golduck.minemon_kanto_recoil",
+      "ground_run": "animation.golduck.minemon_kanto_ground_run",
+      "water_fast": "animation.golduck.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 56,
@@ -3526,7 +3696,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "mankey.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.mankey.minemon_kanto_recoil",
+      "ground_run": "animation.mankey.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 57,
@@ -3590,7 +3764,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "primeape.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "ground_run": "animation.primeape.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 58,
@@ -3737,7 +3914,11 @@
         "leg_back_right": 1
       }
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.growlithe.minemon_kanto_recoil",
+      "ground_run": "animation.growlithe.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 59,
@@ -3811,7 +3992,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "arcanine.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 60,
@@ -3872,7 +4054,11 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "poliwag.geo.json",
     "source_cobblemon_version": "1.8.2",
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.poliwag.minemon_kanto_recoil",
+      "ground_run": "animation.poliwag.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 61,
@@ -3950,6 +4136,10 @@
     "source_cobblemon_version": "1.8.2",
     "source_molang_adaptations": {
       "q.": "query."
+    },
+    "supplementalClips": {
+      "ground_run": "animation.poliwhirl.minemon_kanto_ground_run",
+      "water_fast": "animation.poliwhirl.minemon_kanto_water_fast"
     }
   },
   {
@@ -4023,6 +4213,10 @@
     "source_cobblemon_version": "1.8.2",
     "source_molang_adaptations": {
       "q.": "query."
+    },
+    "supplementalClips": {
+      "ground_run": "animation.poliwrath.minemon_kanto_ground_run",
+      "water_fast": "animation.poliwrath.minemon_kanto_water_fast"
     }
   },
   {
@@ -4094,6 +4288,9 @@
     },
     "source_molang_adaptations": {
       "q.": "query."
+    },
+    "supplementalClips": {
+      "recoil": "animation.abra.minemon_kanto_recoil"
     }
   },
   {
@@ -4166,7 +4363,8 @@
     },
     "source_molang_adaptations": {
       "q.": "query."
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 65,
@@ -4238,7 +4436,8 @@
     },
     "source_molang_adaptations": {
       "q.": "query."
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 66,
@@ -4293,6 +4492,10 @@
     "source_cobblemon_version": "1.8.2",
     "source_molang_adaptations": {
       "q.": "query."
+    },
+    "supplementalClips": {
+      "recoil": "animation.machop.minemon_kanto_recoil",
+      "ground_run": "animation.machop.minemon_kanto_ground_run"
     }
   },
   {
@@ -4348,6 +4551,10 @@
     "source_cobblemon_version": "1.8.2",
     "source_molang_adaptations": {
       "q.": "query."
+    },
+    "supplementalClips": {
+      "recoil": "animation.machoke.minemon_kanto_recoil",
+      "ground_run": "animation.machoke.minemon_kanto_ground_run"
     }
   },
   {
@@ -4403,6 +4610,10 @@
     "source_cobblemon_version": "1.8.2",
     "source_molang_adaptations": {
       "q.": "query."
+    },
+    "supplementalClips": {
+      "recoil": "animation.machamp.minemon_kanto_recoil",
+      "ground_run": "animation.machamp.minemon_kanto_ground_run"
     }
   },
   {
@@ -4472,6 +4683,10 @@
     },
     "source_molang_adaptations": {
       "q.": "query."
+    },
+    "supplementalClips": {
+      "recoil": "animation.bellsprout.minemon_kanto_recoil",
+      "ground_run": "animation.bellsprout.minemon_kanto_ground_run"
     }
   },
   {
@@ -4542,6 +4757,10 @@
     },
     "source_molang_adaptations": {
       "q.": "query."
+    },
+    "supplementalClips": {
+      "recoil": "animation.weepinbell.minemon_kanto_recoil",
+      "ground_run": "animation.weepinbell.minemon_kanto_ground_run"
     }
   },
   {
@@ -4612,6 +4831,10 @@
         "head_ai": null
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "recoil": "animation.victreebel.minemon_kanto_recoil",
+      "ground_run": "animation.victreebel.minemon_kanto_ground_run"
     }
   },
   {
@@ -4663,7 +4886,11 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "tentacool.geo.json",
     "source_cobblemon_version": "1.8.2",
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "recoil": "animation.tentacool.minemon_kanto_recoil",
+      "water_fast": "animation.tentacool.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 73,
@@ -4715,7 +4942,11 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "tentacruel.geo.json",
     "source_cobblemon_version": "1.8.2",
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "recoil": "animation.tentacruel.minemon_kanto_recoil",
+      "water_fast": "animation.tentacruel.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 74,
@@ -4798,7 +5029,8 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 75,
@@ -4883,7 +5115,8 @@
         "head": null
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 76,
@@ -4958,7 +5191,8 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 77,
@@ -5041,7 +5275,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "ponyta.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.ponyta.minemon_kanto_recoil",
+      "ground_run": "animation.ponyta.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 78,
@@ -5142,7 +5380,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "rapidash.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.rapidash.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 79,
@@ -5214,6 +5455,11 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "recoil": "animation.slowpoke.minemon_kanto_recoil",
+      "ground_run": "animation.slowpoke.minemon_kanto_ground_run",
+      "water_fast": "animation.slowpoke.minemon_kanto_water_fast"
     }
   },
   {
@@ -5309,6 +5555,11 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "recoil": "animation.slowbro.minemon_kanto_recoil",
+      "ground_run": "animation.slowbro.minemon_kanto_ground_run",
+      "water_fast": "animation.slowbro.minemon_kanto_water_fast"
     }
   },
   {
@@ -5376,7 +5627,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "magnemite.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.magnemite.minemon_kanto_recoil",
+      "air_fast": "animation.magnemite.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 82,
@@ -5464,7 +5719,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "magneton.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.magneton.minemon_kanto_recoil",
+      "air_fast": "animation.magneton.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 83,
@@ -5538,7 +5797,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "farfetchd.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.farfetchd.minemon_kanto_recoil",
+      "ground_run": "animation.farfetchd.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 84,
@@ -5599,7 +5862,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "doduo_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.doduo.minemon_kanto_recoil",
+      "ground_run": "animation.doduo.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 85,
@@ -5665,7 +5932,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "dodrio_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.dodrio.minemon_kanto_recoil",
+      "ground_run": "animation.dodrio.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 86,
@@ -5740,7 +6011,10 @@
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
     "source_static_idle": true,
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "recoil": "animation.seel.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 87,
@@ -5824,6 +6098,11 @@
         "head_ai": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "recoil": "animation.dewgong.minemon_kanto_recoil",
+      "ground_run": "animation.dewgong.minemon_kanto_ground_run",
+      "water_fast": "animation.dewgong.minemon_kanto_water_fast"
     }
   },
   {
@@ -5926,7 +6205,8 @@
         "torso": "torso"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 89,
@@ -6001,7 +6281,10 @@
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
     "source_static_idle": true,
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "recoil": "animation.muk.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 90,
@@ -6066,7 +6349,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "shellder.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "water_fast": "animation.shellder.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 91,
@@ -6133,7 +6419,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "cloyster.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "water_fast": "animation.cloyster.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 92,
@@ -6226,7 +6515,13 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "gastly.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.gastly.minemon_kanto_recoil",
+      "air_idle": "animation.gastly.minemon_kanto_air_idle",
+      "air_fly": "animation.gastly.minemon_kanto_air_fly",
+      "air_fast": "animation.gastly.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 93,
@@ -6290,7 +6585,11 @@
     "source_model_variant": "haunter.geo.json",
     "source_cobblemon_version": "1.8.2",
     "movement_fallback": "idle",
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "recoil": "animation.haunter.minemon_kanto_recoil",
+      "air_fast": "animation.haunter.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 94,
@@ -6347,7 +6646,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "gengar.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.gengar.minemon_kanto_recoil",
+      "ground_run": "animation.gengar.minemon_kanto_ground_run",
+      "air_fast": "animation.gengar.minemon_kanto_air_fast"
+    }
   },
   {
     "slug": "onix",
@@ -6421,6 +6725,10 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "recoil": "animation.onix.minemon_kanto_recoil",
+      "ground_run": "animation.onix.minemon_kanto_ground_run"
     }
   },
   {
@@ -6542,7 +6850,8 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 97,
@@ -6629,7 +6938,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "hypno_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 98,
@@ -6697,7 +7007,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "krabby.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.krabby.minemon_kanto_recoil",
+      "ground_run": "animation.krabby.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 99,
@@ -6790,6 +7104,9 @@
         "head_ai": null
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "ground_run": "animation.kingler.minemon_kanto_ground_run"
     }
   },
   {
@@ -6847,7 +7164,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "voltorb.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "recoil": "animation.voltorb.minemon_kanto_recoil",
+      "ground_run": "animation.voltorb.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 101,
@@ -6901,7 +7222,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "electrode.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.electrode.minemon_kanto_physical_attack",
+      "recoil": "animation.electrode.minemon_kanto_recoil",
+      "ground_run": "animation.electrode.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 102,
@@ -6953,7 +7279,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "exeggcute.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.exeggcute.minemon_kanto_physical_attack",
+      "recoil": "animation.exeggcute.minemon_kanto_recoil",
+      "ground_run": "animation.exeggcute.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 103,
@@ -7019,7 +7350,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "exeggutor.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.exeggutor.minemon_kanto_physical_attack",
+      "recoil": "animation.exeggutor.minemon_kanto_recoil",
+      "ground_run": "animation.exeggutor.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 104,
@@ -7074,7 +7410,11 @@
     "source_model_variant": "cubone.geo.json",
     "source_cobblemon_version": "1.8.2",
     "source_static_idle": true,
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "physical_attack": "animation.cubone.minemon_kanto_physical_attack",
+      "recoil": "animation.cubone.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 105,
@@ -7129,7 +7469,11 @@
     "source_model_variant": "marowak.geo.json",
     "source_cobblemon_version": "1.8.2",
     "source_static_idle": true,
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "physical_attack": "animation.marowak.minemon_kanto_physical_attack",
+      "recoil": "animation.marowak.minemon_kanto_recoil"
+    }
   },
   {
     "slug": "hitmonlee",
@@ -7186,7 +7530,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "hitmonlee.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.hitmonlee.minemon_kanto_physical_attack",
+      "recoil": "animation.hitmonlee.minemon_kanto_recoil",
+      "ground_run": "animation.hitmonlee.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 107,
@@ -7244,7 +7593,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "hitmonchan.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.hitmonchan.minemon_kanto_physical_attack",
+      "recoil": "animation.hitmonchan.minemon_kanto_recoil",
+      "ground_run": "animation.hitmonchan.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 108,
@@ -7292,7 +7646,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "lickitung.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.lickitung.minemon_kanto_physical_attack",
+      "recoil": "animation.lickitung.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 109,
@@ -7363,7 +7721,10 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "koffing.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "air_fast": "animation.koffing.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 110,
@@ -7433,7 +7794,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "weezing.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "air_idle": "animation.weezing.minemon_kanto_air_idle",
+      "air_fast": "animation.weezing.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 111,
@@ -7517,7 +7882,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "rhyhorn_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 112,
@@ -7598,7 +7964,8 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "rhydon_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 113,
@@ -7688,7 +8055,8 @@
         "torso": "torso"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 114,
@@ -7741,7 +8109,11 @@
     "source_cobblemon_version": "1.8.2",
     "source_static_idle": true,
     "source_resource_limit": "Cobblemon 1.8.2 Tangela includes a cry clip but no idle/walk/run clip or poser; Minemon selects a four-second looping bind-pose hold with no synthesized movement.",
-    "movement_fallback": "static"
+    "movement_fallback": "static",
+    "supplementalClips": {
+      "physical_attack": "animation.tangela.minemon_kanto_physical_attack",
+      "recoil": "animation.tangela.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 115,
@@ -7819,6 +8191,10 @@
         "kid_head": "kid_head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.kangaskhan.minemon_kanto_physical_attack",
+      "ground_run": "animation.kangaskhan.minemon_kanto_ground_run"
     }
   },
   {
@@ -7891,6 +8267,11 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.horsea.minemon_kanto_physical_attack",
+      "recoil": "animation.horsea.minemon_kanto_recoil",
+      "water_fast": "animation.horsea.minemon_kanto_water_fast"
     }
   },
   {
@@ -7963,6 +8344,11 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.seadra.minemon_kanto_physical_attack",
+      "recoil": "animation.seadra.minemon_kanto_recoil",
+      "water_fast": "animation.seadra.minemon_kanto_water_fast"
     }
   },
   {
@@ -8024,7 +8410,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "goldeen_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.goldeen.minemon_kanto_physical_attack",
+      "recoil": "animation.goldeen.minemon_kanto_recoil",
+      "water_fast": "animation.goldeen.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 119,
@@ -8087,7 +8478,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "seaking_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.seaking.minemon_kanto_physical_attack",
+      "recoil": "animation.seaking.minemon_kanto_recoil",
+      "water_fast": "animation.seaking.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 120,
@@ -8192,6 +8588,10 @@
         "body": "body"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "recoil": "animation.staryu.minemon_kanto_recoil",
+      "water_fast": "animation.staryu.minemon_kanto_water_fast"
     }
   },
   {
@@ -8289,6 +8689,10 @@
         "body": "body"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.starmie.minemon_kanto_physical_attack",
+      "water_fast": "animation.starmie.minemon_kanto_water_fast"
     }
   },
   {
@@ -8373,7 +8777,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "mr_mime.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.mrmime.minemon_kanto_physical_attack",
+      "recoil": "animation.mrmime.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 123,
@@ -8436,7 +8844,13 @@
     "strip_bedrock_locators": true,
     "source_model_variant": "scyther_male.geo.json",
     "source_cobblemon_version": "1.8.2",
-    "movement_fallback": "idle"
+    "movement_fallback": "idle",
+    "supplementalClips": {
+      "physical_attack": "animation.scyther.minemon_kanto_physical_attack",
+      "recoil": "animation.scyther.minemon_kanto_recoil",
+      "air_fly": "animation.scyther.minemon_kanto_air_fly",
+      "air_fast": "animation.scyther.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 124,
@@ -8521,7 +8935,11 @@
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "physical_attack": "animation.jynx.minemon_kanto_physical_attack",
+      "recoil": "animation.jynx.minemon_kanto_recoil"
+    }
   },
   {
     "slug": "electabuzz",
@@ -8579,7 +8997,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "electabuzz.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.electabuzz.minemon_kanto_physical_attack",
+      "recoil": "animation.electabuzz.minemon_kanto_recoil",
+      "ground_run": "animation.electabuzz.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 126,
@@ -8651,7 +9074,11 @@
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "physical_attack": "animation.magmar.minemon_kanto_physical_attack",
+      "recoil": "animation.magmar.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 127,
@@ -8719,6 +9146,11 @@
         "head": null
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.pinsir.minemon_kanto_physical_attack",
+      "recoil": "animation.pinsir.minemon_kanto_recoil",
+      "ground_run": "animation.pinsir.minemon_kanto_ground_run"
     }
   },
   {
@@ -8790,6 +9222,10 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.tauros.minemon_kanto_physical_attack",
+      "recoil": "animation.tauros.minemon_kanto_recoil"
     }
   },
   {
@@ -8855,7 +9291,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "magikarp_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.magikarp.minemon_kanto_physical_attack",
+      "recoil": "animation.magikarp.minemon_kanto_recoil",
+      "water_fast": "animation.magikarp.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 130,
@@ -9060,7 +9501,11 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "gyarados_male.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.gyarados.minemon_kanto_physical_attack",
+      "water_fast": "animation.gyarados.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 131,
@@ -9171,6 +9616,10 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.lapras.minemon_kanto_physical_attack",
+      "water_fast": "animation.lapras.minemon_kanto_water_fast"
     }
   },
   {
@@ -9246,6 +9695,11 @@
         "torso2": "torso2"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.ditto.minemon_kanto_physical_attack",
+      "recoil": "animation.ditto.minemon_kanto_recoil",
+      "ground_run": "animation.ditto.minemon_kanto_ground_run"
     }
   },
   {
@@ -9301,7 +9755,11 @@
     "source_model_variant": "eevee_male.geo.json",
     "source_cobblemon_version": "1.8.2",
     "source_static_idle": true,
-    "movement_fallback": "static"
+    "movement_fallback": "static",
+    "supplementalClips": {
+      "physical_attack": "animation.eevee.minemon_kanto_physical_attack",
+      "recoil": "animation.eevee.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 134,
@@ -9369,7 +9827,11 @@
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
     "source_static_idle": true,
-    "movement_fallback": "static"
+    "movement_fallback": "static",
+    "supplementalClips": {
+      "physical_attack": "animation.vaporeon.minemon_kanto_physical_attack",
+      "recoil": "animation.vaporeon.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 135,
@@ -9438,7 +9900,11 @@
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
     "source_static_idle": true,
-    "movement_fallback": "static"
+    "movement_fallback": "static",
+    "supplementalClips": {
+      "physical_attack": "animation.jolteon.minemon_kanto_physical_attack",
+      "recoil": "animation.jolteon.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 136,
@@ -9533,7 +9999,11 @@
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
     "source_static_idle": true,
-    "movement_fallback": "static"
+    "movement_fallback": "static",
+    "supplementalClips": {
+      "physical_attack": "animation.flareon.minemon_kanto_physical_attack",
+      "recoil": "animation.flareon.minemon_kanto_recoil"
+    }
   },
   {
     "nationalPokedexNumber": 137,
@@ -9629,7 +10099,8 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
-    }
+    },
+    "supplementalClips": {}
   },
   {
     "nationalPokedexNumber": 138,
@@ -9689,7 +10160,13 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "omanyte.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.omanyte.minemon_kanto_physical_attack",
+      "recoil": "animation.omanyte.minemon_kanto_recoil",
+      "ground_run": "animation.omanyte.minemon_kanto_ground_run",
+      "water_fast": "animation.omanyte.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 139,
@@ -9758,7 +10235,13 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "omastar.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.omastar.minemon_kanto_physical_attack",
+      "recoil": "animation.omastar.minemon_kanto_recoil",
+      "ground_run": "animation.omastar.minemon_kanto_ground_run",
+      "water_fast": "animation.omastar.minemon_kanto_water_fast"
+    }
   },
   {
     "nationalPokedexNumber": 140,
@@ -9828,7 +10311,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "kabuto.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.kabuto.minemon_kanto_physical_attack",
+      "recoil": "animation.kabuto.minemon_kanto_recoil",
+      "ground_run": "animation.kabuto.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 141,
@@ -9883,7 +10371,12 @@
     "geckolib3_bedrock_keyframes": true,
     "strip_bedrock_locators": true,
     "source_model_variant": "kabutops.geo.json",
-    "source_cobblemon_version": "1.8.2"
+    "source_cobblemon_version": "1.8.2",
+    "supplementalClips": {
+      "physical_attack": "animation.kabutops.minemon_kanto_physical_attack",
+      "recoil": "animation.kabutops.minemon_kanto_recoil",
+      "ground_run": "animation.kabutops.minemon_kanto_ground_run"
+    }
   },
   {
     "nationalPokedexNumber": 142,
@@ -10274,6 +10767,10 @@
         "neck": "neck"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.aerodactyl.minemon_kanto_physical_attack",
+      "air_fast": "animation.aerodactyl.minemon_kanto_air_fast"
     }
   },
   {
@@ -10346,6 +10843,10 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.snorlax.minemon_kanto_physical_attack",
+      "ground_run": "animation.snorlax.minemon_kanto_ground_run"
     }
   },
   {
@@ -10408,7 +10909,12 @@
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "physical_attack": "animation.articuno.minemon_kanto_physical_attack",
+      "recoil": "animation.articuno.minemon_kanto_recoil",
+      "air_fast": "animation.articuno.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 145,
@@ -10470,7 +10976,12 @@
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "physical_attack": "animation.zapdos.minemon_kanto_physical_attack",
+      "recoil": "animation.zapdos.minemon_kanto_recoil",
+      "air_fast": "animation.zapdos.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 146,
@@ -10535,7 +11046,12 @@
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "physical_attack": "animation.moltres.minemon_kanto_physical_attack",
+      "recoil": "animation.moltres.minemon_kanto_recoil",
+      "air_fast": "animation.moltres.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 147,
@@ -10614,6 +11130,11 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.dratini.minemon_kanto_physical_attack",
+      "recoil": "animation.dratini.minemon_kanto_recoil",
+      "water_fast": "animation.dratini.minemon_kanto_water_fast"
     }
   },
   {
@@ -10691,6 +11212,11 @@
         "head": "head"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.dragonair.minemon_kanto_physical_attack",
+      "recoil": "animation.dragonair.minemon_kanto_recoil",
+      "water_fast": "animation.dragonair.minemon_kanto_water_fast"
     }
   },
   {
@@ -10899,6 +11425,12 @@
         "neck": "neck"
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
+    },
+    "supplementalClips": {
+      "physical_attack": "animation.dragonite.minemon_kanto_physical_attack",
+      "recoil": "animation.dragonite.minemon_kanto_recoil",
+      "ground_run": "animation.dragonite.minemon_kanto_ground_run",
+      "air_fast": "animation.dragonite.minemon_kanto_air_fast"
     }
   },
   {
@@ -10967,7 +11499,12 @@
       ],
       "adaptation": "Map source q.look to the real head bone and q.pitch_tilt to body pitch in MinemonModel; use native air_idle/air_fly poses without a synthesized ground gait"
     },
-    "source_static_idle": true
+    "source_static_idle": true,
+    "supplementalClips": {
+      "physical_attack": "animation.mewtwo.minemon_kanto_physical_attack",
+      "recoil": "animation.mewtwo.minemon_kanto_recoil",
+      "air_fast": "animation.mewtwo.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 151,
@@ -11013,7 +11550,14 @@
       "animation": "00792952aba7fefc6dca1d934ae1e3db40710f42433cb3bb40d27e00e9ca2a72"
     },
     "source_static_idle": true,
-    "native_poser": "hover/fly: ground_idle/ground_walk; q.look(head, 1, 1, 20, -90, 60, -37); q.pitch_tilt(body)"
+    "native_poser": "hover/fly: ground_idle/ground_walk; q.look(head, 1, 1, 20, -90, 60, -37); q.pitch_tilt(body)",
+    "supplementalClips": {
+      "physical_attack": "animation.mew.minemon_kanto_physical_attack",
+      "recoil": "animation.mew.minemon_kanto_recoil",
+      "air_idle": "animation.mew.minemon_kanto_air_idle",
+      "air_fly": "animation.mew.minemon_kanto_air_fly",
+      "air_fast": "animation.mew.minemon_kanto_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 152,

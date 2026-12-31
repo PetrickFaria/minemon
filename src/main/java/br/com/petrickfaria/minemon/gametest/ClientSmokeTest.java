@@ -164,7 +164,13 @@ public final class ClientSmokeTest {
     index,species.size(),dex,slug,phase,completedSpeciesWindows,species.size(),elapsed,lastApprovedCheck);
   System.out.flush();
  }
- private static final int SPECIES_TEST_WINDOW=Boolean.getBoolean("minemon.clientSmokeAlakazamPose")?360:Boolean.getBoolean("minemon.clientSmokeAir")?200:80;
+ private static final boolean CHECK_STATE_BINDINGS = Boolean.getBoolean("minemon.clientSmokeStates");
+ private static final int ATTACK_FIXTURE_PHASE = 80;
+ private static final int HURT_FIXTURE_PHASE = 145;
+ private static final int SLEEP_FIXTURE_PHASE = 158;
+ private static final java.util.Map<String,java.util.Set<String>> observedStateClips = new java.util.HashMap<>();
+ private static final java.util.Map<String,java.util.Set<String>> observedTravelClips = new java.util.HashMap<>();
+ private static final int SPECIES_TEST_WINDOW=CHECK_STATE_BINDINGS?174:Boolean.getBoolean("minemon.clientSmokeAlakazamPose")?360:Boolean.getBoolean("minemon.clientSmokeAir")?200:80;
  private static final int BULBASAUR_VALIDATION_TICK=430;
  private static final int COMBAT_VALIDATION_TICK=BULBASAUR_VALIDATION_TICK+100;
  private static final int SPECIES_START_TICK=COMBAT_VALIDATION_TICK+10;
@@ -477,7 +483,9 @@ public final class ClientSmokeTest {
       float[] range=sourcePitchRanges.computeIfAbsent(slug,k->{var v=new float[2];v[0]=Float.MAX_VALUE;v[1]=-Float.MAX_VALUE;return v;});
       range[0]=Math.min(range[0],body.getRotX());range[1]=Math.max(range[1],body.getRotX());
      }
-     if(validationPhase!=null) {
+     if (CHECK_STATE_BINDINGS && validationPhase != null) observeStateClip(entity, validationPhase);
+     if (validationPhase != null && checkNewTravelMode(slug)) observeTravelClip(entity, validationPhase);
+     if(validationPhase!=null && (!CHECK_STATE_BINDINGS || validationPhase < ATTACK_FIXTURE_PHASE)) {
       if(slug.equals("koffing")||slug.equals("weezing"))smokeParticleSamples.merge(slug,entity.getSmokeParticleCountForValidation(),Math::max);
       if(slug.equals("charmander")||slug.equals("charmeleon")||slug.equals("charizard")) {
        var left=model.bone("arm_left");var right=model.bone("arm_right");
@@ -497,7 +505,8 @@ public final class ClientSmokeTest {
        for(int axis=0;axis<6;axis++){range[axis]=Math.min(range[axis],values[axis]);range[axis+6]=Math.max(range[axis+6],values[axis]);}
       }
      }
-      if(validationPhase!=null && ARTICULATION_VALIDATION_SPECIES.contains(slug) && ARTICULATION_PROFILES.containsKey(slug)) {
+      if(validationPhase!=null && (!CHECK_STATE_BINDINGS || validationPhase < ATTACK_FIXTURE_PHASE)
+          && ARTICULATION_VALIDATION_SPECIES.contains(slug) && ARTICULATION_PROFILES.containsKey(slug)) {
        int phase=validationPhase;
        String state=locomotionState(phase);
        // Clip selection is sampled only after a phase has settled. The first render
@@ -616,7 +625,7 @@ public final class ClientSmokeTest {
    if(worldTicks>=SPECIES_START_TICK && worldTicks<SPECIES_START_TICK+species.size()*SPECIES_TEST_WINDOW) {
     String active=species.get((worldTicks-SPECIES_START_TICK)/SPECIES_TEST_WINDOW);
     int appliedPhase=(worldTicks-SPECIES_START_TICK)%SPECIES_TEST_WINDOW;
-    if(ARTICULATION_VALIDATION_SPECIES.contains(active)
+    if((!CHECK_STATE_BINDINGS || appliedPhase < ATTACK_FIXTURE_PHASE) && ARTICULATION_VALIDATION_SPECIES.contains(active)
        &&!(active.equals("alakazam")&&Boolean.getBoolean("minemon.clientSmokeAlakazamPose"))
        && (!active.equals(renderedPhaseSpecies)||renderedPhase!=appliedPhase||renderedPhaseFrames<2
            ||!clipHasSettled(active)||appliedPhase==79&&!finalIdleObserved(active)
@@ -772,6 +781,18 @@ public final class ClientSmokeTest {
      var definition=SpeciesDefinitions.get(slug);
      boolean staticFallback=definition!=null&&"static".equals(definition.movementFallback());
      if(!walkedSpecies.contains(slug)||(!staticFallback&&!bodyMoved))throw new IllegalStateException("No rendered movement for "+slug+"; displacement="+walkedSpecies.contains(slug)+" bodyChanged="+bodyMoved+" staticFallback="+staticFallback);
+     if (checkNewTravelMode(slug)) {
+      var observed = observedTravelClips.getOrDefault(slug, java.util.Set.of());
+      if (!observed.containsAll(java.util.Set.of("idle", "travel", "fast")))
+       throw new IllegalStateException("Missing a rendered travel state for " + slug + ": " + observed);
+      System.out.println("[CLIENT TRAVEL] " + slug + "," + String.join(",", new java.util.TreeSet<>(observed)));
+     }
+     if (CHECK_STATE_BINDINGS) {
+      var states = observedStateClips.getOrDefault(slug, java.util.Set.of());
+      if (!states.containsAll(java.util.Set.of("attack", "hurt", "sleep")))
+       throw new IllegalStateException("Missing rendered attack, hurt or sleep state for " + slug + ": " + states);
+      System.out.println("[CLIENT STATES] " + slug + "," + String.join(",", new java.util.TreeSet<>(states)));
+     }
     }
     if(Boolean.getBoolean("minemon.clientSmokeAlakazamPose")){
      double bob=alakazamMeditationBobRange[1]-alakazamMeditationBobRange[0];
@@ -880,7 +901,17 @@ public final class ClientSmokeTest {
     mc.getSingleplayerServer().execute(()->{
     var current=(MinemonCreature)mc.getSingleplayerServer().overworld().getEntity(testEntity);
      if(current!=null){
+     boolean newPhase = !java.util.Objects.equals(validationPhase(current), phase);
      setValidationPhase(current,phase);
+     if (CHECK_STATE_BINDINGS && newPhase) {
+      var level = (net.minecraft.server.level.ServerLevel)current.level();
+      if (phase == ATTACK_FIXTURE_PHASE) level.broadcastEntityEvent(current, (byte)61);
+      if (phase == HURT_FIXTURE_PHASE) current.hurtServer(level, level.damageSources().magic(), 1.0F);
+      if (phase == SLEEP_FIXTURE_PHASE) {
+       current.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+       current.setSleeping(true);
+      }
+     }
      boolean emberFixture=java.util.Set.of("charmander","charmeleon","charizard","moltres","ponyta","rapidash").contains(current.getSpeciesSlug());
      // The ember fixtures need nighttime for their flame checks, then restore
      // daytime for every following species so natural run eligibility remains valid.
@@ -891,6 +922,8 @@ public final class ClientSmokeTest {
      current.setNoAi(false);current.getNavigation().stop();
      if(current.getX()>2.5)direction=-1;if(current.getX()<-2.5)direction=1;
      double animationVelocity=animationVelocity(phase);
+     if (checkNewTravelMode(current.getSpeciesSlug()) && phase >= 39 && phase < 47)
+      animationVelocity = 0.34D;
      // Preserve ordinary land gravity: resetting Y to zero on every server
      // update prevents the negative collision step that maintains onGround,
      // which correctly disqualifies a production creature from ground runs.
@@ -904,6 +937,43 @@ public final class ClientSmokeTest {
     }
     });
   }
+  private static boolean checkNewTravelMode(String slug) {
+   return SpeciesDefinitions.get(slug).nationalPokedexNumber() > 151
+       && ((Boolean.getBoolean("minemon.clientSmokeAir") && fixtureAir(slug))
+           || (Boolean.getBoolean("minemon.clientSmokeWater") && fixtureWater(slug)));
+  }
+
+  private static void observeTravelClip(MinemonCreature entity, int phase) {
+   String slug = entity.getSpeciesSlug();
+   var clips = SpeciesDefinitions.get(slug).clips();
+   String selected = entity.getSelectedAnimationForValidation();
+   if (selected == null) return;
+   boolean water = fixtureWater(slug) && entity.isInWater();
+   if (!water && (!fixtureAir(slug) || !entity.isFlyingSpecies())) return;
+   var states = observedTravelClips.computeIfAbsent(slug, key -> new java.util.HashSet<>());
+   String prefix = water ? "water_" : "air_";
+   if ((phase < 8 || phase >= 68) && (selected.equals(clips.get(prefix + "idle"))
+       || water && selected.equals(clips.get("surface_water_idle")))) states.add("idle");
+   if (phase >= 14 && phase < 27 && (selected.equals(clips.get(water ? "water_swim" : "air_fly"))
+       || water && selected.equals(clips.get("surface_water_swim")))) states.add("travel");
+   if (phase >= 39 && phase < 50 && selected.equals(clips.get(prefix + "fast"))) states.add("fast");
+  }
+
+  private static void observeStateClip(MinemonCreature entity, int phase) {
+   if (phase < ATTACK_FIXTURE_PHASE) return;
+   String slug = entity.getSpeciesSlug();
+   var clips = SpeciesDefinitions.get(slug).clips();
+   String selected = entity.getSelectedAnimationForValidation();
+   if (selected == null) return;
+   var states = observedStateClips.computeIfAbsent(slug, key -> new java.util.HashSet<>());
+   if (entity.isAttackAnimationActive() && selected.equals(clips.get("physical_attack"))) states.add("attack");
+   if (entity.hurtTime > 0 && selected.equals(clips.get("recoil"))) states.add("hurt");
+   if (entity.isSleeping() && java.util.Set.of("night_sleep", "night_sleep_water", "night_sleep_land",
+       "sleep", "water_sleep", "water_idle", "water_swim", "surface_water_swim",
+       "surfacewater_swim", "water_surface_swim", "ground_sleep").stream().map(clips::get).anyMatch(selected::equals))
+    states.add("sleep");
+  }
+
   private static double animationVelocity(int phase) {
    if(phase<8 || phase>=54)return 0.0D;
    if(phase<16)return (phase-7)*0.00625D;

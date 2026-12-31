@@ -16,6 +16,8 @@ public final class SpeciesDefinitions {
     if(slug.equals("alakazam"))clips.put("meditate","animation.alakazam.meditate");
     if(slug.equals("gengar"))clips.put("ground_walk","animation.gengar.ground_walk");
     CompatibleLocomotion.apply(slug,clips);
+    if (o.has("supplementalClips"))
+     o.getAsJsonObject("supplementalClips").entrySet().forEach(e->clips.putIfAbsent(e.getKey(),e.getValue().getAsString()));
     clips.put("awake_rest","animation."+slug+".minemon_awake_rest");
     if(slug.equals("vaporeon")) clips.put("awake_rest_water","animation.vaporeon.minemon_awake_rest_water");
     clips.put("night_sleep","animation."+slug+".minemon_night_sleep");

@@ -337,6 +337,76 @@ public final class PokecGameTests {
                 new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, hit));
     }
 
+    public static void catalogCaptureAndRelease(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        var owner = player(h, h.absolutePos(new BlockPos(4, 1, 4)));
+        var stranger = player(h, h.absolutePos(new BlockPos(4, 1, 7)));
+        var roster = ActivePokemonData.get(level);
+        for (int x = 9; x <= 14; x++) for (int z = 9; z <= 14; z++) for (int y = 1; y <= 4; y++)
+            h.setBlock(new BlockPos(x, y, z), Blocks.WATER);
+        for (var definition : br.com.petrickfaria.minemon.entity.SpeciesDefinitions.ALL.values()) {
+            String slug = definition.slug();
+            boolean water = br.com.petrickfaria.minemon.entity.SpeciesBehaviorProfiles.isAquatic(slug);
+            var source = h.spawn(ModEntities.SPECIES.get(slug).get(), water ? new BlockPos(11, 1, 11) : new BlockPos(8, 1, 7));
+            source.tame(owner);
+            source.setPokemonLevel(5);
+            source.setShiny(definition.shinyTexture() != null);
+            UUID id = source.getUUID();
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POKEBALL.get()));
+            check(storeFromHand(owner, source).consumesAction(), "Could not recall " + slug);
+            check(level.getEntity(id) == null && roster.count(owner.getUUID()) == 0
+                    && roster.capturedCount(owner.getUUID()) == 1, "Incorrect stored roster for " + slug);
+            var item = FixtureData.roundTrip(owner);
+            BlockPos floor = water ? new BlockPos(11, 0, 11) : new BlockPos(8, 0, 7);
+            stranger.setItemInHand(InteractionHand.MAIN_HAND, item.copy());
+            check(!releaseFromHand(h, stranger, floor).consumesAction(), "Foreign release accepted for " + slug);
+            owner.setItemInHand(InteractionHand.MAIN_HAND, item);
+            check(releaseFromHand(h, owner, floor).consumesAction(), "Could not release " + slug);
+            check(level.getEntity(id) instanceof MinemonCreature restored && restored.isOwnedBy(owner)
+                    && restored.getSpeciesSlug().equals(slug) && restored.getPokemonLevel() == 5
+                    && restored.isShiny() == (definition.shinyTexture() != null)
+                    && roster.count(owner.getUUID()) == 1 && roster.capturedCount(owner.getUUID()) == 1,
+                    "Identity, progression, variant or active slot changed for " + slug);
+            level.getEntity(id).discard();
+            check(roster.capturedCount(owner.getUUID()) == 0, "Final discard did not clear test roster for " + slug);
+            System.out.println("[CATALOG CAPTURE] " + slug + ",stored,owner-only,restored");
+        }
+        stranger.discard();
+        owner.discard();
+        h.succeed();
+    }
+
+    public static void johtoEvolutionRetainsOwnerAndProgress(GameTestHelper h) {
+        floor(h);
+        var owner = player(h, h.absolutePos(new BlockPos(4, 1, 4)));
+        var level = h.getLevel();
+        var roster = ActivePokemonData.get(level);
+        for (var entry : PokecSpecies.ordered()) {
+            if (entry.evolvesFrom() == null) continue;
+            var parent = PokecSpecies.get(entry.evolvesFrom());
+            if (parent.number() <= 151 && entry.number() <= 151) continue;
+            var source = h.spawn(ModEntities.SPECIES.get(parent.slug()).get(), new BlockPos(8, 1, 7));
+            source.tame(owner);
+            int evolutionLevel = br.com.petrickfaria.minemon.pokec.PokemonEvolutionRules.requiredLevel(parent.slug());
+            source.setPokemonProgressHalfUnits(evolutionLevel, 3);
+            int storedExperience = source.getPokemonExperienceHalfUnits();
+            source.setShiny(true);
+            source.setCustomName(net.minecraft.network.chat.Component.literal("Evolução"));
+            var evolved = br.com.petrickfaria.minemon.entity.PokemonEvolution.evolve(owner, source, entry.slug());
+            check(evolved != null && evolved.isOwnedBy(owner) && evolved.isShiny()
+                    && evolved.getPokemonLevel() == evolutionLevel && evolved.getPokemonExperienceHalfUnits() == storedExperience
+                    && evolved.getName().getString().equals("Evolução") && !source.isAlive()
+                    && PokecPlayerData.isUnlocked(owner, entry.slug()) && roster.count(owner.getUUID()) == 1
+                    && roster.capturedCount(owner.getUUID()) == 1,
+                    "Evolution failed to retain companion data for " + parent.slug() + " -> " + entry.slug());
+            evolved.discard();
+            System.out.println("[CATALOG EVOLUTION] " + parent.slug() + "," + entry.slug() + ",preserved");
+        }
+        owner.discard();
+        h.succeed();
+    }
+
     public static void trainerLimitAndBallIdentity(GameTestHelper h) {
         floor(h);
         ServerPlayer owner = player(h, h.absolutePos(new BlockPos(6, 1, 5)));

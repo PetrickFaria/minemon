@@ -58,7 +58,11 @@
         "sit": "animation.bulbasaur.minemon_sit",
         "physical_attack": "animation.bulbasaur.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "ground_run": "animation.bulbasaur.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 2,
@@ -96,7 +100,11 @@
         "sit": "animation.ivysaur.minemon_sit",
         "physical_attack": "animation.ivysaur.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "ground_run": "animation.ivysaur.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 3,
@@ -134,7 +142,9 @@
         "sit": "animation.venusaur.minemon_sit",
         "physical_attack": "animation.venusaur.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 4,
@@ -174,7 +184,12 @@
         "sit": "animation.charmander.minemon_sit",
         "physical_attack": "animation.charmander.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.charmander.minemon_kanto_recoil",
+        "ground_run": "animation.charmander.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 5,
@@ -211,7 +226,12 @@
         "physical_attack": "animation.charmeleon.minemon_physical_attack",
         "tail_flame": "animation.charmeleon.minemon_tail_flame"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.charmeleon.minemon_kanto_recoil",
+        "ground_run": "animation.charmeleon.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 6,
@@ -255,7 +275,11 @@
         "sit": "animation.charizard.minemon_sit",
         "tail_flame": "animation.charizard.minemon_tail_flame"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND_FLIGHT",
+      "supplemental_bindings": {
+        "air_fast": "animation.charizard.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 7,
@@ -298,7 +322,11 @@
         "surfacewater_idle": "animation.squirtle.surfacewater_idle",
         "sit": "animation.squirtle.minemon_sit"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "water_fast": "animation.squirtle.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 8,
@@ -341,7 +369,11 @@
         "surfacewater_idle": "animation.wartortle.surfacewater_idle",
         "sit": "animation.wartortle.minemon_sit"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "water_fast": "animation.wartortle.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 9,
@@ -384,7 +416,11 @@
         "surfacewater_idle": "animation.blastoise.surfacewater_idle",
         "sit": "animation.blastoise.minemon_sit"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "water_fast": "animation.blastoise.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 10,
@@ -421,7 +457,12 @@
         "sit": "animation.caterpie.minemon_sit",
         "physical_attack": "animation.caterpie.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.caterpie.minemon_kanto_recoil",
+        "ground_run": "animation.caterpie.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 11,
@@ -458,7 +499,11 @@
         "sit": "animation.metapod.minemon_sit",
         "physical_attack": "animation.metapod.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_HALF",
+      "supplemental_bindings": {
+        "recoil": "animation.metapod.minemon_kanto_recoil"
+      }
     },
     {
       "number": 12,
@@ -494,7 +539,12 @@
         "sit": "animation.butterfree.minemon_sit",
         "physical_attack": "animation.butterfree.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "recoil": "animation.butterfree.minemon_kanto_recoil",
+        "air_fast": "animation.butterfree.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 13,
@@ -534,7 +584,12 @@
         "sit": "animation.weedle.minemon_sit",
         "physical_attack": "animation.weedle.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.weedle.minemon_kanto_recoil",
+        "ground_run": "animation.weedle.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 14,
@@ -571,7 +626,11 @@
         "sit": "animation.kakuna.minemon_sit",
         "physical_attack": "animation.kakuna.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_HALF",
+      "supplemental_bindings": {
+        "recoil": "animation.kakuna.minemon_kanto_recoil"
+      }
     },
     {
       "number": 15,
@@ -607,7 +666,12 @@
         "sit": "animation.beedrill.minemon_sit",
         "physical_attack": "animation.beedrill.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "recoil": "animation.beedrill.minemon_kanto_recoil",
+        "air_fast": "animation.beedrill.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 16,
@@ -654,7 +718,11 @@
         "sit": "animation.pidgey.minemon_sit",
         "physical_attack": "animation.pidgey.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "air_fast": "animation.pidgey.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 17,
@@ -698,7 +766,11 @@
         "sit": "animation.pidgeotto.minemon_sit",
         "physical_attack": "animation.pidgeotto.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "air_fast": "animation.pidgeotto.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 18,
@@ -756,7 +828,11 @@
         "sit": "animation.pidgeot.minemon_sit",
         "physical_attack": "animation.pidgeot.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "air_fast": "animation.pidgeot.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 19,
@@ -793,7 +869,12 @@
         "sit": "animation.rattata.minemon_sit",
         "physical_attack": "animation.rattata.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.rattata.minemon_kanto_recoil",
+        "ground_run": "animation.rattata.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 20,
@@ -830,7 +911,12 @@
         "sit": "animation.raticate.minemon_sit",
         "physical_attack": "animation.raticate.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.raticate.minemon_kanto_recoil",
+        "ground_run": "animation.raticate.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 21,
@@ -871,7 +957,12 @@
         "air_idle": "animation.spearow.minemon_air_idle",
         "air_fly": "animation.spearow.minemon_air_fly"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "recoil": "animation.spearow.minemon_kanto_recoil",
+        "air_fast": "animation.spearow.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 22,
@@ -913,7 +1004,12 @@
         "physical_attack": "animation.fearow.minemon_physical_attack",
         "air_fly": "animation.fearow.minemon_air_fly"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "recoil": "animation.fearow.minemon_kanto_recoil",
+        "air_fast": "animation.fearow.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 23,
@@ -956,7 +1052,9 @@
         "sit": "animation.ekans.minemon_sit",
         "physical_attack": "animation.ekans.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 24,
@@ -999,7 +1097,9 @@
         "sit": "animation.arbok.minemon_sit",
         "physical_attack": "animation.arbok.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 25,
@@ -1090,7 +1190,9 @@
         "sit": "animation.pikachu.minemon_sit",
         "physical_attack": "animation.pikachu.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 26,
@@ -1144,7 +1246,9 @@
         "sit": "animation.raichu.minemon_sit",
         "physical_attack": "animation.raichu.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 27,
@@ -1186,7 +1290,9 @@
         "sleep": "animation.sandshrew.minemon_sleep",
         "physical_attack": "animation.sandshrew.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 28,
@@ -1231,7 +1337,12 @@
         "sit": "animation.sandslash.minemon_sit",
         "physical_attack": "animation.sandslash.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.sandslash.minemon_kanto_recoil",
+        "ground_run": "animation.sandslash.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 29,
@@ -1275,7 +1386,9 @@
         "sit": "animation.nidoranf.minemon_sit",
         "physical_attack": "animation.nidoranf.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 30,
@@ -1317,7 +1430,9 @@
         "sit": "animation.nidorina.minemon_sit",
         "physical_attack": "animation.nidorina.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 31,
@@ -1355,7 +1470,12 @@
         "sleep": "animation.nidoqueen.minemon_sleep",
         "physical_attack": "animation.nidoqueen.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.nidoqueen.minemon_kanto_recoil",
+        "ground_run": "animation.nidoqueen.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 32,
@@ -1399,7 +1519,9 @@
         "sit": "animation.nidoranm.minemon_sit",
         "physical_attack": "animation.nidoranm.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 33,
@@ -1435,7 +1557,12 @@
         "sleep": "animation.nidorino.minemon_sleep",
         "physical_attack": "animation.nidorino.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.nidorino.minemon_kanto_recoil",
+        "ground_run": "animation.nidorino.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 34,
@@ -1484,7 +1611,9 @@
         "sleep": "animation.nidoking.minemon_sleep",
         "physical_attack": "animation.nidoking.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 35,
@@ -1531,7 +1660,12 @@
         "sit": "animation.clefairy.minemon_sit",
         "physical_attack": "animation.clefairy.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.clefairy.minemon_kanto_recoil",
+        "ground_run": "animation.clefairy.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 36,
@@ -1577,7 +1711,12 @@
         "sit": "animation.clefable.minemon_sit",
         "physical_attack": "animation.clefable.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.clefable.minemon_kanto_recoil",
+        "ground_run": "animation.clefable.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 37,
@@ -1625,7 +1764,9 @@
         "sit": "animation.vulpix.minemon_sit",
         "physical_attack": "animation.vulpix.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 38,
@@ -1666,7 +1807,12 @@
         "sleep": "animation.ninetales.minemon_sleep",
         "physical_attack": "animation.ninetales.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.ninetales.minemon_kanto_recoil",
+        "ground_run": "animation.ninetales.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 39,
@@ -1709,7 +1855,12 @@
         "sleep": "animation.jigglypuff.minemon_sleep",
         "physical_attack": "animation.jigglypuff.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.jigglypuff.minemon_kanto_recoil",
+        "ground_run": "animation.jigglypuff.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 40,
@@ -1753,7 +1904,12 @@
         "sleep": "animation.wigglytuff.minemon_sleep",
         "physical_attack": "animation.wigglytuff.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.wigglytuff.minemon_kanto_recoil",
+        "ground_run": "animation.wigglytuff.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 41,
@@ -1797,7 +1953,12 @@
         "sit": "animation.zubat.minemon_sit",
         "physical_attack": "animation.zubat.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "recoil": "animation.zubat.minemon_kanto_recoil",
+        "air_fast": "animation.zubat.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 42,
@@ -1841,7 +2002,12 @@
         "sit": "animation.golbat.minemon_sit",
         "physical_attack": "animation.golbat.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "recoil": "animation.golbat.minemon_kanto_recoil",
+        "air_fast": "animation.golbat.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 43,
@@ -1888,7 +2054,9 @@
         "sit": "animation.oddish.minemon_sit",
         "physical_attack": "animation.oddish.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 44,
@@ -1931,7 +2099,11 @@
         "sit": "animation.gloom.minemon_sit",
         "physical_attack": "animation.gloom.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "ground_run": "animation.gloom.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 45,
@@ -1976,7 +2148,11 @@
         "sit": "animation.vileplume.minemon_sit",
         "physical_attack": "animation.vileplume.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "ground_run": "animation.vileplume.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 46,
@@ -2013,7 +2189,12 @@
         "sit": "animation.paras.minemon_sit",
         "physical_attack": "animation.paras.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.paras.minemon_kanto_recoil",
+        "ground_run": "animation.paras.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 47,
@@ -2054,7 +2235,11 @@
         "sit": "animation.parasect.minemon_sit",
         "physical_attack": "animation.parasect.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.parasect.minemon_kanto_recoil"
+      }
     },
     {
       "number": 48,
@@ -2093,7 +2278,12 @@
         "sit": "animation.venonat.minemon_sit",
         "physical_attack": "animation.venonat.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.venonat.minemon_kanto_recoil",
+        "ground_run": "animation.venonat.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 49,
@@ -2135,7 +2325,12 @@
         "sit": "animation.venomoth.minemon_sit",
         "physical_attack": "animation.venomoth.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "recoil": "animation.venomoth.minemon_kanto_recoil",
+        "air_fast": "animation.venomoth.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 50,
@@ -2175,7 +2370,12 @@
         "sit": "animation.diglett.minemon_sit",
         "physical_attack": "animation.diglett.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.diglett.minemon_kanto_recoil",
+        "ground_run": "animation.diglett.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 51,
@@ -2219,7 +2419,12 @@
         "sit": "animation.dugtrio.minemon_sit",
         "physical_attack": "animation.dugtrio.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.dugtrio.minemon_kanto_recoil",
+        "ground_run": "animation.dugtrio.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 52,
@@ -2255,7 +2460,11 @@
         "sit": "animation.meowth.minemon_sit",
         "physical_attack": "animation.meowth.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.meowth.minemon_kanto_recoil"
+      }
     },
     {
       "number": 53,
@@ -2290,7 +2499,11 @@
         "sit": "animation.persian.minemon_sit",
         "physical_attack": "animation.persian.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.persian.minemon_kanto_recoil"
+      }
     },
     {
       "number": 54,
@@ -2331,7 +2544,13 @@
         "sit": "animation.psyduck.minemon_sit",
         "physical_attack": "animation.psyduck.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.psyduck.minemon_kanto_recoil",
+        "ground_run": "animation.psyduck.minemon_kanto_ground_run",
+        "water_fast": "animation.psyduck.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 55,
@@ -2369,7 +2588,13 @@
         "sit": "animation.golduck.minemon_sit",
         "physical_attack": "animation.golduck.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.golduck.minemon_kanto_recoil",
+        "ground_run": "animation.golduck.minemon_kanto_ground_run",
+        "water_fast": "animation.golduck.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 56,
@@ -2406,7 +2631,12 @@
         "sleep": "animation.mankey.sleep",
         "sit": "animation.mankey.minemon_sit"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.mankey.minemon_kanto_recoil",
+        "ground_run": "animation.mankey.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 57,
@@ -2447,7 +2677,11 @@
         "sit": "animation.primeape.minemon_sit",
         "physical_attack": "animation.primeape.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "ground_run": "animation.primeape.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 58,
@@ -2486,7 +2720,12 @@
         "sleep": "animation.growlithe.minemon_sleep",
         "physical_attack": "animation.growlithe.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.growlithe.minemon_kanto_recoil",
+        "ground_run": "animation.growlithe.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 59,
@@ -2533,7 +2772,9 @@
         "sit": "animation.arcanine.minemon_sit",
         "physical_attack": "animation.arcanine.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 60,
@@ -2573,7 +2814,12 @@
         "sleep": "animation.poliwag.minemon_sleep",
         "physical_attack": "animation.poliwag.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.poliwag.minemon_kanto_recoil",
+        "ground_run": "animation.poliwag.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 61,
@@ -2617,7 +2863,12 @@
         "sit": "animation.poliwhirl.minemon_sit",
         "physical_attack": "animation.poliwhirl.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "ground_run": "animation.poliwhirl.minemon_kanto_ground_run",
+        "water_fast": "animation.poliwhirl.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 62,
@@ -2660,7 +2911,12 @@
         "sit": "animation.poliwrath.minemon_sit",
         "physical_attack": "animation.poliwrath.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "ground_run": "animation.poliwrath.minemon_kanto_ground_run",
+        "water_fast": "animation.poliwrath.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 63,
@@ -2699,7 +2955,11 @@
         "sit": "animation.abra.minemon_sit",
         "physical_attack": "animation.abra.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_HALF",
+      "supplemental_bindings": {
+        "recoil": "animation.abra.minemon_kanto_recoil"
+      }
     },
     {
       "number": 64,
@@ -2739,7 +2999,9 @@
         "sit": "animation.kadabra.minemon_sit",
         "physical_attack": "animation.kadabra.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 65,
@@ -2779,7 +3041,9 @@
         "sit": "animation.alakazam.minemon_sit",
         "physical_attack": "animation.alakazam.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND_FLOAT_CYCLE",
+      "supplemental_bindings": {}
     },
     {
       "number": 66,
@@ -2815,7 +3079,12 @@
         "sleep": "animation.machop.minemon_sleep",
         "physical_attack": "animation.machop.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.machop.minemon_kanto_recoil",
+        "ground_run": "animation.machop.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 67,
@@ -2851,7 +3120,12 @@
         "sleep": "animation.machoke.minemon_sleep",
         "physical_attack": "animation.machoke.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.machoke.minemon_kanto_recoil",
+        "ground_run": "animation.machoke.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 68,
@@ -2887,7 +3161,12 @@
         "sleep": "animation.machamp.minemon_sleep",
         "physical_attack": "animation.machamp.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.machamp.minemon_kanto_recoil",
+        "ground_run": "animation.machamp.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 69,
@@ -2924,7 +3203,12 @@
         "sit": "animation.bellsprout.minemon_sit",
         "physical_attack": "animation.bellsprout.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.bellsprout.minemon_kanto_recoil",
+        "ground_run": "animation.bellsprout.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 70,
@@ -2962,7 +3246,12 @@
         "sit": "animation.weepinbell.minemon_sit",
         "physical_attack": "animation.weepinbell.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.weepinbell.minemon_kanto_recoil",
+        "ground_run": "animation.weepinbell.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 71,
@@ -2999,7 +3288,12 @@
         "sit": "animation.victreebel.minemon_sit",
         "physical_attack": "animation.victreebel.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.victreebel.minemon_kanto_recoil",
+        "ground_run": "animation.victreebel.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 72,
@@ -3037,7 +3331,12 @@
         "sit": "animation.tentacool.minemon_sit",
         "physical_attack": "animation.tentacool.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_CYCLE",
+      "supplemental_bindings": {
+        "recoil": "animation.tentacool.minemon_kanto_recoil",
+        "water_fast": "animation.tentacool.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 73,
@@ -3076,7 +3375,12 @@
         "sleep": "animation.tentacruel.minemon_sleep",
         "physical_attack": "animation.tentacruel.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_CYCLE",
+      "supplemental_bindings": {
+        "recoil": "animation.tentacruel.minemon_kanto_recoil",
+        "water_fast": "animation.tentacruel.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 74,
@@ -3119,7 +3423,9 @@
         "sit": "animation.geodude.minemon_sit",
         "physical_attack": "animation.geodude.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_LOW",
+      "supplemental_bindings": {}
     },
     {
       "number": 75,
@@ -3164,7 +3470,9 @@
         "sit": "animation.graveler.minemon_sit",
         "physical_attack": "animation.graveler.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 76,
@@ -3206,7 +3514,9 @@
         "sit": "animation.golem.minemon_sit",
         "physical_attack": "animation.golem.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 77,
@@ -3246,7 +3556,12 @@
         "sit": "animation.ponyta.minemon_sit",
         "physical_attack": "animation.ponyta.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.ponyta.minemon_kanto_recoil",
+        "ground_run": "animation.ponyta.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 78,
@@ -3285,7 +3600,11 @@
         "sit": "animation.rapidash.minemon_sit",
         "physical_attack": "animation.rapidash.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.rapidash.minemon_kanto_recoil"
+      }
     },
     {
       "number": 79,
@@ -3324,7 +3643,13 @@
         "sit": "animation.slowpoke.minemon_sit",
         "physical_attack": "animation.slowpoke.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.slowpoke.minemon_kanto_recoil",
+        "ground_run": "animation.slowpoke.minemon_kanto_ground_run",
+        "water_fast": "animation.slowpoke.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 80,
@@ -3365,7 +3690,13 @@
         "sit": "animation.slowbro.minemon_sit",
         "physical_attack": "animation.slowbro.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.slowbro.minemon_kanto_recoil",
+        "ground_run": "animation.slowbro.minemon_kanto_ground_run",
+        "water_fast": "animation.slowbro.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 81,
@@ -3402,7 +3733,12 @@
         "sit": "animation.magnemite.minemon_sit",
         "physical_attack": "animation.magnemite.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "recoil": "animation.magnemite.minemon_kanto_recoil",
+        "air_fast": "animation.magnemite.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 82,
@@ -3439,7 +3775,12 @@
         "sit": "animation.magneton.minemon_sit",
         "physical_attack": "animation.magneton.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "recoil": "animation.magneton.minemon_kanto_recoil",
+        "air_fast": "animation.magneton.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 83,
@@ -3481,7 +3822,12 @@
         "sit": "animation.farfetchd.minemon_sit",
         "physical_attack": "animation.farfetchd.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.farfetchd.minemon_kanto_recoil",
+        "ground_run": "animation.farfetchd.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 84,
@@ -3523,7 +3869,12 @@
         "sit": "animation.doduo.minemon_sit",
         "physical_attack": "animation.doduo.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.doduo.minemon_kanto_recoil",
+        "ground_run": "animation.doduo.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 85,
@@ -3566,7 +3917,12 @@
         "sit": "animation.dodrio.minemon_sit",
         "physical_attack": "animation.dodrio.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.dodrio.minemon_kanto_recoil",
+        "ground_run": "animation.dodrio.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 86,
@@ -3606,7 +3962,11 @@
         "sleep": "animation.seel.minemon_sleep",
         "physical_attack": "animation.seel.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.seel.minemon_kanto_recoil"
+      }
     },
     {
       "number": 87,
@@ -3654,7 +4014,13 @@
         "sleep": "animation.dewgong.minemon_sleep",
         "physical_attack": "animation.dewgong.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.dewgong.minemon_kanto_recoil",
+        "ground_run": "animation.dewgong.minemon_kanto_ground_run",
+        "water_fast": "animation.dewgong.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 88,
@@ -3703,7 +4069,9 @@
         "sit": "animation.grimer.minemon_sit",
         "physical_attack": "animation.grimer.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 89,
@@ -3743,7 +4111,11 @@
         "sleep": "animation.muk.minemon_sleep",
         "physical_attack": "animation.muk.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.muk.minemon_kanto_recoil"
+      }
     },
     {
       "number": 90,
@@ -3788,7 +4160,11 @@
         "sit": "animation.shellder.minemon_sit",
         "physical_attack": "animation.shellder.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_BOTTOM",
+      "supplemental_bindings": {
+        "water_fast": "animation.shellder.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 91,
@@ -3835,7 +4211,11 @@
         "sit": "animation.cloyster.minemon_sit",
         "physical_attack": "animation.cloyster.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_BOTTOM",
+      "supplemental_bindings": {
+        "water_fast": "animation.cloyster.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 92,
@@ -3880,7 +4260,14 @@
         "sleep": "animation.gastly.minemon_sleep",
         "physical_attack": "animation.gastly.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "recoil": "animation.gastly.minemon_kanto_recoil",
+        "air_idle": "animation.gastly.minemon_kanto_air_idle",
+        "air_fly": "animation.gastly.minemon_kanto_air_fly",
+        "air_fast": "animation.gastly.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 93,
@@ -3917,7 +4304,12 @@
         "sleep": "animation.haunter.minemon_sleep",
         "physical_attack": "animation.haunter.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "recoil": "animation.haunter.minemon_kanto_recoil",
+        "air_fast": "animation.haunter.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 94,
@@ -3954,7 +4346,13 @@
         "sleep": "animation.gengar.minemon_sleep",
         "physical_attack": "animation.gengar.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND_FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "recoil": "animation.gengar.minemon_kanto_recoil",
+        "ground_run": "animation.gengar.minemon_kanto_ground_run",
+        "air_fast": "animation.gengar.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 95,
@@ -3995,7 +4393,12 @@
         "sit": "animation.onix.minemon_sit",
         "physical_attack": "animation.onix.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.onix.minemon_kanto_recoil",
+        "ground_run": "animation.onix.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 96,
@@ -4039,7 +4442,9 @@
         "sit": "animation.drowzee.minemon_sit",
         "physical_attack": "animation.drowzee.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 97,
@@ -4084,7 +4489,9 @@
         "sit": "animation.hypno.minemon_sit",
         "physical_attack": "animation.hypno.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 98,
@@ -4124,7 +4531,12 @@
         "sleep": "animation.krabby.minemon_sleep",
         "physical_attack": "animation.krabby.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.krabby.minemon_kanto_recoil",
+        "ground_run": "animation.krabby.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 99,
@@ -4167,7 +4579,11 @@
         "sleep": "animation.kingler.minemon_sleep",
         "physical_attack": "animation.kingler.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "ground_run": "animation.kingler.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 100,
@@ -4203,7 +4619,12 @@
         "sleep": "animation.voltorb.minemon_sleep",
         "physical_attack": "animation.voltorb.minemon_physical_attack"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "recoil": "animation.voltorb.minemon_kanto_recoil",
+        "ground_run": "animation.voltorb.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 101,
@@ -4236,7 +4657,13 @@
         "ground_idle": "animation.electrode.ground_idle",
         "ground_walk": "animation.electrode.ground_walk"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.electrode.minemon_kanto_physical_attack",
+        "recoil": "animation.electrode.minemon_kanto_recoil",
+        "ground_run": "animation.electrode.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 102,
@@ -4276,7 +4703,13 @@
         "portrait": "animation.exeggcute.portrait",
         "sleep": "animation.exeggcute.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.exeggcute.minemon_kanto_physical_attack",
+        "recoil": "animation.exeggcute.minemon_kanto_recoil",
+        "ground_run": "animation.exeggcute.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 103,
@@ -4314,7 +4747,13 @@
         "ground_walk": "animation.exeggutor.ground_walk",
         "sleep": "animation.exeggutor.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.exeggutor.minemon_kanto_physical_attack",
+        "recoil": "animation.exeggutor.minemon_kanto_recoil",
+        "ground_run": "animation.exeggutor.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 104,
@@ -4347,7 +4786,12 @@
         "idle": "animation.cubone.idle",
         "test": "animation.cubone.test"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.cubone.minemon_kanto_physical_attack",
+        "recoil": "animation.cubone.minemon_kanto_recoil"
+      }
     },
     {
       "number": 105,
@@ -4380,7 +4824,12 @@
         "idle": "animation.marowak.idle",
         "test": "animation.marowak.test"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.marowak.minemon_kanto_physical_attack",
+        "recoil": "animation.marowak.minemon_kanto_recoil"
+      }
     },
     {
       "number": 106,
@@ -4417,7 +4866,13 @@
         "pose": "animation.hitmonlee.pose",
         "sleep": "animation.hitmonlee.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.hitmonlee.minemon_kanto_physical_attack",
+        "recoil": "animation.hitmonlee.minemon_kanto_recoil",
+        "ground_run": "animation.hitmonlee.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 107,
@@ -4455,7 +4910,13 @@
         "physical_attack_WIP": "animation.hitmonchan.physical_attack_WIP",
         "sleep": "animation.hitmonchan.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.hitmonchan.minemon_kanto_physical_attack",
+        "recoil": "animation.hitmonchan.minemon_kanto_recoil",
+        "ground_run": "animation.hitmonchan.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 108,
@@ -4491,7 +4952,12 @@
         "ground_walk": "animation.lickitung.ground_walk",
         "test": "animation.lickitung.test"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.lickitung.minemon_kanto_physical_attack",
+        "recoil": "animation.lickitung.minemon_kanto_recoil"
+      }
     },
     {
       "number": 109,
@@ -4535,7 +5001,11 @@
         "status": "animation.koffing.status",
         "physical_attack": "animation.koffing.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "air_fast": "animation.koffing.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 110,
@@ -4578,7 +5048,12 @@
         "status": "animation.weezing.status",
         "physical_attack": "animation.weezing.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "air_idle": "animation.weezing.minemon_kanto_air_idle",
+        "air_fast": "animation.weezing.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 111,
@@ -4630,7 +5105,9 @@
         "walkspeedtest": "animation.rhyhorn.walkspeedtest",
         "physical_attack": "animation.rhyhorn.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 112,
@@ -4679,7 +5156,9 @@
         "status": "animation.rhydon.status",
         "physical_attack": "animation.rhydon.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 113,
@@ -4723,7 +5202,9 @@
         "status": "animation.chansey.status",
         "physical_attack": "animation.chansey.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {}
     },
     {
       "number": 114,
@@ -4753,7 +5234,12 @@
       "active_bindings": {
         "cry": "animation.tangela.cry"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.tangela.minemon_kanto_physical_attack",
+        "recoil": "animation.tangela.minemon_kanto_recoil"
+      }
     },
     {
       "number": 115,
@@ -4795,7 +5281,12 @@
         "sleep": "animation.kangaskhan.sleep",
         "walkspeedtest": "animation.kangaskhan.walkspeedtest"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.kangaskhan.minemon_kanto_physical_attack",
+        "ground_run": "animation.kangaskhan.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 116,
@@ -4834,7 +5325,13 @@
         "water_idle": "animation.horsea.water_idle",
         "water_swim": "animation.horsea.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_CYCLE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.horsea.minemon_kanto_physical_attack",
+        "recoil": "animation.horsea.minemon_kanto_recoil",
+        "water_fast": "animation.horsea.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 117,
@@ -4873,7 +5370,13 @@
         "water_idle": "animation.seadra.water_idle",
         "water_swim": "animation.seadra.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_CYCLE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.seadra.minemon_kanto_physical_attack",
+        "recoil": "animation.seadra.minemon_kanto_recoil",
+        "water_fast": "animation.seadra.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 118,
@@ -4914,7 +5417,13 @@
         "water_idle": "animation.goldeen.water_idle",
         "water_swim": "animation.goldeen.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_CYCLE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.goldeen.minemon_kanto_physical_attack",
+        "recoil": "animation.goldeen.minemon_kanto_recoil",
+        "water_fast": "animation.goldeen.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 119,
@@ -4957,7 +5466,13 @@
         "water_idle_recoil": "animation.seaking.water_idle_recoil",
         "water_swim": "animation.seaking.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_CYCLE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.seaking.minemon_kanto_physical_attack",
+        "recoil": "animation.seaking.minemon_kanto_recoil",
+        "water_fast": "animation.seaking.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 120,
@@ -4997,7 +5512,12 @@
         "water_swim": "animation.staryu.water_swim",
         "physical_attack": "animation.staryu.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "recoil": "animation.staryu.minemon_kanto_recoil",
+        "water_fast": "animation.staryu.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 121,
@@ -5041,7 +5561,12 @@
         "water_special": "animation.starmie.water_special",
         "water_swim": "animation.starmie.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "physical_attack": "animation.starmie.minemon_kanto_physical_attack",
+        "water_fast": "animation.starmie.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 122,
@@ -5093,7 +5618,12 @@
         "shock": "animation.mrmime.shock",
         "walkspeed": "animation.mrmime.walkspeed"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.mrmime.minemon_kanto_physical_attack",
+        "recoil": "animation.mrmime.minemon_kanto_recoil"
+      }
     },
     {
       "number": 123,
@@ -5130,7 +5660,14 @@
         "pose": "animation.scyther.pose",
         "wing_quirk": "animation.scyther.wing_quirk"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND_FLIGHT",
+      "supplemental_bindings": {
+        "physical_attack": "animation.scyther.minemon_kanto_physical_attack",
+        "recoil": "animation.scyther.minemon_kanto_recoil",
+        "air_fly": "animation.scyther.minemon_kanto_air_fly",
+        "air_fast": "animation.scyther.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 124,
@@ -5170,7 +5707,12 @@
         "shock": "animation.jynx.shock",
         "sleep": "animation.jynx.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.jynx.minemon_kanto_physical_attack",
+        "recoil": "animation.jynx.minemon_kanto_recoil"
+      }
     },
     {
       "number": 125,
@@ -5208,7 +5750,13 @@
         "new": "animation.electabuzz.new",
         "sleep": "animation.electabuzz.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.electabuzz.minemon_kanto_physical_attack",
+        "recoil": "animation.electabuzz.minemon_kanto_recoil",
+        "ground_run": "animation.electabuzz.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 126,
@@ -5245,7 +5793,12 @@
         "sad": "animation.magmar.sad",
         "surprised": "animation.magmar.surprised"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.magmar.minemon_kanto_physical_attack",
+        "recoil": "animation.magmar.minemon_kanto_recoil"
+      }
     },
     {
       "number": 127,
@@ -5280,7 +5833,13 @@
         "ground_walk": "animation.pinsir.ground_walk",
         "sleep": "animation.pinsir.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.pinsir.minemon_kanto_physical_attack",
+        "recoil": "animation.pinsir.minemon_kanto_recoil",
+        "ground_run": "animation.pinsir.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 128,
@@ -5318,7 +5877,12 @@
         "ride_ground_walk": "animation.tauros.ride_ground_walk",
         "ride_jump": "animation.tauros.ride_jump"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.tauros.minemon_kanto_physical_attack",
+        "recoil": "animation.tauros.minemon_kanto_recoil"
+      }
     },
     {
       "number": 129,
@@ -5363,7 +5927,13 @@
         "water_swim": "animation.magikarp.water_swim",
         "water_swimfast": "animation.magikarp.water_swimfast"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_CYCLE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.magikarp.minemon_kanto_physical_attack",
+        "recoil": "animation.magikarp.minemon_kanto_recoil",
+        "water_fast": "animation.magikarp.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 130,
@@ -5426,7 +5996,12 @@
         "water_swim": "animation.gyarados.water_swim",
         "wild_sleep": "animation.gyarados.wild_sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_NEAR_SURFACE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.gyarados.minemon_kanto_physical_attack",
+        "water_fast": "animation.gyarados.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 131,
@@ -5483,7 +6058,12 @@
         "water_status": "animation.lapras.water_status",
         "water_swim": "animation.lapras.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "AQUATIC_SURFACE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.lapras.minemon_kanto_physical_attack",
+        "water_fast": "animation.lapras.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 132,
@@ -5522,7 +6102,13 @@
         "sad": "animation.ditto.sad",
         "sleep": "animation.ditto.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.ditto.minemon_kanto_physical_attack",
+        "recoil": "animation.ditto.minemon_kanto_recoil",
+        "ground_run": "animation.ditto.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 133,
@@ -5555,7 +6141,12 @@
         "ground_idle": "animation.eevee.ground_idle",
         "pose": "animation.eevee.pose"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.eevee.minemon_kanto_physical_attack",
+        "recoil": "animation.eevee.minemon_kanto_recoil"
+      }
     },
     {
       "number": 134,
@@ -5588,7 +6179,12 @@
         "ground_idle": "animation.vaporeon.ground_idle",
         "pose": "animation.vaporeon.pose"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "physical_attack": "animation.vaporeon.minemon_kanto_physical_attack",
+        "recoil": "animation.vaporeon.minemon_kanto_recoil"
+      }
     },
     {
       "number": 135,
@@ -5622,7 +6218,12 @@
         "hold_item": "animation.jolteon.hold_item",
         "pose": "animation.jolteon.pose"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.jolteon.minemon_kanto_physical_attack",
+        "recoil": "animation.jolteon.minemon_kanto_recoil"
+      }
     },
     {
       "number": 136,
@@ -5655,7 +6256,12 @@
         "ground_idle": "animation.flareon.ground_idle",
         "pose": "animation.flareon.pose"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.flareon.minemon_kanto_physical_attack",
+        "recoil": "animation.flareon.minemon_kanto_recoil"
+      }
     },
     {
       "number": 137,
@@ -5704,7 +6310,9 @@
         "status": "animation.porygon.status",
         "physical_attack": "animation.porygon.physical"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_LOW",
+      "supplemental_bindings": {}
     },
     {
       "number": 138,
@@ -5744,7 +6352,14 @@
         "water_idle": "animation.omanyte.water_idle",
         "water_swim": "animation.omanyte.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "physical_attack": "animation.omanyte.minemon_kanto_physical_attack",
+        "recoil": "animation.omanyte.minemon_kanto_recoil",
+        "ground_run": "animation.omanyte.minemon_kanto_ground_run",
+        "water_fast": "animation.omanyte.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 139,
@@ -5785,7 +6400,14 @@
         "water_idle": "animation.omastar.water_idle",
         "water_swim": "animation.omastar.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "physical_attack": "animation.omastar.minemon_kanto_physical_attack",
+        "recoil": "animation.omastar.minemon_kanto_recoil",
+        "ground_run": "animation.omastar.minemon_kanto_ground_run",
+        "water_fast": "animation.omastar.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 140,
@@ -5821,7 +6443,13 @@
         "render": "animation.kabuto.render",
         "sleep": "animation.kabuto.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "physical_attack": "animation.kabuto.minemon_kanto_physical_attack",
+        "recoil": "animation.kabuto.minemon_kanto_recoil",
+        "ground_run": "animation.kabuto.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 141,
@@ -5856,7 +6484,13 @@
         "ground_walk": "animation.kabutops.ground_walk",
         "sleep": "animation.kabutops.sleep"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "physical_attack": "animation.kabutops.minemon_kanto_physical_attack",
+        "recoil": "animation.kabutops.minemon_kanto_recoil",
+        "ground_run": "animation.kabutops.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 142,
@@ -5917,7 +6551,12 @@
         "sleep": "animation.aerodactyl.sleep",
         "walk_test": "animation.aerodactyl.walk_test"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "physical_attack": "animation.aerodactyl.minemon_kanto_physical_attack",
+        "air_fast": "animation.aerodactyl.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 143,
@@ -5955,7 +6594,12 @@
         "sleep_intro": "animation.snorlax.sleep_intro",
         "walkspeedtest": "animation.snorlax.walkspeedtest"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND",
+      "supplemental_bindings": {
+        "physical_attack": "animation.snorlax.minemon_kanto_physical_attack",
+        "ground_run": "animation.snorlax.minemon_kanto_ground_run"
+      }
     },
     {
       "number": 144,
@@ -5991,7 +6635,13 @@
         "hurt": "animation.articuno.hurt",
         "pose": "animation.articuno.pose"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "physical_attack": "animation.articuno.minemon_kanto_physical_attack",
+        "recoil": "animation.articuno.minemon_kanto_recoil",
+        "air_fast": "animation.articuno.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 145,
@@ -6027,7 +6677,13 @@
         "hurt": "animation.zapdos.hurt",
         "pose": "animation.zapdos.pose"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "physical_attack": "animation.zapdos.minemon_kanto_physical_attack",
+        "recoil": "animation.zapdos.minemon_kanto_recoil",
+        "air_fast": "animation.zapdos.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 146,
@@ -6063,7 +6719,13 @@
         "hurt": "animation.moltres.hurt",
         "pose": "animation.moltres.pose"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLYER",
+      "supplemental_bindings": {
+        "physical_attack": "animation.moltres.minemon_kanto_physical_attack",
+        "recoil": "animation.moltres.minemon_kanto_recoil",
+        "air_fast": "animation.moltres.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 147,
@@ -6109,7 +6771,13 @@
         "water_sleep": "animation.dratini.water_sleep",
         "water_swim": "animation.dratini.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "physical_attack": "animation.dratini.minemon_kanto_physical_attack",
+        "recoil": "animation.dratini.minemon_kanto_recoil",
+        "water_fast": "animation.dratini.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 148,
@@ -6153,7 +6821,13 @@
         "water_sleep": "animation.dragonair.water_sleep",
         "water_swim": "animation.dragonair.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "WATER_VISITOR",
+      "supplemental_bindings": {
+        "physical_attack": "animation.dragonair.minemon_kanto_physical_attack",
+        "recoil": "animation.dragonair.minemon_kanto_recoil",
+        "water_fast": "animation.dragonair.minemon_kanto_water_fast"
+      }
     },
     {
       "number": 149,
@@ -6202,7 +6876,14 @@
         "water_idle": "animation.dragonite.water_idle",
         "water_swim": "animation.dragonite.water_swim"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "GROUND_FLIGHT",
+      "supplemental_bindings": {
+        "physical_attack": "animation.dragonite.minemon_kanto_physical_attack",
+        "recoil": "animation.dragonite.minemon_kanto_recoil",
+        "ground_run": "animation.dragonite.minemon_kanto_ground_run",
+        "air_fast": "animation.dragonite.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 150,
@@ -6241,7 +6922,13 @@
         "tubed": "animation.mewtwo.tubed",
         "unamused": "animation.mewtwo.unamused"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.mewtwo.minemon_kanto_physical_attack",
+        "recoil": "animation.mewtwo.minemon_kanto_recoil",
+        "air_fast": "animation.mewtwo.minemon_kanto_air_fast"
+      }
     },
     {
       "number": 151,
@@ -6273,7 +6960,15 @@
         "ground_walk": "animation.mew.ground_walk",
         "blink": "animation.mew.blink"
       },
-      "decision": "retain current validated rig and bindings pending visual and behavior comparison"
+      "decision": "preserve current model, texture and approved clips; supplement unbound states",
+      "profile": "FLOAT_CYCLE",
+      "supplemental_bindings": {
+        "physical_attack": "animation.mew.minemon_kanto_physical_attack",
+        "recoil": "animation.mew.minemon_kanto_recoil",
+        "air_idle": "animation.mew.minemon_kanto_air_idle",
+        "air_fly": "animation.mew.minemon_kanto_air_fly",
+        "air_fast": "animation.mew.minemon_kanto_air_fast"
+      }
     }
   ],
   "added": [

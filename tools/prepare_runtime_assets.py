@@ -6,6 +6,7 @@ root=Path(sys.argv[1])
 count=0
 preview_bounds={}
 from preview_bounds import mesh_bounds
+from kanto_animations import prepare_kanto_animations
 manifest=root/'data/minemon_gen1/runtime_species.json'
 definitions={d['animation'].replace('assets/minemon/','assets/minemon_gen1/'):d for d in json.loads(manifest.read_text())} if manifest.exists() else {}
 def add_pose_animation(data, geo, d, name, kind):
@@ -644,6 +645,7 @@ for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
    build_runtime_clips(data,geometry,definition)
    compatible_locomotion(data,geometry,definition)
    native_air_pose_adaptations(data,geometry,definition)
+   prepare_kanto_animations(data,geometry,definition)
    night_sleep_clip(data,geometry,definition)
    awake_rest_clips(data,geometry,definition)
   prepare_tail_flame(root,definition)

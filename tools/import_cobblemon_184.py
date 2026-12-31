@@ -189,6 +189,10 @@ def main():
     write(DATA / 'runtime_species.json', original)
     write(DATA / 'pokedex.json', dex)
     write(DATA / 'pokec_species.json', pokec)
+    properties = ROOT / 'gradle.properties'
+    roster = 'runtime_species=' + ','.join(row['slug'] for row in original)
+    lines = [line for line in properties.read_text().splitlines() if not line.startswith('runtime_species=')]
+    properties.write_text('\n'.join(lines + [roster]) + '\n')
     for locale, lang in locales.items():
         write(ASSETS / f'lang/{locale}.json', lang)
     write(ROOT / 'docs/port/cobblemon-1.8.4-audit.json', audit)

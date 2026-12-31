@@ -1,8 +1,8 @@
 # Minemon
 
-Minemon 2.20 · Minecraft Java 1.21.11 · NeoForge 21.11.48 · Java 21 · GeckoLib 5.4.7 · mod ID `minemon_gen1`.
+Minemon 2.21 · Minecraft Java 1.21.11 · NeoForge 21.11.48 · Java 21 · GeckoLib 5.4.7 · mod ID `minemon_gen1`.
 
-This is the independent first-generation edition of Minemon. The source preserves the existing 1,025-entry catalog and extracted artwork; only registered species are runtime entities. The National Pokédex order is kept in `data/minemon_gen1/pokedex.json`. Only species explicitly listed in `data/minemon_gen1/runtime_species.json` and `gradle.properties` are registered or packaged. Catalog entries are not playable entity registrations. No Cobblemon classes or runtime dependency are included.
+Minemon registers 151 Kanto species and 71 Johto species. The playable roster follows National Pokédex numbering, including the planned gaps, in `data/minemon_gen1/runtime_species.json`. The full 1,025-entry reference catalog remains in the source tree. The mod runs with NeoForge and GeckoLib. See the [2.21 report](docs/port/minemon-2.21.md) and [asset licenses](ASSET_LICENSES.md).
 
 ## Build and validation
 

@@ -1,5 +1,6 @@
 """Compare the two GameTest logs without assuming identical random paths."""
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ METRICS = ('species profile movingTicks distance minY maxY peakStep blockedTicks
 TRACK = 'species tick x y z step sleeping resting navigationDone hasTarget'.split()
 
 
-def observations(log, dest, label):
+def observations(log, dest, label, roster):
     table = {}
     tracks = {}
     loads = []
@@ -28,7 +29,7 @@ def observations(log, dest, label):
         if '[LOAD] tick=' in line:
             loads.append(re.findall(r'=(\d+)', line))
     expected = {(slug, tick) for slug in table for tick in range(0, 1621, 60)}
-    if len(table) != 151 or set(tracks) != expected or len(loads) != 17:
+    if table.keys() != roster or set(tracks) != expected or len(loads) != 17:
         raise ValueError(f'Incomplete capture {label}: {len(table)} rows, {len(tracks)} positions, {len(loads)} load samples')
     for name, header, data in [('paths', TRACK, tracks.values()),
                                ('load', 'tick count heapMiB elapsedMs cpuMs'.split(), loads)]:
@@ -49,9 +50,12 @@ def investigate(row):
 def main(a, b, folder):
     dest = Path(folder)
     dest.mkdir(parents=True, exist_ok=True)
-    first, second = [observations(log, dest, label) for log, label in [(a,'forge'), (b,'neoforge')]]
-    if first.keys() != second.keys():
-        raise ValueError('Registry mismatch')
+    manifest = Path(__file__).resolve().parents[1] / 'src/main/resources/data/minemon_gen1/runtime_species.json'
+    definitions = json.loads(manifest.read_text())
+    original = {d['slug'] for d in definitions if d['nationalPokedexNumber'] <= 151}
+    all_species = {d['slug'] for d in definitions}
+    first = observations(a, dest, 'reference', original)
+    second = observations(b, dest, 'neoforge', all_species)
     with (dest / 'comparison.csv').open('w') as output:
         writer = csv.writer(output, lineterminator='\n')
         writer.writerow(['species', 'profile', *[prefix + k for prefix in ['A_', 'B_'] for k in METRICS[2:]],
@@ -64,7 +68,13 @@ def main(a, b, folder):
             x, y = investigate(row), investigate(other)
             pending += bool(y)
             writer.writerow([*row, *other[2:], *[' '.join(sorted(s)) for s in (x & y, y - x, x - y)]])
-    print(f'151 species, {pending} requiring review on NeoForge')
+    added = [row for slug, row in second.items() if slug not in original]
+    with (dest / 'added.csv').open('w') as output:
+        writer = csv.writer(output, lineterminator='\n')
+        writer.writerow(METRICS + ['issues'])
+        writer.writerows([*row, ' '.join(sorted(investigate(row)))] for row in added)
+    pending += sum(bool(investigate(row)) for row in added)
+    print(f'{len(original)} compared, {len(added)} newly measured, {pending} requiring review on NeoForge')
     return int(bool(pending))
 
 

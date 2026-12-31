@@ -39,6 +39,13 @@ public final class PokecPlayerData {
     public static void unlock(ServerPlayer p,String slug){if(PokecSpecies.get(slug)!=null)data(p).getCompoundOrEmpty("unlocked").putBoolean(slug,true);}
     public static Set<String> unlocked(ServerPlayer p){CompoundTag tag=data(p).getCompoundOrEmpty("unlocked");Set<String> out=new HashSet<>();for(String s:PokecSpecies.ALL.keySet())if(tag.getBooleanOr(s, false))out.add(s);return out;}
     public static int deposited(ServerPlayer p,String slug){return data(p).getCompoundOrEmpty("deposits").getIntOr(slug, 0);}
+    public static Map<String,Integer> catalogDeposits(ServerPlayer player) {
+        var saved = data(player).getCompoundOrEmpty("deposits");
+        var result = new LinkedHashMap<String,Integer>();
+        for (var species : PokecSpecies.ordered())
+            result.put(species.slug(), Math.max(0, saved.getIntOr(species.slug(), 0)));
+        return result;
+    }
     public static int addDeposit(ServerPlayer p,String slug){CompoundTag d=data(p);CompoundTag deposits=d.getCompoundOrEmpty("deposits");int n=deposits.getIntOr(slug, 0)+1;deposits.putInt(slug,n);d.put("deposits",deposits);return n;}
     public static boolean spawnEnabled(ServerPlayer p,String slug){return !data(p).getCompoundOrEmpty("disabledSpawn").getBooleanOr(slug, false);}
     public static void toggleSpawn(ServerPlayer p,String slug){CompoundTag d=data(p), disabled=d.getCompoundOrEmpty("disabledSpawn");disabled.putBoolean(slug,spawnEnabled(p,slug));d.put("disabledSpawn",disabled);}

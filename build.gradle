@@ -32,7 +32,7 @@ neoForge {
             ['startupCheck','clientLoad','clientSmokeTest','clientSmokeFollowup','followupReopen','followupShallow',
              'followupClientDelay','clientSmokeAir','clientSmokeWater','clientSmokeReopen','clientSmokeSleep',
              'clientSmokeAudio','clientSmokeAlakazamPose','clientSmokePatrol','clientSmokeGhostLine',
-             'clientSmokeGhostLinePersistence','clientSmokeWildCapture','clientSmokeWildCaptureReopen',
+             'clientSmokeGhostLinePersistence','clientSmokeWildCapture','clientSmokeWildCaptureReopen','clientSmokeStates',
              'clientSmokePokemonManagement','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
                 systemProperty "minemon.$key", project.hasProperty(key).toString()
             }
@@ -78,7 +78,7 @@ def runtimeManifestFile = file('src/main/resources/data/minemon_gen1/runtime_spe
 def runtimeDefinitions = runtimeManifestFile.exists() ? new groovy.json.JsonSlurper().parse(runtimeManifestFile) : []
 
 processResources {
-    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py'
+    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py', 'tools/kanto_animations.py', 'tools/johto_animations.py'
     inputs.property 'version', project.version
     filesMatching('META-INF/neoforge.mods.toml') {
         expand 'version': project.version
