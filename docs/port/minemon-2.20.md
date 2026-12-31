@@ -14,3 +14,11 @@ Para formar um ovo é preciso ter capacidade para um futuro filhote. O ovo em in
 ## Validação
 
 O teste de servidor usa os dois petiscos pela interação do jogador. Verifica petisco incompatível, capacidade cheia, falta de espaço, criação de um único ovo, intervalo persistido, cópia de Pokébola, eclosão bloqueada pelo Pokémon ativo e eclosão bloqueada pela capacidade total mesmo depois do recolhimento.
+
+Os [nove testes dirigidos](evidence/2.20/breeding-server.txt) passaram. A [distribuição](https://github.com/PetrickFaria/minemon/actions/runs/53031120254) executou 176 testes unitários, [177 testes obrigatórios de servidor](evidence/2.20/distribution-server.txt) e a inicialização do cliente.
+
+## Download
+
+O arquivo do [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53031120254/artifacts/18357426258) foi compilado de `54a5226072a67ad31b091850e4969d12e4d7fa0c`. A cópia para download direto está em um commit dedicado. O servidor respondeu HTTP 200 com tipo `application/octet-stream`, e o arquivo baixado corresponde byte a byte ao artefato do Actions.
+
+[Baixar minemon-2.20-1.21.11-neoforge.jar](https://raw.githubusercontent.com/PetrickFaria/minemon/ef25fabbebf30a79806822b4c317b14613b83a5d/minemon-2.20-1.21.11-neoforge.jar) · [SHA-256](evidence/2.20/SHA256SUMS)
