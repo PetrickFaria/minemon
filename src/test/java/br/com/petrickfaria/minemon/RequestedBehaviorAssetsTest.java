@@ -19,7 +19,7 @@ public class RequestedBehaviorAssetsTest {
     @Test public void everyAwakeRestPreservesSleepBodyAndRemovesSleepEvents() throws Exception {
         Path root=Path.of(System.getProperty("minemon.testResources"));
         for(var d:SpeciesDefinitions.ALL.values()) {
-            var a=JsonParser.parseString(Files.readString(root.resolve(d.animation().replace("assets/minemon/","assets/minemon_gen1/"))))
+            var a=JsonParser.parseString(Files.readString(root.resolve(d.animation().replace("assets/minemon/", "assets/minemon_gen1/geckolib/"))))
                     .getAsJsonObject().getAsJsonObject("animations");
             var sleep=a.getAsJsonObject(d.clips().get("night_sleep"));
             var awake=a.getAsJsonObject(d.clips().get("awake_rest"));
@@ -37,7 +37,7 @@ public class RequestedBehaviorAssetsTest {
     @Test public void alakazamHoverCombinesSleepLegsWithGroundIdleUpperBody() throws Exception {
         var definition=SpeciesDefinitions.get("alakazam");
         var root=Path.of(System.getProperty("minemon.testResources"));
-        var animations=JsonParser.parseString(Files.readString(root.resolve(definition.animation().replace("assets/minemon/","assets/minemon_gen1/"))))
+        var animations=JsonParser.parseString(Files.readString(root.resolve(definition.animation().replace("assets/minemon/", "assets/minemon_gen1/geckolib/"))))
                 .getAsJsonObject().getAsJsonObject("animations");
         var meditation=animations.getAsJsonObject("animation.alakazam.meditate").getAsJsonObject("bones");
         var sleep=animations.getAsJsonObject("animation.alakazam.sleep").getAsJsonObject("bones");
@@ -85,12 +85,12 @@ public class RequestedBehaviorAssetsTest {
     @Test public void ghostLineUsesVisibleBlinksFixedTeethAndGroundGaitWithNaturalBlinkRanges() throws Exception {
         Path root=Path.of(System.getProperty("minemon.testResources"));
         var gengar=SpeciesDefinitions.get("gengar");
-        var animations=JsonParser.parseString(Files.readString(root.resolve(gengar.animation().replace("assets/minemon/","assets/minemon_gen1/"))))
+        var animations=JsonParser.parseString(Files.readString(root.resolve(gengar.animation().replace("assets/minemon/", "assets/minemon_gen1/geckolib/"))))
                 .getAsJsonObject().getAsJsonObject("animations");
         var walk=animations.getAsJsonObject("animation.gengar.ground_walk").getAsJsonObject("bones");
         for(String bone:java.util.List.of("leg_left","leg_right","arm_left","arm_right","arm_left2","arm_right2"))
             assertTrue("ground walk must animate "+bone,walk.has(bone));
-        var geo=JsonParser.parseString(Files.readString(root.resolve(gengar.model().replace("assets/minemon/","assets/minemon_gen1/"))))
+        var geo=JsonParser.parseString(Files.readString(root.resolve(gengar.model().replace("assets/minemon/geo/", "assets/minemon_gen1/geckolib/models/"))))
                 .getAsJsonObject().getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
         var names=new java.util.HashSet<String>();
         for(JsonElement bone:geo)names.add(bone.getAsJsonObject().get("name").getAsString());
@@ -113,7 +113,7 @@ public class RequestedBehaviorAssetsTest {
             }
         }
         var haunter=SpeciesDefinitions.get("haunter");
-        var haunterGeo=JsonParser.parseString(Files.readString(root.resolve(haunter.model().replace("assets/minemon/","assets/minemon_gen1/"))))
+        var haunterGeo=JsonParser.parseString(Files.readString(root.resolve(haunter.model().replace("assets/minemon/geo/", "assets/minemon_gen1/geckolib/models/"))))
                 .getAsJsonObject().getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
         var haunterNames=new java.util.HashSet<String>();
         for(JsonElement bone:haunterGeo)haunterNames.add(bone.getAsJsonObject().get("name").getAsString());

@@ -121,17 +121,14 @@ final class ElementalCombatGoal extends Goal {
         away = away.normalize();
 
         double desired = retreat ? safeDistance + 1.0D : Math.min(pokemon.attackRange() - 1.0D, safeDistance + 1.5D);
-        // Prefer the nearest safe point on the desired radius, then try both
-        // sides of it so ordinary pathfinding can work around obstacles.
-        // Retreat points directly away first, then tests nearby alternatives.
-        // Retreat directly away from the attacker. Give pathfinding the
-        // opposite-side endpoint and let it route around terrain; selecting
-        // lateral endpoints made a defending Pokémon circle around its target.
-        double[] angles = retreat ? new double[]{0.0D}
+        // Try every straight retreat radius first. At a wall, accept a
+        // diagonal escape on the same side of the threat. Never choose a
+        // point behind the attacker or begin a retreat by closing the gap.
+        double[] angles = retreat ? new double[]{0, .65, -.65, 1.05, -1.05, 1.25, -1.25}
                 : new double[]{0.75D, -0.75D, 1.3D, -1.3D, Math.PI};
         double nearestSafeRadius = retreat ? safeDistance : desired;
-        for (double radius = desired; radius + 1.0E-6D >= nearestSafeRadius; radius -= 0.5D) {
-            for (double angle : angles) {
+        for (double angle : angles) {
+            for (double radius = desired; radius + 1.0E-6D >= nearestSafeRadius; radius -= 0.5D) {
                 double cos = Math.cos(angle), sin = Math.sin(angle);
                 double dx = away.x * cos - away.z * sin;
                 double dz = away.x * sin + away.z * cos;
@@ -144,6 +141,11 @@ final class ElementalCombatGoal extends Goal {
                         (int)Math.floor(pokemon.getY()), (int)Math.floor(destinationZ));
                 var path = navigation.createPath(destination, 0);
                 if (path != null && path.canReach() && endsAtSafeDistance(path, target, safeDistance)) {
+                    if (retreat && angle != 0 && path.getNodeCount()>1) {
+                        var first=path.getNode(1);
+                        if (horizontalDistance(new Vec3(first.x+.5, first.y, first.z+.5), target.position())
+                                < horizontalDistance(pokemon.position(),target.position())) continue;
+                    }
                     // Spider's natural movement-speed attribute is 0.30. The
                     // GameTests compare actual distance traveled against a live
                     // vanilla Spider to validate controller-specific movement.

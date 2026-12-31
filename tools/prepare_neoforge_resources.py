@@ -20,6 +20,8 @@ def prepare_pokec(path):
         for direction, face in list(element["faces"].items()):
             if face["texture"] in ("#screen", "#glow"):
                 face["neoforge_data"] = lit
+                del element["faces"][direction]
+                pieces.append(dict(element, shade=False, faces={direction: face}))
             if face["texture"] != "#side":
                 continue
             assert direction in ("east", "west") and face["uv"] == [0, 0, 16, 16]
@@ -34,8 +36,9 @@ def prepare_pokec(path):
                         section["neoforge_data"] = lit
                     pieces.append({"from": [x, Y-(Y-y)*V/16, z+(Z-z)*a/16],
                                    "to": [X, Y-(Y-y)*v/16, z+(Z-z)*b/16],
+                                   "shade": "neoforge_data" not in section,
                                    "faces": {direction: section}})
-    model["elements"].extend(pieces)
+    model["elements"] = [e for e in model["elements"] if e["faces"]] + pieces
     write(path, model)
 
 
@@ -69,6 +72,17 @@ def prepare(root):
     for old, new in [("recipes", "recipe"), ("loot_tables", "loot_table"), ("structures", "structure")]:
         for directory in data.glob("*/" + old):
             directory.rename(directory.with_name(new))
+
+    # The new GameTest runner builds barrier walls and places adjacent cases
+    # using template bounds. Reserve room for the largest scripted arena.
+    # This changes the empty margin only, leaving every block in place.
+    import gzip
+    import struct
+    for arena in data.glob("*/structure/test_arena.nbt"):
+        nbt = gzip.decompress(arena.read_bytes())
+        size = b"\x09\x00\x04size\x03" + struct.pack(">4i", 3, 16, 6, 16)
+        assert nbt.count(size) == 1
+        arena.write_bytes(gzip.compress(nbt.replace(size, size[:-12] + struct.pack(">3i", 48, 32, 48)), mtime=0))
 
     for path in data.glob("*/recipe/*.json"):
         recipe = json.loads(path.read_text())

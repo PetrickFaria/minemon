@@ -36,7 +36,7 @@ public final class PokemonManagementGameTests {
     private static final Set<ServerPlayer> TEST_PLAYERS = new HashSet<>();
 
     @SubscribeEvent public static void tickPlayers(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) return;
+
         TEST_PLAYERS.removeIf(net.minecraft.world.entity.Entity::isRemoved);
         for (ServerPlayer player : TEST_PLAYERS) player.doTick();
     }
@@ -50,12 +50,12 @@ public final class PokemonManagementGameTests {
 
     private static ServerPlayer player(GameTestHelper h, BlockPos pos) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "PokemonManagementTester");
-        ServerPlayer player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, null);
+        ServerPlayer player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault());
         player.connection = new FakePlayer(h.getLevel(), profile).connection;
         player.setGameMode(GameType.SURVIVAL);
         player.snapTo(pos.getX() + .5D, pos.getY(), pos.getZ() + .5D, 0, 0);
         player.tickCount = 100;
-        h.getLevel().addNewPlayer(player);
+        h.getLevel().addNewPlayer(player);player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         TEST_PLAYERS.add(player);
         return player;
     }
@@ -188,7 +188,7 @@ public final class PokemonManagementGameTests {
         MinemonCreature pokemon = h.spawn(ModEntities.SPECIES.get("bulbasaur").get(), BlockPos.containing(5, 1, 5));
         pokemon.tame(owner);
         Zombie zombie = h.spawn(EntityType.ZOMBIE, BlockPos.containing(9, 1, 5));
-        int reward = zombie.getExperienceReward();
+        int reward = zombie.getExperienceReward((net.minecraft.server.level.ServerLevel)zombie.level(),null);
         LivingDeathEvent death = new LivingDeathEvent(zombie, pokemon.damageSources().mobAttack(pokemon));
         br.com.petrickfaria.minemon.pokec.PokecEvents.companionExperience(death);
         int afterLevel = pokemon.getPokemonLevel(), afterXp = pokemon.getPokemonExperience();
@@ -205,7 +205,7 @@ public final class PokemonManagementGameTests {
         int projectileRewardHalfUnits = br.com.petrickfaria.minemon.entity.PokemonProgression
                 .xpRewardHalfUnitsForWildRarity(defeatedWild.getPokemonRarity(), 5);
         br.com.petrickfaria.minemon.pokec.PokecEvents.companionExperience(
-                new LivingDeathEvent(defeatedWild, shot.damageSources().indirectMobAttack(shot, pokemon)));
+                new LivingDeathEvent(defeatedWild, shot.damageSources().source(br.com.petrickfaria.minemon.entity.ElementalProjectile.ELEMENTAL,shot, pokemon)));
         check(h, pokemon.getPokemonExperienceHalfUnits() == afterXp * 2 + projectileRewardHalfUnits
                         && otherCompanion.getPokemonExperienceHalfUnits() == 0,
                 "a final elemental projectile must credit exactly its owning Pokémon for wild Pokémon XP");
@@ -228,11 +228,11 @@ public final class PokemonManagementGameTests {
         MinemonCreature secondaryA = h.spawn(ModEntities.SPECIES.get("bulbasaur").get(), BlockPos.containing(5, 1, 5)); secondaryA.tame(owner);
         MinemonCreature secondaryB = h.spawn(ModEntities.SPECIES.get("squirtle").get(), BlockPos.containing(6, 1, 5)); secondaryB.tame(owner);
         Zombie zombie = h.spawn(EntityType.ZOMBIE, BlockPos.containing(9, 1, 5));
-        int base = zombie.getExperienceReward() * 2;
+        int base = zombie.getExperienceReward((net.minecraft.server.level.ServerLevel)zombie.level(),null) * 2;
         br.com.petrickfaria.minemon.pokec.WildEncounterManager.recordCompanionHit(zombie, secondaryA);
         br.com.petrickfaria.minemon.pokec.WildEncounterManager.recordCompanionHit(zombie, secondaryB);
         br.com.petrickfaria.minemon.pokec.WildEncounterManager.recordCompanionHit(zombie, last);
-        br.com.petrickfaria.minemon.pokec.WildEncounterManager.awardCompanionExperience(zombie, DamageSource.FALL);
+        br.com.petrickfaria.minemon.pokec.WildEncounterManager.awardCompanionExperience(zombie, zombie.damageSources().fall());
         check(h, last.getPokemonExperienceHalfUnits() == base, "The latest valid companion hitter must receive 100% XP after environmental death");
         check(h, secondaryA.getPokemonExperienceHalfUnits() == base / 10 && secondaryB.getPokemonExperienceHalfUnits() == base / 10,
                 "Each other valid participant must receive an individual 10% share");
@@ -259,7 +259,7 @@ public final class PokemonManagementGameTests {
         var savedAgain = FixtureData.write(restored);
         restored.discard();
         MinemonCreature reopened = ModEntities.SPECIES.get("rattata").get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
-        reopened.load(savedAgain);
+        FixtureData.read(reopened,savedAgain);
         BlockPos reopenedPos = h.absolutePos(BlockPos.containing(13, 1, 5));
         reopened.snapTo(reopenedPos.getX() + 0.5D, reopenedPos.getY(), reopenedPos.getZ() + 0.5D, 0.0F, 0.0F);
         check(h, h.getLevel().addFreshEntity(reopened), "second reloaded companion should enter the server entity index");
@@ -331,7 +331,7 @@ public final class PokemonManagementGameTests {
         MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("pikachu").get(),BlockPos.containing(11,1,11));
         check(h,Math.abs(wild.attackRange()-10.0D)<1.0E-6D,"All wild Pokémon must use 10-block projectile range");
         net.minecraft.world.entity.animal.cow.Cow contact=h.spawn(EntityType.COW,BlockPos.containing(5,1,5));
-        check(h,!pokemon.doHurtTarget(contact),"Pokémon must never deal melee damage, even on direct contact");
+        check(h,!pokemon.doHurtTarget((net.minecraft.server.level.ServerLevel)pokemon.level(),contact),"Pokémon must never deal melee damage, even on direct contact");
         pokemon.discard();wild.discard();rangeTarget.discard();contact.discard();owner.discard();h.succeed();
     }
 
@@ -426,7 +426,7 @@ public final class PokemonManagementGameTests {
         h.runAfterDelay(8, () -> {
             check(h, target.getHealth() == 200.0F, "a nearby mob must not be attacked before trainer authorization");
             br.com.petrickfaria.minemon.pokec.PokecEvents.playerPokemonAttack(
-                    new net.neoforged.neoforge.event.entity.living.LivingAttackEvent(target, owner.damageSources().playerAttack(owner), 1.0F));
+                    new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(target,new net.neoforged.neoforge.common.damagesource.DamageContainer(owner.damageSources().playerAttack(owner),1.0F)));
             h.runAfterDelay(100, () -> {
                 check(h, target.getHealth() < 200.0F, "a seated Pokémon must attack an authorized target within ranged reach");
                 check(h, pokemon.isOrderedToSit() && pokemon.position().distanceToSqr(anchor) < 1.0E-6D,

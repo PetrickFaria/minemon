@@ -3,7 +3,7 @@ package br.com.petrickfaria.minemon.gametest;
 import br.com.petrickfaria.minemon.block.PokecBlock;
 import br.com.petrickfaria.minemon.registry.ModBlocks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.model.ModelIdentifier;
+
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -46,17 +46,7 @@ final class PokemonBlockClientSmokeTest {
             }
             opening = true;
             try {
-                Object flows = Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
-                boolean invoked = false;
-                for (var method : flows.getClass().getMethods()) if (method.getName().equals("loadLevel")) {
-                    if (method.getParameterCount() == 2 && method.getParameterTypes()[1] == String.class) {
-                        method.invoke(flows, mc.screen, "minemon-validation"); invoked = true; break;
-                    }
-                    if (method.getParameterCount() == 1 && method.getParameterTypes()[0] == String.class) {
-                        method.invoke(flows, "minemon-validation"); invoked = true; break;
-                    }
-                }
-                if (!invoked) throw new IllegalStateException("Could not open the prepared Minemon client world");
+                ValidationWorld.open(Minecraft.getInstance(),false);
             } catch (Exception failure) { throw new IllegalStateException("PokéC block screenshot setup failed", failure); }
             return;
         }
@@ -135,21 +125,14 @@ final class PokemonBlockClientSmokeTest {
         if (ticks < 75) return;
         try {
             var stack = br.com.petrickfaria.minemon.registry.ModItems.POKEC.get().getDefaultInstance();
-            var itemModel = mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0);
-            if (itemModel == mc.getModelManager().getMissingModel() || itemModel.isGui3d())
-                throw new IllegalStateException("Registered PokéC inventory item must bake as a flat sprite");
-            var quads = itemModel.getQuads(null, null, net.minecraft.util.RandomSource.create(0));
-            if (quads.isEmpty() || quads.stream().anyMatch(q -> !q.getSprite().getName()
-                    .equals(Identifier.fromNamespaceAndPath("minemon", "item/pokec"))))
-                throw new IllegalStateException("PokéC inventory quads must use the intended sprite, never missingno");
-            for (String facing : new String[]{"north", "east", "south", "west"}) {
-                for (String half : new String[]{"lower", "upper"}) {
-                    var modelId = new ModelIdentifier(Identifier.fromNamespaceAndPath("minemon_gen1", "pokec"),
-                            "facing=" + facing + ",half=" + half);
-                    if (mc.getModelManager().getModel(modelId) == mc.getModelManager().getMissingModel())
-                        throw new IllegalStateException("Missing PokéC baked model " + modelId);
-                }
-            }
+            var itemModel=ValidationWorld.item(stack);
+            if (itemModel.usesBlockLight()) throw new IllegalStateException("PokéC inventory sprite must be flat");
+            var quads=ValidationWorld.quads(itemModel);
+            if(quads.isEmpty() || quads.stream().anyMatch(q -> !q.sprite().contents().name().equals(Identifier.parse("minemon:item/pokec"))))
+                throw new IllegalStateException("Missing PokéC sprite");
+            for (var state : br.com.petrickfaria.minemon.registry.ModBlocks.POKEC.get().getStateDefinition().getPossibleStates())
+                if(mc.getBlockRenderer().getBlockModel(state)==mc.getModelManager().getMissingBlockStateModel())
+                    throw new IllegalStateException("Missing PokéC state "+state);
             for (String texture : new String[]{"pokec_dark", "pokec_red", "pokec_white", "pokec_gray", "pokec_side",
                     "pokec_vent", "pokec_glow", "pokec_button", "pokec_pokeball", "pokec_pokeball_red",
                     "pokec_pokeball_white", "pokec_screen"}) {
@@ -199,7 +182,7 @@ final class PokemonBlockClientSmokeTest {
         double dz = -shot.z();
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float pitch = (float) Math.toDegrees(Math.atan2(shot.eyeY() - 1, Math.hypot(dx, dz)));
-        camera.moveTo(base.getX() + .5 + shot.x(), base.getY() + shot.eyeY() - camera.getEyeHeight(),
+        camera.snapTo(base.getX() + .5 + shot.x(), base.getY() + shot.eyeY() - camera.getEyeHeight(),
                 base.getZ() + .5 + shot.z(), yaw, pitch);
         camera.xRotO = pitch;
         camera.yRotO = yaw;

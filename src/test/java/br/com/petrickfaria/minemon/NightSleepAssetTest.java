@@ -7,13 +7,13 @@ import static org.junit.Assert.*;
 public class NightSleepAssetTest {
  private JsonObject animations(SpeciesDefinitions.Definition d)throws Exception{
   var root=Path.of(System.getProperty("minemon.testResources"));
-  var file=root.resolve(d.animation().replace("assets/minemon/","assets/minemon_gen1/"));
+  var file=root.resolve(d.animation().replace("assets/minemon/", "assets/minemon_gen1/geckolib/"));
   return JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("animations");
  }
  @Test public void allSpeciesHaveLoopingSleepWithOriginalBlinkBones() throws Exception {
   var root=Path.of(System.getProperty("minemon.testResources"));
   for(var d:SpeciesDefinitions.ALL.values()){
-   var file=root.resolve(d.animation().replace("assets/minemon/","assets/minemon_gen1/"));
+   var file=root.resolve(d.animation().replace("assets/minemon/", "assets/minemon_gen1/geckolib/"));
    var animations=JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("animations");
    var sleep=animations.getAsJsonObject(d.clips().get("night_sleep"));
    assertNotNull(d.slug(),sleep);

@@ -15,10 +15,24 @@ public final class MinemonTests {
     private record Case(Identifier id, String batch, int timeout, Consumer<GameTestHelper> body) {}
     private static final List<Case> cases = new ArrayList<>();
 
-    private static void test(String namespace, String name, String batch, int ticks, Consumer<GameTestHelper> body) {
+    @FunctionalInterface interface Scenario { void run(GameTestHelper h) throws Exception; }
+    private static void test(String namespace, String name, String batch, int ticks, Scenario body) {
+        String filter = System.getProperty("minemon.testFilter","");
+        if (!filter.isBlank() && !name.matches(filter)) return;
+        // Scenarios that control world time cannot run in the same batch.
+        if (batch.equals("default") && (bodyTimeSensitive(name))) batch = name;
         String group = System.getProperty("minemon.testNamespace","");
         if (group.isEmpty() || Arrays.asList(group.split(",")).contains(namespace))
-            cases.add(new Case(Identifier.fromNamespaceAndPath(namespace,name),batch,ticks,body));
+            cases.add(new Case(Identifier.fromNamespaceAndPath(namespace,name),batch,ticks,h -> {
+                try { body.run(h); }
+                catch (AssertionError failure) { h.fail(failure.getMessage()); }
+                catch (RuntimeException e) { throw e; }
+                catch (Exception e) { throw new IllegalStateException(e); }
+            }));
+    }
+
+    private static boolean bodyTimeSensitive(String name) {
+        return name.matches(".*(night|sleep|dawn|daytime|nocturnal|midday|sunset|sunrise).*");
     }
 
     @SubscribeEvent public static void functions(RegisterEvent event) {
@@ -31,11 +45,14 @@ public final class MinemonTests {
             var env = batches.computeIfAbsent(c.batch, b -> event.registerEnvironment(Identifier.fromNamespaceAndPath("minemon_gen1", b)));
             var arena = Identifier.fromNamespaceAndPath(c.id.getNamespace(), "test_arena");
             event.registerTest(c.id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, c.id),
-                    new TestData<>(env, arena, c.timeout, 0, true)));
+                    new TestData<>(env, arena, c.timeout, 0, true, net.minecraft.world.level.block.Rotation.NONE,false,1,1,true)));
         }
     }
 
     static {
+        test("minemon_bottom","comparecatalog","catalog",1800,CatalogComparison::compare);
+        for(int depth : new int[]{8,14,20})
+            test("minemon_bottom","cycle"+depth,"cycle_"+depth,4600,h -> GyaradosCycles.run(h,depth));
         test("minemon_gen1", "uncommonleveltwocharmanderdealsexactlyfivepointsfortwentyhits", "pokemon_fixed_damage", 260, br.com.petrickfaria.minemon.entity.PokemonCombatGameTests::uncommonLevelTwoCharmanderDealsExactlyFivePointsForTwentyHits);
         test("minemon_bottom", "gyaradosfinishesrestbelowanalreadyreachedintegerwaternode", "followup_fractional_bottom", 1000, BottomNodeRegressionTests::gyaradosFinishesRestBelowAnAlreadyReachedIntegerWaterNode);
         test("minemon_bottom", "wildgyaradosdescendfromallfourinitialheadings", "followup_bottom_headings", 1000, BottomNodeRegressionTests::wildGyaradosDescendFromAllFourInitialHeadings);

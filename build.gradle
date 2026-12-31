@@ -23,28 +23,31 @@ base { archivesName = 'minemon' }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-// Keep in-game fixtures out of the distributable. Run with -Pvalidation for the complete suite.
-if (!project.hasProperty("validation")) {
-    sourceSets.main.java.exclude { f ->
-        def focused = project.hasProperty("clientSmokeFollowup") &&
-            f.name in ["MovementSleepClientSmokeTest.java", "ValidationWorld.java"]
-        !f.directory && !(project.hasProperty("startupCheck") && f.name == "StartupCheck.java") && !focused && (f.path.contains("/gametest/") || f.name == "PokemonCombatGameTests.java")
-    }
-}
-
+// Always compile in-game fixtures. The jar excludes their classes and structures.
 neoForge {
     version = neoforge_version
     runs {
         client {
             client()
-            ['startupCheck','clientSmokeTest','clientSmokeFollowup','followupReopen','followupShallow','followupClientDelay'].each { key ->
+            ['startupCheck','clientSmokeTest','clientSmokeFollowup','followupReopen','followupShallow',
+             'followupClientDelay','clientSmokeAir','clientSmokeWater','clientSmokeReopen','clientSmokeSleep',
+             'clientSmokeAudio','clientSmokeAlakazamPose','clientSmokePatrol','clientSmokeGhostLine',
+             'clientSmokeGhostLinePersistence','clientSmokeWildCapture','clientSmokeWildCaptureReopen',
+             'clientSmokePokemonManagement','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
                 systemProperty "minemon.$key", project.hasProperty(key).toString()
             }
+            systemProperty 'minemon.clientSmokeSpecies', (project.findProperty('clientSmokeSpecies') ?: '').toString()
+            systemProperty 'minemon.captureReopenIndex', (project.findProperty('captureReopenIndex') ?: '1').toString()
+            systemProperty 'minemon.testFastAlakazamCycle', project.hasProperty('clientSmokeAlakazamPose').toString()
         }
         server { server() }
-        gameTestServer { type = "gameTestServer" }
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty "minemon.testFilter", (project.findProperty("testFilter") ?: "").toString()
+            systemProperty "minemon.testNamespace", (findProperty("testNamespace") ?: "").toString()
+        }
         configureEach {
-            gameDirectory = project.file(project.hasProperty("startupCheck") ? "run-neo/startup" : "run-neo")
+            gameDirectory = project.file(project.hasProperty("startupCheck") ? "run-neo/startup" : "run-neo/" + (project.findProperty("fixtureDir") ?: ""))
         }
     }
     mods {

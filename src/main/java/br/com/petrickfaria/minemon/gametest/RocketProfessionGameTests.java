@@ -32,8 +32,8 @@ public final class RocketProfessionGameTests {
 
     private static Villager unemployed(GameTestHelper helper, BlockPos position) {
         Villager villager = helper.spawn(EntityType.VILLAGER, position);
-        villager.setVillagerData(villager.getVillagerData().setType(VillagerType.PLAINS)
-                .setProfession(VillagerProfession.NONE));
+        villager.setVillagerData(villager.getVillagerData().withType(villager.registryAccess(),VillagerType.PLAINS)
+                .withProfession(villager.registryAccess(),VillagerProfession.NONE));
         return villager;
     }
 
@@ -46,9 +46,9 @@ public final class RocketProfessionGameTests {
             check(helper, villager.getOffers().isEmpty(), "Rocket villagers must have no trade offers in this version");
             CompoundTag saved = new CompoundTag();
             saved.merge(FixtureData.write(villager));
-            Villager reloaded = EntityType.VILLAGER.create(helper.getLevel());
+            Villager reloaded = EntityType.VILLAGER.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             check(helper, reloaded != null, "vanilla villager must be constructible for the persistence check");
-            reFixtureData.read(loaded,saved);
+            FixtureData.read(reloaded,saved);
             check(helper, reloaded.getVillagerData().profession().value() == ModVillagers.ROCKET.get(),
                     "Rocket profession must survive vanilla villager NBT save/load");
             helper.succeed();
@@ -176,22 +176,22 @@ public final class RocketProfessionGameTests {
         helper.setBlock(workstation.below(), Blocks.STONE);
         helper.setBlock(farmerWorkstation, Blocks.COMPOSTER);
         Villager farmer = helper.spawn(EntityType.VILLAGER, BlockPos.containing(4, 1, 8));
-        farmer.setVillagerData(farmer.getVillagerData().setProfession(VillagerProfession.FARMER));
+        farmer.setVillagerData(farmer.getVillagerData().withProfession(farmer.registryAccess(),VillagerProfession.FARMER));
         // A traded farmer retains its profession even before its POI ticket is acquired.
         farmer.setVillagerXp(1);
         farmer.getBrain().setMemory(MemoryModuleType.JOB_SITE,
                 net.minecraft.core.GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(farmerWorkstation)));
         Villager nitwit = helper.spawn(EntityType.VILLAGER, BlockPos.containing(6, 1, 9));
-        nitwit.setVillagerData(nitwit.getVillagerData().setProfession(VillagerProfession.NITWIT));
+        nitwit.setVillagerData(nitwit.getVillagerData().withProfession(nitwit.registryAccess(),VillagerProfession.NITWIT));
         Villager baby = unemployed(helper, BlockPos.containing(8, 1, 8));
         baby.setBaby(true);
         helper.runAfterDelay(100, () -> {
             check(helper, farmer.getVillagerData().profession().value() != ModVillagers.ROCKET.get(),
                     "an existing profession must not be replaced by Rocket; actual="
                             + farmer.getVillagerData().profession().value());
-            check(helper, nitwit.getVillagerData().profession().value() == VillagerProfession.NITWIT,
+            check(helper, nitwit.getVillagerData().profession().is(VillagerProfession.NITWIT),
                     "nitwits must never acquire a job-site profession");
-            check(helper, baby.isBaby() && baby.getVillagerData().profession().value() == VillagerProfession.NONE,
+            check(helper, baby.isBaby() && baby.getVillagerData().profession().is(VillagerProfession.NONE),
                     "villager babies must remain unemployed");
             helper.succeed();
         });
@@ -212,7 +212,7 @@ public final class RocketProfessionGameTests {
         helper.setBlock(workstation, ModBlocks.ROCKET_BLOCK.get());
         Villager villager = unemployed(helper, BlockPos.containing(5, 1, 9));
         helper.runAfterDelay(300, () -> {
-            check(helper, villager.getVillagerData().profession().value() == VillagerProfession.NONE,
+            check(helper, villager.getVillagerData().profession().is(VillagerProfession.NONE),
                     "a Rocket workstation without an accessible path must not be claimed");
             check(helper, villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).isEmpty(),
                     "an inaccessible workstation must not be stored as the villager's job-site memory");
@@ -222,7 +222,7 @@ public final class RocketProfessionGameTests {
 
     public static void rocketBlockProfessionAndPoiAreRegistered(GameTestHelper helper) {
         BlockState state = ModBlocks.ROCKET_BLOCK.get().defaultBlockState();
-        check(helper, state.getMaterial().isSolid(), "Rocket workstation must be a normal solid block");
+        check(helper, state.isSolid(), "Rocket workstation must be a normal solid block");
         check(helper, ModItems.ROCKET_BLOCK.get().getDefaultInstance().is(ModBlocks.ROCKET_BLOCK.get().asItem()),
                 "Rocket workstation must have its own inventory item");
         check(helper, net.minecraft.resources.Identifier.fromNamespaceAndPath(Minemon.MOD_ID, "rocket")

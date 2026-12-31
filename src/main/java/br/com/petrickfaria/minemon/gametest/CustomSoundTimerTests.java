@@ -98,7 +98,7 @@ public final class CustomSoundTimerTests {
         MinemonCreature creature = helper.spawn(ModEntities.BULBASAUR.get(), BlockPos.containing(5, 1, 5));
         float initialHealth = creature.getHealth();
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
-                new GameProfile(UUID.randomUUID(), "MinemonSoundTester"), null);
+                new GameProfile(UUID.randomUUID(), "MinemonSoundTester"),net.minecraft.server.level.ClientInformation.createDefault());
         player.connection = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "MinemonSoundConnection")).connection;
         player.setGameMode(GameType.SURVIVAL);
         player.snapTo(7.5D, 1.0D, 5.5D, 0.0F, 0.0F);
@@ -131,7 +131,7 @@ public final class CustomSoundTimerTests {
         if (creature.getHealth() <= initialHealth - 1.0F || creature.customSoundTicksForValidation() != 1)
             helper.fail("a living Pokémon's healing treat must heal without forcing a manual sound");
 
-        creature.die(net.minecraft.world.damagesource.DamageSource.GENERIC);
+        creature.die(creature.damageSources().generic());
         if (!creature.isDefeated()) helper.fail("the recovery fixture must enter the defeated state");
         player.setItemInHand(InteractionHand.MAIN_HAND,
                 new net.minecraft.world.item.ItemStack(

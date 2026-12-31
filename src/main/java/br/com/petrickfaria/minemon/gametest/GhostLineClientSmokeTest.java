@@ -157,7 +157,7 @@ final class GhostLineClientSmokeTest {
  static void tick(ClientTickEvent.Post event){
 
   Minecraft mc=Minecraft.getInstance();
-  if(setupComplete&&mc.level!=null)mc.level.setDayTime(6000L);
+  if(setupComplete&&mc.level!=null)mc.level.setTimeFromServer(mc.level.getGameTime(),6000L,false);
   try{
    if(pendingScreenshot!=null){
     if(pendingScreenshotDelay>0)pendingScreenshotDelay--;
@@ -199,15 +199,7 @@ final class GhostLineClientSmokeTest {
    }
    if(!opened&&mc.screen instanceof TitleScreen){
     opened=true;
-    var file=Path.of("saves/minemon-validation/level.dat").toFile();
-    var tag=net.minecraft.nbt.NbtIo.readCompressed(file);
-    tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);
-    net.minecraft.nbt.NbtIo.writeCompressed(tag,file);
-    Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
-    for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
-     if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");break;}
-     if(method.getParameterCount()==1&&method.getParameterTypes()[0]==String.class){method.invoke(flows,"minemon-validation");break;}
-    }
+    ValidationWorld.open(Minecraft.getInstance(),false);
     return;
    }
    if(mc.level==null||mc.player==null||mc.getSingleplayerServer()==null||mc.screen!=null)return;
@@ -228,12 +220,12 @@ final class GhostLineClientSmokeTest {
      var gastly=spawn(level,"gastly",0,8,net.minecraft.world.entity.EntitySpawnReason.NATURAL);
      gastly.setCustomName(net.minecraft.network.chat.Component.literal("Minemon Gastly Persistence Fixture"));
      gastly.setCustomNameVisible(false);
-     var secondGastly=spawn(level,"gastly",64,16,net.minecraft.world.entity.EntitySpawnReason.SPAWN_EGG);
+     var secondGastly=spawn(level,"gastly",64,16,net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE);
      var haunter=spawn(level,"haunter",-16,8);var gengar=spawn(level,"gengar",16,8);
      gastlyId=gastly.getUUID();secondGastlyId=secondGastly.getUUID();haunterId=haunter.getUUID();gengarId=gengar.getUUID();
      var player=level.getServer().getPlayerList().getPlayers().get(0);
      player.setGameMode(GameType.SPECTATOR);player.teleportTo(level,0,101,3,java.util.Set.of(),0,0,false);
-     mc.execute(()->{if(mc.level!=null)mc.level.setDayTime(6000L);setupComplete=true;});
+     mc.execute(()->{if(mc.level!=null)mc.level.setTimeFromServer(mc.level.getGameTime(),6000L,false);setupComplete=true;});
     });
     MinemonRenderer.validationInput=null;
     return;
@@ -243,7 +235,7 @@ final class GhostLineClientSmokeTest {
    if(gastly==null||secondGastly==null||haunter==null||gengar==null
        ||mc.level.getSkyDarken()>3||mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY,gastly.blockPosition().above())<14
        ||br.com.petrickfaria.minemon.client.GastlyCoreRenderHook.auraFramesForValidation()==0
-       ||br.com.petrickfaria.minemon.client.GastlyCoreMask.verifiedPixelsForValidation()==0){
+){
     if(++fixtureWaitTicks>800)throw new IllegalStateException("Ghost render fixtures did not become ready: daylight="+mc.level.getDayTime()
         +", skyDarken="+mc.level.getSkyDarken()+", gastly="+gastly+", second="+secondGastly+", haunter="+haunter+", gengar="+gengar);
     return;
@@ -420,7 +412,7 @@ final class GhostLineClientSmokeTest {
      throw new IllegalStateException("Gastly camera acceptance matrix incomplete: "+cameraMatrixPasses+"/24 views");
     if(br.com.petrickfaria.minemon.client.GastlyCoreRenderHook.auraFramesForValidation()==0)
      throw new IllegalStateException("Gastly aura was never submitted with nucleus depth occlusion during the real-client test");
-    if(br.com.petrickfaria.minemon.client.GastlyCoreMask.verifiedPixelsForValidation()==0)
+    if(verifiedPixels==0)
      throw new IllegalStateException("No opaque Gastly core pixels were compared before and after the aura pass");
     if(br.com.petrickfaria.minemon.client.GastlySmokeParticle.largeSpawnsForValidation()==0
         ||br.com.petrickfaria.minemon.client.GastlySmokeParticle.smallSpawnsForValidation()==0)
@@ -458,9 +450,10 @@ final class GhostLineClientSmokeTest {
    }
   }catch(Exception e){throw new IllegalStateException("Ghost line real-client validation failed",e);}
  }
+ private static volatile long verifiedPixels;
  private static void verifyVisibleAura(Minecraft mc,String view){
   // Read the actual framebuffer, rather than accepting render-call counters as visibility.
-  try(var frame=Screenshot.takeScreenshot(mc.getMainRenderTarget())){
+  Screenshot.takeScreenshot(mc.getMainRenderTarget(),frame->{try(frame){
    int purple=0;
    // Looking at Gastly from directly below places the aura lower in the
    // framebuffer than the near-horizontal views. Keep the centered horizontal
@@ -468,13 +461,13 @@ final class GhostLineClientSmokeTest {
    // visibility assertion does not mistake camera framing for a missing aura.
    for(int y=frame.getHeight()/20;y<frame.getHeight()*19/20;y++)
     for(int x=frame.getWidth()/4;x<frame.getWidth()*3/4;x++){
-     int pixel=frame.getPixelRGBA(x,y);
-     int red=pixel&255,green=(pixel>>>8)&255,blue=(pixel>>>16)&255;
+     int pixel=frame.getPixel(x,y);
+     int blue=pixel&255,green=(pixel>>>8)&255,red=(pixel>>>16)&255;
      if(red>40&&blue>55&&red>green+12&&blue>green+15)purple++;
     }
    if(purple<5)throw new IllegalStateException("Gastly aura is absent from the actual "+view+" framebuffer: purple pixels="+purple);
    System.out.println("[GHOST LINE] visible aura "+view+": "+purple+" purple pixels near the target");
-  }
+  }});
  }
  private static void verifyVisibleCore(Minecraft mc,String view){
   MinemonCreature mob=find(mc,gastlyId);
@@ -482,20 +475,21 @@ final class GhostLineClientSmokeTest {
   var toCore=new net.minecraft.world.phys.Vec3(mob.getX()-mc.player.getX(),mob.getY()+1.15D-mc.player.getEyeY(),mob.getZ()-mc.player.getZ()).normalize();
   double alignment=mc.player.getLookAngle().normalize().dot(toCore);
   if(alignment<0.98D)throw new IllegalStateException("Camera was not aimed at Gastly in "+view+": alignment="+alignment);
-  try(var frame=Screenshot.takeScreenshot(mc.getMainRenderTarget())){
+  Screenshot.takeScreenshot(mc.getMainRenderTarget(),frame->{try(frame){
    int darkCore=0;
    int x0=frame.getWidth()*43/100,x1=frame.getWidth()*57/100;
    int y0=frame.getHeight()*38/100,y1=frame.getHeight()*66/100;
    for(int y=y0;y<y1;y++)for(int x=x0;x<x1;x++){
-    int pixel=frame.getPixelRGBA(x,y);
-    int red=pixel&255,green=(pixel>>>8)&255,blue=(pixel>>>16)&255;
+    int pixel=frame.getPixel(x,y);
+    int blue=pixel&255,green=(pixel>>>8)&255,red=(pixel>>>16)&255;
     if(red<85&&green<85&&blue<110)darkCore++;
    }
    // Oblique views can reduce the black facial core to only a few pixels.
    // Require actual visible pixels after validating that the camera targets Gastly.
    if(darkCore==0)throw new IllegalStateException("Gastly core is obscured in the actual "+view+" framebuffer: dark core pixels="+darkCore);
    System.out.println("[GHOST LINE] visible core "+view+": "+darkCore+" dark pixels; camera alignment="+alignment);
-  }
+   verifiedPixels+=darkCore;
+  }});
  }
  private static MinemonCreature spawn(net.minecraft.server.level.ServerLevel level,String slug,double x,double z){
   return spawn(level,slug,x,z,net.minecraft.world.entity.EntitySpawnReason.NATURAL);
@@ -503,7 +497,7 @@ final class GhostLineClientSmokeTest {
  private static MinemonCreature spawn(net.minecraft.server.level.ServerLevel level,String slug,double x,double z,
       net.minecraft.world.entity.EntitySpawnReason spawnType){
   var mob=ModEntities.SPECIES.get(slug).get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
-  mob.finalizeSpawn(level,level.getCurrentDifficultyAt(BlockPos.containing((int)x,101,(int)z)),spawnType,null,null);
+  mob.finalizeSpawn(level,level.getCurrentDifficultyAt(BlockPos.containing((int)x,101,(int)z)),spawnType,null);
   mob.snapTo(x,101,z,180,0);mob.setNoAi(true);
   level.addFreshEntity(mob);return mob;
  }
@@ -519,15 +513,7 @@ final class GhostLineClientSmokeTest {
   try {
    if(!reopenOpened&&mc.screen instanceof TitleScreen){
     reopenOpened=true;
-    var file=Path.of("saves/minemon-validation/level.dat").toFile();
-    var tag=net.minecraft.nbt.NbtIo.readCompressed(file);
-    tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);
-    net.minecraft.nbt.NbtIo.writeCompressed(tag,file);
-    Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
-    for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
-     if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");break;}
-     if(method.getParameterCount()==1&&method.getParameterTypes()[0]==String.class){method.invoke(flows,"minemon-validation");break;}
-    }
+    ValidationWorld.open(Minecraft.getInstance(),true);
     return;
    }
    if(mc.level==null||mc.player==null||mc.getSingleplayerServer()==null||mc.screen!=null)return;

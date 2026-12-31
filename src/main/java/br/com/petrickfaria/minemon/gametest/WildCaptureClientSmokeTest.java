@@ -31,31 +31,18 @@ final class WildCaptureClientSmokeTest {
             if (Boolean.getBoolean("minemon.clientSmokeWildCaptureReopen") && ++ticks > 6000) {
                 throw new IllegalStateException("Timed out waiting for the reopened world/player to become ready; screen="
                         + (mc.screen == null ? "none" : mc.screen.getClass().getName())
-                        + ",level=" + (mc.level == null ? "none" : mc.level.dimension().location())
+                        + ",level=" + (mc.level == null ? "none" : mc.level.dimension().identifier())
                         + ",player=" + (mc.player == null ? "none" : mc.player.getUUID())
                         + ",server=" + (mc.getSingleplayerServer() == null ? "none" : "ready")
                         + ",opened=" + opened + ",setupRequested=" + setupRequested);
             }
             if (!opened && mc.screen instanceof TitleScreen) {
                 opened = true;
-                var model = mc.getItemRenderer().getModel(new ItemStack(ModItems.POKEBALL.get()), mc.level, mc.player, 0);
-                if (model == mc.getModelManager().getMissingModel())
-                    throw new IllegalStateException("Pokébola 2D sprite resolved to the missing model");
-                if (model.isGui3d()) throw new IllegalStateException("Pokébola normal inventory model must remain 2D");
-                var animatedStack = new br.com.petrickfaria.minemon.entity.CaptureBallProjectile(
-                        br.com.petrickfaria.minemon.registry.ModEntities.CAPTURE_BALL.get(), mc.level).renderStack();
-                var animatedModel = mc.getItemRenderer().getModel(animatedStack, mc.level, mc.player, 0);
-                if (animatedModel == mc.getModelManager().getMissingModel() || !animatedModel.isGui3d())
-                    throw new IllegalStateException("Capture animation must resolve its separate 3D Pokébola model");
-                Object flows = Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
-                for (var method : flows.getClass().getMethods()) if (method.getName().equals("loadLevel")) {
-                    if (method.getParameterCount() == 2 && method.getParameterTypes()[1] == String.class) {
-                        method.invoke(flows, mc.screen, "minemon-validation"); break;
-                    }
-                    if (method.getParameterCount() == 1 && method.getParameterTypes()[0] == String.class) {
-                        method.invoke(flows, "minemon-validation"); break;
-                    }
-                }
+                var model=ValidationWorld.item(new ItemStack(ModItems.POKEBALL.get()));
+                if(model.usesBlockLight())throw new IllegalStateException("Normal Pokébola should use flat lighting");
+                var capture=ValidationWorld.item(br.com.petrickfaria.minemon.entity.CaptureBallProjectile.captureStack());
+                if(!capture.usesBlockLight())throw new IllegalStateException("Missing 3D capture model");
+                ValidationWorld.open(Minecraft.getInstance(),Boolean.getBoolean("minemon.clientSmokeWildCaptureReopen"));
                 return;
             }
             if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.screen != null) return;

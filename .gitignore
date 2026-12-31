@@ -4,3 +4,4 @@ run/
 *.class
 run-neo/
 __pycache__/
+/logs/

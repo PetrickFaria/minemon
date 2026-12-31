@@ -1,10 +1,11 @@
 package br.com.petrickfaria.minemon.gametest;
+import br.com.petrickfaria.minemon.MolangParser;
 
 import br.com.petrickfaria.minemon.entity.SpeciesDefinitions;
 import br.com.petrickfaria.minemon.entity.SpeciesBehaviorProfiles;
 import com.google.gson.*;
 import org.junit.Test;
-import software.bernie.geckolib3.core.molang.MolangParser;
+
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,7 +29,7 @@ public class ActiveAnimationMolangPreflightTest {
         for(var definition:SpeciesDefinitions.ALL.values()) {
             if(definition.nationalPokedexNumber()<1||definition.nationalPokedexNumber()>151)continue;
             checkedSpecies++;
-            String path=definition.animation().replace("assets/minemon/","assets/minemon_gen1/");
+            String path=definition.animation().replace("assets/minemon/", "assets/minemon_gen1/geckolib/");
             Path animationPath=RESOURCES.resolve(path);
             if(!Files.isRegularFile(animationPath)) {
                 assertEquals("Only static-fallback species may omit animation: "+definition.slug(),"static",definition.movementFallback());
@@ -72,7 +73,7 @@ public class ActiveAnimationMolangPreflightTest {
             for(var entry:value.getAsJsonObject().entrySet())count+=parse(entry.getValue(),parser,source);
         } else if(value.isJsonPrimitive()&&value.getAsJsonPrimitive().isString()) {
             String expression=value.getAsString();
-            assertFalse(source+" has unsupported GeckoLib 3.1.40 query.r function: "+expression,COBBLEMON_QUERY.matcher(expression).find());
+            assertFalse(source+" has unsupported GeckoLib 5 query.r function: "+expression,COBBLEMON_QUERY.matcher(expression).find());
             assertFalse(source+" has unconverted Bedrock q. alias: "+expression,BEDROCK_ALIAS.matcher(expression).find());
             var parsed=parser.parseExpression(expression);
             for(int tick=0;tick<=20;tick++) {

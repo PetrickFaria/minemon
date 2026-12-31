@@ -25,12 +25,12 @@ public final class RocketChallengeGameTests {
 
     private static ServerPlayer player(GameTestHelper helper) {
         var profile = new GameProfile(UUID.randomUUID(), "RocketTester");
-        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile, null);
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault());
         player.connection = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "RocketConnection")).connection;
         player.setGameMode(GameType.SURVIVAL);
-        player.moveTo(helper.absolutePos(BlockPos.containing(4, 1, 4)).getX() + .5,
+        player.snapTo(helper.absolutePos(BlockPos.containing(4, 1, 4)).getX() + .5,
                 helper.absolutePos(BlockPos.containing(4, 1, 4)).getY(), helper.absolutePos(BlockPos.containing(4, 1, 4)).getZ() + .5, 0, 0);
-        helper.getLevel().addNewPlayer(player);
+        helper.getLevel().addNewPlayer(player);player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         return player;
     }
 
@@ -38,7 +38,7 @@ public final class RocketChallengeGameTests {
         System.setProperty("minemon.debugRocketSpawns", "true");
         for (int x=0;x<16;x++) for(int z=0;z<16;z++) helper.setBlock(BlockPos.containing(x,0,z),Blocks.STONE);
         Villager villager = helper.spawn(EntityType.VILLAGER, BlockPos.containing(6,1,6));
-        villager.setVillagerData(villager.getVillagerData().setProfession(ModVillagers.ROCKET.get()));
+        villager.setVillagerData(villager.getVillagerData().withProfession(ModVillagers.ROCKET));
         ServerPlayer player = player(helper);
         check(helper, RocketChallengeManager.getLevel(villager) == 1, "New Rocket villager must start at level 1");
         MinemonCreature challenge = RocketChallengeManager.spawnChallengePokemon(helper.getLevel(), villager, player);
@@ -53,7 +53,7 @@ public final class RocketChallengeGameTests {
                 "Level 1 Zubat must deal four internal damage");
         check(helper, RocketChallengeManager.spawnChallengePokemon(helper.getLevel(), villager, player) == null,
                 "One Rocket villager may not spawn a duplicate active challenge");
-        challenge.hurtOrSimulate(net.minecraft.world.damagesource.player.damageSources().playerAttack(player), 100.0F);
+        challenge.hurtOrSimulate(player.damageSources().playerAttack(player), 100.0F);
         check(helper, RocketChallengeManager.isChallengeComplete(villager), "Defeating Zubat must unlock level 1 trades");
         long coins = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, villager.getBoundingBox().inflate(5.0D))
                 .stream().filter(item -> item.getItem().is(ModItems.POKE_COIN.get())).mapToLong(item -> item.getItem().getCount()).sum();
@@ -86,7 +86,7 @@ public final class RocketChallengeGameTests {
         System.setProperty("minemon.debugRocketSpawns", "true");
         for (int x=0;x<16;x++) for(int z=0;z<16;z++) helper.setBlock(BlockPos.containing(x,0,z),Blocks.STONE);
         Villager villager = helper.spawn(EntityType.VILLAGER, BlockPos.containing(6,1,6));
-        villager.setVillagerData(villager.getVillagerData().setProfession(ModVillagers.ROCKET.get()));
+        villager.setVillagerData(villager.getVillagerData().withProfession(ModVillagers.ROCKET));
         ServerPlayer player = player(helper);
         String[] species = {"zubat", "rattata", "ekans", "koffing", "golbat", "raticate", "arbok", "weezing", "kangaskhan", "mewtwo"};
         int[] health = {10, 14, 18, 22, 26, 30, 34, 38, 42, 46};
@@ -105,7 +105,7 @@ public final class RocketChallengeGameTests {
                     "Rocket level " + level + " must have " + health[level - 1] + " HP");
             check(helper, challenge.getAttributeValue(Attributes.ATTACK_DAMAGE) == damage[level - 1],
                     "Rocket level " + level + " must deal " + damage[level - 1] + " damage");
-            challenge.hurtOrSimulate(net.minecraft.world.damagesource.player.damageSources().playerAttack(player), 100.0F);
+            challenge.hurtOrSimulate(player.damageSources().playerAttack(player), 100.0F);
             check(helper, RocketChallengeManager.isChallengeComplete(villager),
                     "Victory must unlock Rocket level " + level + " trades");
             if (level == 10) continue;
@@ -134,7 +134,7 @@ public final class RocketChallengeGameTests {
         static void checkPersisted(GameTestHelper helper, Villager villager) {
             net.minecraft.nbt.CompoundTag saved = new net.minecraft.nbt.CompoundTag();
             saved.merge(FixtureData.write(villager));
-            Villager copy = EntityType.VILLAGER.create(helper.getLevel());
+            Villager copy = EntityType.VILLAGER.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             FixtureData.read(copy,saved);
             check(helper, RocketChallengeManager.isChallengeComplete(copy), "Challenge completion must survive villager save/load");
             copy.discard();

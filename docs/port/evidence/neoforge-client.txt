@@ -8,3 +8,4 @@ PASS FOLLOWUP PIDGEY COMBAT: actual ranged damage defeated the hostile zombie wh
 PASS FOLLOWUP PIDGEY RECOVERY: stable landed sleep and closed eyes resumed after the zombie died.
 PASS FOLLOWUP DAWN: Goldeen and Gyarados resume natural swimming; seated Pidgey resumes its one-block hover.
 PASS FOLLOWUP SAVE: natural night states restored; saving the real world for a separate process reopen.
+PASS FOLLOWUP REOPEN: actual saved world preserved free Goldeen, seated Pidgey, wild/free/seated Gyarados bottom sleep; rendered closed eyes and server/client stability.

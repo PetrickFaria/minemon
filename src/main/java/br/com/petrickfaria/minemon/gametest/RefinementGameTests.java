@@ -60,8 +60,8 @@ public class RefinementGameTests {
  public static void eggAccentIsSavedAndReloaded(GameTestHelper h){
   var pos=h.absolutePos(BlockPos.containing(5,1,5));h.setBlock(BlockPos.containing(5,1,5),ModBlocks.BREEDING_EGG.get());
   var egg=(BreedingEggBlockEntity)h.getLevel().getBlockEntity(pos);egg.initialize("charizard",java.util.UUID.randomUUID(),24000);
-  String selected=egg.elementType();var data=egg.saveWithoutMetadata();
-  var copy=new BreedingEggBlockEntity(pos,ModBlocks.BREEDING_EGG.get().defaultBlockState());FixtureData.read(copy,data);
+  String selected=egg.elementType();var data=egg.saveWithoutMetadata(h.getLevel().registryAccess());
+  var copy=new BreedingEggBlockEntity(pos,ModBlocks.BREEDING_EGG.get().defaultBlockState());FixtureData.read(copy,data,h);
   if(!copy.elementType().equals(selected)||!java.util.List.of("fire","flying").contains(selected))h.fail("Egg accent rerolled or used an invalid type");
   if(copy.remainingTicks()!=24000)h.fail("Appearance changed incubation");h.succeed();
  }

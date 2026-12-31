@@ -18,14 +18,14 @@ import java.util.UUID;
 final class TwelveAdjustmentChecks {
  static void verify(GameTestHelper h){
   var level=h.getLevel();
-  var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new GameProfile(UUID.randomUUID(),"RecoveryTester"),null);
+  var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new GameProfile(UUID.randomUUID(),"RecoveryTester"),net.minecraft.server.level.ClientInformation.createDefault());
   owner.connection=new FakePlayer(level,new GameProfile(UUID.randomUUID(),"RecoveryConnection")).connection;
   var ownerPos=h.absolutePos(BlockPos.containing(7,1,7));owner.snapTo(ownerPos.getX()+.5,ownerPos.getY(),ownerPos.getZ()+.5,0,0);
   level.addNewPlayer(owner);
   try{
   var mob=ModEntities.SPECIES.get("bulbasaur").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
   mob.tame(owner);mob.setPokemonProgress(3,2);
-  mob.die(DamageSource.GENERIC);
+  mob.die(mob.damageSources().generic());
   if(!mob.isDefeated() || !mob.isAlive() || mob.isRemoved() || !mob.isSleeping())h.fail("Defeat must preserve living entity identity and sleep pose");
   if(mob.awardPokemonExperience(5)!=0)h.fail("Defeated companion gained XP");
   mob.heal(999);if(mob.getHealth()!=0)h.fail("Natural healing revived defeated companion");
@@ -51,10 +51,10 @@ final class TwelveAdjustmentChecks {
   var pos=BlockPos.containing(0,1,0);var state=ModBlocks.BREEDING_EGG.get().defaultBlockState();
   var egg=new BreedingEggBlockEntity(pos,state);egg.initialize("bulbasaur",owner.getUUID(),BreedingEggBlockEntity.INCUBATION_TICKS);
   for(int n=0;n<1234;n++)BreedingEggBlockEntity.serverTick(level,pos,state,egg);
-  var restored=new BreedingEggBlockEntity(pos,state);restored.load(egg.saveWithoutMetadata());
+  var restored=new BreedingEggBlockEntity(pos,state);FixtureData.read(restored,egg.saveWithoutMetadata(h.getLevel().registryAccess()),h);
   if(restored.remainingTicks()!=10766)h.fail("Egg timer lost effective tick progress");
   var legacy=new BreedingEggBlockEntity(pos,state);legacy.initialize("bulbasaur",owner.getUUID(),12000);
-  restored.load(legacy.saveWithoutMetadata());if(restored.remainingTicks()!=12000)h.fail("Existing egg progress was reset");
+  FixtureData.read(restored,legacy.saveWithoutMetadata(h.getLevel().registryAccess()),h);if(restored.remainingTicks()!=12000)h.fail("Existing egg progress was reset");
   }finally{owner.discard();}
  }
  private static void verifyCombat(GameTestHelper h,ServerPlayer owner){
@@ -76,7 +76,7 @@ final class TwelveAdjustmentChecks {
     for(int i=0;i<3;i++){
     cow.invulnerableTime=0;float before=cow.getHealth();attacker.focusPlayerTarget(cow);
     if(!attacker.fireElementalProjectile(cow))h.fail("A ranged strike inside the level-one projectile limit was cancelled");
-    if(attacker.fireElementalProjectile(cow)||attacker.doHurtTarget(cow))h.fail("Physical contact or a second shot bypassed ranged-only cooldown");
+    if(attacker.fireElementalProjectile(cow)||attacker.doHurtTarget((net.minecraft.server.level.ServerLevel)attacker.level(),cow))h.fail("Physical contact or a second shot bypassed ranged-only cooldown");
     var shots=level.getEntitiesOfClass(ElementalProjectile.class,attacker.getBoundingBox().inflate(12),shot->shot.getOwner()==attacker);
     if(shots.size()!=1)h.fail("Projectile absent or duplicated");var shot=shots.get(0);
     if(shot.color()!=EggAppearance.color("fire"))h.fail("Wrong first elemental color");
@@ -97,7 +97,7 @@ final class TwelveAdjustmentChecks {
    if(!rangeLimitedShot.isRemoved()||rangeLimitedShot.position().distanceToSqr(launchPoint)>attacker.attackRange()*attacker.attackRange()+1.0E-5D)
     h.fail("A missed projectile must stop exactly at the attacker's maximum range");
    cow.invulnerableTime=0;cow.setPos(attacker.getX()+.7,attacker.getY(),attacker.getZ());
-   if(attacker.doHurtTarget(cow))h.fail("A Pokémon must never deal melee damage at close range");
+   if(attacker.doHurtTarget((net.minecraft.server.level.ServerLevel)attacker.level(),cow))h.fail("A Pokémon must never deal melee damage at close range");
    cow.setPos(attacker.getX(),attacker.getY()+8,attacker.getZ());if(!attacker.canAttack(cow))h.fail("Target above eight blocks rejected");
    cow.setPos(attacker.getX(),attacker.getY()-8,attacker.getZ());if(!attacker.canAttack(cow))h.fail("Target below eight blocks rejected");
    cow.setPos(attacker.getX(),attacker.getY()+20,attacker.getZ());if(!attacker.canAttack(cow)||attacker.canFireAt(cow))h.fail("A focused target must remain authorized outside perception while staying beyond projectile range");
@@ -135,39 +135,39 @@ final class TwelveAdjustmentChecks {
  private static void verifyRecipes(GameTestHelper h,net.minecraft.server.level.ServerPlayer owner){
   for(var type:br.com.petrickfaria.minemon.item.PokemonTreatType.values()){
    var id=net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon",type.itemId());
-   var found=h.getLevel().getRecipeManager().byKey(id).orElse(null);
+   var found=h.getLevel().getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,id)).map(holder -> holder.value()).orElse(null);
    if(!(found instanceof net.minecraft.world.item.crafting.ShapelessRecipe))h.fail("Missing shapeless treat recipe: "+id);
    var recipe=(net.minecraft.world.item.crafting.ShapelessRecipe)found;
-   var grid=new net.minecraft.world.inventory.CraftingContainer(owner.inventoryMenu,3,3);
+   var grid=new net.minecraft.world.inventory.TransientCraftingContainer(owner.inventoryMenu,3,3);
    var soul=ModItems.SOULS.get(type.pokemonType()).get();
    grid.setItem(0,new ItemStack(net.minecraft.world.item.Items.BONE));
    grid.setItem(8,new ItemStack(soul));
-   if(!recipe.matches(grid,h.getLevel()) || recipe.getResultItem().getItem()!=ModItems.TREATS.get(type).get() || recipe.getResultItem().getCount()!=1)
+   if(!recipe.matches(grid.asCraftInput(),h.getLevel()) || recipe.assemble(grid.asCraftInput(),h.getLevel().registryAccess()).getItem()!=ModItems.TREATS.get(type).get() || recipe.assemble(grid.asCraftInput(),h.getLevel().registryAccess()).getCount()!=1)
     h.fail("Invalid shapeless treat recipe: "+id);
-   var inventoryGrid=new net.minecraft.world.inventory.CraftingContainer(owner.inventoryMenu,2,2);
+   var inventoryGrid=new net.minecraft.world.inventory.TransientCraftingContainer(owner.inventoryMenu,2,2);
    inventoryGrid.setItem(1,new ItemStack(soul));inventoryGrid.setItem(2,new ItemStack(net.minecraft.world.item.Items.BONE));
-   if(!recipe.matches(inventoryGrid,h.getLevel()))h.fail("Treat recipe must also work in a 2x2 inventory grid: "+id);
+   if(!recipe.matches(inventoryGrid.asCraftInput(),h.getLevel()))h.fail("Treat recipe must also work in a 2x2 inventory grid: "+id);
    var other=type.pokemonType().equals("fire")?"water":"fire";
    grid.clearContent();grid.setItem(4,new ItemStack(net.minecraft.world.item.Items.BONE));
    grid.setItem(0,new ItemStack(ModItems.SOULS.get(other).get()));
-   if(recipe.matches(grid,h.getLevel()))h.fail("Treat recipe accepted a different elemental soul: "+id);
+   if(recipe.matches(grid.asCraftInput(),h.getLevel()))h.fail("Treat recipe accepted a different elemental soul: "+id);
   }
-  var ball=(net.minecraft.world.item.crafting.ShapedRecipe)h.getLevel().getRecipeManager().byKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon","pokeball")).orElseThrow();
-  var upgrade=(net.minecraft.world.item.crafting.ShapedRecipe)h.getLevel().getRecipeManager().byKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon","master_ball")).orElseThrow();
-  var grid=new net.minecraft.world.inventory.CraftingContainer(owner.inventoryMenu,3,3);
+  var ball=(net.minecraft.world.item.crafting.ShapedRecipe)h.getLevel().getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon","pokeball"))).orElseThrow().value();
+  var upgrade=(net.minecraft.world.item.crafting.ShapedRecipe)h.getLevel().getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon","master_ball"))).orElseThrow().value();
+  var grid=new net.minecraft.world.inventory.TransientCraftingContainer(owner.inventoryMenu,3,3);
   grid.setItem(1,new ItemStack(net.minecraft.world.item.Items.RED_DYE));
   grid.setItem(3,new ItemStack(net.minecraft.world.item.Items.IRON_INGOT));
   grid.setItem(4,new ItemStack(net.minecraft.world.item.Items.ENDER_PEARL));
   grid.setItem(5,new ItemStack(net.minecraft.world.item.Items.IRON_INGOT));
   grid.setItem(7,new ItemStack(net.minecraft.world.item.Items.IRON_INGOT));
-  if(!ball.matches(grid,h.getLevel())||ball.getResultItem().getItem()!=ModItems.POKEBALL.get()||ball.getResultItem().getCount()!=1)h.fail("Pokeball recipe mismatch");
+  if(!ball.matches(grid.asCraftInput(),h.getLevel())||ball.assemble(grid.asCraftInput(),h.getLevel().registryAccess()).getItem()!=ModItems.POKEBALL.get()||ball.assemble(grid.asCraftInput(),h.getLevel().registryAccess()).getCount()!=1)h.fail("Pokeball recipe mismatch");
   grid.clearContent();for(int i:new int[]{1,3,5,7})grid.setItem(i,new ItemStack(net.minecraft.world.item.Items.DIAMOND));
   grid.setItem(4,new ItemStack(ModItems.POKEBALL.get()));
-  if(!upgrade.matches(grid,h.getLevel())||upgrade.getResultItem().getItem()!=ModItems.MASTER_BALL.get()||upgrade.getResultItem().getCount()!=1)h.fail("Master Ball recipe mismatch");
-  grid.getItem(4).getOrCreateTag().putString("CustomData","must survive");
-  if(upgrade.matches(grid,h.getLevel()))h.fail("Master Ball accepted a special tagged Pokeball");
-  grid.getItem(4).getOrCreateTag().put("MinemonStoredPokemon",new CompoundTag());
-  if(upgrade.matches(grid,h.getLevel()))h.fail("Master Ball accepted an occupied Pokeball");
+  if(!upgrade.matches(grid.asCraftInput(),h.getLevel())||upgrade.assemble(grid.asCraftInput(),h.getLevel().registryAccess()).getItem()!=ModItems.MASTER_BALL.get()||upgrade.assemble(grid.asCraftInput(),h.getLevel().registryAccess()).getCount()!=1)h.fail("Master Ball recipe mismatch");
+  net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,grid.getItem(4),tag -> tag.putString("CustomData","must survive"));
+  if(upgrade.matches(grid.asCraftInput(),h.getLevel()))h.fail("Master Ball accepted a special tagged Pokeball");
+  net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,grid.getItem(4),tag -> tag.put("MinemonStoredPokemon",new CompoundTag()));
+  if(upgrade.matches(grid.asCraftInput(),h.getLevel()))h.fail("Master Ball accepted an occupied Pokeball");
  }
  private static void verifyExactHatching(GameTestHelper h){
   var level=h.getLevel();var pos=h.absolutePos(BlockPos.containing(12,1,12));
@@ -185,10 +185,10 @@ final class TwelveAdjustmentChecks {
   try{
    for(int tick=0;tick<11999;tick++)BreedingEggBlockEntity.serverTick(level,pos,state,egg);
    if(egg.remainingTicks()!=1 || level.getBlockEntity(pos)!=egg)h.fail("Egg hatched before 12000 ticks");
-   egg.load(egg.saveWithoutMetadata());
+   FixtureData.read(egg,egg.saveWithoutMetadata(h.getLevel().registryAccess()),h);
    BreedingEggBlockEntity.serverTick(level,pos,state,egg);
    var hatchlings=level.getEntitiesOfClass(MinemonCreature.class,new net.minecraft.world.phys.AABB(pos).inflate(4),m->owner.equals(m.getOwnerUUID()));
-   if(hatchlings.size()!=1 || !level.getBlockState(pos).isAir())h.fail("Egg did not hatch exactly once at tick 12000: remaining="+egg.remainingTicks()+" count="+hatchlings.size()+" block="+level.getBlockState(pos)+" data="+egg.saveWithoutMetadata());
+   if(hatchlings.size()!=1 || !level.getBlockState(pos).isAir())h.fail("Egg did not hatch exactly once at tick 12000: remaining="+egg.remainingTicks()+" count="+hatchlings.size()+" block="+level.getBlockState(pos)+" data="+egg.saveWithoutMetadata(h.getLevel().registryAccess()));
    BreedingEggBlockEntity.serverTick(level,pos,state,egg);
    if(level.getEntitiesOfClass(MinemonCreature.class,new net.minecraft.world.phys.AABB(pos).inflate(4),m->owner.equals(m.getOwnerUUID())).size()!=1)h.fail("Egg duplicated hatchling");
   }finally{

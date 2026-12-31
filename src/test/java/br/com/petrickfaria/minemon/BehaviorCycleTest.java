@@ -220,8 +220,8 @@ public final class BehaviorCycleTest {
         var water = o(true, false, false, true, true, false, false, true);
         cycle.tick(water);
         repeat(cycle, 2_300, water);
-        var tag = new CompoundTag(); cycle.save(tag);
-        var copy = new BehaviorCycle(WATER_VISITOR, "staryu", new Random(6)); copy.restore(tag);
+        var tag = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING); cycle.save(tag);
+        var copy = new BehaviorCycle(WATER_VISITOR, "staryu", new Random(6)); copy.restore(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.empty()), tag.buildResult()));
         assertEquals(cycle.phase(), copy.phase());
         assertEquals(cycle.ticks(), copy.ticks());
         assertEquals(cycle.aquaticTicks(), copy.aquaticTicks());

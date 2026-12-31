@@ -16,7 +16,7 @@ final class NineBehaviorChecks {
    boolean bank=x>=8;
    h.setBlock(BlockPos.containing(x,y,z),y==0||bank&&y<=4?Blocks.STONE:!bank&&y<=3?Blocks.WATER:Blocks.AIR);
   }
-  var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"ShoreTrainer"),null);
+  var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"ShoreTrainer"),net.minecraft.server.level.ClientInformation.createDefault());
   owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"ShoreConnection")).connection;
   var target=h.absolutePos(BlockPos.containing(14,5,7));owner.snapTo(target.getX()+.5,target.getY(),target.getZ()+.5,0,0);level.addNewPlayer(owner);
   var mob=h.spawn(ModEntities.SPECIES.get(index==0?"squirtle":"blastoise").get(),BlockPos.containing(4,3,7));mob.tame(owner);mob.setOrderedToSit(false);
@@ -60,7 +60,7 @@ final class NineBehaviorChecks {
   for(int i=0;i<species.size();i++){
    var mob=h.spawn(ModEntities.SPECIES.get(species.get(i)).get(),BlockPos.containing(2+(i%3)*5,6,3+(i/3)*7));
    mob.setTame(true,true);mob.setOwnerUUID(UUID.randomUUID());mob.rangedCharges().consume();for(int t=0;t<50;t++)mob.rangedCharges().tick(true);
-   mob.die(DamageSource.GENERIC);mobs.add(mob);
+   mob.die(mob.damageSources().generic());mobs.add(mob);
   }
   var zombie=h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,BlockPos.containing(8,1,7));zombie.setNoAi(true);zombie.setTarget(mobs.get(0));
   if(zombie.getTarget()!=null)h.fail("Vanilla hostile acquired defeated companion");
@@ -96,7 +96,7 @@ final class NineBehaviorChecks {
   var owners=new ArrayList<net.minecraft.server.level.ServerPlayer>();var mobs=new ArrayList<MinemonCreature>();
   for(int i=0;i<species.size();i++){
    var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,
-       new com.mojang.authlib.GameProfile(UUID.randomUUID(),"AltitudeTrainer"+i),null);
+       new com.mojang.authlib.GameProfile(UUID.randomUUID(),"AltitudeTrainer"+i),net.minecraft.server.level.ClientInformation.createDefault());
    owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(level,
        new com.mojang.authlib.GameProfile(UUID.randomUUID(),"AltitudeConnection"+i)).connection;
    int z=2+i*2;var ownerAt=h.absolutePos(BlockPos.containing(12,1,z));

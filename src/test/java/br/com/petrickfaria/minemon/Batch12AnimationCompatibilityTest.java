@@ -2,7 +2,7 @@ package br.com.petrickfaria.minemon;
 
 import com.google.gson.*;
 import org.junit.Test;
-import software.bernie.geckolib3.core.molang.MolangParser;
+
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,7 +22,7 @@ public class Batch12AnimationCompatibilityTest {
         try(var reader=Files.newBufferedReader(RESOURCES.resolve("data/minemon_gen1/runtime_species.json"))) { return JsonParser.parseReader(reader).getAsJsonArray(); }
     }
     private static JsonObject animations(String slug) throws Exception {
-        return json("assets/minemon_gen1/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json").getAsJsonObject("animations");
+        return json("assets/minemon_gen1/geckolib/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json").getAsJsonObject("animations");
     }
 
     @Test public void exactBatchTwelveSpeciesAndNativeGaitsAreDeclared() throws Exception {
@@ -62,8 +62,8 @@ public class Batch12AnimationCompatibilityTest {
             for(String name:selected) {
                 assertTrue(slug+" missing active clip "+name,clips.has(name)); JsonObject clip=clips.getAsJsonObject(name); var parser=new MolangParser();
                 parser.setValue("query.anim_time",0.0); checkExpressions(clip.get("bones"),parser,slug+"/"+name);
-                var loaded=software.bernie.geckolib3.util.json.JsonAnimationUtils.deserializeJsonToAnimation(new java.util.AbstractMap.SimpleImmutableEntry<String,JsonElement>(name,clip),parser);
-                assertTrue(slug+"/"+name,Double.isFinite(loaded.animationLength));
+                var loaded=MolangParser.bake(new java.util.AbstractMap.SimpleImmutableEntry<String,JsonElement>(name,clip),parser);
+                assertTrue(slug+"/"+name,Double.isFinite(loaded.length()));
             }
         }
     }
@@ -80,7 +80,7 @@ public class Batch12AnimationCompatibilityTest {
             Map.entry("seaking",List.of("tail_back_left1","tail_back_right1","tail_bottom_left","tail_bottom_right")),
             Map.entry("staryu",List.of("body_limb_top","body_limb_left","body_limb_right","body_limb_bottom_left","body_limb_bottom_right")));
         for(var entry:anatomy.entrySet()) {
-            String slug=entry.getKey(); var geometry=json("assets/minemon_gen1/geo/"+slug+"_cobblemon_1_8_2/"+slug+".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+            String slug=entry.getKey(); var geometry=json("assets/minemon_gen1/geckolib/models/"+slug+"_cobblemon_1_8_2/"+slug+".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
             var bones=new java.util.HashSet<String>(); for(var bone:geometry.getAsJsonArray("bones")) bones.add(bone.getAsJsonObject().get("name").getAsString());
             assertTrue(slug,bones.containsAll(entry.getValue()));
         }
@@ -98,7 +98,7 @@ public class Batch12AnimationCompatibilityTest {
         else if(value.isJsonPrimitive()&&value.getAsJsonPrimitive().isString()) {
             String expression=value.getAsString();
             assertFalse(source+" retains Bedrock q. syntax: "+expression,expression.matches("(?s).*\\bq\\.[A-Za-z_].*"));
-            assertFalse(source+" uses unsupported GeckoLib 3.1.40 query.r: "+expression,expression.matches("(?s).*\\bquery\\.r\\.[A-Za-z_][A-Za-z0-9_]*\\s*\\(.*"));
+            assertFalse(source+" uses unsupported GeckoLib 5 query.r: "+expression,expression.matches("(?s).*\\bquery\\.r\\.[A-Za-z_][A-Za-z0-9_]*\\s*\\(.*"));
             var parsed=parser.parseExpression(expression);
             for(int tick=0;tick<=20;tick++){parser.setValue("query.anim_time",tick/20.0);assertTrue(source+" non-finite Molang "+expression,Double.isFinite(parsed.get()));}
         }

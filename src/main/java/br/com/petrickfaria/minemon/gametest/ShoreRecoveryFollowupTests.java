@@ -43,7 +43,7 @@ public final class ShoreRecoveryFollowupTests {
             h.setBlock(BlockPos.containing(0,y,z),Blocks.STONE);
             for(int x=0;x<=8;x++){h.setBlock(BlockPos.containing(x,y,0),Blocks.STONE);h.setBlock(BlockPos.containing(x,y,15),Blocks.STONE);}
         }
-        var p=new ServerPlayer(level.getServer(),level,new GameProfile(UUID.randomUUID(),"ShoreOwner"),null);
+        var p=new ServerPlayer(level.getServer(),level,new GameProfile(UUID.randomUUID(),"ShoreOwner"),net.minecraft.server.level.ClientInformation.createDefault());
         p.connection=new FakePlayer(level,new GameProfile(UUID.randomUUID(),"ShoreConnection")).connection;
         var target=h.absolutePos(BlockPos.containing(wall==2?30:14,5+raised,6));
         p.snapTo(target.getX()+.5,target.getY(),target.getZ()+.5,0,0);p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);p.setNoGravity(true);

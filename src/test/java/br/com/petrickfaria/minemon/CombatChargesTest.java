@@ -14,7 +14,7 @@ public class CombatChargesTest {
  @Test public void defeatAndReloadPreservePartialRecharge(){
   var c=new CombatCharges();c.consume();for(int t=0;t<79;t++)c.tick(true);
   for(int t=0;t<1000;t++)c.tick(false);assertEquals(79,c.elapsed());assertEquals(2,c.charges());
-  var n=new CompoundTag();c.save(n);var restored=new CombatCharges();restored.load(n);
+  var n=net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);c.save(n);var restored=new CombatCharges();restored.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.empty()), n.buildResult()));
   for(int t=0;t<100;t++)restored.tick(true);assertEquals(2,restored.charges());restored.tick(true);assertEquals(3,restored.charges());
  }
 }

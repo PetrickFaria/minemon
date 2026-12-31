@@ -30,7 +30,7 @@ public final class PokemonCombatGameTests {
                 ElementalProjectile projectile = new ElementalProjectile(attacker, target);
                 float before = target.getHealth();
                 boolean accepted = target.hurtOrSimulate(
-                        projectile.damageSources().indirectMobAttack(projectile, attacker), projectile.configuredDamageForValidation());
+                        projectile.damageSources().source(br.com.petrickfaria.minemon.entity.ElementalProjectile.ELEMENTAL,projectile, attacker), projectile.configuredDamageForValidation());
                 float applied = before - target.getHealth();
                 if (!accepted || Math.abs(applied - 5.0F) > 0.0001F) {
                     helper.fail("Hit " + hitNumber + " applied " + applied + " HP; expected exactly 5.0 HP");

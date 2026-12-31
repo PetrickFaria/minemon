@@ -16,7 +16,7 @@ public final class NaturalMovementAssetTest {
 
  private JsonObject animations(String slug) throws Exception {
   var definition=SpeciesDefinitions.get(slug);
-  String source=definition.animation().replace("assets/minemon/","assets/minemon_gen1/");
+  String source=definition.animation().replace("assets/minemon/", "assets/minemon_gen1/geckolib/");
   try(var reader=Files.newBufferedReader(RESOURCES.resolve(source))){return JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("animations");}
  }
 

@@ -29,7 +29,7 @@ public final class RarityReclassificationChecks {
   var m=ModEntities.SPECIES.get("rattata").get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
   var owner=java.util.UUID.randomUUID();m.setTame(true,true);m.setOwnerUUID(owner);m.setPokemonLevel(3);m.setHealth(3);
   var saved=FixtureData.write(m);saved.remove("MinemonPokemonExperienceHalfUnits");saved.putInt("MinemonPokemonExperience",37);
-  m.load(saved);m.load(FixtureData.write(m));
+  FixtureData.read(m,saved);FixtureData.read(m,FixtureData.write(m));
   if(m.getPokemonLevel()!=3||m.getPokemonExperience()!=37||m.getHealth()!=3||!owner.equals(m.getOwnerUUID()))h.fail("Existing XP, level, health or owner was lost");
   if(m.awardPokemonExperience(1)!=1||m.getPokemonLevel()!=3||m.getPokemonExperience()!=38||m.getHealth()!=3)h.fail("Legacy XP must remain below the new level-three threshold without duplicated growth or healing");
  }

@@ -31,7 +31,7 @@ public final class RocketAppearanceTest {
             assertTrue(slug + " texture must remain species-specific", texture.contains("/" + slug + ".png"));
             assertFalse("Rocket texture must not be shared from Rattata", texture.endsWith("rattata_rocket.png"));
             var geometry = JsonParser.parseReader(new InputStreamReader(
-                    RocketAppearanceTest.class.getResourceAsStream("/" + model.replace("assets/minemon/", "assets/minemon_gen1/")),
+                    RocketAppearanceTest.class.getResourceAsStream("/" + model.replace("assets/minemon/geo/", "assets/minemon_gen1/geckolib/models/")),
                     StandardCharsets.UTF_8)).getAsJsonObject();
             boolean hasEyeBone = false;
             for (var geometryEntry : geometry.getAsJsonArray("minecraft:geometry")) {

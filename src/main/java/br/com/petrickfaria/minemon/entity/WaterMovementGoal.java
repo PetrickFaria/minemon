@@ -331,12 +331,14 @@ public final class WaterMovementGoal extends Goal {
  private static double preferredBottomY(MinemonCreature mob,BlockPos column,double surface){
   int floorWater=bottomWaterBlock(mob,column,surface);
   if(!safeWaterFloor(mob,column,floorWater))return Double.NaN;
-  if(surface-floorWater<=mob.getBbHeight()+0.45D)return Double.NaN;
+  if (!mob.getSpeciesSlug().equals("gyarados") &&
+      surface-floorWater<=mob.getBbHeight()+0.45D)return Double.NaN;
   // Anchor the entity box just above the actual collision-shape top, including
   // slabs and uneven terrain, instead of leaving the old 0.30-block air gap.
   double supportTop=waterFloorTopY(mob,column,floorWater);
   if(!Double.isFinite(supportTop))return Double.NaN;
   double target=supportTop+0.015D;
+  if(target+mob.getBbHeight()>=surface)return Double.NaN;
   var box=mob.getBoundingBox().move(column.getX()+0.5D-mob.getX(),target-mob.getY(),column.getZ()+0.5D-mob.getZ());
   if(!mob.level().noCollision(mob,box))return Double.NaN;
   for(int x=(int)Math.floor(box.minX+0.001D);x<=Math.floor(box.maxX-0.001D);x++)
@@ -393,6 +395,32 @@ public final class WaterMovementGoal extends Goal {
   if(!Double.isFinite(surface))return Double.NaN;
   int floorWater=bottomWaterBlock(mob,column,surface);
   return safeWaterFloor(mob,column,floorWater)?waterFloorTopY(mob,column,floorWater):Double.NaN;
+ }
+ /**
+  * Integer path nodes round the support up by almost a block. In a lake
+  * just taller than Gyarados, even the lowest node puts its head in air.
+  * Accept a direct descent only when the actual, unrounded box fits and
+  * its entire vertical corridor is clear of blocks and living obstacles.
+  */
+ static double shallowRestBelow(MinemonCreature mob){
+  var column=mob.blockPosition();
+  double surface=restSurfaceAt(mob,column);
+  if(!Double.isFinite(surface))return Double.NaN;
+  double target=preferredBottomY(mob,column,surface);
+  if(!Double.isFinite(target)||target>mob.getY()+.01
+      ||Math.ceil(target)+mob.getBbHeight()+.15<surface)return Double.NaN;
+  var endpoint=new Vec3(mob.getX(),target,mob.getZ());
+  var swept=mob.getBoundingBox().expandTowards(endpoint.subtract(mob.position()));
+  if(!mob.level().noCollision(mob,swept)||!gyaradosRestApproachClear(mob,endpoint))return Double.NaN;
+  for(int x=(int)Math.floor(swept.minX+.001);x<=Math.floor(swept.maxX-.001);x++)
+   for(int z=(int)Math.floor(swept.minZ+.001);z<=Math.floor(swept.maxZ-.001);z++)
+    for(int y=(int)Math.floor(target);y<=Math.floor(target+mob.getBbHeight());y++){
+     var pos=BlockPos.containing(x,y,z);
+     var fluid=mob.level().getFluidState(pos);
+     if(!fluid.is(FluidTags.WATER)||y+fluid.getHeight(mob.level(),pos)<Math.min(y+1,target+mob.getBbHeight()))
+      return Double.NaN;
+    }
+  return target;
  }
  /** Finds a reachable local floor target for a species-specific night descent. */
  static BlockPos bottomRestDestination(MinemonCreature mob){return new WaterMovementGoal(mob).nearbyBottomDestination();}

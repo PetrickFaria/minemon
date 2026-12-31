@@ -134,6 +134,9 @@ public final class CaptureBallProjectile extends Entity {
     }
 
     public ItemStack renderStack() {
+        return captureStack();
+    }
+    public static ItemStack captureStack() {
         ItemStack stack = new ItemStack(ModItems.POKEBALL.get());
         stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
                 new net.minecraft.world.item.component.CustomModelData(java.util.List.of(), java.util.List.of(true), java.util.List.of(), java.util.List.of()));

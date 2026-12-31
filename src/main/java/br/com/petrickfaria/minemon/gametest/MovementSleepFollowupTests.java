@@ -25,7 +25,7 @@ public final class MovementSleepFollowupTests {
                 .forEach(net.minecraft.world.entity.Entity::discard));
     }
     private static ServerPlayer owner(GameTestHelper h,int x,int y,int z){
-        var p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"FollowupOwner"),null);
+        var p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"FollowupOwner"),net.minecraft.server.level.ClientInformation.createDefault());
         p.connection=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"FollowupConnection")).connection;
         var at=h.absolutePos(BlockPos.containing(x,y,z));p.snapTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);
         p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);p.setNoGravity(true);h.getLevel().addNewPlayer(p);return p;

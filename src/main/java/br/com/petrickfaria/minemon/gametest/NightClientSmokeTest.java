@@ -1,4 +1,5 @@
 package br.com.petrickfaria.minemon.gametest;
+import net.minecraft.world.level.gamerules.GameRules;
 
 import br.com.petrickfaria.minemon.Minemon;
 import br.com.petrickfaria.minemon.entity.*;
@@ -30,11 +31,7 @@ final class NightClientSmokeTest {
   try{
    if(!opened&&mc.screen instanceof TitleScreen){
     opened=true;
-    Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
-    for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
-     if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");break;}
-     if(method.getParameterCount()==1&&method.getParameterTypes()[0]==String.class){method.invoke(flows,"minemon-validation");break;}
-    }
+    ValidationWorld.open(Minecraft.getInstance(),true);
     return;
    }
    if(opened&&mc.level!=null&&mc.player!=null&&mc.getSingleplayerServer()!=null&&mc.screen==null&&++ticks>=60){
@@ -52,13 +49,7 @@ final class NightClientSmokeTest {
   try{
    if(!opened&&mc.screen instanceof TitleScreen){
     opened=true;Files.writeString(Path.of("client-validation-night.txt"),"Production night sleep render scenario\n");
-    var dataFile=Path.of("saves/minemon-validation/level.dat").toFile();var tag=net.minecraft.nbt.NbtIo.readCompressed(dataFile);
-    tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);net.minecraft.nbt.NbtIo.writeCompressed(tag,dataFile);
-    Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
-    for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
-     if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");break;}
-     if(method.getParameterCount()==1&&method.getParameterTypes()[0]==String.class){method.invoke(flows,"minemon-validation");break;}
-    }
+    ValidationWorld.open(Minecraft.getInstance(),false);
     MinemonRenderer.validationInput=mob->{
      if(mob.isSleeping()&&Set.of("gengar","haunter","fearow").contains(mob.getSpeciesSlug())){
       mob.setYRot(180);mob.yRotO=180;mob.yBodyRot=180;mob.yBodyRotO=180;mob.yHeadRot=180;mob.yHeadRotO=180;
@@ -88,7 +79,7 @@ final class NightClientSmokeTest {
        var lid=model.bone("closed_eyelid_"+side);
        var pupil=model.bone("pupil_"+side);
        if(eye==null||lid==null||pupil==null)throw new IllegalStateException("Gengar full native eye rig missing");
-       if(eye.isHidden()!=mob.isSleeping()||eye.childBonesAreHiddenToo()
+       if(eye.isHidden()!=mob.isSleeping()||eye.areChildrenHidden()
           ||lid.isHidden()==mob.isSleeping()||pupil.isHidden()!=mob.isSleeping())
         throw new IllegalStateException("Gengar must visibly select both full closed lids only during sleep");
       }
@@ -155,7 +146,7 @@ final class NightClientSmokeTest {
     if(mob.tickCount-sleepTick<12)return;
      // Read the generated pose, whose eye tracks hold the species' native blink closure.
      var d=SpeciesDefinitions.get(mob.getSpeciesSlug());
-     try(var stream=NightClientSmokeTest.class.getResourceAsStream("/"+d.animation().replace("assets/minemon/","assets/minemon_gen1/"))){
+     try(var stream=NightClientSmokeTest.class.getResourceAsStream("/"+d.animation().replace("assets/minemon/","assets/minemon_gen1/geckolib/"))){
       var animations=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream)).getAsJsonObject().getAsJsonObject("animations");
       String blink=d.clips().get("blink");
       {

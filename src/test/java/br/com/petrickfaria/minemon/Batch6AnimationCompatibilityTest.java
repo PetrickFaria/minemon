@@ -2,7 +2,7 @@ package br.com.petrickfaria.minemon;
 
 import com.google.gson.*;
 import org.junit.Test;
-import software.bernie.geckolib3.core.molang.MolangParser;
+
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +17,7 @@ public class Batch6AnimationCompatibilityTest {
 
     private static Path animationPath(String slug) {
         return Path.of(System.getProperty("minemon.testResources"),
-            "assets/minemon_gen1/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json");
+            "assets/minemon_gen1/geckolib/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json");
     }
 
     private static JsonObject animations(String slug) throws Exception {
@@ -52,9 +52,9 @@ public class Batch6AnimationCompatibilityTest {
                 assertTrue(entry.getKey(),clip.has("animation_length"));
                 assertTrue(entry.getKey(),clip.get("animation_length").getAsDouble()>0);
                 if(clip.has("bones"))checkExpressions(clip.get("bones"),new MolangParser());
-                var loaded=software.bernie.geckolib3.util.json.JsonAnimationUtils.deserializeJsonToAnimation(
+                var loaded=MolangParser.bake(
                     new java.util.AbstractMap.SimpleImmutableEntry<String,JsonElement>(entry.getKey(),clip),new MolangParser());
-                assertTrue(entry.getKey(),Double.isFinite(loaded.animationLength)&&loaded.animationLength>0);
+                assertTrue(entry.getKey(),Double.isFinite(loaded.length())&&loaded.length()>0);
             }
         }
     }
@@ -70,7 +70,7 @@ public class Batch6AnimationCompatibilityTest {
             double sign=joint.equals("leg_front_left")||joint.equals("leg_back_right")?1.0:-1.0;
             for(int i=0;i<=80;i++) {
                 double time=i/80.0;parser.setValue("query.anim_time",time);
-                assertEquals(joint,sign*42.0*Math.cos(Math.toRadians(time*frequency)),expression.get(),0.0001);
+                assertEquals(joint,sign*42.0*net.minecraft.util.Mth.cos((float)Math.toRadians(time*frequency)),expression.get(),0.0001);
             }
         }
     }

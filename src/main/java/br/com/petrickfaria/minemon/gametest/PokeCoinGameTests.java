@@ -15,11 +15,14 @@ public final class PokeCoinGameTests {
         var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(coin);
         if (id == null || !id.toString().equals("minemon:poke_coin"))
             helper.fail("PokéCoin must be registered as minemon:poke_coin");
-        if (coin.getMaxStackSize() != 64)
+        if (coin.getDefaultInstance().getMaxStackSize() != 64)
             helper.fail("PokéCoin must stack to 64");
 
         NonNullList<ItemStack> tab = NonNullList.create();
-        ModItems.MINEMON_TAB.fillItemList(tab);
+        var creative = ModItems.MINEMON_TAB.get();
+        creative.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
+                helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess()));
+        tab.addAll(creative.getDisplayItems());
         long entries = tab.stream().filter(stack -> stack.getItem() == coin).count();
         if (entries != 1)
             helper.fail("PokéCoin must appear exactly once in the Minemon creative tab");

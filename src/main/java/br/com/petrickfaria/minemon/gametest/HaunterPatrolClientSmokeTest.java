@@ -30,13 +30,7 @@ final class HaunterPatrolClientSmokeTest {
   try{
    if(!opened&&mc.screen instanceof TitleScreen){
     opened=true;Files.writeString(Path.of("client-validation-patrol.txt"),"Haunter production navigation: 600 client ticks, no scripted velocity or yaw\n");
-    var file=Path.of("saves/minemon-validation/level.dat").toFile();var tag=net.minecraft.nbt.NbtIo.readCompressed(file);
-    tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);net.minecraft.nbt.NbtIo.writeCompressed(tag,file);
-    Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
-    for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
-     if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");break;}
-     if(method.getParameterCount()==1&&method.getParameterTypes()[0]==String.class){method.invoke(flows,"minemon-validation");break;}
-    }
+    ValidationWorld.open(Minecraft.getInstance(),false);
     MinemonRenderer.validationInput=null;
     MinemonRenderer.validationObserver=(mob,model)->{if(entity!=null&&entity.equals(mob.getUUID()))rendered++;};
    }

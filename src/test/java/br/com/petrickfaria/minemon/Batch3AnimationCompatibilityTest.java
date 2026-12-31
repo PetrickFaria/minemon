@@ -1,12 +1,12 @@
 package br.com.petrickfaria.minemon;
 import org.junit.Test;
 import static org.junit.Assert.*;
-import software.bernie.geckolib3.core.molang.MolangParser;
+
 public class Batch3AnimationCompatibilityTest {
  @Test public void proceduralBirdWalkPreservesStanceAndMovesOpposedLegs() throws Exception {
   for(String slug:java.util.List.of("spearow","fearow")) {
    var path=java.nio.file.Path.of(System.getProperty("minemon.testResources"),
-    "assets/minemon_gen1/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json");
+    "assets/minemon_gen1/geckolib/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json");
    var animations=com.google.gson.JsonParser.parseReader(java.nio.file.Files.newBufferedReader(path)).getAsJsonObject().getAsJsonObject("animations");
    var idle=animations.getAsJsonObject("animation."+slug+".ground_idle");
    var walk=animations.getAsJsonObject("animation."+slug+".minemon_poser_walk");
@@ -33,9 +33,9 @@ public class Batch3AnimationCompatibilityTest {
     min=Math.min(min,l);max=Math.max(max,l);
    }
    assertTrue("Walking adapter must produce a visible gait",max-min>40.0);
-   var loaded=software.bernie.geckolib3.util.json.JsonAnimationUtils.deserializeJsonToAnimation(
+   var loaded=MolangParser.bake(
     new java.util.AbstractMap.SimpleImmutableEntry<String,com.google.gson.JsonElement>("animation."+slug+".minemon_poser_walk",walk),parser);
-   assertTrue("GeckoLib must load a finite loop duration",loaded.animationLength>0);
+   assertTrue("GeckoLib must load a finite loop duration",loaded.length()>0);
   }
  }
 }

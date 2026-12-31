@@ -2,7 +2,7 @@ package br.com.petrickfaria.minemon;
 
 import com.google.gson.*;
 import org.junit.Test;
-import software.bernie.geckolib3.core.molang.MolangParser;
+
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,7 +32,7 @@ public class Batch11AnimationCompatibilityTest {
     }
 
     private static JsonObject animations(String slug) throws Exception {
-        return json("assets/minemon_gen1/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json")
+        return json("assets/minemon_gen1/geckolib/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json")
             .getAsJsonObject("animations");
     }
 
@@ -86,9 +86,9 @@ public class Batch11AnimationCompatibilityTest {
                 var parser=new MolangParser();
                 parser.setValue("query.anim_time",0.0);
                 checkExpressions(clip.get("bones"),parser,slug+"/"+name);
-                var loaded=software.bernie.geckolib3.util.json.JsonAnimationUtils.deserializeJsonToAnimation(
+                var loaded=MolangParser.bake(
                     new java.util.AbstractMap.SimpleImmutableEntry<String,JsonElement>(name,clip),parser);
-                assertTrue(slug+"/"+name,Double.isFinite(loaded.animationLength));
+                assertTrue(slug+"/"+name,Double.isFinite(loaded.length()));
             }
         }
     }
@@ -107,7 +107,7 @@ public class Batch11AnimationCompatibilityTest {
             Map.entry("weezing",List.of("main_body","middle_body","small_body")));
         for(var entry:anatomy.entrySet()) {
             String slug=entry.getKey();
-            var geometry=json("assets/minemon_gen1/geo/"+slug+"_cobblemon_1_8_2/"+slug+".geo.json")
+            var geometry=json("assets/minemon_gen1/geckolib/models/"+slug+"_cobblemon_1_8_2/"+slug+".geo.json")
                 .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
             var bones=new java.util.HashSet<String>();
             for(var bone:geometry.getAsJsonArray("bones"))bones.add(bone.getAsJsonObject().get("name").getAsString());
@@ -131,7 +131,7 @@ public class Batch11AnimationCompatibilityTest {
         } else if(value.isJsonPrimitive()&&value.getAsJsonPrimitive().isString()) {
             String expression=value.getAsString();
             assertFalse(source+" retains Bedrock q. syntax: "+expression,expression.matches("(?s).*\\bq\\.[A-Za-z_].*"));
-            assertFalse(source+" uses unsupported GeckoLib 3.1.40 query.r: "+expression,expression.matches("(?s).*\\bquery\\.r\\.[A-Za-z_][A-Za-z0-9_]*\\s*\\(.*"));
+            assertFalse(source+" uses unsupported GeckoLib 5 query.r: "+expression,expression.matches("(?s).*\\bquery\\.r\\.[A-Za-z_][A-Za-z0-9_]*\\s*\\(.*"));
             var parsed=parser.parseExpression(expression);
             for(int tick=0;tick<=20;tick++) {
                 parser.setValue("query.anim_time",tick/20.0);

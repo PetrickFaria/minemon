@@ -69,8 +69,7 @@ public final class PokemonManagementClientSmokeTest {
             var owner=minecraft.getSingleplayerServer().getPlayerList().getPlayer(ownerId);var level=(net.minecraft.server.level.ServerLevel)owner.level();
             // This probe measures one Gastly, not a population. Freeze natural
             // spawning before collecting the fixture's per-frame counters.
-            level.getGameRules().getRule(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)
-                    .set(false,level.getServer());
+            level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,false,level.getServer());
             // The fixture is meant to validate the rendered sleep pose. At
             // daytime tickNightRest correctly wakes natural sleepers, so use
             // an actual nighttime world clock before adding Dewgong.
@@ -98,7 +97,7 @@ public final class PokemonManagementClientSmokeTest {
             if(entity instanceof br.com.petrickfaria.minemon.entity.MinemonCreature gas){
                 if(state==1)gas.setSleeping(true);
                 else if(state==2)gas.setOrderedToSit(true);
-                else if(state==3)gas.die(net.minecraft.world.damagesource.DamageSource.GENERIC);
+                else if(state==3)gas.die(gas.damageSources().generic());
             }
         });
     }
@@ -115,7 +114,7 @@ public final class PokemonManagementClientSmokeTest {
         // Blacklist row, but must never change the Pokémon's sit mode.
         if(parent.pokemonForSmokeTest()==null||!parent.pokemonForSmokeTest().isOrderedToSit())
             throw new IllegalStateException("Fixture is not seated before modal-input check");
-        boolean consumed=parent.mouseClicked(parent.getGuiLeft()+120,parent.getGuiTop()+184,0);
+        boolean consumed=parent.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(parent.getGuiLeft()+120,parent.getGuiTop()+184,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
         if(!consumed||!parent.pokemonForSmokeTest().isOrderedToSit()||!parent.hasBlackListOverlay())
             throw new IllegalStateException("Blacklist click leaked into the status screen behind it");
 
@@ -185,21 +184,7 @@ public final class PokemonManagementClientSmokeTest {
             }
             if (phase == 0) {
                 if (++ticks < 20 || minecraft.player != null) return;
-                var dataFile = Path.of("saves/minemon-validation/level.dat").toFile();
-                var tag = net.minecraft.nbt.NbtIo.readCompressed(dataFile);
-                tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings", true);
-                net.minecraft.nbt.NbtIo.writeCompressed(tag, dataFile);
-                Object flows = Minecraft.class.getMethod("createWorldOpenFlows").invoke(minecraft);
-                boolean invoked = false;
-                for (var method : flows.getClass().getMethods()) if (method.getName().equals("loadLevel")) {
-                    if (method.getParameterCount() == 2 && method.getParameterTypes()[1] == String.class) {
-                        method.invoke(flows, minecraft.screen, "minemon-validation"); invoked = true; break;
-                    }
-                    if (method.getParameterCount() == 1 && method.getParameterTypes()[0] == String.class) {
-                        method.invoke(flows, "minemon-validation"); invoked = true; break;
-                    }
-                }
-                if (!invoked) throw new IllegalStateException("Could not open prepared test world");
+                ValidationWorld.open(Minecraft.getInstance(),false);
                 openingWorld = true;
                 ticks = 0;
                 return;
@@ -356,7 +341,7 @@ public final class PokemonManagementClientSmokeTest {
                     if (++ticks > 120) throw new IllegalStateException("Pokémon did not sit before Black List validation");
                     return;
                 }
-                screen.mouseClicked(screen.getGuiLeft() + 128, screen.getGuiTop() + 207, 0);
+                screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(screen.getGuiLeft() + 128, screen.getGuiTop() + 207,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
                 phase = 11;
                 ticks = 0;
                 return;
@@ -380,11 +365,11 @@ public final class PokemonManagementClientSmokeTest {
                 if(!screen.dragScrollbarForSmokeTest(true,true)||screen.firstRowForSmokeTest()!=0
                         ||!screen.dragScrollbarForSmokeTest(true,false)||screen.firstRowForSmokeTest()!=screen.maxFirstRowForSmokeTest())
                     throw new IllegalStateException("Blacklist scrollbar click-and-drag did not clamp and release correctly");
-                if(!parent.mouseScrolled(parent.getGuiLeft()+120,parent.getGuiTop()+184,-1)||!parent.hasBlackListOverlay())
+                if(!parent.mouseScrolled(parent.getGuiLeft()+120,parent.getGuiTop()+184,0,-1)||!parent.hasBlackListOverlay())
                     throw new IllegalStateException("Blacklist did not capture wheel input over the screen behind it");
-                if(!parent.keyPressed(256,0,0)||parent.hasBlackListOverlay())
+                if(!parent.keyPressed(new net.minecraft.client.input.KeyEvent(256,0,0))||parent.hasBlackListOverlay())
                     throw new IllegalStateException("Escape did not close the Blacklist overlay");
-                if(!parent.mouseClicked(parent.getGuiLeft()+45,parent.getGuiTop()+184,0))
+                if(!parent.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(parent.getGuiLeft()+45,parent.getGuiTop()+184,new net.minecraft.client.input.MouseButtonInfo(0,0)),false))
                     throw new IllegalStateException("The status screen did not regain button input after closing the Blacklist");
                 Files.writeString(Path.of("client-validation-pokemon-management.txt"),
                         "PASS: owned Pokémon status screen, Pokédex header, XP level sync, Seguir/Sentar controls; combined behavior/source filters, N/A ordering, settings preservation, modal click/wheel capture, close and input restoration.\n"
@@ -435,7 +420,7 @@ public final class PokemonManagementClientSmokeTest {
                         level.setBlock(pos, terminal, Block.UPDATE_ALL);
                         level.setBlock(pos.above(), terminal.setValue(PokecBlock.HALF, DoubleBlockHalf.UPPER),
                                 Block.UPDATE_ALL);
-                        terminal.use(level, owner, InteractionHand.MAIN_HAND,
+                        terminal.useWithoutItem(level, owner,
                                 new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
                     });
                     phase=12;ticks=0;return;

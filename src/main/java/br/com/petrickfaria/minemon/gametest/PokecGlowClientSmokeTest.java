@@ -1,7 +1,7 @@
 package br.com.petrickfaria.minemon.gametest;
 
 import br.com.petrickfaria.minemon.block.PokecBlock;
-import br.com.petrickfaria.minemon.client.PokecEmissiveModel;
+import net.minecraft.client.model.geom.builders.UVPair;
 import br.com.petrickfaria.minemon.registry.ModBlocks;
 import java.nio.file.*;
 import java.util.*;
@@ -50,25 +50,26 @@ final class PokecGlowClientSmokeTest {
         int glowing=0,normal=0,sideGlowing=0;
         for(BlockPos pos:List.of(base,base.above())){
             var state=mc.level.getBlockState(pos);var model=mc.getBlockRenderer().getBlockModel(state);
-            if(!(model instanceof PokecEmissiveModel))throw new IllegalStateException("Placed Pokec did not use the selective emissive model");
-            var all=new ArrayList<BakedQuad>(model.getQuads(state,null,net.minecraft.util.RandomSource.create(0)));
-            for(Direction side:Direction.values())all.addAll(model.getQuads(state,side,net.minecraft.util.RandomSource.create(0)));
+            var all=new ArrayList<BakedQuad>();
+            for(var part:model.collectParts(net.minecraft.util.RandomSource.create(0))){
+                all.addAll(part.getQuads(null));
+                for(var side:Direction.values())all.addAll(part.getQuads(side));
+            }
             for(var quad:all){
-                int[] vertices=quad.getVertices();int stride=vertices.length/4;
-                boolean full=true;for(int v=0;v<4;v++)full&=vertices[v*stride+6]==LightTexture.FULL_BRIGHT;
-                String texture=quad.getSprite().getName().getPath();
+                boolean full=quad.lightEmission()==15;
+                String texture=quad.sprite().contents().name().getPath();
                 boolean selected=texture.equals("block/pokec_screen")||texture.equals("block/pokec_glow");
                 if(texture.equals("block/pokec_side")){
                     selected=true;
                     for(int v=0;v<4;v++){
-                        float u=Float.intBitsToFloat(vertices[v*stride+4]),w=Float.intBitsToFloat(vertices[v*stride+5]);
-                        selected&=u>=quad.getSprite().getU(10)-1e-7&&u<=quad.getSprite().getU(12)+1e-7
-                                &&w>=quad.getSprite().getV(6)-1e-7&&w<=quad.getSprite().getV(8)+1e-7;
+                        float u=UVPair.unpackU(quad.packedUV(v)),w=UVPair.unpackV(quad.packedUV(v));
+                        selected&=u>=quad.sprite().getU(10/16F)-1e-7&&u<=quad.sprite().getU(12/16F)+1e-7
+                                &&w>=quad.sprite().getV(6/16F)-1e-7&&w<=quad.sprite().getV(8/16F)+1e-7;
                     }
                     if(selected)sideGlowing++;
                 }
                 if(full!=selected)throw new IllegalStateException("Incorrect Pokec emissive selection: "+texture+" selected="+selected+" full="+full);
-                if(selected){glowing++;if(quad.isShade())throw new IllegalStateException("Emissive quad retains directional shading");}else normal++;
+                if(selected){glowing++;if(quad.shade())throw new IllegalStateException("Emissive quad retains directional shading");}else normal++;
             }
         }
         if(glowing==0||normal==0||sideGlowing==0)throw new IllegalStateException("Incomplete emissive/ordinary/side coverage");

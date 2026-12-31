@@ -66,7 +66,7 @@ public final class ElementalProjectile extends ThrowableProjectile {
             discard();
         }
     }
-    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> ELEMENTAL =
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> ELEMENTAL =
         net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
             net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon_gen1", "elemental"));
     @Override protected void onHitBlock(BlockHitResult result){if(!level().isClientSide())discard();}

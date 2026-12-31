@@ -18,7 +18,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class SixIngameCorrectionGameTests {
     private static void check(boolean ok,String message) { if(!ok)throw new GameTestAssertException(net.minecraft.network.chat.Component.literal(message),0); }
     private static ServerPlayer player(GameTestHelper h,String name) {
-        var p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),name),null);
+        var p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),name),net.minecraft.server.level.ClientInformation.createDefault());
         p.connection=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"Connection")).connection;
         return p;
     }

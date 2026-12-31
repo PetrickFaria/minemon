@@ -39,7 +39,7 @@ public final class CharmanderZombieDamageGameTests {
 
     @SubscribeEvent
     public static void tickPlayers(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) return;
+
         TEST_PLAYERS.removeIf(net.minecraft.world.entity.Entity::isRemoved);
         for (ServerPlayer player : TEST_PLAYERS) player.doTick();
     }
@@ -56,12 +56,12 @@ public final class CharmanderZombieDamageGameTests {
 
     private static ServerPlayer player(GameTestHelper h, BlockPos pos) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "PokemonManagementTester");
-        ServerPlayer player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, null);
+        ServerPlayer player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault());
         player.connection = new FakePlayer(h.getLevel(), profile).connection;
         player.setGameMode(GameType.SURVIVAL);
         player.snapTo(pos.getX() + .5D, pos.getY(), pos.getZ() + .5D, 0, 0);
         player.tickCount = 100;
-        h.getLevel().addNewPlayer(player);
+        h.getLevel().addNewPlayer(player);player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         TEST_PLAYERS.add(player);
         return player;
     }
@@ -81,8 +81,7 @@ public final class CharmanderZombieDamageGameTests {
         // Slimes can hit the trainer and legitimately replace the companion's
         // focus while a measured shot is in flight. Isolate this damage assay;
         // trainer-defense behavior is covered by the normal behavior suite.
-        h.getLevel().getGameRules().getRule(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)
-                .set(false,h.getLevel().getServer());
+        h.getLevel().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,false,h.getLevel().getServer());
         var arena=net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(BlockPos.ZERO),
                 h.absolutePos(BlockPos.containing(16,6,16)));
         h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,arena)

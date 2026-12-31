@@ -19,7 +19,7 @@ public final class ModVillagers {
     public static final net.neoforged.neoforge.registries.DeferredHolder<PoiType,PoiType> ROCKET_POI = POI_TYPES.register("rocket", () ->
             new PoiType(ImmutableSet.copyOf(ModBlocks.ROCKET_BLOCK.get().getStateDefinition().getPossibleStates()), 1, 1));
 
-    public static final Supplier<VillagerProfession> ROCKET = PROFESSIONS.register("rocket", () ->
+    public static final net.neoforged.neoforge.registries.DeferredHolder<VillagerProfession,VillagerProfession> ROCKET = PROFESSIONS.register("rocket", () ->
             new VillagerProfession(net.minecraft.network.chat.Component.translatable("entity.minecraft.villager.minemon_gen1.rocket"),
                     poi -> poi.is(ROCKET_POI.getKey()),
                     poi -> poi.is(ROCKET_POI.getKey()),

@@ -40,9 +40,9 @@ public final class PokecGameTests {
             .mapToInt(ItemStack::getCount).sum();}
     private static void floor(GameTestHelper h){for(int x=0;x<16;x++)for(int z=0;z<16;z++){h.setBlock(BlockPos.containing(x,0,z),Blocks.STONE);for(int y=1;y<6;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.AIR);}}
     private static ServerPlayer player(GameTestHelper h,BlockPos pos){
-        ServerPlayer p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"PokecTester"),null);
+        ServerPlayer p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"PokecTester"),net.minecraft.server.level.ClientInformation.createDefault());
         p.connection=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"PokecConnection")).connection;
-        p.snapTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);p.tickCount=100;h.getLevel().addNewPlayer(p);TEST_PLAYERS.add(p);return p;
+        p.snapTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);p.tickCount=100;h.getLevel().addNewPlayer(p);p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);TEST_PLAYERS.add(p);return p;
     }
     private static void terminal(GameTestHelper h,BlockPos p){
         var lower=ModBlocks.POKEC.get().defaultBlockState().setValue(PokecBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
@@ -287,7 +287,7 @@ public final class PokecGameTests {
         // ItemStack NBT is the representation written into player/world saves. Round-trip it
         // before releasing so the actual saved item payload and entity restoration are covered.
         owner.setItemInHand(InteractionHand.MAIN_HAND,
-                ItemStack.of(owner.getMainHandItem().save(new net.minecraft.nbt.CompoundTag())));
+                FixtureData.roundTrip(owner));
         var sleepStored=PokeballItem.readStoredEntity(owner.getMainHandItem());
         check(sleepStored!=null,"Saved occupied Pokébola should remain readable after an NBT reload");
         var persistedBallData=owner.getMainHandItem().getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getCompoundOrEmpty("MinemonStoredPokemon");
@@ -309,7 +309,7 @@ public final class PokecGameTests {
 
         MinemonCreature defeated=h.spawn(ModEntities.SPECIES.get("charmander").get(),BlockPos.containing(6,1,5));
         defeated.tame(owner);defeated.setOwnerUUID(owner.getUUID());defeated.setPokemonProgress(4,3);ActivePokemonData.register(defeated);
-        defeated.die(net.minecraft.world.damagesource.DamageSource.GENERIC);
+        defeated.die(defeated.damageSources().generic());
         check(defeated.isDefeated()&&defeated.getHealth()==0.0F,"Fixture must be genuinely defeated before storage");
         owner.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ModItems.POKEBALL.get()));
         var downResult=ModItems.POKEBALL.get().interactLivingEntity(owner.getMainHandItem(),owner,defeated,InteractionHand.MAIN_HAND);
@@ -361,7 +361,7 @@ public final class PokecGameTests {
         PokecMenu menu=new PokecMenu(20,owner.getInventory(),p);owner.containerMenu=menu;
         owner.getInventory().setItem(9,new ItemStack(ModItems.POKEBALL.get()));
         check(!PokecTransactions.perform(owner,p,"bulbasaur",PokecTransactions.Action.STAGE_POKEBALL,0xAFFL),"an empty Pokébola cannot be staged as a stored Pokémon");
-        ItemStack foreignBall=filledBall.copy();foreignBall.getOrCreateTag().getCompoundOrEmpty("MinemonStoredPokemon").store("Owner", net.minecraft.core.UUIDUtil.CODEC,UUID.randomUUID());
+        ItemStack foreignBall=filledBall.copy();net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,foreignBall,tag -> tag.getCompoundOrEmpty("MinemonStoredPokemon").store("Owner", net.minecraft.core.UUIDUtil.CODEC,UUID.randomUUID()));
         owner.getInventory().setItem(9,foreignBall);
         check(!PokecTransactions.perform(owner,p,"bulbasaur",PokecTransactions.Action.STAGE_POKEBALL,0xAFEL),"PokéC rejects a stored Pokémon owned by another player");
         check(PokeballItem.isOccupied(owner.getInventory().getItem(9)),"a rejected foreign Pokébola remains untouched");
@@ -524,12 +524,12 @@ public final class PokecGameTests {
         var data=wild.getPersistentData();data.putBoolean("MinemonWildEncounter",true);
         data.store("MinemonEncounterOwner", net.minecraft.core.UUIDUtil.CODEC,owner.getUUID());data.putString("MinemonEncounterState","downed");
         wild.setWildEncounter(true);wild.setWildEncounterOwner(owner.getUUID());wild.setEncounterDowned(true);
-        var hit=new net.neoforged.neoforge.event.entity.living.LivingAttackEvent(wild,net.minecraft.world.damagesource.owner.damageSources().playerAttack(owner),1.0F);
+        var hit=new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(wild,new net.neoforged.neoforge.common.damagesource.DamageContainer(owner.damageSources().playerAttack(owner),1.0F));
         PokecEvents.playerPokemonAttack(hit);
         check(hit.isCanceled()&&wild.isRemoved(),"one direct left-click collects and removes the defeated wild without opening a menu");
         int collected=owner.getInventory().getNonEquipmentItems().stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToInt(ItemStack::getCount).sum();
         check(collected>0,"loot is delivered into the owner's inventory");
-        var duplicate=new net.neoforged.neoforge.event.entity.living.LivingAttackEvent(wild,net.minecraft.world.damagesource.owner.damageSources().playerAttack(owner),1.0F);
+        var duplicate=new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(wild,new net.neoforged.neoforge.common.damagesource.DamageContainer(owner.damageSources().playerAttack(owner),1.0F));
         PokecEvents.playerPokemonAttack(duplicate);
         int after=owner.getInventory().getNonEquipmentItems().stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToInt(ItemStack::getCount).sum();
         check(after==collected,"repeated attacks cannot duplicate the reward");
@@ -548,7 +548,7 @@ public final class PokecGameTests {
         double oldTrainerXp=PokecPlayerData.trainerXp(owner);
         int rewardHalfUnits=br.com.petrickfaria.minemon.entity.PokemonProgression.xpRewardHalfUnitsForWildRarity(
                 wild.getPokemonRarity(),br.com.petrickfaria.minemon.config.MinemonConfig.POKEMON_XP_PER_ZOMBIE.get());
-        check(WildEncounterManager.enterDowned(wild,net.minecraft.world.damagesource.attacker.damageSources().mobAttack(attacker)),"lethal companion hit downs an owned spawn-egg encounter");
+        check(WildEncounterManager.enterDowned(wild,attacker.damageSources().mobAttack(attacker)),"lethal companion hit downs an owned spawn-egg encounter");
         check(wild.getPersistentData().getBooleanOr("MinemonCompanionXpHandled", false),"spawn-egg lethal blow is recorded by the exactly-once XP handler");
         check(attacker.getPokemonLevel()>oldLevel||attacker.getPokemonExperience()>oldXp,
                 "spawn-egg lethal blow awards rarity-scaled Pokémon XP");
@@ -556,7 +556,7 @@ public final class PokecGameTests {
                 "trainer receives the additional ten percent share");
         double awardedTrainerXp=PokecPlayerData.trainerXp(owner);
         int awardedLevel=attacker.getPokemonLevel(),awardedXp=attacker.getPokemonExperience();
-        WildEncounterManager.awardCompanionExperience(wild,net.minecraft.world.damagesource.attacker.damageSources().mobAttack(attacker));
+        WildEncounterManager.awardCompanionExperience(wild,attacker.damageSources().mobAttack(attacker));
         check(attacker.getPokemonLevel()==awardedLevel&&attacker.getPokemonExperience()==awardedXp,"the same encounter cannot award companion XP twice");
         check(PokecPlayerData.trainerXp(owner)==awardedTrainerXp,"the same encounter cannot award trainer XP twice");
         attacker.discard();wild.discard();owner.discard();h.succeed();
@@ -576,7 +576,7 @@ public final class PokecGameTests {
         var result=ModItems.MASTER_BALL.get().interactLivingEntity(ball,owner,wild,InteractionHand.MAIN_HAND);
         var stored=PokeballItem.readStoredEntity(owner.getMainHandItem());
         check(result.consumesAction()&&stored!=null,"Master Ball stores a wild encounter without conventional capture rolls");
-        var forgeData=stored.entityData().getCompoundOrEmpty("ForgeData");
+        var forgeData=stored.entityData().getCompoundOrEmpty("NeoForgeData");
         check(forgeData.getBooleanOr("MinemonWildEncounter", false)
                 &&forgeData.getStringOr("MinemonEncounterState", "").equals("active"),
                 "Master Ball preserves wild encounter state in entity NBT");
@@ -602,8 +602,8 @@ public final class PokecGameTests {
         MinemonCreature attacker=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(5,1,5));
         var zombie=h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,BlockPos.containing(8,1,5));
         attacker.tame(owner);attacker.setOwnerUUID(owner.getUUID());
-        int expected=zombie.getExperienceReward();
-        WildEncounterManager.awardCompanionExperience(zombie,net.minecraft.world.damagesource.attacker.damageSources().mobAttack(attacker));
+        int expected=zombie.getExperienceReward((net.minecraft.server.level.ServerLevel)zombie.level(),null);
+        WildEncounterManager.awardCompanionExperience(zombie,attacker.damageSources().mobAttack(attacker));
         check(zombie.getPersistentData().getBooleanOr("MinemonCompanionXpHandled", false),"ordinary mob XP award is marked exactly once");
         check(expected<=0||(attacker.getPokemonLevel()>1||attacker.getPokemonExperience()>0),
                 "companion receives ordinary mob XP");
@@ -611,7 +611,7 @@ public final class PokecGameTests {
         check(Math.abs(PokecPlayerData.trainerXp(owner)-expectedTrainer)<1.0E-9D,
                 "trainer receives exactly ten percent of ordinary mob XP");
         double before=PokecPlayerData.trainerXp(owner);
-        WildEncounterManager.awardCompanionExperience(zombie,net.minecraft.world.damagesource.attacker.damageSources().mobAttack(attacker));
+        WildEncounterManager.awardCompanionExperience(zombie,attacker.damageSources().mobAttack(attacker));
         check(PokecPlayerData.trainerXp(owner)==before,"duplicate mob death handling does not award trainer XP twice");
         owner.discard();zombie.discard();attacker.discard();h.succeed();
     }

@@ -2,7 +2,7 @@ package br.com.petrickfaria.minemon;
 
 import com.google.gson.*;
 import org.junit.Test;
-import software.bernie.geckolib3.core.molang.MolangParser;
+
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,7 +24,7 @@ public class Batch8AnimationCompatibilityTest {
     }
 
     private static JsonObject animations(String slug) throws Exception {
-        return json("assets/minemon_gen1/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json").getAsJsonObject("animations");
+        return json("assets/minemon_gen1/geckolib/animations/"+slug+"_cobblemon_1_8_2/"+slug+".animation.json").getAsJsonObject("animations");
     }
 
     private static JsonObject nativeAnimations(String slug) throws Exception {
@@ -80,9 +80,9 @@ public class Batch8AnimationCompatibilityTest {
                     assertTrue(entry.getKey(),clip.get("animation_length").getAsDouble()>0);
                 else assertTrue("Missing duration is only valid for source looping clips: "+entry.getKey(),clip.has("loop")&&clip.get("loop").getAsBoolean());
                 if(clip.has("bones"))checkExpressions(clip.get("bones"),new MolangParser());
-                var loaded=software.bernie.geckolib3.util.json.JsonAnimationUtils.deserializeJsonToAnimation(
+                var loaded=MolangParser.bake(
                     new java.util.AbstractMap.SimpleImmutableEntry<String,JsonElement>(entry.getKey(),clip),new MolangParser());
-                assertTrue(entry.getKey(),Double.isFinite(loaded.animationLength));
+                assertTrue(entry.getKey(),Double.isFinite(loaded.length()));
             }
         }
     }
@@ -139,7 +139,7 @@ public class Batch8AnimationCompatibilityTest {
             "slowpoke",List.of("tail","tail4"),
             "slowbro",List.of("shell","shell_jaw","tail"));
         for(var entry:checks.entrySet()) {
-            var geo=json("assets/minemon_gen1/geo/"+entry.getKey()+"_cobblemon_1_8_2/"+entry.getKey()+".geo.json")
+            var geo=json("assets/minemon_gen1/geckolib/models/"+entry.getKey()+"_cobblemon_1_8_2/"+entry.getKey()+".geo.json")
                 .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
             var names=new java.util.HashSet<String>();
             for(var bone:geo.getAsJsonArray("bones"))names.add(bone.getAsJsonObject().get("name").getAsString());

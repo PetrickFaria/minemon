@@ -16,7 +16,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
-import software.bernie.geckolib3.resource.GeckoLibCache;
+import software.bernie.geckolib.cache.GeckoLibResources;
 import java.nio.file.*;
 import java.util.UUID;
 @net.neoforged.fml.common.EventBusSubscriber(modid=Minemon.MOD_ID,value=Dist.CLIENT)
@@ -104,8 +104,8 @@ public final class ClientSmokeTest {
  private static Object readPrivateField(Object owner,String name)throws ReflectiveOperationException {
   var field=owner.getClass().getDeclaredField(name);field.setAccessible(true);return field.get(owner);
  }
- @SubscribeEvent public static void actualDamage(net.neoforged.neoforge.event.entity.living.LivingDamageEvent event) {
-  if(Boolean.getBoolean("minemon.clientSmokeTest") && event.getAmount()>0 && event.getEntity() instanceof MinemonCreature target
+ @SubscribeEvent public static void actualDamage(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+  if(Boolean.getBoolean("minemon.clientSmokeTest") && event.getNewDamage()>0 && event.getEntity() instanceof MinemonCreature target
      && target.getUUID().equals(combatTargetEntity)
      && event.getSource().getEntity() instanceof MinemonCreature b && b.getUUID().equals(testEntity))combatHits++;
  }
@@ -297,7 +297,7 @@ public final class ClientSmokeTest {
    System.out.println("[CLIENT SMOKE] inicialização — TitleScreen alcançada; verificando cache GeckoLib e recursos registrados.");
   if(!opened && mc.screen instanceof TitleScreen && ++titleTicks==20) {
     var tabItems=net.minecraft.core.NonNullList.<net.minecraft.world.item.ItemStack>create();
-    ModItems.MINEMON_TAB.fillItemList(tabItems);
+    tabItems.addAll(ValidationWorld.tab());
     var eggOrder=new java.util.ArrayList<String>();
     for(var stack:tabItems){var key=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());if(key!=null&&key.getPath().endsWith("_spawn_egg"))eggOrder.add(key.getPath().substring(0,key.getPath().length()-"_spawn_egg".length()));}
     var expectedEggOrder=SpeciesDefinitions.ALL.values().stream()
@@ -305,24 +305,18 @@ public final class ClientSmokeTest {
       .map(SpeciesDefinitions.Definition::slug).toList();
     if(!eggOrder.equals(expectedEggOrder))throw new IllegalStateException("Creative spawn eggs are not unique and in National Pokédex order: "+eggOrder);
     for(var d:SpeciesDefinitions.ALL.values()) {
-     var geo=Identifier.fromNamespaceAndPath(Minemon.MOD_ID,d.model().substring("assets/minemon/".length()));var anim=Identifier.fromNamespaceAndPath(Minemon.MOD_ID,d.animation().substring("assets/minemon/".length()));
-     try(var stream=ClientSmokeTest.class.getResourceAsStream("/"+d.model().replace("assets/minemon/","assets/minemon_gen1/"))) {
+     var geo=Identifier.fromNamespaceAndPath(Minemon.MOD_ID,d.model().substring("assets/minemon/geo/".length()).replace(".geo.json",""));var anim=Identifier.fromNamespaceAndPath(Minemon.MOD_ID,d.animation().substring("assets/minemon/animations/".length()).replace(".animation.json",""));
+     try(var stream=ClientSmokeTest.class.getResourceAsStream("/"+d.model().replace("assets/minemon/geo/","assets/minemon_gen1/geckolib/models/"))) {
       var json=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream)).getAsJsonObject();var names=new java.util.ArrayList<String>();
       for(var geometry:json.getAsJsonArray("minecraft:geometry"))for(var bone:geometry.getAsJsonObject().getAsJsonArray("bones"))names.add(bone.getAsJsonObject().get("name").getAsString());modelBones.put(d.slug(),names);
      }
-     if(!GeckoLibCache.getInstance().getGeoModels().containsKey(geo)||!GeckoLibCache.getInstance().getAnimations().containsKey(anim))throw new IllegalStateException("GeckoLib did not parse "+d.slug());
+     if(!GeckoLibResources.getBakedModels().cache().containsKey(geo)||!GeckoLibResources.getBakedAnimations().cache().containsKey(anim))throw new IllegalStateException("GeckoLib did not parse "+d.slug());
     }
     Files.writeString(Path.of("client-validation.txt"),"PASS MENU: Minecraft reached TitleScreen; every registered model/animation parsed by GeckoLib.\nPASS CREATIVE ORDER: all "+SpeciesDefinitions.ALL.size()+" spawn eggs are unique and appear in National Pokédex order.\n");
     opened=true;
     System.out.println("[CLIENT SMOKE] PASS carregamento — cache GeckoLib e "+SpeciesDefinitions.ALL.size()+" espécies verificadas.");
     System.out.flush();
-    var dataFile=Path.of("saves/minemon-validation/level.dat").toFile();var tag=net.minecraft.nbt.NbtIo.readCompressed(dataFile);tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);net.minecraft.nbt.NbtIo.writeCompressed(tag,dataFile);
-    Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);boolean invoked=false;
-    for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")) {
-     if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");invoked=true;break;}
-     if(method.getParameterCount()==1&&method.getParameterTypes()[0]==String.class){method.invoke(flows,"minemon-validation");invoked=true;break;}
-    }
-    if(!invoked)throw new IllegalStateException("Could not locate WorldOpenFlows.loadLevel");
+    ValidationWorld.open(Minecraft.getInstance(),false);
     // Animation selection receives a controlled input, independent of the timing
     // of velocity packets and client-side friction. World movement is still
     // driven by real server travel and checked separately for every species.
@@ -385,22 +379,22 @@ public final class ClientSmokeTest {
       if(entity.tickCount-alakazamMeditationFirstAirTick>=8){
       if(!"animation.alakazam.meditate".equals(currentClip))
        throw new IllegalStateException("Alakazam natural hover did not select its combined idle/sleep pose: "+currentClip);
-      var processor=model.getAnimationProcessor();
-      var upperTorso=processor.getBone("upper_torso");
-      var lowerTorso=processor.getBone("lower_torso");
-      var head=processor.getBone("head");
-      var hips=processor.getBone("hips");
-      var leftUpper=processor.getBone("left_upper_leg");var leftLower=processor.getBone("left_lower_leg");
-      var leftFoot=processor.getBone("foot_left");
-      var rightUpper=processor.getBone("right_upper_leg");var rightLower=processor.getBone("right_lower_leg");
-      var rightFoot=processor.getBone("foot_right");
-      var leftArm=processor.getBone("left_upper_arm");var leftElbow=processor.getBone("left_lower_arm");
-      var leftHand=processor.getBone("hand_left");var leftSpoon=processor.getBone("spoon_left");
-      var rightArm=processor.getBone("right_upper_arm");var rightElbow=processor.getBone("right_lower_arm");
-      var rightHand=processor.getBone("hand_right");var rightSpoon=processor.getBone("spoon_right");
+
+      var upperTorso=model.bone("upper_torso");
+      var lowerTorso=model.bone("lower_torso");
+      var head=model.bone("head");
+      var hips=model.bone("hips");
+      var leftUpper=model.bone("left_upper_leg");var leftLower=model.bone("left_lower_leg");
+      var leftFoot=model.bone("foot_left");
+      var rightUpper=model.bone("right_upper_leg");var rightLower=model.bone("right_lower_leg");
+      var rightFoot=model.bone("foot_right");
+      var leftArm=model.bone("left_upper_arm");var leftElbow=model.bone("left_lower_arm");
+      var leftHand=model.bone("hand_left");var leftSpoon=model.bone("spoon_left");
+      var rightArm=model.bone("right_upper_arm");var rightElbow=model.bone("right_lower_arm");
+      var rightHand=model.bone("hand_right");var rightSpoon=model.bone("spoon_right");
       for(var bone:java.util.List.of(body,upperTorso,lowerTorso,head,hips,leftUpper,leftLower,leftFoot,
           rightUpper,rightLower,rightFoot,leftArm,leftElbow,leftHand,leftSpoon,rightArm,rightElbow,rightHand,rightSpoon,
-          processor.getBone("left_eye"),processor.getBone("right_eye")))
+          model.bone("left_eye"),model.bone("right_eye")))
        if(bone==null)throw new IllegalStateException("Alakazam combined idle/sleep pose is missing a rendered body, leg, arm, eye, or spoon bone");
       if(Math.abs(body.getRotX())>0.08F
           ||Math.abs(upperTorso.getRotX())>0.8F
@@ -532,8 +526,8 @@ public final class ClientSmokeTest {
         var open=model.bone("wings_open");
         boolean openPairSelected=open!=null&&closed!=null&&open.getScaleX()>=closed.getScaleX();
         if(closed==null||open==null||closed.isHidden()!=openPairSelected
-           ||closed.childBonesAreHiddenToo()!=openPairSelected
-           ||open.isHidden()==openPairSelected||open.childBonesAreHiddenToo()==openPairSelected)
+           ||closed.areChildrenHidden()!=openPairSelected
+           ||open.isHidden()==openPairSelected||open.areChildrenHidden()==openPairSelected)
          throw new IllegalStateException("Pidge wing poser visibility failed for "+slug+"/"+entity.getSelectedAnimationForValidation()+": hidden hierarchy must match the inactive wing pose; scales="+(closed==null?"missing":closed.getScaleX())+"/"+(open==null?"missing":open.getScaleX())+", hidden="+(closed==null?"missing":closed.isHidden())+"/"+(open==null?"missing":open.isHidden()));
         wingVisibilitySpecies.add(slug);
        }
@@ -693,9 +687,9 @@ public final class ClientSmokeTest {
      companion.focusPlayerTarget(wild);
      if(companion.getTarget()!=wild)throw new IllegalStateException("Companion did not retain the player's explicitly focused wild target");
      var sword=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD);
-     sword.enchant(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS,5);
+     sword.enchant(level.registryAccess().getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS),5);
      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,sword);
-     player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST,200,2));
+     player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH,200,2));
      player.setSprinting(false);player.setDeltaMovement(0.0D,-0.2D,0.0D);player.setOnGround(false);player.fallDistance=2.0F;
      float wildHealth=wild.getHealth();player.attack(wild);
      if(wild.getHealth()!=wildHealth-1.0F)throw new IllegalStateException("Critical Sharpness V Netherite hit with Strength must still deal exactly one HP to a spawn-egg Pokémon: before="+wildHealth+" after="+wild.getHealth());
@@ -942,17 +936,18 @@ public final class ClientSmokeTest {
     // prerequisite must also be scripted: an unrelated random gait pause
     // otherwise cancels SPONTANEOUS_RUN between server metadata packets.
     // Preserve the natural phase/depth counters and every rendered assertion.
-    var cycle=new net.minecraft.nbt.CompoundTag();entity.naturalCycle().save(cycle);
+    var cycle=net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);entity.naturalCycle().save(cycle);
     cycle.putBoolean("NaturalGaitWalking",true);cycle.putInt("NaturalGaitTicks",100);
-    entity.naturalCycle().restore(cycle);
+    entity.naturalCycle().restore(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,entity.registryAccess(),cycle.buildResult()));
    }
    entity.setSpontaneousRunForValidation(phase>=34&&phase<50);
    if(phaseChanged&&entity.level() instanceof net.minecraft.server.level.ServerLevel level) {
     // Each of the 80 fixture phases still waits for two real rendered samples.
     // Send the changed phase through the normal network packet immediately,
     // rather than adding the entity tracker's multi-tick delay to every phase.
-    level.getChunkSource().broadcastAndSend(entity,new net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket(
-        entity.getId(),entity.getEntityData(),true));
+    var changes=entity.getEntityData().packDirty();
+    if(changes!=null)level.getChunkSource().sendToTrackingPlayersAndSelf(entity,
+        new net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket(entity.getId(),changes));
    }
   }
   private static Integer validationPhase(MinemonCreature entity) {

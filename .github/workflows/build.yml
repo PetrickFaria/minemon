@@ -8,7 +8,7 @@ on:
       suite:
         description: Additional checks after producing the development artifact
         type: choice
-        options: [unit, followup, server, all]
+        options: [unit, followup, server, catalog, all]
         default: unit
 permissions:
   contents: read
@@ -80,3 +80,36 @@ jobs:
         with:
           name: server-report
           path: run-neo/logs
+  catalog:
+    if: inputs.suite == 'catalog' || inputs.suite == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ['1 25', '26 50', '51 75', '76 100', '101 125', '126 151']
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Validate rendered movement and articulation
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir -p run-neo
+          printf 'onboardAccessibility:false\nrenderDistance:3\nenableVsync:false\nmaxFps:40\n' >run-neo/options.txt
+          species=$(seq -s, ${{ matrix.range }})
+          timeout 24m xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest "-PclientSmokeSpecies=$species" 2>&1 | tee catalog.log
+          grep -F 'PASS LOCOMOTION' run-neo/client-validation.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-${{ strategy.job-index }}
+          path: |
+            catalog.log
+            run-neo/client-validation*.txt
+            run-neo/screenshots
+            run-neo/crash-reports

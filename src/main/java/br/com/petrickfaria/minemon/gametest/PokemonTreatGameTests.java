@@ -26,7 +26,7 @@ public final class PokemonTreatGameTests {
     private static final Set<ServerPlayer> TEST_PLAYERS = new HashSet<>();
     @net.neoforged.bus.api.SubscribeEvent
     public static void tickPlayers(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
-        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) return;
+
         TEST_PLAYERS.removeIf(net.minecraft.world.entity.Entity::isRemoved);
         for (ServerPlayer player : TEST_PLAYERS) player.doTick();
     }
@@ -38,7 +38,7 @@ public final class PokemonTreatGameTests {
         }
     }
     private static ServerPlayer player(GameTestHelper h, BlockPos pos, GameType mode) {
-        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), new GameProfile(UUID.randomUUID(), "TreatTester"), null);
+        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), new GameProfile(UUID.randomUUID(), "TreatTester"),net.minecraft.server.level.ClientInformation.createDefault());
         p.connection = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "TreatConnection")).connection;
         p.setGameMode(mode); p.tickCount=100;
         BlockPos at=h.absolutePos(pos); p.snapTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);

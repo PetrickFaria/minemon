@@ -53,13 +53,13 @@ public final class CompanionTests {
  }
  private static ServerPlayer player(GameTestHelper h) {
   floor(h);
-  ServerPlayer p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"MinemonTester"),null);
+  ServerPlayer p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"MinemonTester"),net.minecraft.server.level.ClientInformation.createDefault());
   p.connection=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"DummyConnection")).connection;
   h.getLevel().getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL,true);
   p.setGameMode(GameType.SURVIVAL);p.tickCount=100;
   BlockPos pos=h.absolutePos(BlockPos.containing(7,1,5));
   p.snapTo(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5,0,0);
-  h.getLevel().addNewPlayer(p);TEST_PLAYERS.add(p);
+  h.getLevel().addNewPlayer(p);p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);TEST_PLAYERS.add(p);
   return p;
  }
 
@@ -546,7 +546,7 @@ public final class CompanionTests {
    MinemonCreature b=entry.getValue().get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
    check(h,b!=null,"Entity creation failed: "+entry.getKey());
    var egg=(net.minecraft.world.item.SpawnEggItem)br.com.petrickfaria.minemon.registry.ModItems.EGGS.get(entry.getKey()).get();
-   check(h,egg.getType(null)==entry.getValue().get(),"Wrong spawn egg mapping: "+entry.getKey());
+   check(h,egg.getType(egg.getDefaultInstance())==entry.getValue().get(),"Wrong spawn egg mapping: "+entry.getKey());
    b.setOwnerUUID(UUID.randomUUID());b.setTame(true,true);b.setOrderedToSit(true);b.setSleeping(true);CompoundTag tag=new CompoundTag();tag.merge(FixtureData.write(b));
    MinemonCreature restored=entry.getValue().get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);FixtureData.read(restored,tag);
    check(h,restored.isTame()&&restored.isOrderedToSit()&&restored.isSleeping()&&b.getOwnerUUID().equals(restored.getOwnerUUID()),"Persistence failed: "+entry.getKey());

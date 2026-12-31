@@ -64,7 +64,7 @@ public final class IndividualBehaviorTests {
  public static void allMixedFliersTakeOffChangeAltitudeAndLandWithoutTeleport(GameTestHelper h){
   arena(h,false);
   var mobs=java.util.List.of(spawn(h,"charizard",3,1,5),spawn(h,"scyther",10,1,10),spawn(h,"dragonite",8,1,4));
-  await(h,()->mobs.stream().allMatch(MinemonCreature::isOnGround),()->{
+  await(h,()->mobs.stream().allMatch(MinemonCreature::onGround),()->{
    for(var mob:mobs){
     check(h,!mob.isFlyingSpecies(),"Mixed species must begin on land"+state(mob));
     restore(mob,"LAND",5999,0);
@@ -156,7 +156,7 @@ public final class IndividualBehaviorTests {
       candidate->candidate.getType().getCategory()==net.minecraft.world.entity.MobCategory.MONSTER)
       .forEach(net.minecraft.world.entity.Entity::discard));
   var owner=new net.minecraft.server.level.ServerPlayer(h.getLevel().getServer(),h.getLevel(),
-    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"FreeGoldeenOwner"),null);
+    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"FreeGoldeenOwner"),net.minecraft.server.level.ClientInformation.createDefault());
   owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),
     new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"FreeGoldeenConnection")).connection;
   var ownerPos=h.absolutePos(BlockPos.containing(8,9,8));
@@ -217,7 +217,7 @@ public final class IndividualBehaviorTests {
  public static void sleepingGoldeenRemainsStableInWater(GameTestHelper h){
   h.getLevel().setDayTime(13000L);arena(h,true);
   var owner=new net.minecraft.server.level.ServerPlayer(h.getLevel().getServer(),h.getLevel(),
-    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SleepingGoldeenOwner"),null);
+    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SleepingGoldeenOwner"),net.minecraft.server.level.ClientInformation.createDefault());
   owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),
     new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SleepingGoldeenConnection")).connection;
   var ownerPos=h.absolutePos(BlockPos.containing(8,9,8));owner.snapTo(ownerPos.getX()+.5D,ownerPos.getY(),ownerPos.getZ()+.5D,0,0);h.getLevel().addNewPlayer(owner);

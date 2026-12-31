@@ -18,7 +18,7 @@ public final class BottomNodeRegressionTests {
       ?net.minecraft.world.level.block.Blocks.STONE:y<=18?net.minecraft.world.level.block.Blocks.WATER:net.minecraft.world.level.block.Blocks.AIR);
    var at=h.absolutePos(net.minecraft.core.BlockPos.containing(offset+8,13,8));
    var chunk=new net.minecraft.world.level.ChunkPos(at);level.setChunkForced(chunk.x,chunk.z,true);
-   var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BottomObserver"+i),null);
+   var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BottomObserver"+i),net.minecraft.server.level.ClientInformation.createDefault());
    owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BottomConnection"+i)).connection;
    owner.snapTo(at.getX()+.5,at.getY()+6,at.getZ()+.5,0,0);owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);owner.setNoGravity(true);level.addNewPlayer(owner);owners.add(owner);
    var g=br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get("gyarados").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
@@ -63,7 +63,7 @@ public final class BottomNodeRegressionTests {
   g.snapTo(at.getX()+.5,at.getY()+13,at.getZ()+.5,270,0);
   final net.minecraft.server.level.ServerPlayer owner;
   if(seated){
-   owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SeatedBottomOwner"),null);
+   owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SeatedBottomOwner"),net.minecraft.server.level.ClientInformation.createDefault());
    owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SeatedBottomConnection")).connection;
    owner.snapTo(at.getX()+.5,at.getY()+28,at.getZ()+.5,0,0);owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);owner.setNoGravity(true);level.addNewPlayer(owner);
    g.tame(owner);g.applyManagedBehavior("sit");

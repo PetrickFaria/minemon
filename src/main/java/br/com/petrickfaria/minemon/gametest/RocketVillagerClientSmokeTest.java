@@ -25,7 +25,7 @@ import java.util.UUID;
 /** Renders true vanilla villagers in the Rocket profession for every 1.19.2 biome type. */
 final class RocketVillagerClientSmokeTest {
     private static final List<String> ROCKET_SPECIES = List.of("zubat", "rattata", "ekans", "koffing", "golbat", "raticate", "arbok", "weezing", "kangaskhan", "mewtwo");
-    private static final List<VillagerType> TYPES = List.of(VillagerType.PLAINS, VillagerType.DESERT,
+    private static final List<net.minecraft.resources.ResourceKey<VillagerType>> TYPES = List.of(VillagerType.PLAINS, VillagerType.DESERT,
             VillagerType.JUNGLE, VillagerType.SAVANNA, VillagerType.SNOW, VillagerType.SWAMP, VillagerType.TAIGA);
     private static boolean opened;
     private static boolean setupRequested;
@@ -48,22 +48,7 @@ final class RocketVillagerClientSmokeTest {
             }
             if (!opened && minecraft.screen instanceof TitleScreen) {
                 if (++titleTicks < 20) return;
-                Path levelFile = Path.of("saves/minemon-validation/level.dat");
-                var levelTag = net.minecraft.nbt.NbtIo.readCompressed(levelFile.toFile());
-                levelTag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings", true);
-                net.minecraft.nbt.NbtIo.writeCompressed(levelTag, levelFile.toFile());
-                Object flows = Minecraft.class.getMethod("createWorldOpenFlows").invoke(minecraft);
-                boolean invoked = false;
-                for (var method : flows.getClass().getMethods()) {
-                    if (!method.getName().equals("loadLevel")) continue;
-                    if (method.getParameterCount() == 2 && method.getParameterTypes()[1] == String.class) {
-                        method.invoke(flows, minecraft.screen, "minemon-validation"); invoked = true; break;
-                    }
-                    if (method.getParameterCount() == 1 && method.getParameterTypes()[0] == String.class) {
-                        method.invoke(flows, "minemon-validation"); invoked = true; break;
-                    }
-                }
-                if (!invoked) throw new IllegalStateException("Could not open the prepared Rocket profession world");
+                ValidationWorld.open(Minecraft.getInstance(),false);
                 minecraft.options.hideGui = true;
                 opened = true;
                 System.out.println("[ROCKET CLIENT] requested prepared world load");
@@ -130,8 +115,8 @@ final class RocketVillagerClientSmokeTest {
                 if (((pixel >> 16) & 255) != 255 || ((pixel >> 8) & 255) != 0 || (pixel & 255) != 0 || ((pixel >>> 24) & 255) != 255)
                     throw new IllegalStateException("Rocket eye overlay is not opaque full red");
             }
-            for (VillagerType type : TYPES) {
-                if (visible.stream().noneMatch(v -> v.getVillagerData().getType() == type))
+            for (var type : TYPES) {
+                if (visible.stream().noneMatch(v -> v.getVillagerData().type().is(type)))
                     throw new IllegalStateException("Rocket uniform was not retained for villager type " + type);
             }
             for (String path : List.of(
@@ -215,8 +200,8 @@ final class RocketVillagerClientSmokeTest {
         for (int i = 0; i < TYPES.size(); i++) {
             Villager villager = EntityType.VILLAGER.create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             if (villager == null) throw new IllegalStateException("Could not create vanilla villager");
-            villager.setVillagerData(villager.getVillagerData().setType(TYPES.get(i)).setProfession(VillagerProfession.NONE));
-            villager.setVillagerData(villager.getVillagerData().setProfession(ModVillagers.ROCKET.get()));
+            villager.setVillagerData(villager.getVillagerData().withType(villager.registryAccess(),TYPES.get(i)).withProfession(villager.registryAccess(),VillagerProfession.NONE));
+            villager.setVillagerData(villager.getVillagerData().withProfession(ModVillagers.ROCKET));
             // This fixture validates the profession uniform only; challenge behavior
             // is exercised by RocketChallengeGameTests.
             villager.getPersistentData().putBoolean("MinemonRocketChallengeComplete", true);

@@ -66,6 +66,15 @@ final class NightRestGoal extends Goal {
  /** Owns Gyarados' nighttime route until it reaches a safe submerged floor point. */
  private boolean guideGyaradosToBottom(){
   if(gyaradosBottomTarget==null){
+   double direct=WaterMovementGoal.shallowRestBelow(mob);
+   if(Double.isFinite(direct)){
+    mob.getNavigation().stop();
+    double remaining=mob.getY()-direct;
+    if(remaining<=.008)return false;
+    mob.move(net.minecraft.world.entity.MoverType.SELF,new net.minecraft.world.phys.Vec3(0,-Math.min(.08,remaining),0));
+    mob.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+    return true;
+   }
    if(gyaradosBottomSearchDelay>0){gyaradosBottomSearchDelay--;return true;}
    gyaradosBottomSearchDelay=20;
    gyaradosBottomTarget=WaterMovementGoal.bottomRestDestination(mob);

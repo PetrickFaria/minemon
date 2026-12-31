@@ -27,9 +27,9 @@ public final class NaturalFollowingGameTests {
             for(int y=1;y<=12;y++)h.setBlock(BlockPos.containing(x,y,z),
                     x==0||x==39||z==0||z==9?Blocks.STONE:Blocks.AIR);
         }
-        ServerPlayer owner=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"FollowOwner"),null);
-        owner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        ServerPlayer owner=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"FollowOwner"),net.minecraft.server.level.ClientInformation.createDefault());
         owner.connection=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"FollowConnection")).connection;
+        owner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         BlockPos end=h.absolutePos(BlockPos.containing(30,1,5));
         owner.snapTo(end.getX()+.5,end.getY(),end.getZ()+.5,0,0);
         h.getLevel().addNewPlayer(owner);
@@ -62,7 +62,7 @@ public final class NaturalFollowingGameTests {
             for(int y=1;y<=6;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.AIR);
         }
         ServerPlayer owner=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),
-                new GameProfile(UUID.randomUUID(),"NightFollowOwner"),null);
+                new GameProfile(UUID.randomUUID(),"NightFollowOwner"),net.minecraft.server.level.ClientInformation.createDefault());
         owner.connection=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"NightFollowConnection")).connection;
         BlockPos ownerPos=h.absolutePos(BlockPos.containing(10,1,5));
         owner.snapTo(ownerPos.getX()+.5D,ownerPos.getY(),ownerPos.getZ()+.5D,0,0);
