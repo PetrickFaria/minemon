@@ -254,6 +254,7 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
             bone.skipRender(!visible).skipChildrenRender(false);
             if(name.equals("mouth_closed")&&visible)teethSelected=true;
         }
+        if (!MinemonRenderer.VALIDATING) return;
         if(teethSelected)GENGAR_TEETH_MOUTH_FOR_VALIDATION.add(entity.getUUID());
         else GENGAR_TEETH_MOUTH_FOR_VALIDATION.remove(entity.getUUID());
     }
@@ -279,7 +280,7 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
             bob=(float)Math.sin(time*0.11D)*0.70F;
             pitch=0.0F;
             roll=0.0F;
-            if(Boolean.getBoolean("minemon.clientSmokeTest"))GENGAR_SLEEP_BOB_FOR_VALIDATION.put(entity.getUUID(),bob);
+            if(MinemonRenderer.VALIDATING)GENGAR_SLEEP_BOB_FOR_VALIDATION.put(entity.getUUID(),bob);
         }else if(alakazamHover){
             // Keep the approved fixed hover height in world physics. This tiny
             // model-space bob matches Abra's subtle float without moving the
@@ -316,6 +317,7 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
         // Hide only the unused tongue-open expression; keep the closed mouth and aura untouched.
         var tongueMouth=bone("mouth_tongue_full_open");
         if(tongueMouth!=null)tongueMouth.skipRender(true).skipChildrenRender(true);
+        if (!MinemonRenderer.VALIDATING) return;
         if(tongueMouth!=null)GASTLY_TONGUE_HIDDEN_FOR_VALIDATION.add(entity.getUUID());
         else GASTLY_TONGUE_HIDDEN_FOR_VALIDATION.remove(entity.getUUID());
     }
@@ -332,6 +334,7 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
             var lid=bone("closed_eyelid_"+side);
             if(lid!=null)lid.skipRender(!closed).skipChildrenRender(false);
         }
+        if (!MinemonRenderer.VALIDATING) return;
         if(closed)GHOST_EYES_CLOSED_FOR_VALIDATION.add(entity.getUUID());
         else GHOST_EYES_CLOSED_FOR_VALIDATION.remove(entity.getUUID());
     }
@@ -351,6 +354,7 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
             var closedLid=bone("closed_eyelid_"+side);
             if(closedLid!=null)closedLid.skipRender(!closed).skipChildrenRender(!closed);
         }
+        if (!MinemonRenderer.VALIDATING) return;
         if(closed)GHOST_EYES_CLOSED_FOR_VALIDATION.add(entity.getUUID());
         else GHOST_EYES_CLOSED_FOR_VALIDATION.remove(entity.getUUID());
     }

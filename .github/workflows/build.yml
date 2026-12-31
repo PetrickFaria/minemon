@@ -8,18 +8,19 @@ on:
       suite:
         description: Additional checks after producing the development artifact
         type: choice
-        options: [unit, followup, server, catalog, scenarios, comparison, all]
+        options: [unit, followup, server, catalog, scenarios, comparison, reference, all]
         default: unit
 permissions:
   contents: read
 concurrency:
-  group: minemon-neoforge-${{ github.ref }}-${{ github.event_name }}
+  group: minemon-neoforge-${{ github.ref }}-${{ github.event_name }}-${{ inputs.suite }}
   cancel-in-progress: true
 env:
   ALSOFT_DRIVERS: 'null'
   LIBGL_ALWAYS_SOFTWARE: '1'
 jobs:
   development:
+    if: inputs.suite != 'reference'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -114,7 +115,7 @@ jobs:
             run-neo/screenshots
             run-neo/crash-reports
   original:
-    if: inputs.suite == 'comparison'
+    if: inputs.suite == 'comparison' || inputs.suite == 'reference'
     strategy:
       fail-fast: false
       matrix:
@@ -134,6 +135,9 @@ jobs:
         shell: bash
         run: |
           set -eo pipefail
+          python3 -m pip install 'Pillow>=10,<12'
+          python3 tools/prepare_gametest_world.py
+          timeout 10m bash ./gradlew --max-workers=3 -Dorg.gradle.jvmargs=-Xmx1G runGameTestServer -PfollowupGameTest=bottom
           python3 tools/prepare_client_world.py
           species=$(seq -s, ${{ matrix.range }})
           timeout 25m xvfb-run -a bash ./gradlew --max-workers=3 -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest "-PclientSmokeSpecies=$species" 2>&1 | tee catalog.log

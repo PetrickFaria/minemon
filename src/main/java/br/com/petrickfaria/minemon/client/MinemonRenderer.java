@@ -33,6 +33,7 @@ public class MinemonRenderer extends GeoEntityRenderer<MinemonCreature, MinemonR
   double lift;
   boolean choices;
  }
+ static final boolean VALIDATING = Boolean.getBoolean("minemon.clientSmokeTest");
  private static final java.util.Map<String,java.util.Set<String>> drawnFireBones=new java.util.concurrent.ConcurrentHashMap<>();
  private static final java.util.Map<String,java.util.Set<String>> drawnRocketEyeBones=new java.util.concurrent.ConcurrentHashMap<>();
  private static final java.util.Map<String,java.util.Set<String>> rocketEyeBoneSamples=new java.util.concurrent.ConcurrentHashMap<>();
@@ -147,12 +148,12 @@ public class MinemonRenderer extends GeoEntityRenderer<MinemonCreature, MinemonR
   Identifier texture=full?getTextureLocation(state):Identifier.fromNamespaceAndPath("minemon_gen1",
       rocket?"textures/emissive/rocket_eye_red.png":horse?"textures/pokemon/"+slug+"_cobblemon_1_8_2/fire/normal/"+(frame+1)+".png":
       "textures/emissive/"+slug+"_tail_flame.png");
-  var selected=new java.util.HashSet<String>();
+  var selected=VALIDATING ? new java.util.HashSet<String>() : null;
   for(var bone:pass.model().boneLookup().get().values()){
    if(!(bone instanceof CuboidGeoBone cuboid)||cuboid.cubes.length==0)continue;
    boolean include=rocket?RocketVisuals.isEyeCubeBone(bone.name()):full||isFlame(bone,horse);
    if(!include)continue;
-   selected.add(bone.name());
+   if(VALIDATING)selected.add(bone.name());
    pass.addPerBoneRender(bone,(info,b,collector)->{
     collector.submitCustomGeometry(info.poseStack(),RenderTypes.entityTranslucentEmissive(texture),(matrix,buffer)->{
      var stack=info.poseStack();
@@ -161,12 +162,13 @@ public class MinemonRenderer extends GeoEntityRenderer<MinemonCreature, MinemonR
       stack.last().set(matrix);
       b.translateAwayFromPivotPoint(stack);
       b.render(info,stack,buffer,15728880,info.packedOverlay(),-1);
-      if(Boolean.getBoolean("minemon.clientSmokeTest"))
+      if(VALIDATING)
        (rocket?drawnRocketEyeBones:drawnFireBones).computeIfAbsent(slug,k->java.util.concurrent.ConcurrentHashMap.newKeySet()).add(b.name());
      }finally{stack.popPose();}
     });
    });
   }
+  if(!VALIDATING)return;
   if(rocket)rocketEyeBoneSamples.put(slug,selected);
   else{
    fireOverlayBones.put(slug,full?java.util.Set.of("FULL_MODEL"):selected);
