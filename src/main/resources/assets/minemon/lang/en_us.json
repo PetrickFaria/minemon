@@ -340,5 +340,10 @@
   "rarity.minemon_gen1.rare": "Rare",
   "rarity.minemon_gen1.legendary": "Legendary",
   "rarity.minemon_gen1.mythic": "Mythical",
-  "block.minemon_gen1.breeding_egg": "Breeding Egg"
+  "block.minemon_gen1.breeding_egg": "Breeding Egg",
+  "message.minemon.active_pokemon": "You already have an active Pokémon. Return it to its ball first.",
+  "message.minemon.capture_capacity": "You have reached your Trainer level’s capture limit.",
+  "message.minemon.cannot_store": "This creature cannot be safely stored.",
+  "message.minemon.wrong_work_dimension": "This creature must be released in the dimension of its linked workplace or home.",
+  "message.minemon.no_release_space": "There is no safe space to release this creature."
 }

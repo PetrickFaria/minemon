@@ -1,3 +1,8 @@
 {
-  "block.minemon_gen1.breeding_egg": "Ovo de reprodução"
+  "block.minemon_gen1.breeding_egg": "Ovo de reprodução",
+  "message.minemon.active_pokemon": "Você já possui um Pokémon ativo. Recolha-o primeiro.",
+  "message.minemon.capture_capacity": "Você atingiu o limite de Pokémon capturados do seu nível de Treinador.",
+  "message.minemon.cannot_store": "Não foi possível armazenar esta criatura com segurança.",
+  "message.minemon.wrong_work_dimension": "O vínculo desta criatura exige a dimensão de origem.",
+  "message.minemon.no_release_space": "Não há espaço seguro para liberar esta criatura."
 }

@@ -122,7 +122,7 @@ public final class PokecTransactions {
         int result = PokemonSoulConversion.roll(preview, level.getRandom()::nextDouble);
         var soulAwards=PokemonSoulConversion.rollSoulTypes(stored.species(),result,level.getRandom()::nextDouble);
         if(soulAwards.keySet().stream().anyMatch(type->ModItems.SOULS.get(type.id())==null))return false;
-        if (!ledger.consume(stored.token())) return false;
+        if (!PokeballItem.destroyStored(ball, level)) return false;
         for (var awarded : soulAwards.entrySet()) {
             var soulItem=ModItems.SOULS.get(awarded.getKey().id());
             if(soulItem==null)continue;

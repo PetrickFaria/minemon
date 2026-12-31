@@ -156,6 +156,11 @@ public final class MinemonTests {
         test("minemon_gen1", "evolutionunlockisownerandedgebound", "default", 200, PokecGameTests::evolutionUnlockIsOwnerAndEdgeBound);
         test("minemon_gen1", "pokeballcapturesonlyownersandrestorespokemondata", "default", 200, PokecGameTests::pokeballCapturesOnlyOwnersAndRestoresPokemonData);
         test("minemon_gen1", "pokeballsstoresleepinganddefeatedownedpokemonwithouthealing", "default", 100, PokecGameTests::pokeballsStoreSleepingAndDefeatedOwnedPokemonWithoutHealing);
+        test("minemon_gen1", "trainerlimitandballidentity", "default", 200, PokecGameTests::trainerLimitAndBallIdentity);
+        if (net.neoforged.fml.ModList.get().isLoaded("residenciasaldeoes")) {
+            test("minemon_gen1", "kraftcityaquarist", "default", 200, PokecGameTests::kraftCityAquarist);
+            test("minemon_gen1", "kraftcitymodentity", "default", 200, PokecGameTests::kraftCityModEntity);
+        }
         test("minemon_gen1", "masterballstoresandrestoresserializablewildmobs", "default", 200, PokecGameTests::masterBallStoresAndRestoresSerializableWildMobs);
         test("minemon_gen1", "pokecconversionrequiresconfirmationandconsumestokenonce", "default", 200, PokecGameTests::pokecConversionRequiresConfirmationAndConsumesTokenOnce);
         test("minemon_gen1", "pokecplayerinventoryquickmoveusesvanillarangeswithoutduplication", "default", 200, PokecGameTests::pokecPlayerInventoryQuickMoveUsesVanillaRangesWithoutDuplication);

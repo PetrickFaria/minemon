@@ -251,7 +251,7 @@ public final class WildEncounterManager {
         var index=ActivePokemonData.get(level);
         java.util.List<Integer> levels=new java.util.ArrayList<>();
         java.util.Set<UUID> seen=new java.util.HashSet<>();
-        for(var entry:index.entries(player.getUUID())){levels.add(entry.level());seen.add(entry.id());}
+        for(var entry:index.capturedEntries(player.getUUID())){levels.add(entry.level());seen.add(entry.id());}
         for(int slot=0;slot<player.getInventory().getContainerSize();slot++){
             net.minecraft.world.item.ItemStack stack=player.getInventory().getItem(slot);
             var stored=br.com.petrickfaria.minemon.item.PokeballItem.readStored(stack);

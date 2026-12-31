@@ -17,12 +17,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import java.util.UUID;
 import net.neoforged.fml.common.Mod;
 
@@ -321,6 +323,183 @@ public final class PokecGameTests {
         check(defeated.isRemoved()&&ActivePokemonData.get(h.getLevel()).count(owner.getUUID())==0,
                 "Storing a defeated Pokémon must release its active slot exactly once");
         owner.discard();h.succeed();
+    }
+
+    private static InteractionResult storeFromHand(ServerPlayer player, net.minecraft.world.entity.Mob creature) {
+        ItemStack held = player.getMainHandItem();
+        return held.getItem().interactLivingEntity(held, player, creature, InteractionHand.MAIN_HAND);
+    }
+
+    private static InteractionResult releaseFromHand(GameTestHelper h, ServerPlayer player, BlockPos relative) {
+        BlockPos floor = h.absolutePos(relative);
+        var hit = new BlockHitResult(Vec3.atCenterOf(floor), net.minecraft.core.Direction.UP, floor, false);
+        return player.getMainHandItem().getItem().useOn(
+                new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+    }
+
+    public static void trainerLimitAndBallIdentity(GameTestHelper h) {
+        floor(h);
+        ServerPlayer owner = player(h, h.absolutePos(new BlockPos(6, 1, 5)));
+        var first = h.spawn(ModEntities.BULBASAUR.get(), new BlockPos(4, 1, 5));
+        first.tame(owner);
+        UUID firstId = first.getUUID();
+        var level = h.getLevel();
+        var roster = ActivePokemonData.get(level);
+
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POKEBALL.get()));
+        check(storeFromHand(owner, first).consumesAction(), "First companion must be stored");
+        check(roster.count(owner.getUUID()) == 0 && roster.capturedCount(owner.getUUID()) == 1,
+                "An occupied ball counts against captures and frees the active slot");
+        var firstBall = FixtureData.roundTrip(owner);
+        var chest = new net.minecraft.world.SimpleContainer(27);
+        chest.setItem(0, firstBall);
+
+        var second = h.spawn(ModEntities.SPECIES.get("pikachu").get(), new BlockPos(8, 1, 5));
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MASTER_BALL.get()));
+        check(!storeFromHand(owner, second).consumesAction() && second.isAlive(),
+                "A capture in a chest must still fill trainer level one's capacity");
+
+        PokecPlayerData.addTrainerXp(owner, 10000);
+        check(storeFromHand(owner, second).consumesAction(), "Higher trainer level must allow another capture");
+        var secondBall = FixtureData.roundTrip(owner);
+        check(roster.capturedCount(owner.getUUID()) == 2, "Stored wild Pokémon must also count");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, chest.removeItemNoUpdate(0));
+        check(releaseFromHand(h, owner, new BlockPos(4, 0, 5)).consumesAction(),
+                "Release the first companion from its persisted ball");
+        var released = (MinemonCreature) level.getEntity(firstId);
+        check(released != null && released.isOwnedBy(owner), "Release must keep the original UUID and owner");
+
+        // Admin/legacy fixture provides a second owned companion in a ball.
+        var partner = h.spawn(ModEntities.SPECIES.get("charmander").get(), new BlockPos(8, 1, 6));
+        partner.tame(owner);
+        UUID partnerId = partner.getUUID();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MASTER_BALL.get()));
+        check(storeFromHand(owner, partner).consumesAction(), "Recall the second owned companion");
+        ItemStack partnerBall = FixtureData.roundTrip(owner);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, partnerBall);
+        check(!releaseFromHand(h, owner, new BlockPos(9, 0, 5)).consumesAction()
+                && level.getEntity(firstId) == released && PokeballItem.isOccupied(partnerBall),
+                "Only one owned companion can be active even at high trainer level");
+        released.setRemoved(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        check(!releaseFromHand(h, owner, new BlockPos(9, 0, 5)).consumesAction(),
+                "Unloading a companion must keep its active slot reserved");
+        released.revive();
+        check(level.addFreshEntity(released), "Reload the original companion");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POKEBALL.get()));
+        check(storeFromHand(owner, released).consumesAction(), "Recall must free the active slot");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, partnerBall);
+        check(releaseFromHand(h, owner, new BlockPos(9, 0, 5)).consumesAction()
+                && level.getEntity(partnerId) != null, "Now release the other companion");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, firstBall.copy());
+        check(!releaseFromHand(h, owner, new BlockPos(5, 0, 5)).consumesAction(),
+                "Old duplicate token must remain invalid");
+        var drop = new net.minecraft.world.entity.item.ItemEntity(level, owner.getX(), owner.getY(), owner.getZ(), secondBall);
+        level.addFreshEntity(drop);
+        check(roster.capturedCount(owner.getUUID()) == 3, "Dropping an occupied ball must preserve capacity");
+        drop.hurtServer(level, level.damageSources().lava(), 10);
+        check(roster.capturedCount(owner.getUUID()) == 2, "Confirmed lava destruction must free capacity");
+        owner.discard();
+        h.succeed();
+    }
+
+    public static void kraftCityModEntity(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        var owner = player(h, h.absolutePos(new BlockPos(6, 1, 6)));
+        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
+                net.minecraft.resources.Identifier.parse("residenciasaldeoes:soldier_zombie"));
+        var original = (net.minecraft.world.entity.Mob) type.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        var spawn = h.absolutePos(new BlockPos(8, 1, 7));
+        original.snapTo(spawn.getX() + .5, spawn.getY(), spawn.getZ() + .5, 0, 0);
+        original.setNoAi(true);
+        original.setCustomName(net.minecraft.network.chat.Component.literal("KraftCity soldier fixture"));
+        original.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        original.getPersistentData().putInt("ValidationLevel", 5);
+        check(level.addFreshEntity(original), "Spawn entity with KraftCity registry id");
+        var identity = original.getUUID();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MASTER_BALL.get()));
+        check(storeFromHand(owner, original).consumesAction(), "Store a Mob registered by KraftCity");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, FixtureData.roundTrip(owner));
+        check(releaseFromHand(h, owner, new BlockPos(8, 0, 7)).consumesAction(), "Release the KraftCity-specific entity");
+        var restored = level.getEntity(identity);
+        check(restored instanceof net.minecraft.world.entity.Mob mob && mob.getType() == type && mob.isNoAi()
+                && mob.getMainHandItem().is(net.minecraft.world.item.Items.IRON_SWORD)
+                && mob.getPersistentData().getIntOr("ValidationLevel", 0) == 5,
+                "Foreign type, UUID, equipment and persistent data must match");
+        owner.discard();
+        System.out.println("PASS KRAFTCITY ENTITY: soldier_zombie type, UUID, equipment and persistent tag");
+        h.succeed();
+    }
+
+    public static void kraftCityAquarist(GameTestHelper h) throws Exception {
+        floor(h);
+        var level = h.getLevel();
+        var owner = player(h, h.absolutePos(new BlockPos(6, 1, 6)));
+        var worker = h.spawn(net.minecraft.world.entity.EntityType.VILLAGER, new BlockPos(7, 1, 5));
+        var identity = worker.getUUID();
+        Class<?> residenceClass = Class.forName("br.com.residenciasaldeoes.data.ResidenceData");
+        Object residence = residenceClass.getMethod("get", ServerLevel.class).invoke(null, level);
+        Class<?> employmentClass = Class.forName("br.com.kraftcity.employment.EmploymentData");
+        Object employment = employmentClass.getMethod("get", ServerLevel.class).invoke(null, level);
+        Class<?> professionClass = Class.forName("br.com.kraftcity.employment.Profession");
+        Object profession = professionClass.getField("AQUARIST").get(null);
+        Class<?> sectorClass = Class.forName("br.com.kraftcity.employment.Profession$Sector");
+        Object sector = sectorClass.getField("INDUSTRIAL").get(null);
+        BlockPos home = h.absolutePos(new BlockPos(4, 1, 4));
+        BlockPos post = h.absolutePos(new BlockPos(8, 1, 4));
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        level.setBlockAndUpdate(home, blocks.getValue(net.minecraft.resources.Identifier.parse("residenciasaldeoes:ancora_residencial")).defaultBlockState());
+        level.setBlockAndUpdate(post, blocks.getValue(net.minecraft.resources.Identifier.parse("residenciasaldeoes:work_aquarist")).defaultBlockState());
+        check("ok".equals(residenceClass.getMethod("link", ServerLevel.class, BlockPos.class,
+                net.minecraft.world.entity.npc.villager.Villager.class).invoke(residence, level, home, worker)), "Link original residence");
+        var workBlock = level.getBlockEntity(post);
+        check(workBlock != null, "KraftCity profession block is present");
+        Object station = employmentClass.getMethod("create", sectorClass, ServerLevel.class, BlockPos.class)
+                .invoke(employment, sector, level, post);
+        Class<?> stationClass = station.getClass();
+        stationClass.getField("worker").set(station, identity);
+        stationClass.getField("profession").set(station, profession);
+        workBlock.getClass().getMethod("bind", UUID.class).invoke(workBlock, stationClass.getField("id").get(station));
+        var professionId = (net.minecraft.resources.Identifier) professionClass.getMethod("id").invoke(profession);
+        Class<?> workforceClass = Class.forName("br.com.kraftcity.workforce.WorkforceData");
+        Object workforce = workforceClass.getMethod("get", ServerLevel.class).invoke(null, level);
+        workforceClass.getMethod("setLevel", UUID.class, net.minecraft.resources.Identifier.class, int.class)
+                .invoke(workforce, identity, professionId, 5);
+        var assigned = employmentClass.getMethod("assigned", UUID.class);
+        worker.getInventory().setItem(0, new ItemStack(net.minecraft.world.item.Items.WHEAT, 7));
+        worker.getPersistentData().putString("MasterBallFixture", "Aquarista nível 5");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MASTER_BALL.get()));
+        var click = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific(
+                owner, InteractionHand.MAIN_HAND, worker, Vec3.ZERO);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(click);
+        check(click.isCanceled() && click.getCancellationResult().consumesAction(), "Master Ball must take priority over the employee menu");
+        ItemStack occupied = FixtureData.roundTrip(owner);
+        check(PokeballItem.isOccupied(occupied) && level.getEntity(identity) == null, "Worker becomes physically absent");
+        check(assigned.invoke(employment, identity) == station
+                && !(boolean) stationClass.getMethod("canHire").invoke(station), "The original position stays reserved");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, occupied);
+        check(releaseFromHand(h, owner, new BlockPos(7, 0, 5)).consumesAction(), "Release the original worker");
+        var restored = (net.minecraft.world.entity.npc.villager.Villager) level.getEntity(identity);
+        check(restored != null && restored.getInventory().getItem(0).getCount() == 7 && assigned.invoke(employment, identity) == station
+                && restored.getPersistentData().getStringOr("MasterBallFixture", "").equals("Aquarista nível 5"),
+                "Release restores original resident, inventory and assignment");
+        Object progress = workforceClass.getMethod("progress", UUID.class, net.minecraft.resources.Identifier.class)
+                .invoke(workforce, identity, professionId);
+        check((int) progress.getClass().getMethod("level").invoke(progress) == 5, "Worker level survives release");
+        check(storeFromHand(owner, restored).consumesAction(), "Store the same worker again");
+        ItemStack lostBall = owner.getMainHandItem();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        var drop = new net.minecraft.world.entity.item.ItemEntity(level, owner.getX(), owner.getY(), owner.getZ(), lostBall);
+        level.addFreshEntity(drop);
+        var staleCopy = lostBall.copy();
+        drop.hurtServer(level, level.damageSources().lava(), 10);
+        check(level.getEntity(identity) == null && assigned.invoke(employment, identity) == null
+                && (boolean) stationClass.getMethod("canHire").invoke(station), "Confirmed loss ends the assignment");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, staleCopy);
+        check(!releaseFromHand(h, owner, new BlockPos(7, 0, 5)).consumesAction(), "A destroyed record cannot be resurrected");
+        owner.discard();
+        System.out.println("PASS KRAFTCITY AQUARIST: work UUID, level 5, inventory, reserved post, release, lava loss, no duplicate");
+        h.succeed();
     }
 
     public static void masterBallStoresAndRestoresSerializableWildMobs(GameTestHelper h){

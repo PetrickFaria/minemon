@@ -18,6 +18,10 @@ public final class PokemonBallLedger extends SavedData {
     private static final String TOKENS_KEY = "ConsumedTokens";
     private final Set<UUID> consumed = new HashSet<>();
 
+    private final CompoundTag storedBodies = new CompoundTag();
+    private final Set<UUID> dead = new HashSet<>();
+    private final Set<UUID> transitioning = new HashSet<>();
+
     public static PokemonBallLedger get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage()
                 .computeIfAbsent(TYPE);
@@ -31,11 +35,64 @@ public final class PokemonBallLedger extends SavedData {
         return true;
     }
 
+    /** The entity UUID is held across saves and across every dimension. */
+    public boolean reserve(UUID entity, UUID token, CompoundTag body) {
+        String key = entity.toString();
+        if (storedBodies.contains(key) || dead.contains(entity) || isConsumed(token)) return false;
+        CompoundTag entry = new CompoundTag();
+        entry.store("Token", net.minecraft.core.UUIDUtil.CODEC, token);
+        entry.put("Body", body.copy());
+        storedBodies.put(key, entry);
+        setDirty();
+        return true;
+    }
+
+    public void rollback(UUID entity) {
+        storedBodies.remove(entity.toString());
+        setDirty();
+    }
+
+    public boolean blocksJoin(UUID entity) {
+        return dead.contains(entity) || storedBodies.contains(entity.toString()) && !transitioning.contains(entity);
+    }
+
+    public CompoundTag body(UUID entity, UUID token) {
+        CompoundTag entry = storedBodies.getCompoundOrEmpty(entity.toString());
+        return entry.read("Token", net.minecraft.core.UUIDUtil.CODEC).filter(token::equals)
+                .map(ignored -> entry.getCompoundOrEmpty("Body").copy()).orElse(null);
+    }
+
+    public boolean isReleasing(UUID entity) { return transitioning.contains(entity); }
+
+    public boolean beginRelease(UUID entity) { return transitioning.add(entity); }
+
+    public void endRelease(UUID entity) { transitioning.remove(entity); }
+
+    public boolean finish(UUID entity, UUID token) {
+        if (storedBodies.contains(entity.toString()) && body(entity, token) == null) return false;
+        if (!consume(token)) return false;
+        rollback(entity);
+        return true;
+    }
+
+    public boolean destroy(UUID entity, UUID token) {
+        if (dead.contains(entity) || !finish(entity, token)) return false;
+        dead.add(entity);
+        setDirty();
+        return true;
+    }
+
     public static PokemonBallLedger load(CompoundTag tag) {
         PokemonBallLedger data = new PokemonBallLedger();
+        data.storedBodies.merge(tag.getCompoundOrEmpty("StoredBodies"));
         ListTag tokens = tag.getListOrEmpty(TOKENS_KEY);
         for (int i = 0; i < tokens.size(); i++) {
             try { data.consumed.add(UUID.fromString(tokens.getStringOr(i, ""))); }
+            catch (IllegalArgumentException ignored) { }
+        }
+        ListTag deaths = tag.getListOrEmpty("DestroyedEntities");
+        for (int i = 0; i < deaths.size(); i++) {
+            try { data.dead.add(UUID.fromString(deaths.getStringOr(i, ""))); }
             catch (IllegalArgumentException ignored) { }
         }
         return data;
@@ -45,6 +102,10 @@ public final class PokemonBallLedger extends SavedData {
         ListTag tokens = new ListTag();
         for (UUID token : consumed) tokens.add(StringTag.valueOf(token.toString()));
         tag.put(TOKENS_KEY, tokens);
+        tag.put("StoredBodies", storedBodies.copy());
+        ListTag deaths = new ListTag();
+        for (UUID id : dead) deaths.add(StringTag.valueOf(id.toString()));
+        tag.put("DestroyedEntities", deaths);
         return tag;
     }
 }

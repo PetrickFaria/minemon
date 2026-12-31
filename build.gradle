@@ -64,6 +64,9 @@ dependencies {
     implementation 'software.bernie.geckolib:geckolib-neoforge-1.21.11:5.4.7'
     implementation 'javazoom:jlayer:1.0.1'
     jarJar('javazoom:jlayer:1.0.1') { version { strictly '[1.0.1,1.0.2)'; prefer '1.0.1' } }
+    if (findProperty('externalValidationMod')) {
+        runtimeOnly files(findProperty('externalValidationMod'))
+    }
     testImplementation 'junit:junit:4.13.2'
 }
 tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs','10000'] }

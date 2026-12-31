@@ -125,7 +125,7 @@ public final class PokecTerminalSlots {
         int count=PokemonSoulConversion.roll(preview,player.getRandom()::nextDouble);
         var soulAwards=PokemonSoulConversion.rollSoulTypes(stored.species(),count,player.getRandom()::nextDouble);
         if(soulAwards.keySet().stream().anyMatch(type->ModItems.SOULS.get(type.id())==null))return false;
-        if(!ledger.consume(stored.token()))return false;
+        if(!PokeballItem.destroyStored(ball(), (ServerLevel)player.level()))return false;
         for(var awarded:soulAwards.entrySet()){
             var soul=ModItems.SOULS.get(awarded.getKey().id());
             int stackLimit=soul.get().getDefaultInstance().getMaxStackSize();

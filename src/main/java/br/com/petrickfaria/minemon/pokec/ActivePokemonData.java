@@ -29,10 +29,26 @@ public final class ActivePokemonData extends SavedData {
         return data;
     }
 
-    public int count(UUID owner) { return owner == null ? 0 : owners.getCompoundOrEmpty(owner.toString()).keySet().size(); }
+    public int count(UUID owner) { return entries(owner).size(); }
+
+    public int capturedCount(UUID owner) {
+        return owner == null ? 0 : owners.getCompoundOrEmpty(owner.toString()).size();
+    }
+
+    public boolean canActivate(UUID owner, UUID pokemon) {
+        return entries(owner).stream().noneMatch(entry -> !entry.id().equals(pokemon));
+    }
+
+    public void store(UUID owner, UUID pokemon, String species, int level) {
+        CompoundTag stored = record(owner, pokemon);
+        stored.putBoolean("stored", true);
+        stored.putString("species", species);
+        stored.putInt("level", level);
+        putRecord(owner, pokemon, stored);
+    }
 
     public boolean hasCapacity(UUID owner, int trainerLevel) {
-        return owner != null && count(owner) < Math.max(1, Math.min(TrainerProgression.MAX_LEVEL, trainerLevel));
+        return owner != null && capturedCount(owner) < Math.max(1, Math.min(TrainerProgression.MAX_LEVEL, trainerLevel));
     }
 
     public static boolean hasCapacity(ServerPlayer owner) {
@@ -52,6 +68,7 @@ public final class ActivePokemonData extends SavedData {
 
     private void snapshot(br.com.petrickfaria.minemon.entity.MinemonCreature pokemon) {
         CompoundTag record = record(pokemon.getOwnerUUID(), pokemon.getUUID());
+        record.remove("stored");
         record.putString("species", pokemon.getSpeciesSlug());
         record.putString("name", pokemon.getName().getString());
         record.putInt("level", pokemon.getPokemonLevel());
@@ -77,7 +94,7 @@ public final class ActivePokemonData extends SavedData {
 
     private void applyStoredBehavior(br.com.petrickfaria.minemon.entity.MinemonCreature pokemon) {
         String behavior = record(pokemon.getOwnerUUID(), pokemon.getUUID()).getStringOr("behavior", "");
-        if (!behavior.isEmpty()) {
+        if (!behavior.isEmpty() && !behavior.equals(behaviorOf(pokemon))) {
             // Duplicate registration must preserve an active sleep state for
             // stay/free modes. A saved explicit follow command takes priority
             // over that sleep state and must wake the companion after reload.
@@ -87,7 +104,11 @@ public final class ActivePokemonData extends SavedData {
         }
     }
 
-    public List<Entry> entries(UUID owner) {
+    public List<Entry> entries(UUID owner) { return entries(owner, false); }
+
+    public List<Entry> capturedEntries(UUID owner) { return entries(owner, true); }
+
+    private List<Entry> entries(UUID owner, boolean includeStored) {
         if (owner == null) return List.of();
         CompoundTag entities = owners.getCompoundOrEmpty(owner.toString());
         List<Entry> result = new ArrayList<>();
@@ -95,6 +116,7 @@ public final class ActivePokemonData extends SavedData {
             try {
                 UUID id = UUID.fromString(idText);
                 CompoundTag stored = entities.getCompoundOrEmpty(idText);
+                if (!includeStored && stored.getBooleanOr("stored", false)) continue;
                 result.add(new Entry(id, stored.getStringOr("species", ""), stored.getStringOr("name", ""),
                         Math.max(1, stored.getIntOr("level", 0)), stored.getStringOr("behavior", "").isEmpty() ? "follow" : stored.getStringOr("behavior", "")));
             } catch (IllegalArgumentException ignored) { }
@@ -116,7 +138,8 @@ public final class ActivePokemonData extends SavedData {
     }
 
     public boolean owns(UUID owner, UUID pokemon) {
-        return owner != null && pokemon != null && owners.getCompoundOrEmpty(owner.toString()).contains(pokemon.toString());
+        return owner != null && pokemon != null && owners.getCompoundOrEmpty(owner.toString()).contains(pokemon.toString())
+                && !record(owner, pokemon).getBooleanOr("stored", false);
     }
 
     private CompoundTag record(UUID owner, UUID pokemon) {

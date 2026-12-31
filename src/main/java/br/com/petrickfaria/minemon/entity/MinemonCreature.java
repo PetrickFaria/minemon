@@ -140,6 +140,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     private int spontaneousRunCount;
     private int customSoundTicks;
     private boolean customSoundDayActive;
+    private boolean checkRestAfterFirstTick;
     private final RandomSource customSoundRandom = RandomSource.create();
     // Client-only diagnostic sample used by the automated locomotion smoke test.
     private String selectedAnimationForValidation;
@@ -457,6 +458,10 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         if (tag.read("MinemonRocketVillager", net.minecraft.core.UUIDUtil.CODEC).isPresent()) this.getPersistentData().store("RocketVillager", net.minecraft.core.UUIDUtil.CODEC, tag.read("MinemonRocketVillager", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
         this.setSleeping(tag.getBooleanOr("MinemonSleeping", false));
         this.nightRoutine=tag.getBooleanOr("NightRoutine", false);
+        // On a fresh load isInWater has not been populated yet. Do not treat
+        // the empty first-tick fluid cache as a reason to wake a submerged mob.
+        checkRestAfterFirstTick = this.isSleeping() && this.nightRoutine && isAquaticSpecies();
+        if (checkRestAfterFirstTick) this.entityData.set(NIGHT_REST, true);
         this.wakeGraceTicks=tag.getIntOr("WakeGraceTicks", 0);
         if(tag.keySet().contains("NaturalBehaviorStartDelay"))this.naturalStartDelay=Math.max(0,Math.min(29,tag.getIntOr("NaturalBehaviorStartDelay", 0)));
         this.naturalCycle.restore(tag);
@@ -889,10 +894,14 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             if (!compatible || this.getTarget() != null || this.attackAnimationTicks > 0)
                 return InteractionResult.SUCCESS_SERVER;
             if (!this.isTame()) {
+                if (player instanceof ServerPlayer owner)
+                    br.com.petrickfaria.minemon.item.PokeballItem.countLegacyInventory(owner);
                 if (player instanceof ServerPlayer owner
-                        && !br.com.petrickfaria.minemon.pokec.ActivePokemonData.hasCapacity(owner)) {
-                    owner.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                            "Seu nível de Treinador não permite manter mais Pokémon ativos."), true);
+                        && (!br.com.petrickfaria.minemon.pokec.ActivePokemonData.hasCapacity(owner)
+                        || !br.com.petrickfaria.minemon.pokec.ActivePokemonData.get(owner.level()).canActivate(owner.getUUID(), this.getUUID()))) {
+                    owner.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                            br.com.petrickfaria.minemon.pokec.ActivePokemonData.hasCapacity(owner)
+                                    ? "message.minemon.active_pokemon" : "message.minemon.capture_capacity"), true);
                     return InteractionResult.SUCCESS_SERVER;
                 }
                 if (!player.getAbilities().instabuild) held.shrink(1);
@@ -991,8 +1000,14 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             var desired=this.isInWater()?this.escapeNavigation:this.dryNavigation;
             if(this.navigation!=desired){this.navigation.stop();this.navigation=desired;}
         }
-        if(!this.level().isClientSide()&&!(Boolean.getBoolean("minemon.clientSmokeTest")&&this.getTags().contains("minemon-locomotion-fixture"))){if(!isDefeated())this.tickNightRest();}
+        boolean evaluateRest = !level().isClientSide() && !isDefeated()
+                && !(Boolean.getBoolean("minemon.clientSmokeTest") && getTags().contains("minemon-locomotion-fixture"));
+        if (evaluateRest && !checkRestAfterFirstTick) tickNightRest();
         super.tick();
+        if (checkRestAfterFirstTick) {
+            checkRestAfterFirstTick = false;
+            if (evaluateRest) tickNightRest();
+        }
         if(!level().isClientSide()&&isTame()){
             AttributeInstance followRange=getAttribute(Attributes.FOLLOW_RANGE);
             if(followRange!=null&&Math.abs(followRange.getBaseValue()-navigationRange())>1.0E-4D)

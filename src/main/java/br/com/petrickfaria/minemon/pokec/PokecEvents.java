@@ -6,6 +6,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -81,13 +82,65 @@ public final class PokecEvents {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
             WildEncounterManager.tickPlayer(player);
     }
-    @SubscribeEvent public static void trackActivePokemon(EntityJoinLevelEvent event) {
-        if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof MinemonCreature pokemon)) return;
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void denyStoredEntityJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
+                && event.getEntity() instanceof net.minecraft.world.entity.Mob
+                && br.com.petrickfaria.minemon.item.PokemonBallLedger.get(level).blocksJoin(event.getEntity().getUUID()))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void useMasterBallOnSpecificTarget(PlayerInteractEvent.EntityInteractSpecific event) {
+        var result = captureWithMasterBall(event);
+        if (result != net.minecraft.world.InteractionResult.PASS) {
+            event.setCancellationResult(result);
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void useMasterBall(PlayerInteractEvent.EntityInteract event) {
+        var result = captureWithMasterBall(event);
+        if (result != net.minecraft.world.InteractionResult.PASS) {
+            event.setCancellationResult(result);
+            event.setCanceled(true);
+        }
+    }
+
+    private static net.minecraft.world.InteractionResult captureWithMasterBall(PlayerInteractEvent event) {
+        var target = event instanceof PlayerInteractEvent.EntityInteractSpecific specific
+                ? specific.getTarget() : ((PlayerInteractEvent.EntityInteract) event).getTarget();
+        var stack = event.getItemStack();
+        if (!(stack.getItem() instanceof br.com.petrickfaria.minemon.item.PokeballItem ball)
+                || !ball.isMasterBall() || !(target instanceof net.minecraft.world.entity.Mob mob))
+            return net.minecraft.world.InteractionResult.PASS;
+        return ball.interactLivingEntity(stack, event.getEntity(), mob, event.getHand());
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void trackActivePokemon(EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+                || !(event.getEntity() instanceof MinemonCreature pokemon)
+                || br.com.petrickfaria.minemon.item.PokemonBallLedger.get(level).isReleasing(pokemon.getUUID())) return;
         if (WildEncounterManager.isEncounter(pokemon)) WildEncounterManager.trackLoaded(pokemon);
         else ActivePokemonData.register(pokemon);
     }
     @SubscribeEvent public static void untrackRemovedPokemon(EntityLeaveLevelEvent event) {
-        if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof MinemonCreature)) return;
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        // Vanilla empties the item before removing it on pickup or merge.
+        // A still-occupied stack on destructive removal confirms item loss.
+        if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity drop
+                && drop.getRemovalReason() != null && drop.getRemovalReason().shouldDestroy()) {
+            br.com.petrickfaria.minemon.item.PokeballItem.destroyStored(drop.getItem(), level);
+            return;
+        }
+        if (!(event.getEntity() instanceof MinemonCreature)) return;
+        if (br.com.petrickfaria.minemon.item.PokemonBallLedger.get(level).blocksJoin(event.getEntity().getUUID())) {
+            if (WildEncounterManager.isEncounter((MinemonCreature) event.getEntity()))
+                WildEncounterManager.untrackRemoved((MinemonCreature) event.getEntity());
+            return;
+        }
         var reason = event.getEntity().getRemovalReason();
         if (reason == net.minecraft.world.entity.Entity.RemovalReason.DISCARDED
                 || reason == net.minecraft.world.entity.Entity.RemovalReason.KILLED)
@@ -125,7 +178,7 @@ public final class PokecEvents {
         }
     }
     @SubscribeEvent public static void clonePlayer(PlayerEvent.Clone event){PokecPlayerData.copyOnRespawn(event.getOriginal(),event.getEntity());if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)PokecTransactions.recoverEscrow(player);}
-    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player){PokecTransactions.recoverEscrow(player);TrainerXpLedger.deliver(player);br.com.petrickfaria.minemon.network.MinemonNetwork.syncTrainer(player);}}
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player){PokecTransactions.recoverEscrow(player);br.com.petrickfaria.minemon.item.PokeballItem.countLegacyInventory(player);TrainerXpLedger.deliver(player);br.com.petrickfaria.minemon.network.MinemonNetwork.syncTrainer(player);}}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)PokecTransactions.recoverEscrow(player);PokecTransactions.clearTransactions(event.getEntity().getUUID());}
     @SubscribeEvent public static void commands(RegisterCommandsEvent event){
         event.getDispatcher().register(Commands.literal("pokec").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

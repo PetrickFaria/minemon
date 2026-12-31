@@ -106,12 +106,21 @@ public final class CaptureBallProjectile extends Entity {
         Entity target=server.getEntity(pendingWild);
         if (!(target instanceof MinemonCreature wild)) { discard(); return; }
         if (entityData.get(SUCCESS)) {
+            br.com.petrickfaria.minemon.item.PokeballItem.countLegacyInventory(player);
+            if (!br.com.petrickfaria.minemon.pokec.ActivePokemonData.hasCapacity(player)) {
+                br.com.petrickfaria.minemon.pokec.WildEncounterManager.abortCaptureAttempt(wild);
+                var returned = new ItemStack(masterBall ? ModItems.MASTER_BALL.get() : ModItems.POKEBALL.get());
+                player.getInventory().placeItemBackInInventory(returned);
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.minemon.capture_capacity"), true);
+                discard();
+                return;
+            }
             if (!br.com.petrickfaria.minemon.pokec.WildEncounterManager.completeCapture(wild,player)) return;
             Item item=masterBall?ModItems.MASTER_BALL.get():ModItems.POKEBALL.get();
             ItemStack occupied=new ItemStack(item);
             try {
                 br.com.petrickfaria.minemon.item.PokeballItem.store(occupied,wild,player);
-                if(br.com.petrickfaria.minemon.item.PokeballItem.readStoredEntity(occupied)==null)
+                if(!br.com.petrickfaria.minemon.item.PokeballItem.registerStored(occupied,server))
                     throw new IllegalStateException("Captured Pokémon could not be restored from the Pokébola");
             }
             catch (RuntimeException invalid) {

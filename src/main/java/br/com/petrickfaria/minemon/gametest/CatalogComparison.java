@@ -14,7 +14,46 @@ import net.minecraft.world.phys.Vec3;
 
 /** One real creature per 16x16 cell. The identical Forge fixture is installed
  * in an archived source tree by tools/install_catalog_fixture.py. */
+@net.neoforged.fml.common.EventBusSubscriber(modid="minemon_gen1")
 public final class CatalogComparison {
+    private static boolean combatProbe(MinemonCreature mob) {
+        return mob.getTags().contains("catalog-combat-probe");
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void shotLaunched(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel
+                && event.getEntity() instanceof br.com.petrickfaria.minemon.entity.ElementalProjectile shot
+                && shot.getOwner() instanceof MinemonCreature shooter && combatProbe(shooter)) {
+            var victim = shooter.getTarget();
+            System.out.println("[CATALOG SHOT] "+shooter.getSpeciesSlug()+" shot="+shot.getUUID()+" pos="+shot.position()
+                    +" velocity="+shot.getDeltaMovement()+" target="+(victim==null?null:victim.getBoundingBox())
+                    +" aim="+shooter.attackAimPoint(victim)+" damage="+shot.damageForValidation());
+        }
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void shotImpact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
+        var shot=event.getProjectile();
+        if (shot.getOwner() instanceof MinemonCreature shooter && combatProbe(shooter)) {
+            var impact=event.getRayTraceResult();
+            System.out.println("[CATALOG IMPACT] "+shooter.getSpeciesSlug()+" shot="+shot.getUUID()+" hit="+impact.getType()
+                    +" pos="+impact.getLocation()+" travelTicks="+shot.tickCount);
+        }
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void shotSegment(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event) {
+        if (event.getEntity() instanceof br.com.petrickfaria.minemon.entity.ElementalProjectile shot
+                && shot.getOwner() instanceof MinemonCreature shooter && combatProbe(shooter)
+                && shooter.getTarget() != null) {
+            var target = shooter.getTarget();
+            System.out.println("[CATALOG SEGMENT] "+shooter.getSpeciesSlug()+" shot="+shot.getUUID()+" age="+shot.tickCount
+                    +" pos="+shot.position()+" velocity="+shot.getDeltaMovement()+" target="+target.getBoundingBox()
+                    +" hittable="+target.canBeHitByProjectile());
+        }
+    }
+
     private static final class Sample {
         final MinemonCreature mob;
         final BlockPos cell;
@@ -39,6 +78,7 @@ public final class CatalogComparison {
             if(mob==null)throw new IllegalStateException(slug);
             mob.snapTo(base.getX()+6.5,base.getY()+(water?8:SpeciesBehaviorProfiles.isAirborne(slug)?5:1),base.getZ()+7.5,0,0);
             mob.setPersistenceRequired();
+            if (java.util.Set.of("blastoise", "voltorb", "golem", "rhyhorn", "doduo").contains(slug)) mob.addTag("catalog-combat-probe");
             if(!level.addFreshEntity(mob))throw new IllegalStateException("Spawn failed "+slug);
             previous=mob.position();
         }
