@@ -212,14 +212,48 @@
       "license_scope": "CC BY-NC 3.0 artwork, gen6",
       "region": "KALOS",
       "visual_source": "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/06552f09f8382679a494bc0480e51eaf12aabd83/blockbench/pokemon/gen6/0717_yveltal"
-    }
-  ],
-  "missing": [
+    },
     {
       "number": 718,
       "slug": "zygarde",
-      "name": "Zygarde",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.zygarde.ground_idle",
+        "ground_walk": "animation.zygarde.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation6/zygarde.json",
+        "model": "pokecubemobs/zygarde/zygarde.geo.json",
+        "animation": "pokecubemobs/zygarde/zygarde.animation.json",
+        "texture": "pokecubemobs/zygarde/zygarde.png",
+        "shiny_texture": "pokecubemobs/zygarde/zygarde_shiny.png"
+      },
+      "member_sha256": {
+        "species": "b493d5ef586e1ca03e208de30249d8dabbb29e40cc34528446c4b6402dbc8c4b",
+        "model": "9be947aa68d85de23f4986102897bb59648bd02bb15ea6a5f499aab3a14efa0e",
+        "animation": "8cda2088c137483923ec47ac4192c413c29d1555bd5efd9b22c576f1ccf27904",
+        "texture": "24f5916fb88b02f5cafa7ed496dc2bd483c23dda2bd5f44e526f341d64d426f6",
+        "shiny_texture": "68aff84d40e47a419a3af5e51b1ee3922edeac1b232bc5437899e56e6f6b162d"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/zygarde-50.x3d": "4bc41e286079d159f7f5e2fe5780e0434e4246f80c0031e44da1882658d4a437",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/zygarde-50.xml": "5338343db8ddb3bf6fc13965c666f01d87e76f6a1b92afa1ba4822ec12f916b2",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/zygarde-50.json": "5e8340bd937a391344bbb7a1f3fe3f38ba64d5bac18ca6395b8ba6ee255a9a50",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde-50.png": "4c04b835201f5ed2fa149d3d735670326eb275416f76b03378e5b9dd21cce20c",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde-50_s.png": "cf23ab557fbf22102eb3b22ecfe17318344b62e9fe9389db3e8b6c7f293369e7",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde50head.png": "6502d7d7c8e36caca52100cfb957043601997dae7fa21de08605867fe9d3fb4b",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde50head_s.png": "685a81f26fcda1157905a45cc2ff9dfecb74a58663f30a6ae16788e98d442d6f"
+      },
+      "region": "KALOS",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     }
-  ]
+  ],
+  "missing": []
 }

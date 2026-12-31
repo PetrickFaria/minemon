@@ -14,15 +14,17 @@ REGIONS = {'JOHTO': 2, 'HOENN': 3, 'SINNOH': 4, 'UNOVA': 5, 'KALOS': 6, 'PALDEA'
 PROFILES = {
     'FLOAT_CYCLE': set('castform baltoy claydol duskull dusclops dusknoir chingling rotom shuppet banette '
                        'shedinja misdreavus mismagius solosis duosion reuniclus litwick lampent chandelure '
-                       'beldum metang metagross phantump jirachi celebi darkrai deoxys'.split()),
+                       'beldum metang metagross phantump jirachi celebi darkrai deoxys cresselia '
+                       'uxie mesprit azelf miraidon'.split()),
     'AQUATIC_CYCLE': set('carvanha sharpedo wailmer wailord barboach whiscash feebas milotic '
                          'clamperl relicanth finneon lumineon basculin tirtouga kyogre'.split()),
     'WATER_VISITOR': set('mudkip marshtomp swampert lotad lombre ludicolo corphish crawdaunt '
-                         'spheal sealeo walrein piplup prinplup empoleon carracosta suicune'.split()),
+                         'spheal sealeo walrein piplup prinplup empoleon carracosta suicune manaphy phione'.split()),
     'FLYER': set('beautifly dustox woobat swoobat rayquaza latias latios vespiquen yveltal tornadus thundurus landorus'.split()),
     'GROUND_FLIGHT': set('taillow swellow vibrava flygon tropius swablu altaria salamence '
-                         'starly staravia staraptor combee gliscor giratina reshiram zekrom kyurem genesect'.split()),
-    'GROUND': set('dialga palkia groudon keldeo'.split()),
+                         'starly staravia staraptor combee gliscor giratina reshiram zekrom kyurem genesect '
+                         'arceus koraidon'.split()),
+    'GROUND': set('dialga palkia groudon keldeo entei raikou heatran shaymin cobalion terrakion zygarde'.split()),
 }
 NOCTURNAL = set('sableye duskull dusclops dusknoir shuppet banette spiritomb mismagius '
                 'woobat swoobat zorua zoroark litwick lampent chandelure'.split())
@@ -41,6 +43,14 @@ PACKS = {
     'legendsmyths': ('https://modrinth.com/datapack/legends-myths/version/gznkKXv0',
                     'Legends & Myths by Multifruit and contributors', 'CC BY-NC 4.0', 'cc-by-nc-4.0.txt',
                     frozenset(('deoxys', 'genesect'))),
+    'cavscobblemons': ('https://modrinth.com/datapack/cavscobblemons/version/j9azip42',
+                      'CavsCobbleMons by Xcavalier and contributors', 'CC BY-NC 4.0', 'cc-by-nc-4.0.txt',
+                      frozenset(('cresselia', 'virizion'))),
+    'pokecubemobs': ('https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4',
+                    'Thutmose and PokecubeMobs contributors', 'MIT', 'mit-pokecubemobs.txt',
+                    frozenset(('raikou', 'entei', 'suicune', 'celebi', 'castform', 'uxie', 'mesprit', 'azelf',
+                               'heatran', 'phione', 'manaphy', 'shaymin', 'arceus', 'cobalion', 'terrakion',
+                               'zygarde', 'koraidon', 'miraidon'))),
 }
 PACK_DIMENSIONS = {
     'dialga': (1.0, 2.7, 3.6), 'palkia': (1.0, 2.4, 3.2), 'giratina': (0.72, 5.0, 7.0),
@@ -48,6 +58,7 @@ PACK_DIMENSIONS = {
     'kyurem': (1.0, 2.6, 3.0), 'reshiram': (0.81, 3.5, 5.0), 'zekrom': (0.81, 4.0, 5.0),
     'jirachi': (1.0, 0.65, 0.70), 'meloetta': (1.0, 0.65, 1.05), 'darkrai': (1.0, 1.05, 1.90),
     'deoxys': (1.0, 0.9, 1.72), 'genesect': (1.0, 0.97, 1.58),
+    'cresselia': (0.8, 1.3, 2.45), 'virizion': (0.8, 1.3, 2.4),
     **{slug: (1.1, 1.5, 2.5) for slug in ('landorus', 'thundurus', 'tornadus')},
 }
 PRE_EVOLUTION_OVERRIDES = {
@@ -135,7 +146,7 @@ def pack_files(entry, visuals, packs):
     for pack, members in packs.items():
         if slug not in members:
             continue
-        if pack in ('pokemans', 'legendsmyths'):
+        if pack in ('pokemans', 'legendsmyths', 'cavscobblemons'):
             resources = {
                 key: [f'{pack}/{p}' for p in members[slug] if p.endswith(suffix)]
                 for key, suffix in [('models', '.geo.json'), ('animations', '.animation.json'),
@@ -143,11 +154,16 @@ def pack_files(entry, visuals, packs):
             }
             paths = resolver_files(dict(entry, resources=resources), visuals, prefix=pack + '/')
         else:
-            files = {Path(member).name: f'{pack}/{member}' for member in members[slug]}
+            members_for_species = members[slug]
+            if pack == 'pokecubemobs':
+                files = {Path(member).name: member for member in members_for_species['files']}
+            else:
+                files = {Path(member).name: f'{pack}/{member}' for member in members_for_species}
             paths = dict(species=entry['species'], model=files.get(slug + '.geo.json'),
                          animation=files.get(slug + '.animation.json'), texture=files.get(slug + '.png'),
                          shiny_texture=files.get(slug + '_shiny.png'))
-        if paths and all((visuals / paths[key]).is_file() for key in ('species','model','animation','texture','shiny_texture') if paths.get(key)):
+        if paths and all(paths.get(key) and (visuals / paths[key]).is_file()
+                         for key in ('species','model','animation','texture')):
             return paths, pack
     return None, None
 
@@ -228,13 +244,19 @@ def main():
             if not (RESOURCES / versioned_license).is_file():
                 raise ValueError(f'Missing attribution for {slug}: {versioned_license}')
             dimensions = None
-            if pack:
+            if pack == 'pokecubemobs':
+                original = packs[pack][slug]
+                dimensions = original['scale'], original['hitbox']
+            elif pack:
                 scale, width, height = PACK_DIMENSIONS[slug]
                 dimensions = scale, dict(width=width, height=height)
             runtime, listing, pokedex, audit = import_species(
                 number,entry,paths,visuals,by_slug.keys() | planned,behavior=kind,
                 license_path=versioned_license,clip_prefix='minemon_regional',bound_only=True,
-                dimensions=dimensions,visual_suffix=pack or 'cobblemon_1_8_4')
+                dimensions=dimensions,visual_suffix='pokecube_mobs' if pack == 'pokecubemobs' else pack or 'cobblemon_1_8_4')
+            if pack == 'pokecubemobs':
+                runtime.pop('strip_bedrock_locators')
+                audit['original_visual_member_sha256'] = original['source']
             if kind in ('GROUND_FLIGHT','FLYER') and (kind == 'GROUND_FLIGHT' or slug in BASE_FLYERS_CAN_LAND):
                 runtime['landForNightRest'] = True
             if slug in NOCTURNAL:

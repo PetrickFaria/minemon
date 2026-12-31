@@ -3,31 +3,175 @@
   "archive": "Cobblemon-neoforge-1.8.4+1.21.1.jar",
   "reference": "https://modrinth.com/mod/cobblemon/version/xsVHrAsY",
   "source": "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/master/blockbench/pokemon/gen2",
-  "added": [],
-  "missing": [
+  "added": [
     {
       "number": 243,
       "slug": "raikou",
-      "name": "Raikou",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.raikou.ground_idle",
+        "ground_walk": "animation.raikou.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.raikou.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation2/raikou.json",
+        "model": "pokecubemobs/raikou/raikou.geo.json",
+        "animation": "pokecubemobs/raikou/raikou.animation.json",
+        "texture": "pokecubemobs/raikou/raikou.png",
+        "shiny_texture": "pokecubemobs/raikou/raikou_shiny.png"
+      },
+      "member_sha256": {
+        "species": "3170f78b6ec45625c8a5b13b2b8364e41121ce165787d230470f00bbabb847ba",
+        "model": "5a7a67ef8b931d1344d0081e7ff0fda603c8bc32ad97462a8ad69621375dd676",
+        "animation": "924c6fdbaca0f505e03b34aa11923934b20a91f8e77c6b7bad6a64a3c0001ae3",
+        "texture": "501f904afbd0cebc1e18c8c0b68b7d3b4475f7af33abd7cc73695ea60870ffde",
+        "shiny_texture": "89c8f5f443a61705e2510b69a6460064de418ac3e62eef881d9d63081eb46c10"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/raikou.x3d": "cfb43547b0f5f3dfbd0e913b72649b91e0f668e2f2eeee5aa8e113d8b1be5b21",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/raikou.xml": "250c16abd7a1e5502c7a42ea3608da4eaedd05fa385ae2bfb1ea239e9a4294d8",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/raikou.json": "aed7d8fae84458162097ceb8fd11e34fd3ba1bed95f8e8b78fb8d78728764a3e",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/raikou.png": "46c53115d8ce20d6231800d0e5b34b72cd80feeb765398392f7d5b64aa7e25e7",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/raikou_s.png": "1eaed5e7aa7cb970be4e308a01fa79e62bc3810f4e99bab180e4c138d516607c",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/raikoueye.png": "1adaf4994c6051e3e303da07de806d6cd889113ebc777725c41262a027c68a9c",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/raikoueye_s.png": "b38abc3518abe4e8733096e91775a0312c58a9a8f32fd1b329ae21ba1a5b0041"
+      },
+      "region": "JOHTO",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     },
     {
       "number": 244,
       "slug": "entei",
-      "name": "Entei",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.entei.ground_idle",
+        "ground_walk": "animation.entei.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.entei.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation2/entei.json",
+        "model": "pokecubemobs/entei/entei.geo.json",
+        "animation": "pokecubemobs/entei/entei.animation.json",
+        "texture": "pokecubemobs/entei/entei.png",
+        "shiny_texture": "pokecubemobs/entei/entei_shiny.png"
+      },
+      "member_sha256": {
+        "species": "fab0f90d1d4c7712a38d23f01dbedfe3fa35a8cca554d257c0ab8547d0ddda9f",
+        "model": "c78e7ee05aedce0651ca0b6531870e5a58c1823649ea33231171878ec6de1867",
+        "animation": "a3dfdf4bc29aa2504d3c60ae8b04b6b1e4e63888934dc2a3bd170b1ba2d37e7d",
+        "texture": "18a7386315350142c545b0fd8a747ab086fedd48969d5a4dfd67b3c4436935c4",
+        "shiny_texture": "49f0e80edfc092788c240f399664737b8ac615f309c592dd80d59d904a758e92"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/entei.x3d": "0e2417b63be90ca3d8812de8dd0bc8841da3521909a279cf9e31d455828b6b8b",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/entei.xml": "5965e1b7ad7e52c735739e3834833bebbcad11619f20567906d686b5e7f32837",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/entei.json": "47ce124600dbcccf209cd58d1dc8fc37d51f110b13078c885e4a5daed2ea84d2",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/entei.png": "f740f00edc87b886f42f63c4042e56f62c58335ff05da1689f75d34c712532b4",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/entei_eye.png": "378ff9d864f4ee9d0a2f3881c2a30c1d4f267e84157b8ed2fdc18c596b5b81f6",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/entei_eye_s.png": "6a9cc5b22d1fead3c1dcd406adfb11bbf3ab19b14097dc129fcc4d9f32eb7651",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/entei_s.png": "b754235ae3072f2d1910d0a2c752a8357fa00b0d355d5b2b8a00718e1167dc75"
+      },
+      "region": "JOHTO",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     },
     {
       "number": 245,
       "slug": "suicune",
-      "name": "Suicune",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "WATER_VISITOR",
+      "clips": {
+        "ground_idle": "animation.suicune.ground_idle",
+        "ground_walk": "animation.suicune.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "water_idle": "aquatic hold on tail, tail1, tail2",
+        "water_swim": "animation.suicune.water_swim",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "animation.suicune.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation2/suicune.json",
+        "model": "pokecubemobs/suicune/suicune.geo.json",
+        "animation": "pokecubemobs/suicune/suicune.animation.json",
+        "texture": "pokecubemobs/suicune/suicune.png",
+        "shiny_texture": "pokecubemobs/suicune/suicune_shiny.png"
+      },
+      "member_sha256": {
+        "species": "f518facd616d59eab39ed98158c7d1414c32044449c325cd9563a0b38790eeec",
+        "model": "08c2487ba5ec850014f14c3996091b188d9c3c31c51999ecbc9e976d684e97ce",
+        "animation": "a0040772115194d7222e9609c189ec29c0d1c95f1bc77123584e2345c9eca3b9",
+        "texture": "4c43f9965a17530cacf7165c1ceeeab7f73e9f07ca40d2c91edaff874783966d",
+        "shiny_texture": "779b0cb8542a419aa69498d792f233ef99c8fdbc1948f4de753e525e205d29a0"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/suicune.x3d": "c595ea2ed77b6172df493c347d26099c7b1cb5182cf17c8247d7879eaa420af7",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/suicune.xml": "07c39467ab7f7bece3a254e377239428369e0ee28b3508c4b2a49b7caafc52ac",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/suicune.json": "e0eaa95396303e2214561e9aabb4bacfd9ec9c44bc3f834bccf06fa1f6fb54b3",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/suicune.png": "45bfcd695b7e9da8581db8fed0d695473f46c781133e2137b2dbc270292dab4e",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/suicune_eye.png": "d311b3ad5ca7787b1993dc89d4aa21696d4eec6661ffd5ca4b989390cdfa8134",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/suicune_eye_s.png": "7849c5a45595397a28bce31de2c27f11aadcdd6373c47faed2b072abedf3dbba",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/suicune_s.png": "2cdd5df9b7119b5b724942d6e2eb9693dbc834182bb566489e81bdd5aacbbd6c"
+      },
+      "region": "JOHTO",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     },
     {
       "number": 251,
       "slug": "celebi",
-      "name": "Celebi",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.celebi.ground_idle",
+        "air_idle": "hover with root lift",
+        "air_fly": "animation.celebi.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation2/celebi.json",
+        "model": "pokecubemobs/celebi/celebi.geo.json",
+        "animation": "pokecubemobs/celebi/celebi.animation.json",
+        "texture": "pokecubemobs/celebi/celebi.png",
+        "shiny_texture": "pokecubemobs/celebi/celebi_shiny.png"
+      },
+      "member_sha256": {
+        "species": "d72518e7f9ba4a795177ebd45445a297f661ddcc370d15f1fe7e92108bc3eff3",
+        "model": "8314192597aa9ef157b66570f0e2e71e74b92fb132fa35a3af8d00bb0c25e6c6",
+        "animation": "c56c83bde79d4c254ba2ac3d664b3fedcbf2a0e2a2edfd25c4d1b1673cad5a5e",
+        "texture": "283460dd688aa96a2f8792567dde80ab180442db6ef8c54eda9d1c45b86bd294",
+        "shiny_texture": "70debc513eb30db86b95e6e394bb1dd8dbd1862626301881be279ef692059262"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/celebi.x3d": "9d50808413e51a50183cfcdafdd1507ab6852041939edb90cb2a774a70c3cc77",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/celebi.xml": "7e40e7dd152444eca376b13f7f3d903d4dbe0afc0b6a3c4aee17badc3577b4bd",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/celebi.json": "af611a84652d885faaffcfee5fa53ca5c78711be4578aba2ea313edd6ecc89dc",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/celebi.png": "9262c70d672ff0f51fd4987db14761d6f3789a6ed71ae5fa3a610fbb1b63dc47",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/celebi_s.png": "5b4e6d1a619fc0770f5712390ff8ede7ea9c62d2bd67432af7140032fbbf67b3",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/celebihead.png": "99023462817364c7c8fcae8b18765e22aeeab52e9d82f65d332936fc1a4ea2f9",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/celebihead_s.png": "4a8fb069406ca1d0638eba7a29c4bf3ff82f4c09b4440e38b92ec7526937ba24"
+      },
+      "region": "JOHTO",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     }
-  ]
+  ],
+  "missing": []
 }

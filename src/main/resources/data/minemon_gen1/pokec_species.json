@@ -2264,6 +2264,36 @@
     "evolvesFrom": "chansey"
   },
   {
+    "number": 243,
+    "slug": "raikou",
+    "name": "Raikou",
+    "types": [
+      "electric"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 244,
+    "slug": "entei",
+    "name": "Entei",
+    "types": [
+      "fire"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 245,
+    "slug": "suicune",
+    "name": "Suicune",
+    "types": [
+      "water"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
     "number": 246,
     "slug": "larvitar",
     "name": "Larvitar",
@@ -2316,6 +2346,17 @@
       "flying"
     ],
     "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 251,
+    "slug": "celebi",
+    "name": "Celebi",
+    "types": [
+      "psychic",
+      "grass"
+    ],
+    "rarity": "mythic",
     "evolvesFrom": null
   },
   {
@@ -2914,6 +2955,16 @@
     ],
     "rarity": "rare",
     "evolvesFrom": "feebas"
+  },
+  {
+    "number": 351,
+    "slug": "castform",
+    "name": "Castform",
+    "types": [
+      "normal"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
   },
   {
     "number": 355,
@@ -3629,6 +3680,36 @@
     "evolvesFrom": null
   },
   {
+    "number": 480,
+    "slug": "uxie",
+    "name": "Uxie",
+    "types": [
+      "psychic"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 481,
+    "slug": "mesprit",
+    "name": "Mesprit",
+    "types": [
+      "psychic"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 482,
+    "slug": "azelf",
+    "name": "Azelf",
+    "types": [
+      "psychic"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
     "number": 483,
     "slug": "dialga",
     "name": "Dialga",
@@ -3646,6 +3727,17 @@
     "types": [
       "water",
       "dragon"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 485,
+    "slug": "heatran",
+    "name": "Heatran",
+    "types": [
+      "fire",
+      "steel"
     ],
     "rarity": "legendary",
     "evolvesFrom": null
@@ -3672,11 +3764,61 @@
     "evolvesFrom": null
   },
   {
+    "number": 488,
+    "slug": "cresselia",
+    "name": "Cresselia",
+    "types": [
+      "psychic"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 489,
+    "slug": "phione",
+    "name": "Phione",
+    "types": [
+      "water"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
+    "number": 490,
+    "slug": "manaphy",
+    "name": "Manaphy",
+    "types": [
+      "water"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
     "number": 491,
     "slug": "darkrai",
     "name": "Darkrai",
     "types": [
       "dark"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
+    "number": 492,
+    "slug": "shaymin",
+    "name": "Shaymin",
+    "types": [
+      "grass"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
+    "number": 493,
+    "slug": "arceus",
+    "name": "Arceus",
+    "types": [
+      "normal"
     ],
     "rarity": "mythic",
     "evolvesFrom": null
@@ -4139,6 +4281,39 @@
     "evolvesFrom": null
   },
   {
+    "number": 638,
+    "slug": "cobalion",
+    "name": "Cobalion",
+    "types": [
+      "steel",
+      "fighting"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 639,
+    "slug": "terrakion",
+    "name": "Terrakion",
+    "types": [
+      "rock",
+      "fighting"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 640,
+    "slug": "virizion",
+    "name": "Virizion",
+    "types": [
+      "grass",
+      "fighting"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
     "number": 641,
     "slug": "tornadus",
     "name": "Tornadus",
@@ -4302,6 +4477,17 @@
     "evolvesFrom": null
   },
   {
+    "number": 718,
+    "slug": "zygarde",
+    "name": "Zygarde",
+    "types": [
+      "dragon",
+      "ground"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
     "number": 936,
     "slug": "armarouge",
     "name": "Armarouge",
@@ -4332,6 +4518,28 @@
       "normal"
     ],
     "rarity": "rare",
+    "evolvesFrom": null
+  },
+  {
+    "number": 1007,
+    "slug": "koraidon",
+    "name": "Koraidon",
+    "types": [
+      "fighting",
+      "dragon"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 1008,
+    "slug": "miraidon",
+    "name": "Miraidon",
+    "types": [
+      "electric",
+      "dragon"
+    ],
+    "rarity": "legendary",
     "evolvesFrom": null
   }
 ]

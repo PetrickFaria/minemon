@@ -4,6 +4,7 @@ import br.com.petrickfaria.minemon.Minemon;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
 import br.com.petrickfaria.minemon.entity.SpeciesAssetIndex;
 import net.minecraft.resources.Identifier;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.base.GeoRenderState;
 import software.bernie.geckolib.renderer.base.BoneSnapshots;
@@ -26,6 +27,11 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
 
     public BoneSnapshot bone(String name) {
         return snapshots.get(name).orElse(null);
+    }
+
+    @Override public BakedGeoModel getBakedModel(Identifier location) {
+        var skeleton = super.getBakedModel(location);
+        return location.getPath().contains("_pokecube_mobs/") ? MinemonMeshModel.bake(location, skeleton) : skeleton;
     }
 
     @Override public Identifier getModelResource(GeoRenderState state) {

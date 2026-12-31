@@ -1477,6 +1477,136 @@
       "region": "SINNOH"
     },
     {
+      "number": 480,
+      "slug": "uxie",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.uxie.ground_idle",
+        "air_idle": "hover with root lift",
+        "air_fly": "animation.uxie.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/uxie.json",
+        "model": "pokecubemobs/uxie/uxie.geo.json",
+        "animation": "pokecubemobs/uxie/uxie.animation.json",
+        "texture": "pokecubemobs/uxie/uxie.png",
+        "shiny_texture": "pokecubemobs/uxie/uxie_shiny.png"
+      },
+      "member_sha256": {
+        "species": "ff8e89a0171fec95ed931aab7d2dad3730eccf422af0649750d6deef11b44a07",
+        "model": "0b41869906d3daabdd72702427cb6a6897514cbbe28fe8c8c047f102ae1caf4b",
+        "animation": "e6e542edaaa8d33fe045e118105e2e990fda4d6b8871c68e2c4d7d874c368bfb",
+        "texture": "9e99d3a9fdaafa44e12df22d4c1e7cddff90d979c834403260743d36d5817a39",
+        "shiny_texture": "e715c9734b29a00dcccd72206b065dd387e21b7cdd0143e1c0fe42ada47780d1"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/uxie.x3d": "e935cac1fae48b07074275ae59cd965e3af2bae9e060584fefc3b84429f8195f",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/uxie.xml": "19c71b7d8606665208d4c0e4e0267e73b480dc149e418240d8f1b6b5721de6af",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/uxie.json": "ddd76251e984061321511d3014dd5cee1161db0025da5c2350b585c0d776d062",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/uxie.png": "f90f21a24e5d844c4ed02fa2106a8f6ba7467810bc205e1c8be7878e6554dbca",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/uxie_s.png": "c97391df7fea3db5e740d2a5b7e87757c81d9c31eea0d8d5222a150fafc44a1b",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/uxieeye.png": "1a3e04e5592d5bbc60e1cf45af832586e7bcd4ef0233fa526dcffc67ba50d70e",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/uxieeye_s.png": "6e31ae43f401ce96054b97568678ff1d728a0cd3c33749eb204006c1aaae5853",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/uxiemouth.png": "af8fccfcdf976f58c362b58732ecd2b6399a419109965eba00f90485341495d6",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/uxiemouth_s.png": "3fa7b07e57505e0c4686b2594f7254498c54a818e22d0568c4dee3f4615c8f6a"
+      },
+      "region": "SINNOH",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
+    },
+    {
+      "number": 481,
+      "slug": "mesprit",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.mesprit.ground_idle",
+        "air_idle": "hover with root lift",
+        "air_fly": "animation.mesprit.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on neck",
+        "physical_attack": "windup and strike on neck",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/mesprit.json",
+        "model": "pokecubemobs/mesprit/mesprit.geo.json",
+        "animation": "pokecubemobs/mesprit/mesprit.animation.json",
+        "texture": "pokecubemobs/mesprit/mesprit.png",
+        "shiny_texture": "pokecubemobs/mesprit/mesprit_shiny.png"
+      },
+      "member_sha256": {
+        "species": "949d9aa96b753176c330fe2b51be77a29f5518984c4074f249697a91d85a2d34",
+        "model": "5644fea9f3015a30bd5c54e4864936ae29fc53736f95066053b0d00df63de72a",
+        "animation": "3df942cdc284f5ab3c28b7777d18fcb1b5dfc6eed8dbadf9e59aa1a573bcf1dc",
+        "texture": "00451ac7d117a4db38ac084b4d349c61485a90e55a272ceee991a92db55cb497",
+        "shiny_texture": "5167261a5dead36b23c7250d6c8e38b38ce6ec30ea66ce553d399989171b50ad"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/mesprit.x3d": "6db4f94fbf5d73ba782a2aea829b069f5e61a11e709da1a5a3644b8ddb8f2e80",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/mesprit.xml": "d853850b0ef3342cd457ad8279cb349171215bbe71cf306208bb0bff5f217af6",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/mesprit.json": "a90b290431ec80dfed0b449aa066dfc66feaeacf0296fe0d973d7f198379e3fe",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/mesprit.png": "98b92d7693446906f6d8b3f9c9ad5e538f1cd0abf2e0e704875d7d069b3cb50f",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/mesprit_s.png": "5e130e223ddc9395a735358ccad2ad3327deebd44d693f9fcd0749474a27c3b0",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/mespriteye.png": "0f800914f44c7d2e5f66bc6ac04bde0515acb80fd1e37528b96ac28e98efc7ce",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/mespriteye_s.png": "bac15f1f55fbf6da5053aac1970cf8decc3c5ea17294aae3d9d242660698f065",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/mespritmouth.png": "ccee9141a265baf849458797065a10433c10cbc1b4c92f52fdf8b06e662d77f5",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/mespritmouth_s.png": "cd6e7d6b91eef6fca6c7b223b55ef7cbe66e49bf27ca0c0fcce09595d8f1ca49"
+      },
+      "region": "SINNOH",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
+    },
+    {
+      "number": 482,
+      "slug": "azelf",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.azelf.ground_idle",
+        "air_idle": "animation.azelf.air_idle",
+        "air_fly": "animation.azelf.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/azelf.json",
+        "model": "pokecubemobs/azelf/azelf.geo.json",
+        "animation": "pokecubemobs/azelf/azelf.animation.json",
+        "texture": "pokecubemobs/azelf/azelf.png",
+        "shiny_texture": "pokecubemobs/azelf/azelf_shiny.png"
+      },
+      "member_sha256": {
+        "species": "10ae9c7a8cfdc764be4b4122e3ad8c499d8d622fec856b7f0e28a229d9ed5d25",
+        "model": "bce704ecc7a7a94a12cbdc9bee0900d3959578b82b1c021ee2e6245360c9ee75",
+        "animation": "718f2a0d5c1e917c3807105c5396b69d2af618c16d516b86721cd353f270275f",
+        "texture": "d03f42e4a9c09fdf18dd72fc87c133977c7e63aa3a077f223fa4a6dcd2fbbb39",
+        "shiny_texture": "3342309637bccbe96c2f643fb4cc0aac6745a5e3b4c2e4bda14ccdf5a92cd39e"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/azelf.x3d": "739fab2920cf3039f64411e633bff3748035cbb1ac28ca3cffa242de1d50e62b",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/azelf.xml": "fa85d24eccc680c80409e85c7b7d295482cc31cd4d66dfe164a412c766c5a1f8",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/azelf.json": "e99a04fce486485b7f81ecb91c2b449ba1d6f5539f12dcbbb258659d63acc72f",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/azelf.png": "5630bdaf5886a2a79a14e1b247704fb7c8d2c42f146caf2823bf50eae7f1ba0c",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/azelf_face.png": "1b733c7b5d53868f6b2021e730c382ff3c7611fafe2af5f77816e8175153e1c8",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/azelf_face_s.png": "2eb04de638455fc548c013b78958481b9b42bef1e20f467f7e9b81616d9ea10b",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/azelf_s.png": "7961000c906074384e5a4563109bfea23aac086852df8647ff7a680a17ad6a9d"
+      },
+      "region": "SINNOH",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
+    },
+    {
       "number": 483,
       "slug": "dialga",
       "profile": "GROUND",
@@ -1538,6 +1668,45 @@
       "region": "SINNOH",
       "visual_source": "https://modrinth.com/datapack/mysticmons/version/n1gBFmIp",
       "attribution": "iMystxc"
+    },
+    {
+      "number": 485,
+      "slug": "heatran",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.heatran.ground_idle",
+        "ground_walk": "animation.heatran.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.heatran.sleep",
+        "physical_attack": "windup and strike on body",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/heatran.json",
+        "model": "pokecubemobs/heatran/heatran.geo.json",
+        "animation": "pokecubemobs/heatran/heatran.animation.json",
+        "texture": "pokecubemobs/heatran/heatran.png",
+        "shiny_texture": "pokecubemobs/heatran/heatran_shiny.png"
+      },
+      "member_sha256": {
+        "species": "bfccc9ff6ebeb6a5c27096f21f1883ceed423e17d58aebf4a3bb082e918e696d",
+        "model": "8e897ddfe7195b611001c3f01e9be94518009049007006b9d56cba0b1e6e81db",
+        "animation": "53abc60577ba4f7f0f4f936396f13afc91678eeaaff64e89c67a9f851bae006e",
+        "texture": "025c7519e7a77671164c8ca4d24938acdab78f287d6eb874e6ce6a6a17bdaf10",
+        "shiny_texture": "09cd872f02200e316242ce54a6db752eb4f37817a1aece2422229cad5938a371"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/heatran.x3d": "9ada1255ecdb11b03f57886cd3eaf817715976c29d6f152be2ea1707af62f42e",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/heatran.xml": "4f069497b3ca7c67c22eea1dacb2ad9a7dbda0cfa210cf9ba8a1eedc2f699545",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/heatran.json": "eeba186f65ce21d4fff4412d7cf0668042978ee0360134f2df890bb0cba1ff2f",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/heatran.png": "a88473953a8bd091fb7e2acc1f64b0c320aebb82dab0e52afa29e76ad7fbb859",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/heatran_s.png": "d0be8a95cc9227243dded0f5441064cd70087840d1c5231cb63d6003b909fb79"
+      },
+      "region": "SINNOH",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     },
     {
       "number": 486,
@@ -1610,6 +1779,129 @@
       "attribution": "Pokemans by Tontra and contributors"
     },
     {
+      "number": 488,
+      "slug": "cresselia",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.cresselia.ground_idle",
+        "cry": "animation.cresselia.cry",
+        "air_idle": "hover with root lift",
+        "air_fly": "forward flight pitch and cadence",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.cresselia.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "cavscobblemons/assets/cobblemon/bedrock/pokemon/models/cresselia/cresselia.geo.json",
+        "animation": "cavscobblemons/assets/cobblemon/bedrock/pokemon/animations/cresselia/cresselia.animation.json",
+        "resolver": "cavscobblemons/assets/cobblemon/bedrock/pokemon/resolvers/cresselia/0_cresselia_base.json",
+        "species": "data/cobblemon/species/generation4/cresselia.json",
+        "texture": "cavscobblemons/assets/cobblemon/textures/pokemon/cresselia/cresselia.png",
+        "shiny_texture": "cavscobblemons/assets/cobblemon/textures/pokemon/cresselia/cresselia_shiny.png"
+      },
+      "member_sha256": {
+        "model": "0587bac751d5cc694893245439bef0b97a22947485ddcc72e991878e4d435d10",
+        "animation": "3cd637f7644d949d0359737053aabf6672649b7d3f4d84ffbde79a010f6ddf5b",
+        "resolver": "d1ae5fa6487bc6aa71bd15385eaf244f733ef193c2b45c169057aba1e24ba987",
+        "species": "7f79e32f83f37efd07fe1f5603087fef7f99280f14e7bba6a8d50ca606696829",
+        "texture": "32975257ca84876c49c5313192f2d48464d80008a9846200f1972e25246bde00",
+        "shiny_texture": "ecddc712d99c076c9aaccd9df37a429276c73913f69b8a1931cabba1ce785200"
+      },
+      "license_scope": "CC BY-NC 4.0",
+      "region": "SINNOH",
+      "visual_source": "https://modrinth.com/datapack/cavscobblemons/version/j9azip42",
+      "attribution": "CavsCobbleMons by Xcavalier and contributors"
+    },
+    {
+      "number": 489,
+      "slug": "phione",
+      "profile": "WATER_VISITOR",
+      "clips": {
+        "ground_idle": "small idle sway on root articulation",
+        "ground_walk": "ground gait on body",
+        "ground_run": "retimed gait with forward weight shift",
+        "water_idle": "aquatic hold on body",
+        "water_swim": "animation.phione.water_swim",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/phione.json",
+        "model": "pokecubemobs/phione/phione.geo.json",
+        "animation": "pokecubemobs/phione/phione.animation.json",
+        "texture": "pokecubemobs/phione/phione.png",
+        "shiny_texture": "pokecubemobs/phione/phione_shiny.png"
+      },
+      "member_sha256": {
+        "species": "51fc50a06f4aa29383c40edd6427d24b71f4c67ec765b94fd39994b6a82777a7",
+        "model": "6ea9f0d90db322e92aecbb9c1ce08a9cd0811e5fc9d73dd25102349a7e22f45a",
+        "animation": "53fb349cb0b302f2b90b0b73935243f79b1d5d0c7a3421da2099115556f69aeb",
+        "texture": "47a3b5aab6cc07584e69434d5c84f9f52afcaa1bbeddbafaaba9aa58f86bd360",
+        "shiny_texture": "a4d63ea7528ce17bd6e09ccd9ada27d245142c62fe7f257c102c3b408b5d602e"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/phione.x3d": "a1d83d3c233b57767ef9bf040d39e743acd6720191f6a8bc7a78997d5ec3b3e4",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/phione.xml": "12fef975ac2f04adb0a16221a70b9c98a606edffda640d68dca8113ef7af5aa4",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/phione.json": "4deccf854c4ceb91feaf67111aa195c479738c8701d8e2998d9f81d9549d9a10",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/phione.png": "5837ef484468ab5297e17e8e434b48c74e62372c70736f2a64940058c61e50ff",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/phione_eyes.png": "9a33d43ee5bc8d5a63cb3f78f299c6200d6ee1261699e7c2cd1adcc44ee47afd",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/phione_eyes_s.png": "111b9721e0e1c880c2f6e914bb222b843c24d4ac5feaa528f0bdce78399c9024",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/phione_s.png": "2fe12c365ded5c499c35120c3677ff316e7c85fdcd21f9f41cf58affdbb48a79"
+      },
+      "region": "SINNOH",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
+    },
+    {
+      "number": 490,
+      "slug": "manaphy",
+      "profile": "WATER_VISITOR",
+      "clips": {
+        "ground_idle": "small idle sway on root articulation",
+        "ground_walk": "animation.manaphy.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "water_idle": "aquatic hold on body",
+        "water_swim": "animation.manaphy.water_swim",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/manaphy.json",
+        "model": "pokecubemobs/manaphy/manaphy.geo.json",
+        "animation": "pokecubemobs/manaphy/manaphy.animation.json",
+        "texture": "pokecubemobs/manaphy/manaphy.png",
+        "shiny_texture": "pokecubemobs/manaphy/manaphy_shiny.png"
+      },
+      "member_sha256": {
+        "species": "ee23e2373d0e6b353c28aa2d8139fb0aca0936d063645224d1d784a7a853ba1f",
+        "model": "0a2b0e3ade7dfec2f70ef74682ef39d148b523922612da159f2e8b09ac506ca7",
+        "animation": "b02737bf7d79dd00c85fd62dffb72e8860e03327b81215046f72fbab39d8cb17",
+        "texture": "bf09fe83192e952f87d9b303786d09b0266af776d918d060567a5c56336ee950",
+        "shiny_texture": "b833bf7161bcc1ab45061c66f460b995a6967fa7943323d250b0af7463150695"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/manaphy.x3d": "9cf682fc02d0541801c47203353ea4f4a4b6c80c10fab41cb7c913075cdf2f7c",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/manaphy.xml": "9e0c74452e7de51284499394fbe6dacb250b86be6f82062a7ac0e0e8cef636be",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/manaphy.json": "734facf63008c0c86c36651e41d9d80da71202faabba416ea393663de8570ccf",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/manaphy.png": "dbbe5e2367f971c13643ab67cf743ab81e75e08adfbddb2a112ba54094d924bf",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/manaphy_eyes.png": "250214dc27e8ea6c514ab17d3fe17db6521c68a2a5b857f506ac26378683a8bf",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/manaphy_eyes_s.png": "250214dc27e8ea6c514ab17d3fe17db6521c68a2a5b857f506ac26378683a8bf",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/manaphy_s.png": "cd6e4a6531d2c3d6184f61379ab3cdc22927a85d274bcfed88596c0e19f100ab"
+      },
+      "region": "SINNOH",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
+    },
+    {
       "number": 491,
       "slug": "darkrai",
       "profile": "FLOAT_CYCLE",
@@ -1641,62 +1933,92 @@
       "region": "SINNOH",
       "visual_source": "https://github.com/0vergrown/Cobblemon-Darkrai/tree/ec4291d1596ff2a57bae02b72a7c85a663921d99",
       "attribution": "Overgrown"
-    }
-  ],
-  "missing": [
-    {
-      "number": 480,
-      "slug": "uxie",
-      "name": "Uxie",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 481,
-      "slug": "mesprit",
-      "name": "Mesprit",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 482,
-      "slug": "azelf",
-      "name": "Azelf",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 485,
-      "slug": "heatran",
-      "name": "Heatran",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 488,
-      "slug": "cresselia",
-      "name": "Cresselia",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 489,
-      "slug": "phione",
-      "name": "Phione",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 490,
-      "slug": "manaphy",
-      "name": "Manaphy",
-      "reason": "no matching licensed base rig, texture, and animation"
     },
     {
       "number": 492,
       "slug": "shaymin",
-      "name": "Shaymin",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.shaymin.ground_idle",
+        "ground_walk": "animation.shaymin.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/shaymin.json",
+        "model": "pokecubemobs/shaymin/shaymin.geo.json",
+        "animation": "pokecubemobs/shaymin/shaymin.animation.json",
+        "texture": "pokecubemobs/shaymin/shaymin.png",
+        "shiny_texture": "pokecubemobs/shaymin/shaymin_shiny.png"
+      },
+      "member_sha256": {
+        "species": "1500fa871aed0cef6ef16807e6e28b4676e475caa130e77f6aa9c6140508103e",
+        "model": "77a5559f140a6ac9328bceaf3ac1fc19a694bae5319a18ed08d88f1e83ff645b",
+        "animation": "6c9e26541f5c550d65385d4f975fc64858a38ca2d6a03bcbc8831cae64a3b852",
+        "texture": "e835a525c745d8627f7fc08608b5f1d2a4a302d8e9017d5835ff7fa249742041",
+        "shiny_texture": "f97cccf1dd791b522ff4cda0e197e2b31203c7d2f0355d677a58690b90ed8657"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/shaymin-land.x3d": "4af4fc43aedd878d7df207c9a720c2997e9a52184dda59e6c16784987e19e349",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/shaymin-land.xml": "7a31497faea888c01c30056c5c8f8f8417eae484838c3863a137d7fe3ad5f190",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/shaymin-land.json": "57cb4d0f92af35c80c23c0cddbd0e498866b4aa248bf6a73bf6267f287b7b10f",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/shaymin_land.png": "7c7142aef9c4b46de1c3850e87a9e8deb463a4eb9f11904d11c0ae656009a4f2",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/shaymin_land_face.png": "9558f520457bd3d8f800061d7acbdcf0b259f940b4df157e7c921d0faacb3268",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/shaymin_land_face_s.png": "f6e8c61e0374d9dea737519a1d8d8d79f22981fefb3a96591404002a55e359e8",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/shaymin_land_s.png": "d532b5bb2592807b89123e9a55e38869bcec0f863a5ae14823240a7659d70475"
+      },
+      "region": "SINNOH",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     },
     {
       "number": 493,
       "slug": "arceus",
-      "name": "Arceus",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.arceus.ground_idle",
+        "ground_walk": "animation.arceus.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "animation.arceus.air_idle",
+        "air_fly": "animation.arceus.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/arceus.json",
+        "model": "pokecubemobs/arceus/arceus.geo.json",
+        "animation": "pokecubemobs/arceus/arceus.animation.json",
+        "texture": "pokecubemobs/arceus/arceus.png",
+        "shiny_texture": "pokecubemobs/arceus/arceus_shiny.png"
+      },
+      "member_sha256": {
+        "species": "9e22756fb5b1459f920d8b6a513f6919198e14376d7d0aed331a20a739429543",
+        "model": "ea1d28d6ba4830c3bab330d9cde81074144b5b5385468e0423cee7cc49b37749",
+        "animation": "3386890959e8c5279d80ea519e58a1a7f12ae34030cd9c137669fa01873be1dd",
+        "texture": "941b87cf72c41d11d3ec6512220b2af464f6c34727552c4f8e2072b2c1994ba9",
+        "shiny_texture": "316eda3bc87573b678187957d40aef47829fbd6465e77c23a611dc5c1e05149c"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/arceus.x3d": "ff78a57710b1119f869633eb711553c8f8163bc5aba002a8f26ba85bc7c0fbfa",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/arceus.xml": "759b75f1b4d22276416eb8c819e132fb2c73c2799b8cd56e27e6306dc9324bea",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/arceus.json": "9b62473580082926d9b238da9b106c0601301bcdc4e9e1c43172102b0549d788",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/arceus.png": "2c51675556345cb008f129377bb75554e1683616334689589a7140365bd95ba9",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/arceus_eye.png": "73516aae3629ba00f1a7132cc53c5d40c7ffb9644c755db92a8927ede4993f53",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/arceus_eye_s.png": "73516aae3629ba00f1a7132cc53c5d40c7ffb9644c755db92a8927ede4993f53",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/arceus_s.png": "724ed359b794c1a404b4296049a0256c0d9c0324a1c6667d8d9022f12be7f045"
+      },
+      "region": "SINNOH",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     }
-  ]
+  ],
+  "missing": []
 }

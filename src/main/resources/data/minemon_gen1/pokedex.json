@@ -1302,6 +1302,24 @@
     "registered": true
   },
   {
+    "nationalPokedexNumber": 243,
+    "slug": "raikou",
+    "name": "Raikou",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 244,
+    "slug": "entei",
+    "name": "Entei",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 245,
+    "slug": "suicune",
+    "name": "Suicune",
+    "registered": true
+  },
+  {
     "nationalPokedexNumber": 246,
     "slug": "larvitar",
     "name": "Larvitar",
@@ -1329,6 +1347,12 @@
     "nationalPokedexNumber": 250,
     "slug": "hooh",
     "name": "Ho-Oh",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 251,
+    "slug": "celebi",
+    "name": "Celebi",
     "registered": true
   },
   {
@@ -1665,6 +1689,12 @@
     "nationalPokedexNumber": 350,
     "slug": "milotic",
     "name": "Milotic",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 351,
+    "slug": "castform",
+    "name": "Castform",
     "registered": true
   },
   {
@@ -2076,6 +2106,24 @@
     "registered": true
   },
   {
+    "nationalPokedexNumber": 480,
+    "slug": "uxie",
+    "name": "Uxie",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 481,
+    "slug": "mesprit",
+    "name": "Mesprit",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 482,
+    "slug": "azelf",
+    "name": "Azelf",
+    "registered": true
+  },
+  {
     "nationalPokedexNumber": 483,
     "slug": "dialga",
     "name": "Dialga",
@@ -2085,6 +2133,12 @@
     "nationalPokedexNumber": 484,
     "slug": "palkia",
     "name": "Palkia",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 485,
+    "slug": "heatran",
+    "name": "Heatran",
     "registered": true
   },
   {
@@ -2100,9 +2154,39 @@
     "registered": true
   },
   {
+    "nationalPokedexNumber": 488,
+    "slug": "cresselia",
+    "name": "Cresselia",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 489,
+    "slug": "phione",
+    "name": "Phione",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 490,
+    "slug": "manaphy",
+    "name": "Manaphy",
+    "registered": true
+  },
+  {
     "nationalPokedexNumber": 491,
     "slug": "darkrai",
     "name": "Darkrai",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 492,
+    "slug": "shaymin",
+    "name": "Shaymin",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 493,
+    "slug": "arceus",
+    "name": "Arceus",
     "registered": true
   },
   {
@@ -2370,6 +2454,24 @@
     "registered": true
   },
   {
+    "nationalPokedexNumber": 638,
+    "slug": "cobalion",
+    "name": "Cobalion",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 639,
+    "slug": "terrakion",
+    "name": "Terrakion",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 640,
+    "slug": "virizion",
+    "name": "Virizion",
+    "registered": true
+  },
+  {
     "nationalPokedexNumber": 641,
     "slug": "tornadus",
     "name": "Tornadus",
@@ -2460,6 +2562,12 @@
     "registered": true
   },
   {
+    "nationalPokedexNumber": 718,
+    "slug": "zygarde",
+    "name": "Zygarde",
+    "registered": true
+  },
+  {
     "nationalPokedexNumber": 936,
     "slug": "armarouge",
     "name": "Armarouge",
@@ -2475,6 +2583,18 @@
     "nationalPokedexNumber": 967,
     "slug": "cyclizar",
     "name": "Cyclizar",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 1007,
+    "slug": "koraidon",
+    "name": "Koraidon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 1008,
+    "slug": "miraidon",
+    "name": "Miraidon",
     "registered": true
   }
 ]

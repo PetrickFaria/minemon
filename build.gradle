@@ -85,7 +85,7 @@ def runtimeManifestFile = file('src/main/resources/data/minemon_gen1/runtime_spe
 def runtimeDefinitions = runtimeManifestFile.exists() ? new groovy.json.JsonSlurper().parse(runtimeManifestFile) : []
 
 processResources {
-    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py', 'tools/kanto_animations.py', 'tools/johto_animations.py'
+    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py', 'tools/kanto_animations.py', 'tools/johto_animations.py', 'tools/preview_bounds.py'
     inputs.property 'version', project.version
     filesMatching('META-INF/neoforge.mods.toml') {
         expand 'version': project.version

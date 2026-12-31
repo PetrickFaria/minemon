@@ -78,3 +78,20 @@ The base Deoxys and Genesect rigs, texture pairs and animation tracks come
 from the [Legends & Myths 1.7 resource pack](https://modrinth.com/datapack/legends-myths/version/gznkKXv0)
 by Multifruit and the Legends & Myths contributors. Their artwork is included
 under CC BY-NC 4.0 with compatibility adaptations to the animation tracks.
+
+Cresselia and Virizion use the base models, animation tracks, and both texture
+palettes from [CavsCobbleMons 1.4](https://modrinth.com/datapack/cavscobblemons/version/j9azip42)
+by Xcavalier and contributors under CC BY-NC 4.0. Minemon adapts the clips for
+its movement and combat controller. The regional audit records the source
+members and checksums.
+
+The other 18 assets used to complete the selected Pokédex come from
+[PokecubeMobs by Thutmose and contributors](https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4).
+The upstream repository is dedicated to models and datapack resources and
+publishes these assets under the MIT License. The verbatim notice is bundled
+as `assets/minemon_gen1/licenses/pokemon/regional/mit-pokecubemobs.txt`.
+Minemon converts the authored X3D triangles, UVs and joints to its GeckoLib
+renderer, packs the existing textures into atlases and converts the numeric
+XML animation tracks. The controllers supply movement and combat clips that
+are absent in the source. The audit records SHA-256 digests of the original
+mesh, textures, animation configuration, Pokécube species record and license.

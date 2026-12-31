@@ -1,6 +1,7 @@
 package br.com.petrickfaria.minemon.gametest;
 
 import br.com.petrickfaria.minemon.Minemon;
+import br.com.petrickfaria.minemon.client.MinemonModel;
 import br.com.petrickfaria.minemon.entity.SpeciesDefinitions;
 import br.com.petrickfaria.minemon.registry.ModEntities;
 import com.google.gson.JsonParser;
@@ -12,6 +13,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import software.bernie.geckolib.cache.GeckoLibResources;
+import software.bernie.geckolib.cache.model.GeoBone;
+import software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone;
 
 @EventBusSubscriber(modid=Minemon.MOD_ID, value=Dist.CLIENT)
 public final class StartupCheck {
@@ -24,6 +27,7 @@ public final class StartupCheck {
         if (ModEntities.SPECIES.isEmpty() || !ModEntities.SPECIES.keySet().equals(SpeciesDefinitions.ALL.keySet()))
             throw new IllegalStateException("Registration does not match the runtime catalog");
         int clips=0;
+        var rendererModel = new MinemonModel();
         for (var d : SpeciesDefinitions.ALL.values()) {
             var model = id(d.model().replace("assets/minemon/geo/", "").replace(".geo.json",""));
             var file = id(d.animation().replace("assets/minemon/animations/","").replace(".animation.json",""));
@@ -31,6 +35,8 @@ public final class StartupCheck {
             ModEntities.SPECIES.get(d.slug()).get();
             if (!GeckoLibResources.getBakedModels().cache().containsKey(model) || mc.getResourceManager().getResource(texture).isEmpty())
                 throw new IllegalStateException("Missing model or texture for "+d.slug());
+            if (model.getPath().contains("_pokecube_mobs/") && !hasSurface(rendererModel.getBakedModel(model).topLevelBones()))
+                throw new IllegalStateException("No baked mesh surface for " + d.slug());
             if (d.shinyTexture() != null && mc.getResourceManager().getResource(id(
                     d.shinyTexture().replace("assets/minemon/", ""))).isEmpty())
                 throw new IllegalStateException("Missing shiny texture for " + d.slug());
@@ -50,6 +56,13 @@ public final class StartupCheck {
         }
         System.out.println("MINEMON STARTUP PASS species="+ModEntities.SPECIES.size()+" clips="+clips);
         mc.stop();
+    }
+
+    private static boolean hasSurface(GeoBone[] bones) {
+        for (var bone : bones) {
+            if (bone instanceof CuboidGeoBone cuboid && cuboid.cubes.length != 0 || hasSurface(bone.children())) return true;
+        }
+        return false;
     }
 
     private static Identifier id(String path){return Identifier.fromNamespaceAndPath(Minemon.MOD_ID,path);}

@@ -2,6 +2,12 @@
 import math
 
 def mesh_bounds(geometry):
+ if 'minemon_mesh' in geometry:
+  points = [surface['vertices'][offset:offset+3] for surface in geometry['minemon_mesh'].values()
+            for offset in range(0, len(surface['vertices']), 5)]
+  # Preview helpers use Bedrock model coordinates, whose X axis is reversed.
+  return [-max(p[0] for p in points), min(p[1] for p in points), min(p[2] for p in points),
+          -min(p[0] for p in points), max(p[1] for p in points), max(p[2] for p in points)]
  bones={b['name']:b for g in geometry.get('minecraft:geometry',[]) for b in g.get('bones',[])}
  def rotate(point,pivot,angles):
   x,y,z=(point[i]-pivot[i] for i in range(3))

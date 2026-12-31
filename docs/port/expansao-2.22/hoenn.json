@@ -1974,6 +1974,48 @@
       "region": "HOENN"
     },
     {
+      "number": 351,
+      "slug": "castform",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "small idle sway on root articulation",
+        "air_idle": "hover with root lift",
+        "air_fly": "animation.castform.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on cube_003",
+        "physical_attack": "windup and strike on cube_003",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation3/castform.json",
+        "model": "pokecubemobs/castform/castform.geo.json",
+        "animation": "pokecubemobs/castform/castform.animation.json",
+        "texture": "pokecubemobs/castform/castform.png",
+        "shiny_texture": "pokecubemobs/castform/castform_shiny.png"
+      },
+      "member_sha256": {
+        "species": "bf46098c5f552028d52164f3cc04399f7a6f247e0ab5b5aceaafcbffdcdb6e1f",
+        "model": "474165a4733d8c738f57a0d4ab8d4f88da9df5c2ee96f869db93f96c2db8c795",
+        "animation": "60ea63083a8bb04b7ad4c3c4ab73470602c1a9643557226e4c43da3c3e55aa16",
+        "texture": "a86bc6bfb123e69b2e91b8d90f737d3acc1b04cbeefe430ad248a604a6249f25",
+        "shiny_texture": "e8d391a22e720dd15a8c42108f2a171abb9299549bcb414a5db5617fd2966899"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/castform.x3d": "b30a4241543a8a05290747fd26d9af876ea888d28514604e5fe37f3c289376ed",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/castform.xml": "9823d963735339afaae390f8d92a24d912387f2893e91ca71a1d1b8f543a183c",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/castform.json": "625666a46c452384bd14071beb89dc336bc85abb4f4172caf72f64d7d4e3e3f4",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/castform.png": "9541fda362e5e6322a163824983852fa5ffce81234654ce705b52861e21e73c1",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/castform_s.png": "db9525813d31d0524c27143c13152f6cecc7f1cc3aee0366fc7aea2da8fd8712",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/castformeye.png": "391709276f90da082c91c89ee53fe05d9b807ece5389f95a14056fc39984f7c3",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/castformeye_s.png": "bd13d50371fb1514d665c72159385bbb847f4ea355b25bb8051cabca555b280b"
+      },
+      "region": "HOENN",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
+    },
+    {
       "number": 355,
       "slug": "duskull",
       "profile": "FLOAT_CYCLE",
@@ -2872,12 +2914,5 @@
       "attribution": "Legends & Myths by Multifruit and contributors"
     }
   ],
-  "missing": [
-    {
-      "number": 351,
-      "slug": "castform",
-      "name": "Castform",
-      "reason": "no matching licensed base rig, texture, and animation"
-    }
-  ]
+  "missing": []
 }

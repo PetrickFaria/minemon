@@ -176,20 +176,93 @@
       },
       "license_scope": "CC BY-NC 3.0 artwork, gen9",
       "region": "PALDEA"
-    }
-  ],
-  "missing": [
+    },
     {
       "number": 1007,
       "slug": "koraidon",
-      "name": "Koraidon",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.koraidon.ground_idle",
+        "ground_walk": "animation.koraidon.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "hover with root lift",
+        "air_fly": "animation.koraidon.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.koraidon.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation9/koraidon.json",
+        "model": "pokecubemobs/koraidon/koraidon.geo.json",
+        "animation": "pokecubemobs/koraidon/koraidon.animation.json",
+        "texture": "pokecubemobs/koraidon/koraidon.png",
+        "shiny_texture": "pokecubemobs/koraidon/koraidon_shiny.png"
+      },
+      "member_sha256": {
+        "species": "7c01b6be29a0d7d7b28dd3d5fa37a2bbfda70d70823ef74519a1a6016800944b",
+        "model": "033b31b27c6e514b80ff081cd816ba989b0d2f3158c7c034aac086f2e46ffb0f",
+        "animation": "de5e837ec3211da364fb77097ba6e88e3dde48a9d331ebaef70f273803cf35c0",
+        "texture": "efa0cd39fefcdc243fa9797d74ac06cd890018a0aaf33c5a57fb809230923761",
+        "shiny_texture": "08d32f3cc5e03b301a2ad4f0d59d45d501b76da4bafd1134ebf4800f2954e293"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/koraidon.x3d": "20cf1970c2fa5abf334957814125618444af71236f67b7c19d0c2f83eb7bdbd2",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/koraidon.xml": "98c4aad0d3bb6559b1db080bc52f04bfe978422607d558d38de3edab841b233d",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/koraidon.json": "2f210e083781990deeaed35991cfa4213f881ce1b2d1e8e687795828050a92ea",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/koraidon.png": "48f09578a830e99f97c6109543a02a91db4d9153cc59b7ce4cebf761fe6996fa",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/koraidon_eye.png": "24476ca58e54ac19f8062852fe425fa3f1772652f9aa93691524a9cda65e7ee5",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/koraidon_eye_s.png": "d3847acc37262a08cb82f5079b495bfdeb51726f4fae937ae7f0ac5f6dae15c7",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/koraidon_s.png": "3dedab99c78c1836277c4cfbe4109f8188e17a05504803ae3feacd301f46d603"
+      },
+      "region": "PALDEA",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     },
     {
       "number": 1008,
       "slug": "miraidon",
-      "name": "Miraidon",
-      "reason": "no matching licensed base rig, texture, and animation"
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.miraidon.ground_idle",
+        "air_idle": "hover with root lift",
+        "air_fly": "animation.miraidon.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.miraidon.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation9/miraidon.json",
+        "model": "pokecubemobs/miraidon/miraidon.geo.json",
+        "animation": "pokecubemobs/miraidon/miraidon.animation.json",
+        "texture": "pokecubemobs/miraidon/miraidon.png",
+        "shiny_texture": "pokecubemobs/miraidon/miraidon_shiny.png"
+      },
+      "member_sha256": {
+        "species": "17005495aedd0d9940917333b4b7389c6ee46e5681004375e17cd5efc2896e9b",
+        "model": "cd0ae47fc944c8d9d4e77b1bc2ead4402f3e91e553041d877763b93420ad6e5d",
+        "animation": "eb97c40a94480b9b0ed8aa3c348d044e8a988c62d0282db192625b393f6d1e22",
+        "texture": "290424f0bac42f80a3d300cdc271b59a90c60b6c1b6d6405d030151dd0dfdc5f",
+        "shiny_texture": "1071220d5fbbb22ce436dd41d911471ffefa65d1914bb23ea61040eb6a486d12"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/miraidon.x3d": "71e0e672b38932ed2095df340a9b7ba8a3825897f43de4e497e086ab03fbfae7",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/miraidon.xml": "3fd9b92e610e4e02c5f550b89de5bde2334c44eda65b2dfb7c33b3af72339ca5",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/miraidon.json": "8bb829099273015e6d32b6de7b2ce74387e4afc098e1f82f664ce28efeb4c21f",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/miraidon.png": "b9c64ef36308ba36672e60afc718365a1f180fb3a8e0e6dffa1aaa1448e7dc61",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/miraidon_eye.png": "b8d264ab1913474a7d295ac303821701e2e91d956fa19d70312cc893cd5be6ea",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/miraidon_eye_s.png": "b8d264ab1913474a7d295ac303821701e2e91d956fa19d70312cc893cd5be6ea",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/miraidon_s.png": "f25a277aeeb2072ae1872b295e173221472d1d6691764545122ab617f22e0cfb"
+      },
+      "region": "PALDEA",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
     }
-  ]
+  ],
+  "missing": []
 }

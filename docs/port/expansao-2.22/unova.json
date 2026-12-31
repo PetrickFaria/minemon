@@ -1563,6 +1563,124 @@
       "region": "UNOVA"
     },
     {
+      "number": 638,
+      "slug": "cobalion",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.cobalion.ground_idle",
+        "ground_walk": "animation.cobalion.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.cobalion.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation5/cobalion.json",
+        "model": "pokecubemobs/cobalion/cobalion.geo.json",
+        "animation": "pokecubemobs/cobalion/cobalion.animation.json",
+        "texture": "pokecubemobs/cobalion/cobalion.png",
+        "shiny_texture": "pokecubemobs/cobalion/cobalion_shiny.png"
+      },
+      "member_sha256": {
+        "species": "e39e508f3be60403fca23593ad2a4525771b0bebd6b47ea5f42a47fcfb2deaaf",
+        "model": "04c2a0c9353502909669c123b83c8e84f96bb972c42f3077b927090515118ebf",
+        "animation": "a498ea3b70124be4647c056237ee36ffc310645d66ef56c99856cb5f783af4c1",
+        "texture": "c6fc8c1163913911cb191eb018d1a1b7da9a21e3ec348a0d8984de1645136935",
+        "shiny_texture": "b601182456b7d9a443706ebfc3734782800167f75d79b5975fb1442cc74d8280"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/cobalion.x3d": "b77dd874f816e7956d2b3f8cf35571652770fc6f76cb9caa2f86872c7b059360",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/cobalion.xml": "77022cdfa223d0f9d926cf3db26fe934bbb5e78ed8d882c7365cf52333da0208",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/cobalion.json": "36ae3c3c6e9aa6e6a0b1ce59be67d01f376c1a245ca9b9cb8a19fe55133097ea",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/cobalion.png": "df160e8dc5dea94eff0c3ea72eb158cf0ee13742a62e712ba6a1a3c70a474692",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/cobalion_s.png": "3056257722e994af41584088d5d59e5ffaf8941cfde66befcc0d1ed39f3e12da",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/cobalioneye.png": "9bd760bcf3ca35f274fba115073a9141674c06e406d006fcf269e8aeb95e10fb",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/cobalioneye_s.png": "ba573f5747181ef3e3b65840e02bdcaef634c410b2d9b1274af998040208cf39"
+      },
+      "region": "UNOVA",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
+    },
+    {
+      "number": 639,
+      "slug": "terrakion",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.terrakion.ground_idle",
+        "ground_walk": "animation.terrakion.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.terrakion.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation5/terrakion.json",
+        "model": "pokecubemobs/terrakion/terrakion.geo.json",
+        "animation": "pokecubemobs/terrakion/terrakion.animation.json",
+        "texture": "pokecubemobs/terrakion/terrakion.png",
+        "shiny_texture": "pokecubemobs/terrakion/terrakion_shiny.png"
+      },
+      "member_sha256": {
+        "species": "83a65c134519c339330a3c5414c6b4e2b6229c7ac052c116dbd8b4470776b615",
+        "model": "edc8fa1098edce2310d38f8531d76ebd4ed23df9fcdc95ed46353af98ece66d7",
+        "animation": "7075e5b1bb9c11d9f248bc9f22ca10b9ed33e3b4c3430f169d09af49aac20b62",
+        "texture": "f8f08aad259ad43eafc42f195eef777e3831aa7827e701bfd12b274941e5f19e",
+        "shiny_texture": "f8a89827ebcaff926d000bfe1193a606cafbabe7914bb0822df4c36b8d3e7efe"
+      },
+      "license_scope": "MIT",
+      "original_visual_member_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/terrakion.x3d": "d3d82c999a609f6692ca242e4f2ce5efd95eeffc3d133a3008354705062c55d5",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/terrakion.xml": "5e558cb2c06208cd060a0f63a338f7e336854b4830b1c5b5384e69f990915220",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/terrakion.json": "a6a0a54baf522aa00819bb49bb8a10b1a465495eb139b793728b469bb96c14e1",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/terrakion.png": "8d88dc9f1634624f935bb14cc40884faa0071ef026c350f18de2a89b69d04578",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/terrakion_s.png": "d2f00e884b46ec796908dc1dfd4eb6d5ab72894d039e7d061fd5aec729cc4f51",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/terrakioneye.png": "ca6451ec38911a1aaad864e254954a5bd2a65e4c502319ca378af17fb4045b69",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/terrakioneye_s.png": "daaaf746dc25fb417f9985bbcdc437d5f539b28d4fda02faa23e07cbb10248fd",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/terrakionmouth.png": "a7e9530f02474e1dffa0353d851418410af961a723b2a9c6d43e9ee9eef28cd5",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/terrakionmouth_s.png": "d7f2ecdb0d8ec4f247470de5c1c038d2c65c4b3230b5023b84802bb301d57f78"
+      },
+      "region": "UNOVA",
+      "visual_source": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+      "attribution": "Thutmose and PokecubeMobs contributors"
+    },
+    {
+      "number": 640,
+      "slug": "virizion",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.virizion.ground_idle",
+        "cry": "animation.virizion.cry",
+        "ground_walk": "animation.virizion.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "cavscobblemons/assets/cobblemon/bedrock/pokemon/models/virizion/virizion.geo.json",
+        "animation": "cavscobblemons/assets/cobblemon/bedrock/pokemon/animations/virizion/virizion.animation.json",
+        "resolver": "cavscobblemons/assets/cobblemon/bedrock/pokemon/resolvers/virizion/0_virizion_base.json",
+        "species": "data/cobblemon/species/generation5/virizion.json",
+        "texture": "cavscobblemons/assets/cobblemon/textures/pokemon/virizion/virizion.png",
+        "shiny_texture": "cavscobblemons/assets/cobblemon/textures/pokemon/virizion/virizion_shiny.png"
+      },
+      "member_sha256": {
+        "model": "3a9c70df462c0af3065aa698e9dc17df47ebacb610ee875b81bfb11e91acdd87",
+        "animation": "78ed55b7ce914553e9f338c080653864bf5a8257978280febac5f0ca57e40b1b",
+        "resolver": "26e531308f5dd2a9117ef0c659dbfd1b7b02984c417b5a3bddd2ee8db46b5c9b",
+        "species": "19811148025f7758d1e928f3ae780dfc962d63cb963205dfdb66e131ea83c066",
+        "texture": "be5a5fae980aa3c6d7699fb44b0cb06d627ce22513b4ca1a2af664924a4fd269",
+        "shiny_texture": "0b5ba12d803d39a539fad32c3755977407c2739984900093b06eb8665f1e876a"
+      },
+      "license_scope": "CC BY-NC 4.0",
+      "region": "UNOVA",
+      "visual_source": "https://modrinth.com/datapack/cavscobblemons/version/j9azip42",
+      "attribution": "CavsCobbleMons by Xcavalier and contributors"
+    },
+    {
       "number": 641,
       "slug": "tornadus",
       "profile": "FLYER",
@@ -1895,24 +2013,5 @@
       "attribution": "Legends & Myths by Multifruit and contributors"
     }
   ],
-  "missing": [
-    {
-      "number": 638,
-      "slug": "cobalion",
-      "name": "Cobalion",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 639,
-      "slug": "terrakion",
-      "name": "Terrakion",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 640,
-      "slug": "virizion",
-      "name": "Virizion",
-      "reason": "no matching licensed base rig, texture, and animation"
-    }
-  ]
+  "missing": []
 }
