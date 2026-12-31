@@ -36,6 +36,12 @@ Em **Capturados**, a aba **Todos** é a seleção inicial. Kanto, Johto, Hoenn, 
 
 A seleção regional opera sobre a lista recebida. A capacidade continua sendo determinada pelo nível de treinador, com um Pokémon ativo por vez. As ações do indivíduo ativo ficam no painel da captura. O terminal mantém seus slots de aquisição, conversão e transferência.
 
+## JAR definitivo
+
+O GitHub Actions publicou `minemon-2.22-1.21.11-neoforge.jar` com 433 espécies a partir do commit `0ecd84c4def3e067ec318c2a8ab9a791b06328f4`. O arquivo servido pelo link direto foi conferido byte a byte com o JAR da distribuição. [JAR direto](https://raw.githubusercontent.com/PetrickFaria/minemon/ae160bcb5ae0efeff0ae83405f1b14ee29361315/minemon-2.22-1.21.11-neoforge.jar) · [ZIP do GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53056080744/artifacts/18367154304)
+
+O SHA-256 do JAR definitivo é `7bc39e1574210b169e260ed993a8c3aca680920c476a39d91d7180c1e26102c7`.
+
 ## Downloads de desenvolvimento
 
 - Hoenn, 300 espécies. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53042797540) · [JAR direto](https://raw.githubusercontent.com/PetrickFaria/minemon/97333537308ce1833409b1e0f792f94ce40b0326/minemon-2.22-1.21.11-neoforge-dev.jar)
@@ -54,3 +60,13 @@ O workflow só publica o JAR definitivo quando os 433 números nacionais previst
 - O servidor dedicado passou nos 179 GameTests do catálogo de 413 espécies. A comparação com o Minemon 2.21 verificou as 222 espécies da base e mediu as 191 adições. Os testes observaram movimento, colisão, sono, despertar, retaliação e encerramento do combate. O cenário de captura recolheu e soltou um exemplar de cada espécie, verificou a identidade, a progressão e a rejeição da Pokébola de outro treinador. [Servidor no GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53045920905/job/164256549849)
 - No cliente, o primeiro cenário verificou abas vazias, contadores, rolagem, troca de escala, atualizações durante a captura, duplicatas e a aparência de inverno de Deerling. Um segundo cenário persistiu 413 Pokébolas em barris, encerrou e reabriu o Minecraft e conferiu os mesmos UUIDs e a região de cada indivíduo. [Abas do PokéC](https://github.com/PetrickFaria/minemon/actions/runs/53045920905/job/164256550243) · [Catálogo e reabertura](https://github.com/PetrickFaria/minemon/actions/runs/53045920905/job/164256550369)
 - Em um servidor dedicado local e no GitHub Actions, dois clientes abriram o PokéC após o login. O primeiro viu seu Treecko em Hoenn, com Paldea vazia. O segundo viu seu Cyclizar em Paldea, com Hoenn vazia. A verificação pode ser repetida com `python3 tools/test_regional_multiplayer.py`. [Multiplayer no GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53045920905/job/164256550436)
+
+## Validação com 433 espécies
+
+- O cliente carregou **433 modelos e 5.873 clipes**. O teste dentro do mundo verificou texturas e movimento das 20 novas espécies, com articulação ativa e ovos únicos na ordem da Pokédex Nacional.
+- O teste de catálogo do servidor registrou movimento, sono, despertar, retaliação e encerramento de combate das 433 espécies. A comparação com o DEV anterior cobriu 413 espécies existentes e 20 novas. O teste de Pokébola verificou recolhimento, liberação, identidade, progressão e acesso exclusivo do proprietário para todas as 433.
+- O teste de áudio em recuperação agora aguarda a atualização da luz do mundo e roda em um cenário separado do teste que alterna dia e noite. A regra de áudio do jogo permanece a mesma.
+- Um cenário preencheu 433 Pokébolas no mundo. Depois de salvar, encerrar o processo e reabrir o Minecraft, o cliente confirmou os mesmos UUIDs e a mesma região para cada indivíduo.
+- Os 179 GameTests passaram na repetição local e no GitHub Actions. Suicune, Phione e Manaphy também foram verificados no meio aquático. Arceus e Koraidon passaram pelo teste de voo. [Servidor no GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53056080744/job/164290459966)
+- Em um servidor dedicado do GitHub Actions, dois clientes conectados viram somente as próprias capturas. [Teste multiplayer](https://github.com/PetrickFaria/minemon/actions/runs/53056080744/job/164290459954) · [Reabertura com as 433 espécies](https://github.com/PetrickFaria/minemon/actions/runs/53056080744/job/164290459982)
+- O GitHub Actions aprovou os 20 lotes de renderização e completou a distribuição. A compilação local aprovou os 176 testes unitários. [Execução da distribuição](https://github.com/PetrickFaria/minemon/actions/runs/53056080744)
