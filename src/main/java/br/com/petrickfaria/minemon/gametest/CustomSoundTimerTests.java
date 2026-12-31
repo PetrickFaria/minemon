@@ -95,7 +95,12 @@ public final class CustomSoundTimerTests {
     }
 
     public static void onlySuccessfulRecoveryOrBreedingCanTriggerManualSound(GameTestHelper helper) {
+        helper.getLevel().setWeatherParameters(6000, 0, false, false);
         helper.getLevel().setDayTime(1000);
+        helper.runAfterDelay(2, () -> verifyRecoverySound(helper));
+    }
+
+    private static void verifyRecoverySound(GameTestHelper helper) {
         MinemonCreature creature = helper.spawn(ModEntities.BULBASAUR.get(), BlockPos.containing(5, 1, 5));
         float initialHealth = creature.getHealth();
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
@@ -145,7 +150,8 @@ public final class CustomSoundTimerTests {
                 helper.fail("recovery treats must not play sound before the Pokémon is revived");
         }
         if (creature.isDefeated() || !withinOneToFiveMinutes(creature.customSoundTicksForValidation()))
-            helper.fail("sound may be triggered only after recovery completes");
+            helper.fail("expected the daytime scheduler after successful recovery, defeated=" + creature.isDefeated()
+                    + " daytime=" + creature.isCustomSoundDaytime() + " ticks=" + creature.customSoundTicksForValidation());
 
         player.discard();
         helper.succeed();
