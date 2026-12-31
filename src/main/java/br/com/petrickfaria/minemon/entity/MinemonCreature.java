@@ -1448,6 +1448,11 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         if(target==null||!target.isAlive()||target.level()!=level())return null;
         var start=new net.minecraft.world.phys.Vec3(getX(),getEyeY()-.1D,getZ());
         var box=target.getBoundingBox();
+        // From above the closest point is often the top front edge. A ray
+        // grazing that edge can miss after projectile velocity rounding.
+        // Aim inside the box when possible, retaining edge range and cover.
+        var center=box.getCenter();
+        if(start.distanceToSqr(center)<=maxRange*maxRange&&clearShot(start,center))return center;
         var nearest=CombatGeometry.closestPoint(start,box);
         if(start.distanceToSqr(nearest)<=maxRange*maxRange&&clearShot(start,nearest))return nearest;
         // Vanilla sensing typically tests one eye-to-eye ray. A fence can cover
