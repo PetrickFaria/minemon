@@ -34,6 +34,10 @@ public final class PokecMenu extends AbstractContainerMenu {
     private int conversionResult = -1;
     private int conversionConfirmUntil = -1;
     private PokemonSoulConversion.Preview conversionPreview;
+    private long collectionRevision = -1;
+    private long lastCollectionTick;
+    private boolean activeCaptureInCollection;
+    private java.util.List<br.com.petrickfaria.minemon.pokec.CapturedPokemon> sentCollection;
 
     public PokecMenu(int id, Inventory inventory, FriendlyByteBuf buf) { this(id, inventory, buf.readBlockPos()); }
     public PokecMenu(int id, Inventory inventory, BlockPos pos) {
@@ -185,6 +189,20 @@ public final class PokecMenu extends AbstractContainerMenu {
     @Override public void broadcastChanges() {
         terminal.refresh();
         super.broadcastChanges();
+        if (playerInventory.player instanceof ServerPlayer player && player.containerMenu == this) {
+            var roster = br.com.petrickfaria.minemon.pokec.ActivePokemonData.get(player.level());
+            long tick = player.level().getGameTime();
+            if (roster.rosterRevision() != collectionRevision || activeCaptureInCollection && tick - lastCollectionTick >= 10) {
+                collectionRevision = roster.rosterRevision();
+                lastCollectionTick = tick;
+                var collection = roster.collection(player);
+                if (!collection.equals(sentCollection)) {
+                    sentCollection = collection;
+                    activeCaptureInCollection = collection.stream().anyMatch(row -> !row.stored());
+                    MinemonNetwork.syncCapturedPokemon(player, containerId, collection);
+                }
+            }
+        }
     }
     @Override public boolean stillValid(Player player) { return stillValid(ContainerLevelAccess.create(player.level(), pos), player, ModBlocks.POKEC.get()); }
     @Override public void removed(Player player) {

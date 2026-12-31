@@ -1794,9 +1794,675 @@
     "registered": true
   },
   {
+    "nationalPokedexNumber": 382,
+    "slug": "kyogre",
+    "name": "Kyogre",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 383,
+    "slug": "groudon",
+    "name": "Groudon",
+    "registered": true
+  },
+  {
     "nationalPokedexNumber": 384,
     "slug": "rayquaza",
     "name": "Rayquaza",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 385,
+    "slug": "jirachi",
+    "name": "Jirachi",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 387,
+    "slug": "turtwig",
+    "name": "Turtwig",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 388,
+    "slug": "grotle",
+    "name": "Grotle",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 389,
+    "slug": "torterra",
+    "name": "Torterra",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 390,
+    "slug": "chimchar",
+    "name": "Chimchar",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 391,
+    "slug": "monferno",
+    "name": "Monferno",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 392,
+    "slug": "infernape",
+    "name": "Infernape",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 393,
+    "slug": "piplup",
+    "name": "Piplup",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 394,
+    "slug": "prinplup",
+    "name": "Prinplup",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 395,
+    "slug": "empoleon",
+    "name": "Empoleon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 396,
+    "slug": "starly",
+    "name": "Starly",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 397,
+    "slug": "staravia",
+    "name": "Staravia",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 398,
+    "slug": "staraptor",
+    "name": "Staraptor",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 403,
+    "slug": "shinx",
+    "name": "Shinx",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 404,
+    "slug": "luxio",
+    "name": "Luxio",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 405,
+    "slug": "luxray",
+    "name": "Luxray",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 408,
+    "slug": "cranidos",
+    "name": "Cranidos",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 409,
+    "slug": "rampardos",
+    "name": "Rampardos",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 410,
+    "slug": "shieldon",
+    "name": "Shieldon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 411,
+    "slug": "bastiodon",
+    "name": "Bastiodon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 412,
+    "slug": "burmy",
+    "name": "Burmy",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 413,
+    "slug": "wormadam",
+    "name": "Wormadam",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 415,
+    "slug": "combee",
+    "name": "Combee",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 416,
+    "slug": "vespiquen",
+    "name": "Vespiquen",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 427,
+    "slug": "buneary",
+    "name": "Buneary",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 428,
+    "slug": "lopunny",
+    "name": "Lopunny",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 429,
+    "slug": "mismagius",
+    "name": "Mismagius",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 442,
+    "slug": "spiritomb",
+    "name": "Spiritomb",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 447,
+    "slug": "riolu",
+    "name": "Riolu",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 448,
+    "slug": "lucario",
+    "name": "Lucario",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 456,
+    "slug": "finneon",
+    "name": "Finneon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 457,
+    "slug": "lumineon",
+    "name": "Lumineon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 459,
+    "slug": "snover",
+    "name": "Snover",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 460,
+    "slug": "abomasnow",
+    "name": "Abomasnow",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 466,
+    "slug": "electivire",
+    "name": "Electivire",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 467,
+    "slug": "magmortar",
+    "name": "Magmortar",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 468,
+    "slug": "togekiss",
+    "name": "Togekiss",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 469,
+    "slug": "yanmega",
+    "name": "Yanmega",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 470,
+    "slug": "leafeon",
+    "name": "Leafeon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 471,
+    "slug": "glaceon",
+    "name": "Glaceon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 472,
+    "slug": "gliscor",
+    "name": "Gliscor",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 477,
+    "slug": "dusknoir",
+    "name": "Dusknoir",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 479,
+    "slug": "rotom",
+    "name": "Rotom",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 483,
+    "slug": "dialga",
+    "name": "Dialga",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 484,
+    "slug": "palkia",
+    "name": "Palkia",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 486,
+    "slug": "regigigas",
+    "name": "Regigigas",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 487,
+    "slug": "giratina",
+    "name": "Giratina",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 491,
+    "slug": "darkrai",
+    "name": "Darkrai",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 495,
+    "slug": "snivy",
+    "name": "Snivy",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 496,
+    "slug": "servine",
+    "name": "Servine",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 497,
+    "slug": "serperior",
+    "name": "Serperior",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 498,
+    "slug": "tepig",
+    "name": "Tepig",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 499,
+    "slug": "pignite",
+    "name": "Pignite",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 500,
+    "slug": "emboar",
+    "name": "Emboar",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 501,
+    "slug": "oshawott",
+    "name": "Oshawott",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 502,
+    "slug": "dewott",
+    "name": "Dewott",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 503,
+    "slug": "samurott",
+    "name": "Samurott",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 511,
+    "slug": "pansage",
+    "name": "Pansage",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 512,
+    "slug": "simisage",
+    "name": "Simisage",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 513,
+    "slug": "pansear",
+    "name": "Pansear",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 514,
+    "slug": "simisear",
+    "name": "Simisear",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 515,
+    "slug": "panpour",
+    "name": "Panpour",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 516,
+    "slug": "simipour",
+    "name": "Simipour",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 527,
+    "slug": "woobat",
+    "name": "Woobat",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 528,
+    "slug": "swoobat",
+    "name": "Swoobat",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 529,
+    "slug": "drilbur",
+    "name": "Drilbur",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 530,
+    "slug": "excadrill",
+    "name": "Excadrill",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 557,
+    "slug": "dwebble",
+    "name": "Dwebble",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 558,
+    "slug": "crustle",
+    "name": "Crustle",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 562,
+    "slug": "yamask",
+    "name": "Yamask",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 563,
+    "slug": "cofagrigus",
+    "name": "Cofagrigus",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 564,
+    "slug": "tirtouga",
+    "name": "Tirtouga",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 565,
+    "slug": "carracosta",
+    "name": "Carracosta",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 570,
+    "slug": "zorua",
+    "name": "Zorua",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 571,
+    "slug": "zoroark",
+    "name": "Zoroark",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 577,
+    "slug": "solosis",
+    "name": "Solosis",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 578,
+    "slug": "duosion",
+    "name": "Duosion",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 579,
+    "slug": "reuniclus",
+    "name": "Reuniclus",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 585,
+    "slug": "deerling",
+    "name": "Deerling",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 586,
+    "slug": "sawsbuck",
+    "name": "Sawsbuck",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 607,
+    "slug": "litwick",
+    "name": "Litwick",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 608,
+    "slug": "lampent",
+    "name": "Lampent",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 609,
+    "slug": "chandelure",
+    "name": "Chandelure",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 610,
+    "slug": "axew",
+    "name": "Axew",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 611,
+    "slug": "fraxure",
+    "name": "Fraxure",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 612,
+    "slug": "haxorus",
+    "name": "Haxorus",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 613,
+    "slug": "cubchoo",
+    "name": "Cubchoo",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 614,
+    "slug": "beartic",
+    "name": "Beartic",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 622,
+    "slug": "golett",
+    "name": "Golett",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 623,
+    "slug": "golurk",
+    "name": "Golurk",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 631,
+    "slug": "heatmor",
+    "name": "Heatmor",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 632,
+    "slug": "durant",
+    "name": "Durant",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 641,
+    "slug": "tornadus",
+    "name": "Tornadus",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 642,
+    "slug": "thundurus",
+    "name": "Thundurus",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 643,
+    "slug": "reshiram",
+    "name": "Reshiram",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 644,
+    "slug": "zekrom",
+    "name": "Zekrom",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 645,
+    "slug": "landorus",
+    "name": "Landorus",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 646,
+    "slug": "kyurem",
+    "name": "Kyurem",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 647,
+    "slug": "keldeo",
+    "name": "Keldeo",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 648,
+    "slug": "meloetta",
+    "name": "Meloetta",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 686,
+    "slug": "inkay",
+    "name": "Inkay",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 687,
+    "slug": "malamar",
+    "name": "Malamar",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 700,
+    "slug": "sylveon",
+    "name": "Sylveon",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 708,
+    "slug": "phantump",
+    "name": "Phantump",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 709,
+    "slug": "trevenant",
+    "name": "Trevenant",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 717,
+    "slug": "yveltal",
+    "name": "Yveltal",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 936,
+    "slug": "armarouge",
+    "name": "Armarouge",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 937,
+    "slug": "ceruledge",
+    "name": "Ceruledge",
+    "registered": true
+  },
+  {
+    "nationalPokedexNumber": 967,
+    "slug": "cyclizar",
+    "name": "Cyclizar",
     "registered": true
   }
 ]

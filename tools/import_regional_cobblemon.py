@@ -13,18 +13,38 @@ REGIONS = {'JOHTO': 2, 'HOENN': 3, 'SINNOH': 4, 'UNOVA': 5, 'KALOS': 6, 'PALDEA'
 PROFILES = {
     'FLOAT_CYCLE': set('castform baltoy claydol duskull dusclops dusknoir chingling rotom shuppet banette '
                        'shedinja misdreavus mismagius solosis duosion reuniclus litwick lampent chandelure '
-                       'beldum metang metagross snorunt phantump jirachi celebi'.split()) - {'snorunt'},
+                       'beldum metang metagross phantump jirachi celebi darkrai'.split()),
     'AQUATIC_CYCLE': set('carvanha sharpedo wailmer wailord barboach whiscash feebas milotic '
-                         'clamperl relicanth finneon lumineon basculin tirtouga'.split()),
+                         'clamperl relicanth finneon lumineon basculin tirtouga kyogre'.split()),
     'WATER_VISITOR': set('mudkip marshtomp swampert lotad lombre ludicolo corphish crawdaunt '
-                         'spheal sealeo walrein piplup prinplup empoleon carracosta kyogre suicune'.split()) - {'kyogre'},
-    'FLYER': set('beautifly dustox woobat swoobat rayquaza latias latios vespiquen yveltal'.split()),
+                         'spheal sealeo walrein piplup prinplup empoleon carracosta suicune'.split()),
+    'FLYER': set('beautifly dustox woobat swoobat rayquaza latias latios vespiquen yveltal tornadus thundurus landorus'.split()),
     'GROUND_FLIGHT': set('taillow swellow vibrava flygon tropius swablu altaria salamence '
-                         'starly staravia staraptor combee gliscor'.split()),
+                         'starly staravia staraptor combee gliscor giratina reshiram zekrom kyurem'.split()),
+    'GROUND': set('dialga palkia groudon keldeo'.split()),
 }
 NOCTURNAL = set('sableye duskull dusclops dusknoir shuppet banette spiritomb mismagius '
                 'woobat swoobat zorua zoroark litwick lampent chandelure'.split())
 BASE_FLYERS_CAN_LAND = {'taillow', 'swellow', 'yveltal', 'staraptor', 'staravia', 'starly', 'latias', 'latios'}
+YVELTAL_SOURCE = "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/06552f09f8382679a494bc0480e51eaf12aabd83/blockbench/pokemon/gen6/0717_yveltal"
+PACKS = {
+    'pokemans': ('https://modrinth.com/datapack/cobblemon-pokemans/version/YRMjzyUR', 'Pokemans by Tontra and contributors',
+                 'CC BY-NC 4.0', 'cc-by-nc-4.0.txt', frozenset('giratina groudon keldeo kyogre kyurem landorus reshiram thundurus tornadus zekrom'.split())),
+    'mysticmons': ('https://modrinth.com/datapack/mysticmons/version/n1gBFmIp', 'iMystxc', 'MIT', 'mit-mysticmons.txt',
+                   frozenset(('dialga', 'palkia'))),
+    'legendaryencounters': ('https://modrinth.com/datapack/legendary-encounters(cobblemon)/version/XKUiTYjA',
+                           'Legendary Encounters by rjsonic and contributors', 'MIT', 'mit-legendary-encounters.txt',
+                           frozenset(('jirachi', 'meloetta'))),
+    'darkrai': ('https://github.com/0vergrown/Cobblemon-Darkrai/tree/ec4291d1596ff2a57bae02b72a7c85a663921d99',
+                'Overgrown', 'CC0 1.0', 'cc0-darkrai.txt', frozenset(('darkrai',))),
+}
+PACK_DIMENSIONS = {
+    'dialga': (1.0, 2.7, 3.6), 'palkia': (1.0, 2.4, 3.2), 'giratina': (0.72, 5.0, 7.0),
+    'groudon': (0.76, 5.5, 6.0), 'kyogre': (0.63, 10.0, 2.1), 'keldeo': (1.0, 1.0, 1.5),
+    'kyurem': (1.0, 2.6, 3.0), 'reshiram': (0.81, 3.5, 5.0), 'zekrom': (0.81, 4.0, 5.0),
+    'jirachi': (1.0, 0.65, 0.70), 'meloetta': (1.0, 0.65, 1.05), 'darkrai': (1.0, 1.05, 1.90),
+    **{slug: (1.1, 1.5, 2.5) for slug in ('landorus', 'thundurus', 'tornadus')},
+}
 PRE_EVOLUTION_OVERRIDES = {
     'sylveon': 'eevee',
     'glaceon': 'eevee',
@@ -39,8 +59,6 @@ def profile(slug, metadata):
     for mode, members in PROFILES.items():
         if slug in members:
             return mode
-    if slug == 'kyogre':
-        return 'AQUATIC_CYCLE'
     moving = metadata.get('behaviour', {}).get('moving', {})
     walk = moving.get('walk', {})
     if moving.get('fly', {}).get('canFly'):
@@ -50,11 +68,35 @@ def profile(slug, metadata):
     return 'GROUND'
 
 
+def texture_paths(source, available, key, paths, prefix=''):
+    values = source.get('frames', []) if isinstance(source, dict) else [source]
+    textures = [prefix + 'assets/' + value.replace(':', '/', 1) for value in values if isinstance(value, str)]
+    if not textures or not all(texture in available for texture in textures):
+        return
+    paths[key] = textures[0]
+    if len(textures) > 1:
+        paths[key + '_sequence'] = dict(fps=source['fps'], loop=source.get('loop', True), frames=textures)
+
+
 def candidate_files(entry, visuals):
+    if entry['slug'] == 'yveltal':
+        source = 'yveltal-cobblemon-source/'
+        paths = {'model':source+'yveltal.geo.json','animation':source+'yveltal.animation.json',
+                 'texture':source+'yveltal.png','shiny_texture':source+'yveltal_shiny.png',
+                 'license':source+'LICENSE','species':entry['species']}
+        if all(p and (visuals / p).is_file() for p in paths.values()) and sha(visuals / paths['license']) == LICENSE_SHA256:
+            return paths
+
+    return resolver_files(entry, visuals)
+
+
+def resolver_files(entry, visuals, prefix=''):
     resource = entry['resources']
     if not entry['species'] or any(not resource.get(f) for f in ('models','animations','resolvers','textures')):
         return None
-    resolver = next((p for p in resource['resolvers'] if Path(p).name.startswith('0_')), None)
+    slug = entry['slug']
+    resolver = next((p for p in resource['resolvers'] if Path(p).name == f'0_{slug}_base.json'),
+                    next((p for p in resource['resolvers'] if Path(p).name.startswith('0_')), None))
     if resolver is None:
         return None
     variants = read(visuals / resolver)['variations']
@@ -63,18 +105,18 @@ def candidate_files(entry, visuals):
         return None
     model_name = base['model'].split(':', 1)[-1].rsplit('/', 1)[-1] + '.json'
     model = next((p for p in resource['models'] if Path(p).name == model_name), None)
-    texture = 'assets/' + base['texture'].replace(':', '/', 1)
     poser = base.get('poser', base['model']).split(':', 1)[-1].rsplit('/', 1)[-1].removesuffix('.geo')
-    animation = next((p for p in resource['animations'] if Path(p).name == poser + '.animation.json'),
-                     next((p for p in resource['animations'] if Path(p).name == entry['slug'] + '.animation.json'), None))
-    if not model or not animation or texture not in resource['textures']:
+    animation_names = {poser + '.animation.json', slug + '.animation.json', 'pokemans_' + poser + '.animation.json'}
+    animation = next((p for p in resource['animations'] if Path(p).name in animation_names), None)
+    if not model or not animation:
         return None
-    paths = dict(model=model, animation=animation, texture=texture, resolver=resolver, species=entry['species'])
+    paths = dict(model=model, animation=animation, resolver=resolver, species=entry['species'])
+    texture_paths(base['texture'], resource['textures'], 'texture', paths, prefix)
+    if 'texture' not in paths:
+        return None
     shiny = next((v for v in variants if v.get('aspects') == ['shiny'] and v.get('texture')), None)
     if shiny:
-        path = 'assets/' + shiny['texture'].replace(':', '/', 1)
-        if path in resource['textures']:
-            paths['shiny_texture'] = path
+        texture_paths(shiny['texture'], resource['textures'], 'shiny_texture', paths, prefix)
     license_path = next((p for p in resource['models'] if Path(p).name.lower() in ('license','license.txt')), None)
     if license_path:
         if sha(visuals / license_path) != LICENSE_SHA256:
@@ -83,13 +125,41 @@ def candidate_files(entry, visuals):
     return paths
 
 
+def pack_files(entry, visuals, packs):
+    slug = entry['slug']
+    for pack, members in packs.items():
+        if slug not in members:
+            continue
+        if pack == 'pokemans':
+            resources = {
+                key: [f'{pack}/{p}' for p in members[slug] if p.endswith(suffix)]
+                for key, suffix in [('models', '.geo.json'), ('animations', '.animation.json'),
+                                    ('resolvers', 'base.json'), ('textures', '.png')]
+            }
+            paths = resolver_files(dict(entry, resources=resources), visuals, prefix=pack + '/')
+        else:
+            files = {Path(member).name: f'{pack}/{member}' for member in members[slug]}
+            paths = dict(species=entry['species'], model=files.get(slug + '.geo.json'),
+                         animation=files.get(slug + '.animation.json'), texture=files.get(slug + '.png'),
+                         shiny_texture=files.get(slug + '_shiny.png'))
+        if paths and all((visuals / paths[key]).is_file() for key in ('species','model','animation','texture','shiny_texture') if paths.get(key)):
+            return paths, pack
+    return None, None
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('audit_dir', type=Path)
     cli.add_argument('--region', choices=REGIONS, action='append', required=True)
+    cli.add_argument('--alternate-packs', action='store_true')
     args = cli.parse_args()
     visuals = args.audit_dir / 'visuals'
     index = read(args.audit_dir / 'index.json')
+    packs = {}
+    for pack, (_, _, _, _, licensed) in PACKS.items():
+        manifest = args.audit_dir / f'{pack}-visual.json'
+        if args.alternate_packs and manifest.is_file():
+            packs[pack] = {slug: files for slug, files in read(manifest).items() if slug in licensed}
     roster = read(DATA / 'runtime_species.json')
     pokec = read(DATA / 'pokec_species.json')
     dex = read(DATA / 'pokedex.json')
@@ -110,14 +180,25 @@ def main():
         for number, entry in sorted(targets.items()):
             slug, name = entry['slug'], entry['name']
             paths = candidate_files(entry, visuals)
+            pack = None
+            if paths is None:
+                paths, pack = pack_files(entry, visuals, packs)
             if paths is None:
                 missing.append(dict(number=number,slug=slug,name=name,reason='no matching licensed base rig, texture, and animation'))
                 continue
             metadata = metadata_by_slug[slug]
             kind = profile(slug,metadata)
+            versioned_license = license_file if pack is None else f'assets/minemon/licenses/pokemon/regional/{PACKS[pack][3]}'
+            if not (RESOURCES / versioned_license).is_file():
+                raise ValueError(f'Missing attribution for {slug}: {versioned_license}')
+            dimensions = None
+            if pack:
+                scale, width, height = PACK_DIMENSIONS[slug]
+                dimensions = scale, dict(width=width, height=height)
             runtime, listing, pokedex, audit = import_species(
                 number,entry,paths,visuals,by_slug.keys() | planned,behavior=kind,
-                license_path=license_file,clip_prefix='minemon_regional',bound_only=True)
+                license_path=versioned_license,clip_prefix='minemon_regional',bound_only=True,
+                dimensions=dimensions,visual_suffix=pack or 'cobblemon_1_8_4')
             if kind in ('GROUND_FLIGHT','FLYER') and (kind == 'GROUND_FLIGHT' or slug in BASE_FLYERS_CAN_LAND):
                 runtime['landForNightRest'] = True
             if slug in NOCTURNAL:
@@ -136,17 +217,25 @@ def main():
             by_slug[slug] = listing
             dex.append(pokedex)
             audit['region'] = region
-            audit['license_scope'] = f'CC BY-NC 3.0 artwork, gen{REGIONS[region]}'
+            if pack:
+                audit['visual_source'], audit['attribution'], audit['license_scope'], _, _ = PACKS[pack]
+            elif slug == 'yveltal':
+                audit['visual_source'] = YVELTAL_SOURCE
+            if not pack:
+                audit['license_scope'] = f'CC BY-NC 3.0 artwork, gen{REGIONS[region]}'
             added.append(audit)
             for locale, texts in locales.items():
                 texts[f'entity.minemon_gen1.{slug}'] = name
                 texts[f'item.minemon_gen1.{slug}_spawn_egg'] = (
                     f'{name} Spawn Egg' if locale == 'en_us' else f'Ovo de invocação de {name}')
         if targets:
-            write(ROOT / f'docs/port/expansao-2.22/{region.lower()}.json',
+            report = ROOT / f'docs/port/expansao-2.22/{region.lower()}.json'
+            total_added = {row['number']: row for row in read(report)['added']} if report.is_file() else {}
+            total_added.update({row['number']: row for row in added})
+            write(report,
                   {'region':region,'archive':ARCHIVE,'reference':RELEASE,
                    'source':f'https://gitlab.com/cable-mc/cobblemon-assets/-/tree/master/blockbench/pokemon/gen{REGIONS[region]}',
-                   'added':added,'missing':missing})
+                   'added':[total_added[n] for n in sorted(total_added)],'missing':missing})
             print(f'{region}: {len(added)} imported, {len(missing)} pending')
     # Source records can mention species outside this selection. Leave those
     # edges disabled, and repair them once their parents enter a later batch.

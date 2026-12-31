@@ -83,12 +83,29 @@ jobs:
         with:
           name: server-report
           path: run-neo/logs
-  catalog:
+  catalog-plan:
     if: inputs.suite == 'distribution' || inputs.suite == 'catalog' || inputs.suite == 'all'
+    runs-on: ubuntu-latest
+    outputs:
+      batches: ${{ steps.roster.outputs.batches }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: roster
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          with open('src/main/resources/data/minemon_gen1/runtime_species.json') as roster:
+              numbers = [str(row['nationalPokedexNumber']) for row in json.load(roster)]
+          batches = [','.join(numbers[i:i+22]) for i in range(0, len(numbers), 22)]
+          print('batches=' + json.dumps(batches, separators=(',', ':')))
+          PY
+  catalog:
+    needs: catalog-plan
     strategy:
       fail-fast: false
       matrix:
-        range: ['1 25', '26 50', '51 75', '76 100', '101 125', '126 151', '152 181', '182 214', '215 251']
+        species: ${{ fromJSON(needs.catalog-plan.outputs.batches) }}
     runs-on: ubuntu-latest
     timeout-minutes: 28
     steps:
@@ -100,12 +117,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Validate rendered movement and articulation
         shell: bash
+        env:
+          SPECIES: ${{ matrix.species }}
         run: |
           set -eo pipefail
           mkdir -p run-neo
           printf 'onboardAccessibility:false\nrenderDistance:3\nenableVsync:false\nmaxFps:40\n' >run-neo/options.txt
-          species=$(python3 -c 'import json,sys; lo,hi=map(int,sys.argv[1:]); roster=json.load(open("src/main/resources/data/minemon_gen1/runtime_species.json")); print(",".join(str(d["nationalPokedexNumber"]) for d in roster if lo<=d["nationalPokedexNumber"]<=hi))' ${{ matrix.range }})
-          timeout 24m xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest -PclientSmokeStates "-PclientSmokeSpecies=$species" 2>&1 | tee catalog.log
+          timeout 24m xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest -PclientSmokeStates "-PclientSmokeSpecies=$SPECIES" 2>&1 | tee catalog.log
           grep -F 'PASS LOCOMOTION' run-neo/client-validation.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -198,7 +216,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(inputs.suite == 'distribution' && '["Sleep","PokemonManagement","Treats"]' || inputs.suite == 'verify' && '["Sleep","AlakazamPose"]' || '["Sleep","PokemonManagement","Treats","GhostLine","RocketProfession","AlakazamPose","FirstGroup"]') }}
+        scenario: ${{ fromJSON(inputs.suite == 'distribution' && '["Sleep","PokemonManagement","Treats","Regions"]' || inputs.suite == 'verify' && '["Sleep","AlakazamPose","Regions"]' || '["Sleep","PokemonManagement","Treats","GhostLine","RocketProfession","AlakazamPose","FirstGroup","Regions"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 24
     steps:
@@ -225,6 +243,7 @@ jobs:
             AlakazamPose) run_client -PclientSmokeAlakazamPose -PclientSmokeSpecies=alakazam && run_client -PclientSmokeReopen ;;
             Sleep) run_client -PclientSmokeSleep && run_client -PclientSmokeReopen -PclientSmokeSleep ;;
             GhostLine) run_client -PclientSmokeGhostLine && run_client -PclientSmokeGhostLinePersistence ;;
+            Regions) run_client -PclientSmokeRegions && run_client -PclientSmokeRegions -PclientSmokeRegionsReopen ;;
             *) run_client "-PclientSmoke$CASE" ;;
           esac
       - uses: actions/upload-artifact@v4

@@ -287,6 +287,7 @@ public final class ClientSmokeTest {
   if(Boolean.getBoolean("minemon.clientSmokeGhostLine")){GhostLineClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokePokemonManagement")){PokemonManagementClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokeTreats")){PokemonTreatClientSmokeTest.tick(event);return;}
+  if(Boolean.getBoolean("minemon.clientSmokeRegions")){PokecRegionsClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokePokecBlock")){PokemonBlockClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokeRocketProfession")){RocketVillagerClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokeReopen")){NightClientSmokeTest.reopenTick(event);return;}

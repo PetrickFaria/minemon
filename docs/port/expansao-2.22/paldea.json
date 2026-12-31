@@ -1,0 +1,195 @@
+{
+  "region": "PALDEA",
+  "archive": "Cobblemon-neoforge-1.8.4+1.21.1.jar",
+  "reference": "https://modrinth.com/mod/cobblemon/version/xsVHrAsY",
+  "source": "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/master/blockbench/pokemon/gen9",
+  "added": [
+    {
+      "number": 936,
+      "slug": "armarouge",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.armarouge.ground_idle",
+        "blink": "animation.armarouge.blink",
+        "cry": "animation.armarouge.cry",
+        "faint": "animation.armarouge.faint",
+        "ground_walk": "animation.armarouge.ground_walk",
+        "ground_run": "animation.armarouge.ground_run",
+        "sleep": "animation.armarouge.sleep",
+        "physical_attack": "animation.armarouge.physical",
+        "recoil": "animation.armarouge.recoil"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0936_armarouge/armarouge.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0936_armarouge/armarouge.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0936_armarouge/0_armarouge_base.json",
+        "species": "data/cobblemon/species/generation9/armarouge.json",
+        "texture": "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_1.png",
+        "texture_sequence": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_1.png",
+            "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_2.png",
+            "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_3.png",
+            "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_4.png"
+          ]
+        },
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_shiny_1.png",
+        "shiny_texture_sequence": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_shiny_1.png",
+            "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_shiny_2.png",
+            "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_shiny_3.png",
+            "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_shiny_4.png"
+          ]
+        },
+        "license": "assets/cobblemon/bedrock/pokemon/models/0936_armarouge/license"
+      },
+      "member_sha256": {
+        "model": "da8f7c56e496744238950b3d9515a78c78c2a7a747154afc3b3d00ff1172673c",
+        "animation": "c734e68422fc53d59a6691ccd8313779239b2e3e1ed0972e162718276d8e3bbd",
+        "resolver": "c36af74424afa85dc85d736f8b79ad6ebec7d03d2df091b0cb802297bcf12e99",
+        "species": "a7383eb0ca4b9160cc8ec71c06eb4f8b21c2bfd7026f9f083dea9e67c748790a",
+        "texture": "4b2e7c7dec792a573f6a224bb557a0c4c01839b162510e82baae2d1f26171b9c",
+        "shiny_texture": "6c71ee880459bfab34c364855c746aef6e80e8ec2a52b88cea5d511a443ae5a0",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660",
+        "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_2.png": "3a287f003add02973e36006c545c2ac09795ad28842e0ae34057400181620b34",
+        "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_3.png": "56a5cccc5d1a60f1be503f94921c90028637e1cca0268d7899fd290711652fae",
+        "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_4.png": "d7ac910e53fef7a4f6a8f6677677d3f0457029d42c0fdd7ebf6c15e288ca1d51",
+        "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_shiny_2.png": "54d10b79a2da7e8c593addafc5a73b801489ac9cef8b8c39692e3da43e5cf76c",
+        "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_shiny_3.png": "33b85f8ea4dc0fd66d73baee9e7382f105f267c8f15223a77da674779e2bd9e9",
+        "assets/cobblemon/textures/pokemon/0936_armarouge/armarouge_shiny_4.png": "04b3f0e81a2caf17e00acd012ae6cca1ab0013c67c8c689bad8869ac8d3c6d60"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen9",
+      "region": "PALDEA"
+    },
+    {
+      "number": 937,
+      "slug": "ceruledge",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.ceruledge.ground_idle",
+        "blink": "animation.ceruledge.blink",
+        "cry": "animation.ceruledge.cry",
+        "faint": "animation.ceruledge.faint",
+        "ground_walk": "animation.ceruledge.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.ceruledge.sleep",
+        "physical_attack": "animation.ceruledge.physical",
+        "recoil": "animation.ceruledge.recoil"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0937_ceruledge/ceruledge.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0937_ceruledge/ceruledge.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0937_ceruledge/0_ceruledge_base.json",
+        "species": "data/cobblemon/species/generation9/ceruledge.json",
+        "texture": "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_1.png",
+        "texture_sequence": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_1.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_2.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_3.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_4.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_5.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_6.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_7.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_8.png"
+          ]
+        },
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_1.png",
+        "shiny_texture_sequence": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_1.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_2.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_3.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_4.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_5.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_6.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_7.png",
+            "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_8.png"
+          ]
+        },
+        "license": "assets/cobblemon/bedrock/pokemon/models/0937_ceruledge/license"
+      },
+      "member_sha256": {
+        "model": "b7c9f542664479748105c2d77694aafa4d762f8366b25dd76ef2e76293c01406",
+        "animation": "7e830703e7597c4d9c103e48993b8489582ae243959e707bcdc299d9041c9355",
+        "resolver": "ad5ed78d18d38891ca7078aa30fefcb24f7b0eea97a4a588c8230989cd14b49f",
+        "species": "b2d42579e31fe501cfc2121ba6d0fbfb83044b62b693d7b9ba6095cd48d1ffa8",
+        "texture": "6052416a1fbc63ee36af9c5e864943f0f9c8fc0304b9a2d851c1f583e5aba871",
+        "shiny_texture": "04d600a7de03e520d0f1e142ae8ebba83d315908cfa0df3cfa51ae5608be7bc0",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_2.png": "33689adfb579022d98629e2932e109c67a43c216fa296630329b997d26c742d6",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_3.png": "73272ec092adaaa1db14542e64a5b9a79cb07db73bdf9f7ec05baeda9828fdfe",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_4.png": "b91bec786035ba887aebf71eb5aec3444b4f701f1c48ec82440eb0c3e33c8a91",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_5.png": "3ae7efd4f5ac214e6996d09f5cfe4302f1da2b05328e79b9bf33be8871f2819a",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_6.png": "3fa09f84cd4f15430865fdbe406b56b2ef6384a523de935aa4b338f0111fdd6a",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_7.png": "acf8c9a520c16eeb3186555a5b1d516600ccac4af1a9053e72f0d3e236b4a7c1",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_8.png": "0c53a125489dd3291053c8dd2d900ca8d9cf82c81825c0aacc94b6538ac7cb53",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_2.png": "8a9f466cd120775ebcaf899fb66400a5a99c207c06ada07f4cd9c4329bdf36bf",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_3.png": "a04472ed971ca10a73e575292456f1d03af5cdedf412565736ace2fdcd1515c1",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_4.png": "79f325d6d44c562adb27573445bbe65c983c0685e37d5bcecc9a3ad6a6dc277a",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_5.png": "1e3301b59e2a761c8a9d2f7d1526399dac799a01f55e3285c3ef54be5dde33cf",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_6.png": "756b45dc91637ce2ea1260fb70902095ca34fb4a4df5cf15e9e583b97c541673",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_7.png": "d87c53f7a93286fe3c031e5156b49e90aa7a0d89be9e32af8f746ed1319fa65c",
+        "assets/cobblemon/textures/pokemon/0937_ceruledge/ceruledge_shiny_8.png": "d0c293b828366b626c5e3bf57e3c717050900884627f90c2b55b78fb0c3c84b3"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen9",
+      "region": "PALDEA"
+    },
+    {
+      "number": 967,
+      "slug": "cyclizar",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.cyclizar.ground_idle",
+        "blink": "animation.cyclizar.blink",
+        "cry": "animation.cyclizar.cry",
+        "ground_walk": "animation.cyclizar.ground_walk",
+        "ground_run": "animation.cyclizar.ground_run",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0967_cyclizar/cyclizar.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0967_cyclizar/cyclizar.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0967_cyclizar/0_cyclizar_base.json",
+        "species": "data/cobblemon/species/generation9/cyclizar.json",
+        "texture": "assets/cobblemon/textures/pokemon/0967_cyclizar/cyclizar.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0967_cyclizar/cyclizar_shiny.png"
+      },
+      "member_sha256": {
+        "model": "5ad6b3036a2ccbee0d6e428b38463c318c00e8f619b6ac55f9b61b3a0b857ec4",
+        "animation": "99af18f0f5992e0afe874b97f8f43b5dcb037b4f691ee782882bea6fe2b8ba14",
+        "resolver": "897a4d6711e9509db6f3fb989d4e49183b1774da27fdde5787c5f6f36a5fe454",
+        "species": "2e8da94fb32856a5ed91ed26c500d170170489d36d43c8adee26476152273480",
+        "texture": "89534bd685e2b69c7858d8d55fd06321d438274cabb330f1e9b4480a011f0f5e",
+        "shiny_texture": "5de7c27f12cd2852cb7423e669c930afc9030aff053ea189d818e54cc729c660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen9",
+      "region": "PALDEA"
+    }
+  ],
+  "missing": [
+    {
+      "number": 1007,
+      "slug": "koraidon",
+      "name": "Koraidon",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 1008,
+      "slug": "miraidon",
+      "name": "Miraidon",
+      "reason": "no matching licensed base rig, texture, and animation"
+    }
+  ]
+}

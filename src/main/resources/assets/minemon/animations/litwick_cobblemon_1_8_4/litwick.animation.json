@@ -1,0 +1,1115 @@
+{
+  "animations": {
+    "animation.litwick.blink": {
+      "animation_length": 0.1667,
+      "bones": {
+        "eye_closed_left": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              -0.1
+            ],
+            "0.125": [
+              0,
+              0,
+              -0.1
+            ],
+            "0.1667": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "eye_closed_right": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              -0.1
+            ],
+            "0.125": [
+              0,
+              0,
+              -0.1
+            ],
+            "0.1667": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "eye_left_open": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0.1
+            ],
+            "0.125": [
+              0,
+              0,
+              0.1
+            ],
+            "0.1667": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "eye_right_open": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0.1
+            ],
+            "0.125": [
+              0,
+              0,
+              0.1
+            ],
+            "0.1667": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false
+    },
+    "animation.litwick.ground_idle": {
+      "bones": {
+        "arm_left": {
+          "rotation": [
+            0,
+            0,
+            "60 + 2.5*math.sin(q.anim_time*90+90)"
+          ]
+        },
+        "arm_right": {
+          "rotation": [
+            0,
+            0,
+            "-60 - 2.5*math.sin(q.anim_time*90+90)"
+          ]
+        },
+        "eyes": {
+          "scale": [
+            1,
+            "1-math.sin(q.anim_time*90)*0.03",
+            1
+          ]
+        },
+        "flame": {
+          "rotation": [
+            "(math.sin(q.anim_time*90)*6)*(math.sin(q.anim_time*90-90))",
+            0,
+            "-(math.sin(q.anim_time*90*2-45)*6)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90*4)*0.05",
+            1
+          ]
+        },
+        "hair": {
+          "position": [
+            0,
+            "0.05*math.sin(q.anim_time*90-90) -0.05",
+            0
+          ],
+          "rotation": [
+            "0.5*math.sin(q.anim_time*90+90)",
+            0,
+            "0.5*math.sin(q.anim_time*90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90+45)*0.01",
+            1
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            "0.05*math.sin(q.anim_time*90) -0.075",
+            0
+          ],
+          "rotation": [
+            "math.sin(q.anim_time*90+180)",
+            0,
+            "math.sin(q.anim_time*90+90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90)*0.03",
+            1
+          ]
+        },
+        "wax_trail": {
+          "position": [
+            0,
+            0.02,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.litwick.hurt": {
+      "bones": {
+        "eye_closed_left": {
+          "position": [
+            0,
+            0,
+            -0.1
+          ],
+          "rotation": [
+            0,
+            0,
+            -27.5
+          ]
+        },
+        "eye_closed_right": {
+          "position": [
+            0,
+            0,
+            -0.1
+          ],
+          "rotation": [
+            0,
+            0,
+            27.5
+          ]
+        },
+        "eye_left_open": {
+          "position": [
+            0,
+            0,
+            0.1
+          ]
+        },
+        "eye_right_open": {
+          "position": [
+            0,
+            0,
+            0.1
+          ]
+        }
+      },
+      "loop": false,
+      "animation_length": 1.0
+    },
+    "animation.litwick.sleep": {
+      "bones": {
+        "arm_left": {
+          "position": [
+            -0.1,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            87.5
+          ]
+        },
+        "arm_right": {
+          "position": [
+            0.1,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            -87.5
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            -0.4,
+            0
+          ],
+          "scale": [
+            1,
+            0.9,
+            1
+          ]
+        },
+        "eye_closed_left": {
+          "position": [
+            0,
+            0,
+            -0.1
+          ]
+        },
+        "eye_closed_right": {
+          "position": [
+            0,
+            0,
+            -0.1
+          ]
+        },
+        "eye_left_open": {
+          "position": [
+            0,
+            0,
+            0.1
+          ]
+        },
+        "eye_right_open": {
+          "position": [
+            0,
+            0,
+            0.1
+          ]
+        },
+        "eyes": {
+          "scale": 1
+        },
+        "flame": {
+          "rotation": [
+            "(math.sin(q.anim_time*90)*6)*(math.sin(q.anim_time*90-90))",
+            0,
+            "-(math.sin(q.anim_time*90-45)*2)*(math.sin(q.anim_time*90-90))"
+          ],
+          "scale": [
+            1.05,
+            "0.9+math.sin(q.anim_time*90*2)*0.05",
+            1.05
+          ]
+        },
+        "hair": {
+          "position": [
+            0,
+            "0.05*math.sin(q.anim_time*90-90)*0.05",
+            0
+          ],
+          "rotation": [
+            "0.5*math.sin(q.anim_time*90+90)*0.25",
+            0,
+            "0.5*math.sin(q.anim_time*90)*0.25"
+          ],
+          "scale": [
+            1,
+            "1.1+math.sin(q.anim_time*90+45)*0.01",
+            1
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            0.05,
+            0
+          ],
+          "rotation": [
+            "math.sin(q.anim_time*90+180)*0.5",
+            0,
+            "math.sin(q.anim_time*90+90)*0.5"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90)*0.02",
+            1
+          ]
+        },
+        "wax_trail": {
+          "position": [
+            0,
+            0.52,
+            0
+          ],
+          "scale": 1.075
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.litwick.minemon_regional_air_idle": {
+      "bones": {
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0.0
+            ],
+            "0.14375": [
+              0,
+              0,
+              19.092
+            ],
+            "0.2875": [
+              0,
+              0,
+              27.0
+            ],
+            "0.43125": [
+              0,
+              0,
+              19.092
+            ],
+            "0.575": [
+              0,
+              0,
+              0.0
+            ],
+            "0.71875": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.8625": [
+              0,
+              0,
+              -27.0
+            ],
+            "1.00625": [
+              0,
+              0,
+              -19.092
+            ],
+            "1.15": [
+              0,
+              0,
+              -0.0
+            ]
+          }
+        },
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -0.0
+            ],
+            "0.14375": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.2875": [
+              0,
+              0,
+              -27.0
+            ],
+            "0.43125": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.575": [
+              0,
+              0,
+              -0.0
+            ],
+            "0.71875": [
+              0,
+              0,
+              19.092
+            ],
+            "0.8625": [
+              0,
+              0,
+              27.0
+            ],
+            "1.00625": [
+              0,
+              0,
+              19.092
+            ],
+            "1.15": [
+              0,
+              0,
+              0.0
+            ]
+          }
+        },
+        "eyes": {
+          "scale": [
+            1,
+            "1-math.sin(q.anim_time*90)*0.03",
+            1
+          ]
+        },
+        "flame": {
+          "rotation": [
+            "(math.sin(q.anim_time*90)*6)*(math.sin(q.anim_time*90-90))",
+            0,
+            "-(math.sin(q.anim_time*90*2-45)*6)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90*4)*0.05",
+            1
+          ]
+        },
+        "hair": {
+          "position": [
+            0,
+            "0.05*math.sin(q.anim_time*90-90) -0.05",
+            0
+          ],
+          "rotation": [
+            "0.5*math.sin(q.anim_time*90+90)",
+            0,
+            "0.5*math.sin(q.anim_time*90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90+45)*0.01",
+            1
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            "0.05*math.sin(q.anim_time*90) -0.075",
+            0
+          ],
+          "rotation": [
+            "math.sin(q.anim_time*90+180)",
+            0,
+            "math.sin(q.anim_time*90+90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90)*0.03",
+            1
+          ]
+        },
+        "wax_trail": {
+          "position": [
+            0,
+            0.02,
+            0
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0.0,
+              0
+            ],
+            "0.14375": [
+              0,
+              0.636,
+              0
+            ],
+            "0.2875": [
+              0,
+              0.9,
+              0
+            ],
+            "0.43125": [
+              0,
+              0.636,
+              0
+            ],
+            "0.575": [
+              0,
+              0.0,
+              0
+            ],
+            "0.71875": [
+              0,
+              -0.636,
+              0
+            ],
+            "0.8625": [
+              0,
+              -0.9,
+              0
+            ],
+            "1.00625": [
+              0,
+              -0.636,
+              0
+            ],
+            "1.15": [
+              0,
+              -0.0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 1.15
+    },
+    "animation.litwick.minemon_regional_air_fly": {
+      "bones": {
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0.0
+            ],
+            "0.115": [
+              0,
+              0,
+              19.092
+            ],
+            "0.23": [
+              0,
+              0,
+              27.0
+            ],
+            "0.345": [
+              0,
+              0,
+              19.092
+            ],
+            "0.46": [
+              0,
+              0,
+              0.0
+            ],
+            "0.575": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.69": [
+              0,
+              0,
+              -27.0
+            ],
+            "0.805": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.92": [
+              0,
+              0,
+              -0.0
+            ]
+          }
+        },
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -0.0
+            ],
+            "0.115": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.23": [
+              0,
+              0,
+              -27.0
+            ],
+            "0.345": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.46": [
+              0,
+              0,
+              -0.0
+            ],
+            "0.575": [
+              0,
+              0,
+              19.092
+            ],
+            "0.69": [
+              0,
+              0,
+              27.0
+            ],
+            "0.805": [
+              0,
+              0,
+              19.092
+            ],
+            "0.92": [
+              0,
+              0,
+              0.0
+            ]
+          }
+        },
+        "eyes": {
+          "scale": [
+            1,
+            "1-math.sin((query.anim_time*1.25)*90)*0.03",
+            1
+          ]
+        },
+        "flame": {
+          "rotation": [
+            "(math.sin((query.anim_time*1.25)*90)*6)*(math.sin((query.anim_time*1.25)*90-90))",
+            0,
+            "-(math.sin((query.anim_time*1.25)*90*2-45)*6)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin((query.anim_time*1.25)*90*4)*0.05",
+            1
+          ]
+        },
+        "hair": {
+          "position": [
+            0,
+            "0.05*math.sin((query.anim_time*1.25)*90-90) -0.05",
+            0
+          ],
+          "rotation": [
+            "0.5*math.sin((query.anim_time*1.25)*90+90)",
+            0,
+            "0.5*math.sin((query.anim_time*1.25)*90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin((query.anim_time*1.25)*90+45)*0.01",
+            1
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            "0.05*math.sin((query.anim_time*1.25)*90) -0.075",
+            0
+          ],
+          "rotation": [
+            "math.sin((query.anim_time*1.25)*90+180)",
+            0,
+            "math.sin((query.anim_time*1.25)*90+90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin((query.anim_time*1.25)*90)*0.03",
+            1
+          ]
+        },
+        "wax_trail": {
+          "position": [
+            0,
+            0.02,
+            0
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0.0,
+              0
+            ],
+            "0.115": [
+              0,
+              0.636,
+              0
+            ],
+            "0.23": [
+              0,
+              0.9,
+              0
+            ],
+            "0.345": [
+              0,
+              0.636,
+              0
+            ],
+            "0.46": [
+              0,
+              0.0,
+              0
+            ],
+            "0.575": [
+              0,
+              -0.636,
+              0
+            ],
+            "0.69": [
+              0,
+              -0.9,
+              0
+            ],
+            "0.805": [
+              0,
+              -0.636,
+              0
+            ],
+            "0.92": [
+              0,
+              -0.0,
+              0
+            ]
+          },
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 0.92
+    },
+    "animation.litwick.minemon_regional_air_fast": {
+      "bones": {
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0.0
+            ],
+            "0.08333": [
+              0,
+              0,
+              19.092
+            ],
+            "0.16667": [
+              0,
+              0,
+              27.0
+            ],
+            "0.25": [
+              0,
+              0,
+              19.092
+            ],
+            "0.33333": [
+              0,
+              0,
+              0.0
+            ],
+            "0.41667": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.5": [
+              0,
+              0,
+              -27.0
+            ],
+            "0.58333": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.66667": [
+              0,
+              0,
+              -0.0
+            ]
+          }
+        },
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -0.0
+            ],
+            "0.08333": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.16667": [
+              0,
+              0,
+              -27.0
+            ],
+            "0.25": [
+              0,
+              0,
+              -19.092
+            ],
+            "0.33333": [
+              0,
+              0,
+              -0.0
+            ],
+            "0.41667": [
+              0,
+              0,
+              19.092
+            ],
+            "0.5": [
+              0,
+              0,
+              27.0
+            ],
+            "0.58333": [
+              0,
+              0,
+              19.092
+            ],
+            "0.66667": [
+              0,
+              0,
+              0.0
+            ]
+          }
+        },
+        "eyes": {
+          "scale": [
+            1,
+            "1-math.sin(((query.anim_time*1.38)*1.25)*90)*0.03",
+            1
+          ]
+        },
+        "flame": {
+          "rotation": [
+            "(math.sin(((query.anim_time*1.38)*1.25)*90)*6)*(math.sin(((query.anim_time*1.38)*1.25)*90-90))",
+            0,
+            "-(math.sin(((query.anim_time*1.38)*1.25)*90*2-45)*6)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(((query.anim_time*1.38)*1.25)*90*4)*0.05",
+            1
+          ]
+        },
+        "hair": {
+          "position": [
+            0,
+            "0.05*math.sin(((query.anim_time*1.38)*1.25)*90-90) -0.05",
+            0
+          ],
+          "rotation": [
+            "0.5*math.sin(((query.anim_time*1.38)*1.25)*90+90)",
+            0,
+            "0.5*math.sin(((query.anim_time*1.38)*1.25)*90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(((query.anim_time*1.38)*1.25)*90+45)*0.01",
+            1
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            "0.05*math.sin(((query.anim_time*1.38)*1.25)*90) -0.075",
+            0
+          ],
+          "rotation": [
+            "math.sin(((query.anim_time*1.38)*1.25)*90+180)",
+            0,
+            "math.sin(((query.anim_time*1.38)*1.25)*90+90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(((query.anim_time*1.38)*1.25)*90)*0.03",
+            1
+          ]
+        },
+        "wax_trail": {
+          "position": [
+            0,
+            0.02,
+            0
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0.0,
+              0
+            ],
+            "0.08333": [
+              0,
+              0.636,
+              0
+            ],
+            "0.16667": [
+              0,
+              0.9,
+              0
+            ],
+            "0.25": [
+              0,
+              0.636,
+              0
+            ],
+            "0.33333": [
+              0,
+              0.0,
+              0
+            ],
+            "0.41667": [
+              0,
+              -0.636,
+              0
+            ],
+            "0.5": [
+              0,
+              -0.9,
+              0
+            ],
+            "0.58333": [
+              0,
+              -0.636,
+              0
+            ],
+            "0.66667": [
+              0,
+              -0.0,
+              0
+            ]
+          },
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        },
+        "litwick": {
+          "rotation": [
+            16,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 0.66667
+    },
+    "animation.litwick.minemon_regional_physical_attack": {
+      "bones": {
+        "arm_left": {
+          "rotation": [
+            0,
+            0,
+            "60 + 2.5*math.sin(q.anim_time*90+90)"
+          ]
+        },
+        "arm_right": {
+          "rotation": [
+            0,
+            0,
+            "-60 - 2.5*math.sin(q.anim_time*90+90)"
+          ]
+        },
+        "eyes": {
+          "scale": [
+            1,
+            "1-math.sin(q.anim_time*90)*0.03",
+            1
+          ]
+        },
+        "flame": {
+          "rotation": [
+            "(math.sin(q.anim_time*90)*6)*(math.sin(q.anim_time*90-90))",
+            0,
+            "-(math.sin(q.anim_time*90*2-45)*6)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90*4)*0.05",
+            1
+          ]
+        },
+        "hair": {
+          "position": [
+            0,
+            "0.05*math.sin(q.anim_time*90-90) -0.05",
+            0
+          ],
+          "rotation": [
+            "0.5*math.sin(q.anim_time*90+90)",
+            0,
+            "0.5*math.sin(q.anim_time*90)"
+          ],
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90+45)*0.01",
+            1
+          ]
+        },
+        "head": {
+          "position": [
+            0,
+            "0.05*math.sin(q.anim_time*90) -0.075",
+            0
+          ],
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": [
+            1,
+            "1+math.sin(q.anim_time*90)*0.03",
+            1
+          ]
+        },
+        "wax_trail": {
+          "position": [
+            0,
+            0.02,
+            0
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false,
+      "animation_length": 0.65
+    }
+  },
+  "format_version": "1.8.0"
+}

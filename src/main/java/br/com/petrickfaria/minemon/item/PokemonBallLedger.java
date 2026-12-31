@@ -73,6 +73,11 @@ public final class PokemonBallLedger extends SavedData {
         return body;
     }
 
+    /** Snapshot used by the server after resolving the UUID from the trainer's own roster. */
+    public CompoundTag collectionBody(UUID entity) {
+        return storedBodies.getCompoundOrEmpty(entity.toString()).getCompoundOrEmpty("Body").copy();
+    }
+
     public boolean setBreedingCooldown(UUID entity, UUID token, long readyAt) {
         var entry = matchingEntry(entity, token);
         if (entry == null || dead.contains(entity) || isConsumed(token) || isReleasing(entity)) return false;

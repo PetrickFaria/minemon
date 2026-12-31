@@ -1,0 +1,1477 @@
+{
+  "animations": {
+    "animation.yanmega.air_idle": {
+      "bones": {
+        "leg_left1": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left3": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left_joint1": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_left_joint2": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_left_joint3": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_right1": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right_joint1": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "leg_right_joint2": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "leg_right_joint3": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            -7.5,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            7.5,
+            0,
+            0
+          ]
+        },
+        "tooth_left": {
+          "rotation": [
+            0,
+            5,
+            5
+          ]
+        },
+        "tooth_right": {
+          "rotation": [
+            0,
+            -5,
+            -5
+          ]
+        },
+        "wing_left1": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "wing_left2": {
+          "rotation": [
+            0,
+            -10,
+            0
+          ]
+        },
+        "wing_right1": {
+          "rotation": [
+            0,
+            -10,
+            0
+          ]
+        },
+        "wing_right2": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.yanmega.ground_idle": {
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            -4.25,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -5,
+            0,
+            0
+          ]
+        },
+        "leg_left1": {
+          "position": [
+            -0.75,
+            0,
+            0.25
+          ],
+          "rotation": [
+            -18.88141,
+            42.3038,
+            54.73313
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            0,
+            0,
+            77.5
+          ]
+        },
+        "leg_left3": {
+          "rotation": [
+            48.11902,
+            -14.98727,
+            61.76138
+          ]
+        },
+        "leg_left_joint1": {
+          "rotation": [
+            0.37193,
+            13.99881,
+            -32.63486
+          ]
+        },
+        "leg_left_joint2": {
+          "rotation": [
+            2.5,
+            0,
+            -30
+          ]
+        },
+        "leg_left_joint3": {
+          "rotation": [
+            -15.19493,
+            5.07215,
+            -34.93792
+          ]
+        },
+        "leg_right1": {
+          "position": [
+            0.75,
+            0,
+            0.25
+          ],
+          "rotation": [
+            -18.88141,
+            -42.3038,
+            -54.7331
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            0,
+            0,
+            -77.5
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            48.11902,
+            14.9873,
+            -61.7614
+          ]
+        },
+        "leg_right_joint1": {
+          "rotation": [
+            0.37193,
+            -13.9988,
+            32.6349
+          ]
+        },
+        "leg_right_joint2": {
+          "rotation": [
+            2.5,
+            0,
+            30
+          ]
+        },
+        "leg_right_joint3": {
+          "rotation": [
+            -15.19493,
+            -5.0721,
+            34.9379
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            -12.5,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail_end_left": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "tail_end_right": {
+          "rotation": [
+            0,
+            -17.5,
+            0
+          ]
+        },
+        "tooth_left": {
+          "rotation": [
+            0,
+            0,
+            5
+          ]
+        },
+        "tooth_right": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ]
+        },
+        "torso": {
+          "position": [
+            0,
+            -0.75,
+            0
+          ],
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "torso_fin1": {
+          "position": [
+            0,
+            0,
+            1
+          ]
+        },
+        "wing_left1": {
+          "rotation": [
+            0,
+            -2.5,
+            0
+          ]
+        },
+        "wing_left2": {
+          "rotation": [
+            0,
+            -15,
+            0
+          ]
+        },
+        "wing_right1": {
+          "rotation": [
+            0,
+            2.5,
+            0
+          ]
+        },
+        "wing_right2": {
+          "rotation": [
+            0,
+            15,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.yanmega.minemon_regional_air_fly": {
+      "bones": {
+        "leg_left1": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left3": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left_joint1": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_left_joint2": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_left_joint3": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_right1": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right_joint1": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "leg_right_joint2": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "leg_right_joint3": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            -7.5,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            7.5,
+            0,
+            0
+          ]
+        },
+        "tooth_left": {
+          "rotation": [
+            0,
+            5,
+            5
+          ]
+        },
+        "tooth_right": {
+          "rotation": [
+            0,
+            -5,
+            -5
+          ]
+        },
+        "wing_left1": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "wing_left2": {
+          "rotation": [
+            0,
+            -10,
+            0
+          ]
+        },
+        "wing_right1": {
+          "rotation": [
+            0,
+            -10,
+            0
+          ]
+        },
+        "wing_right2": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 0.8
+    },
+    "animation.yanmega.minemon_regional_air_fast": {
+      "bones": {
+        "leg_left1": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left3": {
+          "rotation": [
+            0,
+            0,
+            37.5
+          ]
+        },
+        "leg_left_joint1": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_left_joint2": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_left_joint3": {
+          "rotation": [
+            0,
+            0,
+            -57.5
+          ]
+        },
+        "leg_right1": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            0,
+            0,
+            -37.5
+          ]
+        },
+        "leg_right_joint1": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "leg_right_joint2": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "leg_right_joint3": {
+          "rotation": [
+            0,
+            0,
+            57.5
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            -7.5,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            7.5,
+            0,
+            0
+          ]
+        },
+        "tooth_left": {
+          "rotation": [
+            0,
+            5,
+            5
+          ]
+        },
+        "tooth_right": {
+          "rotation": [
+            0,
+            -5,
+            -5
+          ]
+        },
+        "wing_left1": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "wing_left2": {
+          "rotation": [
+            0,
+            -10,
+            0
+          ]
+        },
+        "wing_right1": {
+          "rotation": [
+            0,
+            -10,
+            0
+          ]
+        },
+        "wing_right2": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        },
+        "yanmega": {
+          "rotation": [
+            16,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 0.57971
+    },
+    "animation.yanmega.minemon_regional_sleep": {
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              -0.75,
+              0
+            ],
+            "1.6": [
+              0,
+              -0.5,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.75,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        },
+        "leg_left1": {
+          "position": [
+            -0.75,
+            0,
+            0.25
+          ],
+          "rotation": [
+            -18.88141,
+            42.3038,
+            54.73313
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            0,
+            0,
+            77.5
+          ]
+        },
+        "leg_left3": {
+          "rotation": [
+            48.11902,
+            -14.98727,
+            61.76138
+          ]
+        },
+        "leg_left_joint1": {
+          "rotation": [
+            0.37193,
+            13.99881,
+            -32.63486
+          ]
+        },
+        "leg_left_joint2": {
+          "rotation": [
+            2.5,
+            0,
+            -30
+          ]
+        },
+        "leg_left_joint3": {
+          "rotation": [
+            -15.19493,
+            5.07215,
+            -34.93792
+          ]
+        },
+        "leg_right1": {
+          "position": [
+            0.75,
+            0,
+            0.25
+          ],
+          "rotation": [
+            -18.88141,
+            -42.3038,
+            -54.7331
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            0,
+            0,
+            -77.5
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            48.11902,
+            14.9873,
+            -61.7614
+          ]
+        },
+        "leg_right_joint1": {
+          "rotation": [
+            0.37193,
+            -13.9988,
+            32.6349
+          ]
+        },
+        "leg_right_joint2": {
+          "rotation": [
+            2.5,
+            0,
+            30
+          ]
+        },
+        "leg_right_joint3": {
+          "rotation": [
+            -15.19493,
+            -5.0721,
+            34.9379
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            -12.5,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail_end_left": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "tail_end_right": {
+          "rotation": [
+            0,
+            -17.5,
+            0
+          ]
+        },
+        "tooth_left": {
+          "rotation": [
+            0,
+            0,
+            5
+          ]
+        },
+        "tooth_right": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ]
+        },
+        "torso": {
+          "position": [
+            0,
+            -0.75,
+            0
+          ],
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "torso_fin1": {
+          "position": [
+            0,
+            0,
+            1
+          ]
+        },
+        "wing_left1": {
+          "rotation": [
+            0,
+            -2.5,
+            0
+          ]
+        },
+        "wing_left2": {
+          "rotation": [
+            0,
+            -15,
+            0
+          ]
+        },
+        "wing_right1": {
+          "rotation": [
+            0,
+            2.5,
+            0
+          ]
+        },
+        "wing_right2": {
+          "rotation": [
+            0,
+            15,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 3.2
+    },
+    "animation.yanmega.minemon_regional_physical_attack": {
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leg_left1": {
+          "position": [
+            -0.75,
+            0,
+            0.25
+          ],
+          "rotation": [
+            -18.88141,
+            42.3038,
+            54.73313
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            0,
+            0,
+            77.5
+          ]
+        },
+        "leg_left3": {
+          "rotation": [
+            48.11902,
+            -14.98727,
+            61.76138
+          ]
+        },
+        "leg_left_joint1": {
+          "rotation": [
+            0.37193,
+            13.99881,
+            -32.63486
+          ]
+        },
+        "leg_left_joint2": {
+          "rotation": [
+            2.5,
+            0,
+            -30
+          ]
+        },
+        "leg_left_joint3": {
+          "rotation": [
+            -15.19493,
+            5.07215,
+            -34.93792
+          ]
+        },
+        "leg_right1": {
+          "position": [
+            0.75,
+            0,
+            0.25
+          ],
+          "rotation": [
+            -18.88141,
+            -42.3038,
+            -54.7331
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            0,
+            0,
+            -77.5
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            48.11902,
+            14.9873,
+            -61.7614
+          ]
+        },
+        "leg_right_joint1": {
+          "rotation": [
+            0.37193,
+            -13.9988,
+            32.6349
+          ]
+        },
+        "leg_right_joint2": {
+          "rotation": [
+            2.5,
+            0,
+            30
+          ]
+        },
+        "leg_right_joint3": {
+          "rotation": [
+            -15.19493,
+            -5.0721,
+            34.9379
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            -12.5,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail_end_left": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "tail_end_right": {
+          "rotation": [
+            0,
+            -17.5,
+            0
+          ]
+        },
+        "tooth_left": {
+          "rotation": [
+            0,
+            0,
+            5
+          ]
+        },
+        "tooth_right": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ]
+        },
+        "torso": {
+          "position": [
+            0,
+            -0.75,
+            0
+          ],
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "torso_fin1": {
+          "position": [
+            0,
+            0,
+            1
+          ]
+        },
+        "wing_left1": {
+          "rotation": [
+            0,
+            -2.5,
+            0
+          ]
+        },
+        "wing_left2": {
+          "rotation": [
+            0,
+            -15,
+            0
+          ]
+        },
+        "wing_right1": {
+          "rotation": [
+            0,
+            2.5,
+            0
+          ]
+        },
+        "wing_right2": {
+          "rotation": [
+            0,
+            15,
+            0
+          ]
+        }
+      },
+      "loop": false,
+      "animation_length": 0.65
+    },
+    "animation.yanmega.minemon_regional_recoil": {
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0.6,
+              -1.6
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -11,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": [
+            -5,
+            0,
+            0
+          ]
+        },
+        "leg_left1": {
+          "position": [
+            -0.75,
+            0,
+            0.25
+          ],
+          "rotation": [
+            -18.88141,
+            42.3038,
+            54.73313
+          ]
+        },
+        "leg_left2": {
+          "rotation": [
+            0,
+            0,
+            77.5
+          ]
+        },
+        "leg_left3": {
+          "rotation": [
+            48.11902,
+            -14.98727,
+            61.76138
+          ]
+        },
+        "leg_left_joint1": {
+          "rotation": [
+            0.37193,
+            13.99881,
+            -32.63486
+          ]
+        },
+        "leg_left_joint2": {
+          "rotation": [
+            2.5,
+            0,
+            -30
+          ]
+        },
+        "leg_left_joint3": {
+          "rotation": [
+            -15.19493,
+            5.07215,
+            -34.93792
+          ]
+        },
+        "leg_right1": {
+          "position": [
+            0.75,
+            0,
+            0.25
+          ],
+          "rotation": [
+            -18.88141,
+            -42.3038,
+            -54.7331
+          ]
+        },
+        "leg_right2": {
+          "rotation": [
+            0,
+            0,
+            -77.5
+          ]
+        },
+        "leg_right3": {
+          "rotation": [
+            48.11902,
+            14.9873,
+            -61.7614
+          ]
+        },
+        "leg_right_joint1": {
+          "rotation": [
+            0.37193,
+            -13.9988,
+            32.6349
+          ]
+        },
+        "leg_right_joint2": {
+          "rotation": [
+            2.5,
+            0,
+            30
+          ]
+        },
+        "leg_right_joint3": {
+          "rotation": [
+            -15.19493,
+            -5.0721,
+            34.9379
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            -12.5,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            2.5,
+            0,
+            0
+          ]
+        },
+        "tail_end_left": {
+          "rotation": [
+            0,
+            10,
+            0
+          ]
+        },
+        "tail_end_right": {
+          "rotation": [
+            0,
+            -17.5,
+            0
+          ]
+        },
+        "tooth_left": {
+          "rotation": [
+            0,
+            0,
+            5
+          ]
+        },
+        "tooth_right": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ]
+        },
+        "torso": {
+          "position": [
+            0,
+            -0.75,
+            0
+          ],
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "torso_fin1": {
+          "position": [
+            0,
+            0,
+            1
+          ]
+        },
+        "wing_left1": {
+          "rotation": [
+            0,
+            -2.5,
+            0
+          ]
+        },
+        "wing_left2": {
+          "rotation": [
+            0,
+            -15,
+            0
+          ]
+        },
+        "wing_right1": {
+          "rotation": [
+            0,
+            2.5,
+            0
+          ]
+        },
+        "wing_right2": {
+          "rotation": [
+            0,
+            15,
+            0
+          ]
+        }
+      },
+      "loop": false,
+      "animation_length": 0.4
+    }
+  },
+  "format_version": "1.8.0"
+}

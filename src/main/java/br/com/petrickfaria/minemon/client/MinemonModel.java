@@ -41,6 +41,13 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
     }
 
     public Identifier getTextureResource(MinemonCreature entity) {
+        var definition = br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get(entity.getSpeciesSlug());
+        var sequence = definition == null ? null : entity.isShiny() && definition.shinyTexture() != null
+                ? definition.shinyTextureSequence() : definition.textureSequence();
+        if (sequence != null) {
+            String path = sequence.frameAt(entity.tickCount).substring("assets/minemon/".length());
+            return Identifier.fromNamespaceAndPath(Minemon.MOD_ID, path);
+        }
         String normal = location(entity, "textures", "textures/pokemon/" + entity.getSpeciesSlug() + "/" + entity.getSpeciesSlug() + ".png").getPath();
         return entity.isShiny() ? location(entity, "shiny", normal) : Identifier.fromNamespaceAndPath(Minemon.MOD_ID, normal);
     }

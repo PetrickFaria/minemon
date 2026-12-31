@@ -619,7 +619,7 @@ for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
     # Repair malformed source arithmetic operators and parentheses for GeckoLib.
     v = re.sub(r'(math\.sin\([^)]*\)\*[12]-1)\)\+6\*\((math\.sin\([^)]*\)\*-?\d+)$',
                r'(\1)+6*(\2)', v)
-    v = re.sub(r'\)0$', ')', v.replace('*+1', '*1'))
+    v = re.sub(r'\)0$', ')', v.replace('*+1', '*1').replace('++', '+'))
     v = re.sub(r'\)([1-9]\d*)$', r')*\1', v)
    return v
   if isinstance(v,list): return [normalize(x) for x in v]

@@ -33,7 +33,7 @@ neoForge {
              'followupClientDelay','clientSmokeAir','clientSmokeWater','clientSmokeReopen','clientSmokeSleep',
              'clientSmokeAudio','clientSmokeAlakazamPose','clientSmokePatrol','clientSmokeGhostLine',
              'clientSmokeGhostLinePersistence','clientSmokeWildCapture','clientSmokeWildCaptureReopen','clientSmokeStates',
-             'clientSmokePokemonManagement','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
+             'clientSmokePokemonManagement','clientSmokeRegions','clientSmokeRegionsReopen','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
                 systemProperty "minemon.$key", project.hasProperty(key).toString()
             }
             systemProperty 'minemon.referenceDir', project.file('tools/reference').absolutePath
@@ -94,7 +94,7 @@ processResources {
         def sourceFireFrames = ['ponyta','rapidash'].collectMany { slug -> (1..4).collect { frame -> "assets/minemon/textures/pokemon/${slug}_cobblemon_1_8_2/fire/normal/${frame}.png" } }
         // Pokémon recordings remain in the source archive for provenance, but are never
         // copied into the distributable JAR. User-provided files live under config/minemon.
-        def runtimePaths = runtimeDefinitions.collectMany { d -> [d.model,d.texture] + (d.shiny_texture ? [d.shiny_texture] : []) + ((d.generated_static_animation && !new File(sourceRoot,d.animation).isFile()) ? [] : [d.animation]) + d.licenses + (d.flame_texture ? [d.flame_texture] : []) }.unique() + sourceFireFrames
+        def runtimePaths = runtimeDefinitions.collectMany { d -> [d.model,d.texture] + (d.shiny_texture ? [d.shiny_texture] : []) + (d.texture_sequence?.frames ?: []) + (d.shiny_texture_sequence?.frames ?: []) + ((d.generated_static_animation && !new File(sourceRoot,d.animation).isFile()) ? [] : [d.animation]) + d.licenses + (d.flame_texture ? [d.flame_texture] : []) }.unique() + sourceFireFrames
         runtimePaths = runtimePaths.unique()
         runtimeDefinitions.each { d -> runtimePaths << "assets/minemon/models/item/${d.slug}_spawn_egg.json" }
         runtimePaths.unique().each { path ->

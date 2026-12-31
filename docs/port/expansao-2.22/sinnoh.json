@@ -1,0 +1,1702 @@
+{
+  "region": "SINNOH",
+  "archive": "Cobblemon-neoforge-1.8.4+1.21.1.jar",
+  "reference": "https://modrinth.com/mod/cobblemon/version/xsVHrAsY",
+  "source": "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/master/blockbench/pokemon/gen4",
+  "added": [
+    {
+      "number": 387,
+      "slug": "turtwig",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.turtwig.ground_idle",
+        "blink": "animation.turtwig.blink",
+        "cry": "animation.turtwig.cry",
+        "faint": "animation.turtwig.faint",
+        "ground_walk": "animation.turtwig.ground_walk",
+        "ground_run": "animation.turtwig.ground_run",
+        "sleep": "animation.turtwig.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0387_turtwig/turtwig.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0387_turtwig/turtwig.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0387_turtwig/0_turtwig_base.json",
+        "species": "data/cobblemon/species/generation4/turtwig.json",
+        "texture": "assets/cobblemon/textures/pokemon/0387_turtwig/turtwig.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0387_turtwig/turtwig_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0387_turtwig/license"
+      },
+      "member_sha256": {
+        "model": "58e47d51e1a1919fb08fd71413e202c0c8f3dd3377d3914a6ab1626dcd8b160a",
+        "animation": "3bd19456f137125d4bf086588055f62b0aa139c13043a14231590d1d0b22190f",
+        "resolver": "8ccb8b1b2b1f9dac981edfe3a33153e936bd20619e2ac14646cf49b0f22c8b64",
+        "species": "4c772f06fb3f6c85bfa0fb5b582220e551b14e8298db8867fd20b25a85a30240",
+        "texture": "41cc69d25b55270dc593d51c858789aaa3b1ef0762f02812ab6a77d24136baf4",
+        "shiny_texture": "6b9b3366c67808fa0ee217805a11438dd946cd4e2a77ce3f448161be2425e5a0",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 388,
+      "slug": "grotle",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.grotle.ground_idle",
+        "blink": "animation.grotle.blink",
+        "cry": "animation.grotle.cry",
+        "faint": "animation.grotle.faint",
+        "ground_walk": "animation.grotle.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.grotle.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0388_grotle/grotle.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0388_grotle/grotle.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0388_grotle/0_grotle_base.json",
+        "species": "data/cobblemon/species/generation4/grotle.json",
+        "texture": "assets/cobblemon/textures/pokemon/0388_grotle/grotle.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0388_grotle/grotle_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0388_grotle/license"
+      },
+      "member_sha256": {
+        "model": "ee96bf585f57f6e01e9082c67246bc714eaad427b4ed7ae56a679c79ed236249",
+        "animation": "b923693d91b5c4e2ef6e050e252bf51353fb42e59c2f19fe25f8414e23fc08c0",
+        "resolver": "660c214fec32b9195fda200ddaac85e06c3b30b82bdb87757209d97f17877db6",
+        "species": "8cc726e09fb22223a9782b858780aabadba3e7417e3e3bfd5184144c3188c222",
+        "texture": "7f1fe3a5bc4a4e242b7967c1cb85c77691780cabe4f2751bc662cbb3a59341bc",
+        "shiny_texture": "31ed3f5af504fc91eb789d93f65a536f1134bf8f2611ac125088ebbade11f047",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 389,
+      "slug": "torterra",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.torterra.ground_idle",
+        "blink": "animation.torterra.blink",
+        "cry": "animation.torterra.cry",
+        "faint": "animation.torterra.faint",
+        "ground_walk": "animation.torterra.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.torterra.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0389_torterra/torterra.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0389_torterra/torterra.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0389_torterra/0_torterra_base.json",
+        "species": "data/cobblemon/species/generation4/torterra.json",
+        "texture": "assets/cobblemon/textures/pokemon/0389_torterra/torterra.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0389_torterra/torterra_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0389_torterra/license"
+      },
+      "member_sha256": {
+        "model": "2971eb415cca6dcce69a2da09cf76a25ba08b2468cb8287b54a0ca4731bf58dc",
+        "animation": "add2c7cd84702ae0d743334c0551c2f6dd0f521f9f9f5e935e8ff5e4c6190e27",
+        "resolver": "2ead4ac5d29ddf881423d30ca42505d0675e8c34572600348561be7115cacb38",
+        "species": "b2b80ab9992cafba74838107bc82c641685ab63f9626fbf12164de6f8e439fd9",
+        "texture": "be3716e75a211b3b783549f13e601830c85f01e8d17f3d49dfe57b99941231b1",
+        "shiny_texture": "92400f59f5b3455669980fa9420c8e7bce3a928d39ea04e0957a551d757b6e80",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 390,
+      "slug": "chimchar",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.chimchar.ground_idle",
+        "blink": "animation.chimchar.blink",
+        "cry": "animation.chimchar.cry",
+        "faint": "animation.chimchar.faint",
+        "ground_walk": "animation.chimchar.ground_walk",
+        "ground_run": "animation.chimchar.ground_run",
+        "sleep": "animation.chimchar.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0390_chimchar/chimchar.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0390_chimchar/chimchar.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0390_chimchar/0_chimchar_base.json",
+        "species": "data/cobblemon/species/generation4/chimchar.json",
+        "texture": "assets/cobblemon/textures/pokemon/0390_chimchar/chimchar.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0390_chimchar/chimchar_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0390_chimchar/license"
+      },
+      "member_sha256": {
+        "model": "a2f89a5c7fb6fc47cd5d6ca18c801445a0dd21f48027405ca702debf14e38252",
+        "animation": "a31ef2644a3672f75253f186636aa3363b451ec911c078cae65b88198650e34e",
+        "resolver": "444a51b06f131118ab595f5608b7acba503451ecac7c1bd407c198598249c4fc",
+        "species": "eba38776f9fedaab4667e205e48ad2d6cabc2ab6dddc2f9d3115d3e04cf0e144",
+        "texture": "671c0cf3829a819b7fc8b70a81ed61194d6596e4638df50310f62ea17ccda188",
+        "shiny_texture": "8d9ba336136a9b7c45f3f9aead9ddd6e18ab0376872d857ab79b48acceec8549",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 391,
+      "slug": "monferno",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.monferno.ground_idle",
+        "blink": "animation.monferno.blink",
+        "cry": "animation.monferno.cry",
+        "faint": "animation.monferno.faint",
+        "ground_walk": "animation.monferno.ground_walk",
+        "ground_run": "animation.monferno.ground_run",
+        "sleep": "animation.monferno.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0391_monferno/monferno.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0391_monferno/monferno.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0391_monferno/0_monferno_base.json",
+        "species": "data/cobblemon/species/generation4/monferno.json",
+        "texture": "assets/cobblemon/textures/pokemon/0391_monferno/monferno.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0391_monferno/monferno_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0391_monferno/license"
+      },
+      "member_sha256": {
+        "model": "dcc824b24ac34142d582129db58ee11071a710747f6b15f14e42fe4d58044aac",
+        "animation": "8f5ee4e1736a2b3b8b8ad825e41d127a99da83bf49059563894a20fcc78cf816",
+        "resolver": "059e62ced9f8b009d9ccf452083bc9f8b6db3f1a36cafe1e38c297ab41c5c481",
+        "species": "69f93328a15e7a2f8d9131b8138b2822710c741dbe4900bee2339a2858af033c",
+        "texture": "38e875448cd9378287cf2c94cc6c6f520fd9e26cfcb123d4d74cb0e52295ea20",
+        "shiny_texture": "c283a6ddbaff68b9e6fc95eff7c3d2c5ffe30ef9c8216d0ac82ecd34220b8dff",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 392,
+      "slug": "infernape",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.infernape.ground_idle",
+        "blink": "animation.infernape.blink",
+        "cry": "animation.infernape.cry",
+        "faint": "animation.infernape.faint",
+        "ground_walk": "animation.infernape.ground_walk",
+        "ground_run": "animation.infernape.ground_run",
+        "sleep": "animation.infernape.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0392_infernape/infernape.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0392_infernape/infernape.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0392_infernape/0_infernape_base.json",
+        "species": "data/cobblemon/species/generation4/infernape.json",
+        "texture": "assets/cobblemon/textures/pokemon/0392_infernape/infernape.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0392_infernape/infernape_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0392_infernape/license"
+      },
+      "member_sha256": {
+        "model": "9004bedac183f257037a80f6eea738eea910136bd9f4d0f8950116fb66615f7e",
+        "animation": "35f45519976a7cbe10b55cdabb7eaf5340705080bb741947182a293b00ea6749",
+        "resolver": "d0f102efd53cd8376286b98f7339bcad39c432d4e7193da00911364c1d63763f",
+        "species": "50c93c743b9351b4de1b86871ebcf4077c76a4e1e459c805db6ee4215867a412",
+        "texture": "164ec0679f8838ece8f2bab43bc09d184600abf2711ffc189fc9c463da674d55",
+        "shiny_texture": "84d6154a5eb97f54700f2f91f8e13b606f193b75065ac7446e1b0c2c3aa2a33a",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 393,
+      "slug": "piplup",
+      "profile": "WATER_VISITOR",
+      "clips": {
+        "ground_idle": "animation.piplup.ground_idle",
+        "blink": "animation.piplup.blink",
+        "cry": "animation.piplup.cry",
+        "ground_walk": "animation.piplup.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "water_idle": "animation.piplup.water_idle",
+        "water_swim": "animation.piplup.water_swim",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "animation.piplup.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0393_piplup/piplup.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0393_piplup/piplup.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0393_piplup/0_piplup_base.json",
+        "species": "data/cobblemon/species/generation4/piplup.json",
+        "texture": "assets/cobblemon/textures/pokemon/0393_piplup/piplup.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0393_piplup/piplup_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0393_piplup/license"
+      },
+      "member_sha256": {
+        "model": "d61e3ba02bb62f268b34cb9347a30a218129419eb106de0b6d6cbaa9a21be84e",
+        "animation": "141a3d5b04146a8b83742c39e7faba5c331d75d3e6bb93bc4dfdde1a820623be",
+        "resolver": "425070da01dd11298b88b065dabd4504b98d827467d52b7a33ec7bc25786cd4e",
+        "species": "5ae025f07c7fddf5b3cc0c581249e0ab56d6ad48f38dc1959d8b08492e3796b4",
+        "texture": "5aa3f295a3d8d48fa7a109b5fc953d01adba726dd7e1094375823b22ab29415e",
+        "shiny_texture": "c651d11b6128a131be8bb314dfc86e5e528ecd73e7943480a05f4b4e9b99fd37",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 394,
+      "slug": "prinplup",
+      "profile": "WATER_VISITOR",
+      "clips": {
+        "ground_idle": "animation.prinplup.ground_idle",
+        "blink": "animation.prinplup.blink",
+        "cry": "animation.prinplup.cry",
+        "ground_walk": "animation.prinplup.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "water_idle": "animation.prinplup.water_idle",
+        "water_swim": "animation.prinplup.water_swim",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "animation.prinplup.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "animation.prinplup.recoil"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0394_prinplup/prinplup.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0394_prinplup/prinplup.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0394_prinplup/0_prinplup_base.json",
+        "species": "data/cobblemon/species/generation4/prinplup.json",
+        "texture": "assets/cobblemon/textures/pokemon/0394_prinplup/prinplup.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0394_prinplup/prinplup_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0394_prinplup/license"
+      },
+      "member_sha256": {
+        "model": "c21a8582695f05a84059213e466eed43413a5f0fbef9c8a87bea6fa1adf6c455",
+        "animation": "04b088f7da6f0985c2663dcb749dd53c45bd0fc907b7eda44fd90fd99de2d0a9",
+        "resolver": "b0666cdb68c5fbb494d190686d8aef21cbed1a95a406a178cef26bb6375974a6",
+        "species": "7e712bb834267d8ebe1cec9f7a1e65ea1861b393b9c541f86e1c43c654a671d2",
+        "texture": "da85496d29244fdc1839e2fb9babef69cba46eefef989b176b0adc389805c94e",
+        "shiny_texture": "d535aeadcb7a97ba01da534c588867fab525acfa773a7786473cb0371c492799",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 395,
+      "slug": "empoleon",
+      "profile": "WATER_VISITOR",
+      "clips": {
+        "ground_idle": "small idle sway on root articulation",
+        "blink": "animation.empoleon.blink",
+        "cry": "animation.empoleon.cry",
+        "ground_walk": "ground gait on leg_left, leg_right",
+        "ground_run": "retimed gait with forward weight shift",
+        "water_idle": "aquatic hold on tail",
+        "water_swim": "swim wave on tail",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "animation.empoleon.recoil"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0395_empoleon/empoleon.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0395_empoleon/empoleon.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0395_empoleon/0_empoleon_base.json",
+        "species": "data/cobblemon/species/generation4/empoleon.json",
+        "texture": "assets/cobblemon/textures/pokemon/0395_empoleon/empoleon.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0395_empoleon/empoleon_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0395_empoleon/license"
+      },
+      "member_sha256": {
+        "model": "533bbc2288298410957eba0aaa2fa862f352f25d432e8d9aed841839a2c65423",
+        "animation": "d5a063feb294ed9851411b9d3674f61a9e6db41a7c27ebb499729bd9599c2431",
+        "resolver": "286659c8b96f2f911215dfac6cca44ea55aef58bedb49bd5755740e5f0b2979a",
+        "species": "2a135592a994db4d6710e458d96d1f598836d1f4fb1880013b36c2b2921db287",
+        "texture": "e7c4e4c53993ee32feaaf15935f1cf60a6bb9ecca7b6b21a9de4a5a22bc57b9c",
+        "shiny_texture": "c39392aabd89a478926a596f38f694a724cdf305aa2edeaf476240260a7c7c8c",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 396,
+      "slug": "starly",
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.starly.ground_idle",
+        "blink": "animation.starly.blink",
+        "cry": "animation.starly.cry",
+        "ground_walk": "ground gait on leg_left, leg_right",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "animation.starly.air_idle",
+        "air_fly": "animation.starly.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0396_starly/starly_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0396_starly/starly.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0396_starly/0_starly_base.json",
+        "species": "data/cobblemon/species/generation4/starly.json",
+        "texture": "assets/cobblemon/textures/pokemon/0396_starly/starly.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0396_starly/starly_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0396_starly/license"
+      },
+      "member_sha256": {
+        "model": "b75aff643bade8cb4c8afaf368607ae474dd59bbcac9345ef111fcb8cda55450",
+        "animation": "8e71cbcb5fedfa7462b3011527ad71397b40e05df63996b3fb48c4b4c946abbf",
+        "resolver": "e42abbd041b63bbc23a78a6daa78c0c18067afd21ecbe0de3f712aaae465acd5",
+        "species": "e14d57b5775b8ceb1cbec1accdd865105a1a991104e2189e7c8f388c59987823",
+        "texture": "49957af1b7a393bcca57a9d12e0f1ababfb034c37ad77942271c320d8a6e7d9c",
+        "shiny_texture": "4be40dac706bec3215873c6f18dfc1e41f67d359f55b1bdc259f4350633a2dd3",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 397,
+      "slug": "staravia",
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.staravia.ground_idle",
+        "blink": "animation.staravia.blink",
+        "cry": "animation.staravia.cry",
+        "ground_walk": "ground gait on leg_left, leg_right",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "animation.staravia.air_idle",
+        "air_fly": "animation.staravia.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0397_staravia/staravia_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0397_staravia/staravia.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0397_staravia/0_staravia_base.json",
+        "species": "data/cobblemon/species/generation4/staravia.json",
+        "texture": "assets/cobblemon/textures/pokemon/0397_staravia/staravia.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0397_staravia/staravia_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0397_staravia/license"
+      },
+      "member_sha256": {
+        "model": "34f7afc67dcb2a109103aaf639cde0e450258001fa9cbe9e90cbf7d98dfba774",
+        "animation": "35fabe1fcc0fa7c2430490ab84a4569a6658adaf70a351c19358bdf4bc4955b1",
+        "resolver": "84d435542f68067e3edf18aa689fd559969aee3aa36ad0279917c30c138d84c6",
+        "species": "d85ccf494d0d66c4c6ae95dbd317843d0bd39b1a9dc49e0d4d0d0e472ad1a21b",
+        "texture": "6a7e1c4bcf6025c8347871f3c8f08bcdc14ec2d794bf44d6f78a7966022f413f",
+        "shiny_texture": "a081dc01b251b8dcb502e9e0ce9a1c1b42af8302c245f1a8900223fae64f4c95",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 398,
+      "slug": "staraptor",
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.staraptor.ground_idle",
+        "blink": "animation.staraptor.blink",
+        "cry": "animation.staraptor.cry",
+        "ground_walk": "animation.staraptor.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "animation.staraptor.air_idle",
+        "air_fly": "animation.staraptor.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.staraptor.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "animation.staraptor.recoil"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0398_staraptor/staraptor_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0398_staraptor/staraptor.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0398_staraptor/0_staraptor_base.json",
+        "species": "data/cobblemon/species/generation4/staraptor.json",
+        "texture": "assets/cobblemon/textures/pokemon/0398_staraptor/staraptor.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0398_staraptor/staraptor_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0398_staraptor/license"
+      },
+      "member_sha256": {
+        "model": "bd65b435bff3ae3c5038ee882676fb4854a52451f3fd526bcf278b19928d7a86",
+        "animation": "0bcc4c6133f7d701f62d2a5e6f08800064a339a72ea6125782198ad5fecf851f",
+        "resolver": "963bfd65ce79e2f12e058bbf696fd27120cddee4ae7d7012da21d0b47b9294d1",
+        "species": "852debe4a4225c70c81cb421e6b06d83e24d66c1576b4a129195bd1a6fd98004",
+        "texture": "4cfd47eafe59e6063de5cbee0ca6e8c4912f6dc4fc54008a94548b280e5633bb",
+        "shiny_texture": "c7cb64093e98aee5e55a9fdda162a960afc9fb4510b11a864894877fec676108",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 403,
+      "slug": "shinx",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.shinx.ground_idle",
+        "blink": "animation.shinx.blink",
+        "ground_walk": "ground gait on leg_front_right, leg_front_left, leg_back_right, leg_back_left",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0403_shinx/shinx_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0403_shinx/shinx.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0403_shinx/0_shinx_base.json",
+        "species": "data/cobblemon/species/generation4/shinx.json",
+        "texture": "assets/cobblemon/textures/pokemon/0403_shinx/shinx.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0403_shinx/shinx_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0403_shinx/license"
+      },
+      "member_sha256": {
+        "model": "3b8d79371fa965aa91a5fe0e81c7bfd37e0e0adefb5b3f77efa970c7506269cf",
+        "animation": "26619011faf16b38a91e130692fb5aad88413409d6f25cb9d33ac950787dfdb8",
+        "resolver": "01a361d1090bc25222ff38b7dc6daae99d33a4eeeab28b15ca3b051d643d612e",
+        "species": "ce46d496b6eb02e6589f2afb8b2b65dba384b9a3fac8c802abf0bae2683d660a",
+        "texture": "b9caa0b5e57dc90ca7032e0e4f4492481bf498a85a75e50a3ac95f6722cf3666",
+        "shiny_texture": "c873abd145e66132bc394625949e1ce49dc8df9181646871975094e14b06eae9",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 404,
+      "slug": "luxio",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.luxio.ground_idle",
+        "blink": "animation.luxio.blink",
+        "ground_walk": "ground gait on leg_front_right, leg_front_left, leg_back_right, leg_back_left",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0404_luxio/luxio_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0404_luxio/luxio.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0404_luxio/0_luxio_base.json",
+        "species": "data/cobblemon/species/generation4/luxio.json",
+        "texture": "assets/cobblemon/textures/pokemon/0404_luxio/luxio.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0404_luxio/luxio_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0404_luxio/license"
+      },
+      "member_sha256": {
+        "model": "148b48834cce732ed38fab6b09d7fabc83c51e7b30d58584033469789f0a9695",
+        "animation": "43a52a201f6a2dbde74e38ee938143ee5f2fa23dc1c6bf8a2f06d6af216fd8c0",
+        "resolver": "b0607935d37bfc5e16490b839de11b15e8f642789fd6f227cf5b8e92ff8e80df",
+        "species": "6505ee782e01c54d672ce64e53cf61c2b3f6f98c2d5bad36a8bd7c0a981d9bc8",
+        "texture": "c42a484dde5f56c03d7d4b99372c9f526bae84993c9714e41ae141044fdba329",
+        "shiny_texture": "592d64ab1718e0207d81e8096718ee4c33e1ccc21a3c65d1ae4078fdc5094ddc",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 405,
+      "slug": "luxray",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.luxray.ground_idle",
+        "blink": "animation.luxray.blink",
+        "ground_walk": "ground gait on leg_front_left, leg_front_right, leg_back_left, leg_back_right",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0405_luxray/luxray_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0405_luxray/luxray.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0405_luxray/0_luxray_base.json",
+        "species": "data/cobblemon/species/generation4/luxray.json",
+        "texture": "assets/cobblemon/textures/pokemon/0405_luxray/luxray.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0405_luxray/luxray_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0405_luxray/license"
+      },
+      "member_sha256": {
+        "model": "848aaa92d8f34dacd9246a194b70b94d6faf5feba53633eefcbde7aa66043e30",
+        "animation": "76b7f24e1b7d19f06cd24b1ae4b35e7a2b7a2d209813389ee97fd677499a7412",
+        "resolver": "e1af9bfed339de35c6f53d452a4407942f3bb027d97fec094bfe06a321e8ed20",
+        "species": "bc6cdf2c7ac0a944f07d7648f8231be44f0b42bc45bb1a08bc6cac4338ccdd82",
+        "texture": "ce68c7e30e9d08f91009284d3ea159bb7746b2549aec73c3e5d28e8db82461ee",
+        "shiny_texture": "19779cbf7e4e760a135508c7866ddb52ee8b2f2908b11b5fb8538e947aedeb09",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 408,
+      "slug": "cranidos",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.cranidos.ground_idle",
+        "blink": "animation.cranidos.blink",
+        "cry": "animation.cranidos.cry",
+        "faint": "animation.cranidos.faint",
+        "ground_walk": "animation.cranidos.ground_walk",
+        "ground_run": "animation.cranidos.ground_run",
+        "sleep": "animation.cranidos.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0408_cranidos/cranidos.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0408_cranidos/cranidos.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0408_cranidos/0_cranidos_base.json",
+        "species": "data/cobblemon/species/generation4/cranidos.json",
+        "texture": "assets/cobblemon/textures/pokemon/0408_cranidos/cranidos.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0408_cranidos/cranidos_shiny.png"
+      },
+      "member_sha256": {
+        "model": "28052d8d1cc9a93923d8e3a57a5b3269ed6881f880838dafcd41bfc1ac45fc4c",
+        "animation": "2d54fa581a779d97c7a8e165a100a43bf48a16e0bd86a5a2ebc99ea1eb4aeba6",
+        "resolver": "0bb4e04b0d4579a19e6a4ba6ad781aa27737b9e7c9c390135c46fde9ad9e6580",
+        "species": "12fa8304aca206f096b37fbb58c3f18ab2bb12173723fe0bfda387f7f9da6204",
+        "texture": "4005ccf34df534fcd12c0bafeaf653b7bc2266c8f4f4072af07e9cef6fd177e5",
+        "shiny_texture": "741f966a78903a3d176651aec0bba6d7582bd34024c2a7cf296726ea2f55c2b6"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 409,
+      "slug": "rampardos",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.rampardos.ground_idle",
+        "blink": "animation.rampardos.blink",
+        "cry": "animation.rampardos.cry",
+        "faint": "animation.rampardos.faint",
+        "ground_walk": "animation.rampardos.ground_walk",
+        "ground_run": "animation.rampardos.ground_run",
+        "sleep": "animation.rampardos.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0409_rampardos/rampardos.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0409_rampardos/rampardos.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0409_rampardos/0_rampardos_base.json",
+        "species": "data/cobblemon/species/generation4/rampardos.json",
+        "texture": "assets/cobblemon/textures/pokemon/0409_rampardos/rampardos.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0409_rampardos/rampardos_shiny.png"
+      },
+      "member_sha256": {
+        "model": "780e5a439737d369c389f29d48d00b498f0e5c8d7c5da0deb4d1eeadd9b8d0dc",
+        "animation": "f377ec7bb678546eeb0530c355015e6ab93e91f2552dd90392250cd41b1bc08a",
+        "resolver": "c893fbc8b7620f8a6c91c48bb838003585b0235c876073c6d8474ec2cb76694f",
+        "species": "b2c5d0696e1d6fc3dd0577bcf30e4cd5daa3b71f9ceb8a9a49d6d13cd0f9665b",
+        "texture": "a18877aa00b91bc60a12e586dbf5c66a609cbd848b945e8b0cc2dad736c9d122",
+        "shiny_texture": "ade66c7695a9e3243269e50b118ec3d3dd4cb65d275630c19e007dbb24d7c25d"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 410,
+      "slug": "shieldon",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.shieldon.ground_idle",
+        "blink": "animation.shieldon.blink",
+        "cry": "animation.shieldon.cry",
+        "faint": "animation.shieldon.faint",
+        "ground_walk": "animation.shieldon.ground_walk",
+        "ground_run": "animation.shieldon.ground_run",
+        "sleep": "animation.shieldon.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0410_shieldon/shieldon.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0410_shieldon/shieldon.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0410_shieldon/0_shieldon_base.json",
+        "species": "data/cobblemon/species/generation4/shieldon.json",
+        "texture": "assets/cobblemon/textures/pokemon/0410_shieldon/shieldon.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0410_shieldon/shieldon_shiny.png"
+      },
+      "member_sha256": {
+        "model": "a9436d7273ec8575b0482e6ad8d098f7e2c5ae4c634a3501b63d6f1f73faa927",
+        "animation": "4a8b8c7412bd0f15fab9f070ab69a100cb1906f1b8c9d9a643c41d2eb32b0faf",
+        "resolver": "e8cfccfa4aa931ef04780e2e0e308aae8dbd53fa695f8ac0e1380db8b9b45bd1",
+        "species": "b220da16c8af98d08cfe0aa8039c6a5fa65653638e3f5fc1f97c0fb6e62f0cd4",
+        "texture": "9e6d6a29c9adb136141573b57f49163793ab8c6f49b20f923d5a4a5facc4504e",
+        "shiny_texture": "88600851b1f0b397a43189731537800e09653699ff51cb2215b1db48cde2c743"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 411,
+      "slug": "bastiodon",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.bastiodon.ground_idle",
+        "blink": "animation.bastiodon.blink",
+        "cry": "animation.bastiodon.cry",
+        "faint": "animation.bastiodon.faint",
+        "ground_walk": "animation.bastiodon.ground_walk",
+        "ground_run": "animation.bastiodon.ground_run",
+        "sleep": "animation.bastiodon.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0411_bastiodon/bastiodon.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0411_bastiodon/bastiodon.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0411_bastiodon/0_bastiodon_base.json",
+        "species": "data/cobblemon/species/generation4/bastiodon.json",
+        "texture": "assets/cobblemon/textures/pokemon/0411_bastiodon/bastiodon.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0411_bastiodon/bastiodon_shiny.png"
+      },
+      "member_sha256": {
+        "model": "3c723e5f14061bcdecfd140ce2a24f0dd38b5cbef60157e3c51e362aa8a5705f",
+        "animation": "e544714adccd5be6774bbb47658f4758e8c448fb96c92345ea3d85ef5d6d81d2",
+        "resolver": "34b1d160fa062f550a1f6fcaacd7a51514cd9d8205810cedfe93dab6756d3798",
+        "species": "1b1283735f45e69d97d6e321dabc786654a5c29a54ec0e51ac16ff65be5cb57e",
+        "texture": "46af047eba72868e13cfc3090d8803049133534d3d0b408b4672520dd7ef2a4d",
+        "shiny_texture": "1906d2d4b1461c0717a7014f16c53518a3e1e3410225c4391d30050c5b8215de"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 412,
+      "slug": "burmy",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.burmy_plant.ground_idle",
+        "blink": "animation.burmy_plant.blink",
+        "ground_walk": "ground gait on leg_left1, leg_right1, leg_left2, leg_right2, leg_left3, leg_right3",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on body",
+        "physical_attack": "windup and strike on body",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0412_burmy/burmy_plant.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0412_burmy/burmy_plant.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0412_burmy/0_burmy_base.json",
+        "species": "data/cobblemon/species/generation4/burmy.json",
+        "texture": "assets/cobblemon/textures/pokemon/0412_burmy/burmy_plant.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0412_burmy/burmy_plant_shiny.png"
+      },
+      "member_sha256": {
+        "model": "3702e45ad0e940dbdb95c21594d94a4f728bccc9cff8bd87a2270e8f23edfd15",
+        "animation": "46a0aa0a6b446588b0f6276a781b9e25ae4e50e17adaf03fe464b8fb345d1ae1",
+        "resolver": "cac0502ef8dd593e7e3f44245910f3cdc6dd654bee03e2afc6de32b34a1cb4a1",
+        "species": "0a3188428b0a3ac23183aaca3aa76f2950d8ab28931f5a4116bb3bff9cc18f5a",
+        "texture": "15142be6dd271eed102bc7ae4a97698b98b01466749641eab21b199673a2b751",
+        "shiny_texture": "30f879f4aa1a9a5a1efbc7d032b094d643ab64550f1fee3755613f6a86428668"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 413,
+      "slug": "wormadam",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.wormadam_plant.ground_idle",
+        "blink": "animation.wormadam_plant.blink",
+        "ground_walk": "ground gait on body",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on torso",
+        "physical_attack": "windup and strike on torso",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0413_wormadam/wormadam_plant.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0413_wormadam/wormadam_plant.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0413_wormadam/0_wormadam_base.json",
+        "species": "data/cobblemon/species/generation4/wormadam.json",
+        "texture": "assets/cobblemon/textures/pokemon/0413_wormadam/wormadam_plant.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0413_wormadam/wormadam_plant_shiny.png"
+      },
+      "member_sha256": {
+        "model": "08614cbeba44e3bdc4d3528ebcbcd3722cc3d2f40e9e798bbc6fda15dfcd2921",
+        "animation": "3a06221955be9db7f49aa1c3712549b2eeec58b62af3c102a64b8111e82d20ee",
+        "resolver": "fff1e7a9a4dc9d6aa3c20df3c94fe76a3c81fe76207731c363c5b3fd08286f47",
+        "species": "9dc8cd93cd86ae701a05649c4c02341e67b8bb8062c12f46be0a5d6680ee1a24",
+        "texture": "7faa87a2485d005a4860ea44c36582018f86c0ead18d6994cd3d0ab7c164ad12",
+        "shiny_texture": "595bb7d0197dadb14dd2cae8f73fe2929d19f528c4bedf55aec489792e333dae"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 415,
+      "slug": "combee",
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "small idle sway on root articulation",
+        "blink": "animation.combee.blink",
+        "cry": "animation.combee.cry",
+        "faint": "animation.combee.faint",
+        "ground_walk": "ground gait on torso",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "animation.combee.air_idle",
+        "air_fly": "animation.combee.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.combee.air_sleep",
+        "physical_attack": "windup and strike on torso",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0415_combee/combee_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0415_combee/combee.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0415_combee/0_combee_base.json",
+        "species": "data/cobblemon/species/generation4/combee.json",
+        "texture": "assets/cobblemon/textures/pokemon/0415_combee/combee.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0415_combee/combee_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0415_combee/license"
+      },
+      "member_sha256": {
+        "model": "8f42e07170be90958161f068002f22c65a1b7a1c36e816e1b384b5beee9c7b7c",
+        "animation": "246265b41599b7c6b75bc452bd0fb8f199d332b5eb1c773b26775dce488c2bca",
+        "resolver": "2ffca819e9095f2e3cb3d789d73afd04f8e56319f67ba2b2553d1a0057ea7cc1",
+        "species": "ea8fd808e610985ae1f796543b6977b35207afdec14950c0d4c34882a3486942",
+        "texture": "791f42f10bc5cd7a702a1b43c58b247951f947d7ff5fd7b7195d24f7b4cdb47c",
+        "shiny_texture": "0151e2deea16aac472035092177d35ff77cd70d14c14e79affca4ea52b2862ab",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 416,
+      "slug": "vespiquen",
+      "profile": "FLYER",
+      "clips": {
+        "ground_idle": "animation.vespiquen.ground_idle",
+        "blink": "animation.vespiquen.blink",
+        "faint": "animation.vespiquen.faint",
+        "air_idle": "animation.vespiquen.air_idle",
+        "air_fly": "animation.vespiquen.air_fly",
+        "air_fast": "animation.vespiquen.air_fast",
+        "sleep": "animation.vespiquen.sleep",
+        "physical_attack": "windup and strike on torso",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0416_vespiquen/vespiquen.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0416_vespiquen/vespiquen.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0416_vespiquen/0_vespiquen_base.json",
+        "species": "data/cobblemon/species/generation4/vespiquen.json",
+        "texture": "assets/cobblemon/textures/pokemon/0416_vespiquen/vespiquen.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0416_vespiquen/vespiquen_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0416_vespiquen/license"
+      },
+      "member_sha256": {
+        "model": "3e4f8be9ff2208449f372049d2906e1673b854562dd4e2d035d4ad8c93c53536",
+        "animation": "a5f02f1ceee4b9b3b4b5e31dd708342d4c0e38fb100692232bf67a8f271a4769",
+        "resolver": "a57db8bcf6d82de8bd567da6503e830962b00d9096d0fc45f4766eb9eb1f45ff",
+        "species": "7e095e8757d11ced4a9331f19c86c4b88be54fbac45d39ed77e2afc231c44a01",
+        "texture": "f15d62b60e4b3a551d63f4e3512a263f4ed50c2bdb9a745668a6be0655b4ab91",
+        "shiny_texture": "89de97378c353fd25d39dff7818a38925489208f21c35fcdf15ae888938b68ab",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 427,
+      "slug": "buneary",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.buneary.ground_idle",
+        "blink": "animation.buneary.blink",
+        "cry": "animation.buneary.cry",
+        "ground_walk": "animation.buneary.ground_walk",
+        "ground_run": "animation.buneary.ground_run",
+        "sleep": "animation.buneary.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0427_buneary/buneary.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0427_buneary/buneary.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0427_buneary/0_buneary_base.json",
+        "species": "data/cobblemon/species/generation4/buneary.json",
+        "texture": "assets/cobblemon/textures/pokemon/0427_buneary/buneary.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0427_buneary/buneary_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0427_buneary/license"
+      },
+      "member_sha256": {
+        "model": "2fb2667f28db0ed2197fa05d03992d666388fb383b446c4e3e5b01afea943b93",
+        "animation": "95e8121714b1ae3054bfef9aaa411784069a4c133aefe5d02a864633ba14b927",
+        "resolver": "f2a03fcddbd3e789a4a3c14b77e940dab7b84422bed6c2b91c544e3237c27c47",
+        "species": "135f2f28c8cf318e8100cbd28484ebe3801822a0ce41048f5edf01843d73ec38",
+        "texture": "bca278828b8f7032e67336a07b7cebf377698852fa413b45e3c56e89788fd38d",
+        "shiny_texture": "1739cb053b3cbff3bec207cc50076661c922938a49753a29e7d4bd19ff6773b4",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 428,
+      "slug": "lopunny",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.lopunny.ground_idle",
+        "blink": "animation.lopunny.blink",
+        "cry": "animation.lopunny.cry",
+        "ground_walk": "animation.lopunny.ground_walk",
+        "ground_run": "animation.lopunny.ground_run",
+        "sleep": "animation.lopunny.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0428_lopunny/lopunny.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0428_lopunny/lopunny.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0428_lopunny/0_lopunny_base.json",
+        "species": "data/cobblemon/species/generation4/lopunny.json",
+        "texture": "assets/cobblemon/textures/pokemon/0428_lopunny/lopunny.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0428_lopunny/lopunny_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0428_lopunny/license"
+      },
+      "member_sha256": {
+        "model": "a47238a4d4581ae582f7e84ab4d94a78176c6d8fcd2d8ce12d26b72e3c18a8f4",
+        "animation": "f4c80c0803d182c91a06ac21d543d77672d515b70c3a580af3093171b9733702",
+        "resolver": "0d1906d720202c6ae61cf9a3cc37cab0546d50dbba4eac9500e1d2b7ed827571",
+        "species": "d44489e805134cc6c993e4ddff9310e77a78090915d6d74c67466168ab6c2da5",
+        "texture": "31fe690da499c490ce9568c7447dd0d8f6c3163d3597802bff6d858445119ce6",
+        "shiny_texture": "e5aad174a2b05183e118ec89d4b3faf849bacee8dc10aba62d2ae58d84fb11f4",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 429,
+      "slug": "mismagius",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.mismagius.ground_idle",
+        "blink": "animation.mismagius.blink",
+        "air_idle": "hover with arm_right, arm_left",
+        "air_fly": "forward flight pitch and cadence",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0429_mismagius/mismagius.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0429_mismagius/mismagius.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0429_mismagius/0_mismagius_base.json",
+        "species": "data/cobblemon/species/generation4/mismagius.json",
+        "texture": "assets/cobblemon/textures/pokemon/0429_mismagius/mismagius.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0429_mismagius/mismagius_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0429_mismagius/license"
+      },
+      "member_sha256": {
+        "model": "829ed144d2bca6b45f0dcdc4f01de3349fab2ab973b72401a435b57b120075ab",
+        "animation": "a5b9e0c842ae9635bbd35f9e5a62ea81b8f930b0a470de2198eee18d3a939af7",
+        "resolver": "bf963d49a8e607fdb634051f65ae2aa153147acd6a4a2813abab058348b8ae93",
+        "species": "4d6f761385d9cad5e50556765053c1eead050a5f744315ae36ca043484d15837",
+        "texture": "f803ed8a60dfc8c45af415d0041db1ff79ec63e774d1b48b0f0a1198e0db67b6",
+        "shiny_texture": "608e0d1e17cda4181f0546031af57caa790906e808b4c0fe9b9973c68aa6725c",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 442,
+      "slug": "spiritomb",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.spiritomb.ground_idle",
+        "cry": "animation.spiritomb.cry",
+        "ground_walk": "ground gait on body",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on body",
+        "physical_attack": "windup and strike on body",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0442_spiritomb/spiritomb.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0442_spiritomb/spiritomb.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0442_spiritomb/0_spiritomb_base.json",
+        "species": "data/cobblemon/species/generation4/spiritomb.json",
+        "texture": "assets/cobblemon/textures/pokemon/0442_spiritomb/spiritomb.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0442_spiritomb/license"
+      },
+      "member_sha256": {
+        "model": "a8f23897e08d3979ad2e1140121112b6408ff87451786d0a0e85b03f09203021",
+        "animation": "234988ef7dd31784da81e20db4c9ab0ec4c3ff6dd9607f7c791ccf4942df06c1",
+        "resolver": "18b2c17c2ae8de7f89f598e9e258b8037fa42de30331a7e61102ea1b00c70441",
+        "species": "89963029c847aeebe9eea9e698d3b85bbfdf7d08ec496364885a711c4fc7bdf1",
+        "texture": "ef17c9a93658e376030508a2f9a209272167ff0a1f66b35056d9f6a1eff1265b",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 447,
+      "slug": "riolu",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.riolu.ground_idle",
+        "blink": "animation.riolu.blink",
+        "cry": "animation.riolu.cry",
+        "ground_walk": "animation.riolu.ground_walk",
+        "ground_run": "animation.riolu.ground_run",
+        "sleep": "animation.riolu.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0447_riolu/riolu.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0447_riolu/riolu.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0447_riolu/0_riolu_base.json",
+        "species": "data/cobblemon/species/generation4/riolu.json",
+        "texture": "assets/cobblemon/textures/pokemon/0447_riolu/riolu.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0447_riolu/riolu_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0447_riolu/license"
+      },
+      "member_sha256": {
+        "model": "8682c1fddec845e702ac0703e6b93b6c3c77dcd118c6ba659f1c704e0f13bc9d",
+        "animation": "a08533cd31fc9e25c62a76743fdb9d45910aa1be7706e6897524b2fc1a107466",
+        "resolver": "48892f2fc8aa5703f3d07335ed36384f8b52ee0905483cbfff362addd23b62e2",
+        "species": "db3c8f2dc0ce18cb5d941d8887305556002606d7147c0e30576e8b48613ff605",
+        "texture": "a382bcb03f8a36c62cb004df71e43c8e35ce0b6c5b806ad4a0769e0042c59619",
+        "shiny_texture": "4c5267f03c696bc83c468f8f903bbe1afd496eb4190b29e0094e326d80f79793",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 448,
+      "slug": "lucario",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.lucario.ground_idle",
+        "blink": "animation.lucario.blink",
+        "cry": "animation.lucario.cry",
+        "ground_walk": "animation.lucario.ground_walk",
+        "ground_run": "animation.lucario.ground_run",
+        "sleep": "animation.lucario.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0448_lucario/lucario.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0448_lucario/lucario.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0448_lucario/0_lucario_base.json",
+        "species": "data/cobblemon/species/generation4/lucario.json",
+        "texture": "assets/cobblemon/textures/pokemon/0448_lucario/lucario.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0448_lucario/lucario_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0448_lucario/license"
+      },
+      "member_sha256": {
+        "model": "3708d8f2437cc57eb001d1ceefd6cd6f50899adba544a57de8b7d739e8596aa1",
+        "animation": "bdc6fba8ba2e281c2ece2a6e9a8f3749c398c752a39a9f95c427de9fbe8c3a6f",
+        "resolver": "a986793b0fa358a999d4c86c2eda50bc9a1f5db1101cbc3fc24eaf047f0f926a",
+        "species": "37ee563f87156564055c35285e09c6bd67404002059df0146dbe9d3a666ded1e",
+        "texture": "afb2ba46a7a83e8f7d8b19d84dbbf41eff4ae845179427e23979d57ef2566dec",
+        "shiny_texture": "4132a5454a7fbff105c7706d5c837ef8843e17154e052ab74169619b4ef06955",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 456,
+      "slug": "finneon",
+      "profile": "AQUATIC_CYCLE",
+      "clips": {
+        "ground_idle": "animation.finneon.ground_idle",
+        "blink": "animation.finneon.blink",
+        "cry": "animation.finneon.cry",
+        "water_idle": "animation.finneon.water_idle",
+        "water_swim": "animation.finneon.water_swim",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "settled posture on torso",
+        "water_sleep": "aquatic rest with low-amplitude fin or tail motion",
+        "physical_attack": "windup and strike on torso",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0456_finneon/finneon.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0456_finneon/finneon.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0456_finneon/0_finneon_base.json",
+        "species": "data/cobblemon/species/generation4/finneon.json",
+        "texture": "assets/cobblemon/textures/pokemon/0456_finneon/finneon.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0456_finneon/finneon_shiny.png"
+      },
+      "member_sha256": {
+        "model": "58ced78f7d2d2eb2db82f7df63db9e090bf59013e457905931cae7c56803af49",
+        "animation": "59ef8fd2a81599ef3cfc695237a388288983727fd3d25673a4133bb25f55d401",
+        "resolver": "aa758763944ac7cb7afa9ae1532124bf4c117763a5366c9f57c3e67201f0077a",
+        "species": "f53807419c13ce8cd1f76ec7fcc6383e502f924a33ba679d3e6df1a69d770dfe",
+        "texture": "81e7b1ec2d1b87d327a6dd44693f4792a2df31aafbc16151c773d7c6ed5b79bb",
+        "shiny_texture": "ddccc93218e965b9d7359bb2409e41bdf59a35eb2da536187507bb01ea0e4eae"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 457,
+      "slug": "lumineon",
+      "profile": "AQUATIC_CYCLE",
+      "clips": {
+        "ground_idle": "animation.lumineon.ground_idle",
+        "blink": "animation.lumineon.blink",
+        "water_idle": "animation.lumineon.water_idle",
+        "water_swim": "animation.lumineon.water_swim",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "settled posture on torso",
+        "water_sleep": "aquatic rest with low-amplitude fin or tail motion",
+        "physical_attack": "windup and strike on torso",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0457_lumineon/lumineon.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0457_lumineon/lumineon.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0457_lumineon/0_lumineon_base.json",
+        "species": "data/cobblemon/species/generation4/lumineon.json",
+        "texture": "assets/cobblemon/textures/pokemon/0457_lumineon/lumineon.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0457_lumineon/lumineon_shiny.png"
+      },
+      "member_sha256": {
+        "model": "1e1cbc1cf662614a3071872314a45eb28ceb12d48e6a5aa9c0712762543e259f",
+        "animation": "9a2979a1ba11eaa45fcb6b41f0d2dffb0d524d362d72c30e1acd8cd8a218ab86",
+        "resolver": "44e03845facd3269e8fd18d2a4e261b81abdd8c7426169e784e82a775e484d63",
+        "species": "0d314c850a99a9f5df25fcb8b76a44aa8a791b07cc26d0f5df0f0e22e167ac19",
+        "texture": "83d22210c5ccb839521220625ef5774d0fee3a3705a52c5310facd9165f3aa25",
+        "shiny_texture": "de3bcfb03524fedfd51cb7f6de6913935983225582d8da5cb8f3e533a974d3a2"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 459,
+      "slug": "snover",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.snover.ground_idle",
+        "blink": "animation.snover.blink",
+        "ground_walk": "ground gait on foot_left, foot_right",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on torso",
+        "physical_attack": "windup and strike on torso",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0459_snover/snover_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0459_snover/snover.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0459_snover/0_snover_base.json",
+        "species": "data/cobblemon/species/generation4/snover.json",
+        "texture": "assets/cobblemon/textures/pokemon/0459_snover/snover.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0459_snover/snover_shiny.png"
+      },
+      "member_sha256": {
+        "model": "e1250b92e3abb31e676c58b0f4d5320163b25cbf812c98805bcdc4cca141eb9f",
+        "animation": "d786e1de59bea1138fcbaac4d61349fe64a7d2262d1475022a83a23dfd23243c",
+        "resolver": "8016244b4be2e792b3efb74edee7f4dd75d1339e4a21b6ea6dd6f2add35f169a",
+        "species": "67fbd29688005ef0f1395350b86c6397d3144b9738f1b2bc495053d48b5e736f",
+        "texture": "4dcaa2a9e1e804ee6eff9d097fd166d855749f42775bb603102a1954cb8bf3f4",
+        "shiny_texture": "ea120ef0ac7128e690824b4458f61bd88a5e944b30a8d1a5f170baaa16d5eda1"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 460,
+      "slug": "abomasnow",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.abomasnow.ground_idle",
+        "blink": "animation.abomasnow.blink",
+        "ground_walk": "ground gait on leg_right, leg_left",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0460_abomasnow/abomasnow_male.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0460_abomasnow/abomasnow.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0460_abomasnow/0_abomasnow_base.json",
+        "species": "data/cobblemon/species/generation4/abomasnow.json",
+        "texture": "assets/cobblemon/textures/pokemon/0460_abomasnow/abomasnow.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0460_abomasnow/abomasnow_shiny.png"
+      },
+      "member_sha256": {
+        "model": "d19716a95a4598cf2c690d1cace1d008ec416ae0281ee8e4321389f26ffd25f9",
+        "animation": "0e5d79be409d1062e0f5c9fc3f57063d4728ff0aeb20d6726105004a7ca90b48",
+        "resolver": "1d6fc53083f7f24b7d0e974f16459a47a40f43e6be05cc6f9b80a22d785bc574",
+        "species": "f814b5c69e06d941953df5f51cce10f8c13380ab8e97fe95404e7c335ba367f3",
+        "texture": "18dd0ccff883a14151880bee22dbf33285c946c20d6686a9e3d874f08222603e",
+        "shiny_texture": "78d69ba5960f6bacb56156bd509c7a96bd3c1a775aa6bfeed755a01d26f07dee"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 466,
+      "slug": "electivire",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.electivire.ground_idle",
+        "blink": "animation.electivire.blink",
+        "ground_walk": "ground gait on leg_left, leg_right",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0466_electivire/electivire.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0466_electivire/electivire.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0466_electivire/0_electivire_base.json",
+        "species": "data/cobblemon/species/generation4/electivire.json",
+        "texture": "assets/cobblemon/textures/pokemon/0466_electivire/electivire.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0466_electivire/electivire_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0466_electivire/license"
+      },
+      "member_sha256": {
+        "model": "62f125b7f722aa12b1b88d862d41fa2ef34712771147df5030f2e682de248cb5",
+        "animation": "69ce1729516d1358f2cab282bb6aa90952c29a2710d1d07c24d4e50637906233",
+        "resolver": "141fc28a13790fd3c543e781ccdd5d9afd5b0f2f5172603cb5209e5f578ea05d",
+        "species": "ce152b916c8258a33bda83d0a52d611520bcb8c7785ca8ea7ae8101e62897590",
+        "texture": "a4fab61eb07bae0856c3c5ae5ac4e976f59854f9b55a1f22ec205cb47d605522",
+        "shiny_texture": "1b98d74ce2e71155e0c962d819f3ff37529407ffeca802e697f50c019cae981c",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 467,
+      "slug": "magmortar",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.magmortar.ground_idle",
+        "blink": "animation.magmortar.blink",
+        "ground_walk": "ground gait on leg_right, leg_left",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0467_magmortar/magmortar.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0467_magmortar/magmortar.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0467_magmortar/0_magmortar_base.json",
+        "species": "data/cobblemon/species/generation4/magmortar.json",
+        "texture": "assets/cobblemon/textures/pokemon/0467_magmortar/magmortar.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0467_magmortar/magmortar_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0467_magmortar/license"
+      },
+      "member_sha256": {
+        "model": "0e33ad1824a1f4605dae6f06a1984515d7ac28c66c9ca589953ee782870a886c",
+        "animation": "798eb62a9cc1a9578e28a277ba5ffb711d9c7294079db24305b80d8c048502e2",
+        "resolver": "1dadd837182b389183b73ff163e56fe0f1e3b3233d850f4abc2ff05ca18e1597",
+        "species": "fd13ab141b968a23557563c66776c63624b6eff674e7f10574af19dad361b78d",
+        "texture": "67f24c26f472edbfc8b37b53092313c699330d81d959830f5903f992d9e36494",
+        "shiny_texture": "8f2afa8e2c9bf2c76f7b120371641314ab0285092d7f97796825c08001c5472c",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 468,
+      "slug": "togekiss",
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.togekiss.ground_idle",
+        "blink": "animation.togekiss.blink",
+        "cry": "animation.togekiss.cry",
+        "faint": "animation.togekiss.faint",
+        "ground_walk": "animation.togekiss.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "animation.togekiss.air_idle",
+        "air_fly": "animation.togekiss.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.togekiss.sleep",
+        "physical_attack": "animation.togekiss.special",
+        "recoil": "animation.togekiss.recoil"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0468_togekiss/togekiss.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0468_togekiss/togekiss.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0468_togekiss/0_togekiss_base.json",
+        "species": "data/cobblemon/species/generation4/togekiss.json",
+        "texture": "assets/cobblemon/textures/pokemon/0468_togekiss/togekiss.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0468_togekiss/togekiss_shiny.png"
+      },
+      "member_sha256": {
+        "model": "b356d44aa60e1ecd2e0488d5902e17cbe5c9a911b88083111a830579f7b4102c",
+        "animation": "5c7c850e2c193768aac609f3f25553e7cd30fc25ca1a5796a04c07932135e883",
+        "resolver": "4c9d7bb49f7f1ba4150ae1b8d431af4e63289a7bfbd11b7051c3601eaf79055b",
+        "species": "a6da3cdbf6e369c35211f9ac6ffd4a2606fa80b52175ac737c2e12877dbf209e",
+        "texture": "b2c976836fd7899917ceda678a414a3f0fb42e76a9b1f1136e6bbc805a42c198",
+        "shiny_texture": "5f6ba39c61d896b2a0582215e8c15c5fea44d7f5c98503daef7bb651c4148f0f"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 469,
+      "slug": "yanmega",
+      "profile": "FLYER",
+      "clips": {
+        "ground_idle": "animation.yanmega.ground_idle",
+        "air_idle": "animation.yanmega.air_idle",
+        "air_fly": "forward flight pitch and cadence",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0469_yanmega/yanmega.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0469_yanmega/yanmega.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0469_yanmega/0_yanmega_base.json",
+        "species": "data/cobblemon/species/generation4/yanmega.json",
+        "texture": "assets/cobblemon/textures/pokemon/0469_yanmega/yanmega.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0469_yanmega/yanmega_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0469_yanmega/license"
+      },
+      "member_sha256": {
+        "model": "4de39c55a64a5dbb0745502d7a24bb0c70659c16e5b603672888cf28c4e8dbdd",
+        "animation": "9196a72f570eacf23308ec86607606dd16684152bab9105005ea67f938dc5ff9",
+        "resolver": "60369639b56c6ed22038ec0a2a36c307a35901bb3d95eba1f0976460943f9355",
+        "species": "9a3beedc6fb437c65af17901f0945818516932aa46451d1e301d4827cdbd15c2",
+        "texture": "8c75160f62125af02e4ef1242720468af140457c6716ab62680c7bb2ae0840c6",
+        "shiny_texture": "8fdd8cfb764ad912f1f63b4519a003b546ee4956bdf9a69cded241b4a0bbbd96",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 470,
+      "slug": "leafeon",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.leafeon.ground_idle",
+        "blink": "animation.leafeon.blink",
+        "ground_walk": "ground gait on front_leg_left, front_leg_right, back_leg_right, back_leg_left",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0470_leafeon/leafeon.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0470_leafeon/leafeon.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0470_leafeon/0_leafeon_base.json",
+        "species": "data/cobblemon/species/generation4/leafeon.json",
+        "texture": "assets/cobblemon/textures/pokemon/0470_leafeon/leafeon.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0470_leafeon/leafeon_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0470_leafeon/license"
+      },
+      "member_sha256": {
+        "model": "b57eade43b8083ca735e658f1bf775dc28f51336003497161fd9963c6ea819cc",
+        "animation": "00d202b8d203971fce86d2860d5fb4530e52ebf9d54def89824dcce38fb35958",
+        "resolver": "eb4d47742e7c14a2f5f80949bdcfc4d694a10097e69cd1d39538457b7c9f95d7",
+        "species": "fc86e2765bb1db32708b386427ea1418d9cafa25b7d57e9e1890d0e427fdd408",
+        "texture": "9c011cabdaeb1f3bc611f945d85f520e3b894bab5e9750af8b21072e8fd56fc2",
+        "shiny_texture": "50bde4da93d9236556a5c5ce53e3ad793e79b6d0ce02adbe6abb1e195a51a4f7",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 471,
+      "slug": "glaceon",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.glaceon.ground_idle",
+        "blink": "animation.glaceon.blink",
+        "ground_walk": "ground gait on front_leg_left, front_leg_right, back_leg_left, back_leg_right",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0471_glaceon/glaceon.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0471_glaceon/glaceon.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0471_glaceon/0_glaceon_base.json",
+        "species": "data/cobblemon/species/generation4/glaceon.json",
+        "texture": "assets/cobblemon/textures/pokemon/0471_glaceon/glaceon.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0471_glaceon/glaceon_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0471_glaceon/license"
+      },
+      "member_sha256": {
+        "model": "50038441d422d54d7606999fa161b9cf34e42d577805dd49b4952c4a336c1e5d",
+        "animation": "2426a0a5323cdc559a6bc2a5b3df439e24c9230dc5a13785dd2b207f81163e7b",
+        "resolver": "d7ee5afc2cff4b7146d824556857fc985d8c331ddc25eed4249b5be18e93bbab",
+        "species": "2f3b7d8ce06c77aa9a715dbdbd2fe626f96fd4995fddc087f1e2041aa46d4184",
+        "texture": "b59d4b02f0c5425edcc9731917c8371902faa29adf14ac03b8310671ccec4f65",
+        "shiny_texture": "c8b213353445dffd5b835fc6286a0e378b28362e7e406fbf5600446efd4291ae",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 472,
+      "slug": "gliscor",
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.gliscor.ground_idle",
+        "blink": "animation.gliscor.blink",
+        "ground_walk": "ground gait on left_foot, right_foot",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "hover with root lift",
+        "air_fly": "forward flight pitch and cadence",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0472_gliscor/gliscor.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0472_gliscor/gliscor.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0472_gliscor/0_gligar_base.json",
+        "species": "data/cobblemon/species/generation4/gliscor.json",
+        "texture": "assets/cobblemon/textures/pokemon/0472_gliscor/gliscor.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0472_gliscor/gliscor_shiny.png",
+        "license": "assets/cobblemon/bedrock/pokemon/models/0472_gliscor/license"
+      },
+      "member_sha256": {
+        "model": "e22e9dc2f164f69c1b090ecca419e3ba99a439e109b3b146243a47ad201a616d",
+        "animation": "8259121dc65432514a7333f9737477ae405474bd51aa0e0b9231d46bf9f3cbea",
+        "resolver": "a1f88729bba26e5163fdbd776202dc2601ba2243eabbc2d32155a2ea90d0e01e",
+        "species": "c0bed053ad1ba568d08943ab30cd87898f8b07f4ea2ca6fa6ea4206baf36f2fb",
+        "texture": "2100b32abefb8d8cd21a7cf6231fab5f13c93f2eb6fcfffadace95c98365b536",
+        "shiny_texture": "eef1c85a077e1018cf02fd29fc66ae30aad90bf812944831e11a1d620fbcb243",
+        "license": "fb8e971d1895863ec9fc5f3cfc526c64af980bd6c93d0a1615c7969df46a6660"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 477,
+      "slug": "dusknoir",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.dusknoir.ground_idle",
+        "cry": "animation.dusknoir.cry",
+        "faint": "animation.dusknoir.faint",
+        "air_idle": "hover with arm_left, arm_right",
+        "air_fly": "forward flight pitch and cadence",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.dusknoir.sleep",
+        "physical_attack": "animation.dusknoir.physical",
+        "recoil": "animation.dusknoir.recoil"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0477_dusknoir/dusknoir.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0477_dusknoir/dusknoir.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0477_dusknoir/0_dusknoir_base.json",
+        "species": "data/cobblemon/species/generation4/dusknoir.json",
+        "texture": "assets/cobblemon/textures/pokemon/0477_dusknoir/dusknoir.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0477_dusknoir/dusknoir_shiny.png"
+      },
+      "member_sha256": {
+        "model": "c13fb2112dec4b5893cc21ee12094a304394a2555410e6b0a77ee5e9d139e325",
+        "animation": "d46a60be32f8d0f2be775579949e20a9e31c348a969d7d6fc179a475b1932b96",
+        "resolver": "1a004672b73a30014661f40a0b2bf09933f68d47e69e610ded9c85eeecdd553c",
+        "species": "7b82d272c6ed69971300dd76d080c2cbfb9745c850c9cf65c2cbe1c4b828408f",
+        "texture": "0d9877fc9e082be06ffbf70df82d403073983e58e303b2e7c2f5271c052113b1",
+        "shiny_texture": "d15023f8ca2994ef6c0c0bcb94bae1c38ed76d7cee60488a94ff5c6ecd78cc94"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 479,
+      "slug": "rotom",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.rotom.ground_idle",
+        "blink": "animation.rotom.blink",
+        "air_idle": "hover with arm_left, arm_right",
+        "air_fly": "forward flight pitch and cadence",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on body",
+        "physical_attack": "windup and strike on body",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0479_rotom/rotom.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0479_rotom/rotom.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0479_rotom/0_rotom_base.json",
+        "species": "data/cobblemon/species/generation4/rotom.json",
+        "texture": "assets/cobblemon/textures/pokemon/0479_rotom/rotom.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0479_rotom/rotom_shiny.png"
+      },
+      "member_sha256": {
+        "model": "a5613f4d869754f76ab6c4636f9950acd10febe763c136908150689dbdb1457c",
+        "animation": "673ead0218229623a44c327bb0a9c22f0db46a6ee15c900c1cdab86c170851e5",
+        "resolver": "de70ff7246cc94729e8c11de852830c2be435d5a03153000608d12082ec64609",
+        "species": "20066bc0e12be924a97ed0bd29275b5b91672dc2b4c6b348466512c75905be70",
+        "texture": "307c0a0ac88db2e791896daaec4876d4af63516e4eee6f15f75624666c68d7b6",
+        "shiny_texture": "de59ffc36d39e8ae5ebea57f85c2b0514e011c3064df42885c45f5a1ba25b845"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 483,
+      "slug": "dialga",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.dialga.ground_idle",
+        "blink": "animation.dialga.blink",
+        "ground_walk": "animation.dialga.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/dialga.json",
+        "model": "mysticmons/assets/cobblemon/bedrock/models/dialga/dialga.geo.json",
+        "animation": "mysticmons/assets/cobblemon/bedrock/animations/dialga/dialga.animation.json",
+        "texture": "mysticmons/assets/cobblemon/textures/pokemon/dialga/dialga.png",
+        "shiny_texture": "mysticmons/assets/cobblemon/textures/pokemon/dialga/dialga_shiny.png"
+      },
+      "member_sha256": {
+        "species": "ecd1cfa373142b7f738950cf3c5cd0ff794162fabb0b1d988ae05e07f0d7807c",
+        "model": "883a86102f593bf0c4f11eae9a49f0ec4b72fcab89e963bdf86c9259d79edc10",
+        "animation": "b99a2f45844650b21303710eb39b043420fbc999bffcd7840059348bb93c24c7",
+        "texture": "92b4e12ce77d33ef56a0962a0910c86bd1383975b06a1a7720ec73d254813aa1",
+        "shiny_texture": "7a44c2abd8173241de1381251b6cc7556a05df019e2c9c9ebb8ea31d827368eb"
+      },
+      "license_scope": "MIT",
+      "region": "SINNOH",
+      "visual_source": "https://modrinth.com/datapack/mysticmons/version/n1gBFmIp",
+      "attribution": "iMystxc"
+    },
+    {
+      "number": 484,
+      "slug": "palkia",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.palkia.ground_idle",
+        "ground_walk": "animation.palkia.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/palkia.json",
+        "model": "mysticmons/assets/cobblemon/bedrock/models/palkia/palkia.geo.json",
+        "animation": "mysticmons/assets/cobblemon/bedrock/animations/palkia/palkia.animation.json",
+        "texture": "mysticmons/assets/cobblemon/textures/pokemon/palkia/palkia.png",
+        "shiny_texture": "mysticmons/assets/cobblemon/textures/pokemon/palkia/palkia_shiny.png"
+      },
+      "member_sha256": {
+        "species": "968ee656133d6376692ace8575673a43419d330e2ecb415e6c3d02b6710c9b60",
+        "model": "17c83d64d05ae9bd7f1f11aa1a589ed55cd6a89e10aaa9d2104d79e950c68d7d",
+        "animation": "95ff5227b5632d456b1efa42ea28f302e18323743c46e44b66b2f56ff240d252",
+        "texture": "f138cfc8f32583eed353dcd96230eb14e3fab78ef732b9f63867c409aaffa36a",
+        "shiny_texture": "9f599326398589cdf0f12e0d7d45269b8523c2cc76e71283c27f0f2391e64d5f"
+      },
+      "license_scope": "MIT",
+      "region": "SINNOH",
+      "visual_source": "https://modrinth.com/datapack/mysticmons/version/n1gBFmIp",
+      "attribution": "iMystxc"
+    },
+    {
+      "number": 486,
+      "slug": "regigigas",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.regigigas.ground_idle",
+        "ground_walk": "ground gait on leg_left, leg_right",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/0486_regigigas/regigigas.geo.json",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/0486_regigigas/regigigas.animation.json",
+        "resolver": "assets/cobblemon/bedrock/pokemon/resolvers/0486_regigigas/0_regigigas_base.json",
+        "species": "data/cobblemon/species/generation4/regigigas.json",
+        "texture": "assets/cobblemon/textures/pokemon/0486_regigigas/regigigas.png",
+        "shiny_texture": "assets/cobblemon/textures/pokemon/0486_regigigas/regigigas_shiny.png"
+      },
+      "member_sha256": {
+        "model": "3938ee094322affbdfbac30ec1884a642c9bdb89d5cc2a168c14ce0fa426e87f",
+        "animation": "4e04965b3cf4cbdf295b1b2e03d196406a645ad5862de459ab4d605526cd927d",
+        "resolver": "4e600edfedc598a6e2f4f6171e315f007ad7bf5bf43a2509a0eef69ff1be628f",
+        "species": "a6245053dcc26ef9ab3e2440d47078d1e43a716a15c7fc5fb6c5857a04cead93",
+        "texture": "0c3d139a412a5d3c45fba5c38a02918d7e3c22927d658a3e30535329ea056cc1",
+        "shiny_texture": "d34fb690a55911e8346fe1b271f061f7ad582ea11d3bfcf2370f4287a496c281"
+      },
+      "license_scope": "CC BY-NC 3.0 artwork, gen4",
+      "region": "SINNOH"
+    },
+    {
+      "number": 487,
+      "slug": "giratina",
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.pokemans_giratina.ground_idle",
+        "blink": "animation.pokemans_giratina.blink",
+        "cry": "animation.pokemans_giratina.cry",
+        "faint": "animation.pokemans_giratina.faint",
+        "ground_walk": "animation.pokemans_giratina.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "hover with root lift",
+        "air_fly": "forward flight pitch and cadence",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.pokemans_giratina.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "pokemans/assets/pokemans/bedrock/pokemon/models/giratina.geo.json",
+        "animation": "pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_giratina.animation.json",
+        "resolver": "pokemans/assets/cobblemon/bedrock/pokemon/resolvers/pokemans/0_giratina_base.json",
+        "species": "data/cobblemon/species/generation4/giratina.json",
+        "texture": "pokemans/assets/pokemans/textures/pokemon/giratina/giratina.png",
+        "shiny_texture": "pokemans/assets/pokemans/textures/pokemon/giratina/giratina_shiny.png"
+      },
+      "member_sha256": {
+        "model": "db19c70be1355f0d2e47a9f5c6b0883eac2e8eec85f187543c67be54135c55d7",
+        "animation": "4ab6fcf90fb373cb65f0d98be2b83b0e9397438ba87d6b1afedcace5315af311",
+        "resolver": "1b5757c2a6ce6871ee4c83fb77242e17f0a5e88412a2fc07d57967d31487deff",
+        "species": "6879a9a295f8ffaabed9a882ad92adeb0f5173f6e33ab9c791beafd83d1f84e4",
+        "texture": "e1434e658f60aacefb9d6706d69641809f4aedfb77e31c90a4cc318cf14c8acb",
+        "shiny_texture": "94a0bec7b51288e3a998e3b15e72e50f214dd18207fb1974efce7cb1744a067e"
+      },
+      "license_scope": "CC BY-NC 4.0",
+      "region": "SINNOH",
+      "visual_source": "https://modrinth.com/datapack/cobblemon-pokemans/version/YRMjzyUR",
+      "attribution": "Pokemans by Tontra and contributors"
+    },
+    {
+      "number": 491,
+      "slug": "darkrai",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.darkrai.ground_idle",
+        "faint": "animation.darkrai.faint",
+        "air_idle": "animation.darkrai.air_idle",
+        "air_fly": "animation.darkrai.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.darkrai.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation4/darkrai.json",
+        "model": "darkrai/assets/cobblemon/bedrock/pokemon/models/0491_darkrai/darkrai.geo.json",
+        "animation": "darkrai/assets/cobblemon/bedrock/pokemon/animations/0491_darkrai/darkrai.animation.json",
+        "texture": "darkrai/assets/cobblemon/textures/pokemon/0491_darkrai/darkrai.png",
+        "shiny_texture": "darkrai/assets/cobblemon/textures/pokemon/0491_darkrai/darkrai_shiny.png"
+      },
+      "member_sha256": {
+        "species": "6f512dd0ec2590c43d3a760d23110153e59092bddf9e358604e2b30cd545c49c",
+        "model": "9440502b67f1cfe4fd8b89e03e3cfec1c45f6409903ee21337bec6cf08ccc085",
+        "animation": "9ccda178cac4172acaa47d61965e572d1998a1c4b1e0bd954e8e16b2e8eb99f8",
+        "texture": "61b73ef8092f3582842d73edc46b49f61ecd37fac451bf8e09396c625c166bbf",
+        "shiny_texture": "00ee753cb7633d2a2005aca6b57dd26a23bd02f36a248cca7dcf99232cf80e5b"
+      },
+      "license_scope": "CC0 1.0",
+      "region": "SINNOH",
+      "visual_source": "https://github.com/0vergrown/Cobblemon-Darkrai/tree/ec4291d1596ff2a57bae02b72a7c85a663921d99",
+      "attribution": "Overgrown"
+    }
+  ],
+  "missing": [
+    {
+      "number": 480,
+      "slug": "uxie",
+      "name": "Uxie",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 481,
+      "slug": "mesprit",
+      "name": "Mesprit",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 482,
+      "slug": "azelf",
+      "name": "Azelf",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 485,
+      "slug": "heatran",
+      "name": "Heatran",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 488,
+      "slug": "cresselia",
+      "name": "Cresselia",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 489,
+      "slug": "phione",
+      "name": "Phione",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 490,
+      "slug": "manaphy",
+      "name": "Manaphy",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 492,
+      "slug": "shaymin",
+      "name": "Shaymin",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 493,
+      "slug": "arceus",
+      "name": "Arceus",
+      "reason": "no matching licensed base rig, texture, and animation"
+    }
+  ]
+}

@@ -21,8 +21,9 @@ import java.util.*;
 /** Directional play payloads. Only a playback cue crosses the wire for custom audio. */
 public final class MinemonNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("9");
+        var registrar = event.registrar("10");
         registrar.playToClient(PlayCreatureSound.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PlayCreatureSound msg) -> PlayCreatureSound.encode(msg, buffer), PlayCreatureSound::decode), PlayCreatureSound::handle);
+        registrar.playToClient(PokecCollection.TYPE, StreamCodec.of(PokecCollection::encode, PokecCollection::decode), PokecCollection::handle);
         registrar.playToServer(PokecRequest.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokecRequest msg) -> PokecRequest.encode(msg, buffer), PokecRequest::decode), PokecRequest::handle);
         registrar.playToServer(PokecAction.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokecAction msg) -> PokecAction.encode(msg, buffer), PokecAction::decode), PokecAction::handle);
         registrar.playToClient(PokecState.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokecState msg) -> PokecState.encode(msg, buffer), PokecState::decode), PokecState::handle);
@@ -72,7 +73,8 @@ public final class MinemonNetwork {
                         break;
                     }
                 }
-                syncPokemonManagement(player);
+                if (player.containerMenu instanceof PokecMenu menu) menu.broadcastChanges();
+                else syncPokemonManagement(player);
             });
         }
     }
@@ -115,6 +117,54 @@ public final class MinemonNetwork {
     public static void playForTracking(MinemonCreature creature) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(creature,
                 new PlayCreatureSound(creature.getId(), creature.getUUID()));
+    }
+
+    public static void syncCapturedPokemon(ServerPlayer trainer, int menuId, List<CapturedPokemon> rows) {
+        PacketDistributor.sendToPlayer(trainer, new PokecCollection(menuId, rows));
+    }
+
+    private record PokecCollection(int menuId, List<CapturedPokemon> rows) implements CustomPacketPayload {
+        private static final Type<PokecCollection> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Minemon.MOD_ID, "pokec_collection"));
+        private static final int MAX_ROWS = 2048;
+        @Override public Type<PokecCollection> type() { return TYPE; }
+
+        static void encode(RegistryFriendlyByteBuf buffer, PokecCollection packet) {
+            buffer.writeVarInt(packet.menuId());
+            int count = Math.min(packet.rows().size(), MAX_ROWS);
+            buffer.writeVarInt(count);
+            for (int i = 0; i < count; i++) {
+                var row = packet.rows().get(i);
+                buffer.writeUUID(row.id());
+                buffer.writeUtf(row.species(), 64);
+                String name = row.name();
+                if (name.codePointCount(0, name.length()) > 128) name = name.substring(0, name.offsetByCodePoints(0, 128));
+                buffer.writeUtf(name, 256);
+                buffer.writeVarInt(row.level());
+                buffer.writeVarInt(row.experienceHalfUnits());
+                buffer.writeFloat(row.health());
+                buffer.writeFloat(row.maxHealth());
+                buffer.writeBoolean(row.shiny());
+                buffer.writeBoolean(row.stored());
+                buffer.writeUtf(row.behavior(), 16);
+            }
+        }
+
+        static PokecCollection decode(RegistryFriendlyByteBuf buffer) {
+            int id = buffer.readVarInt(), count = buffer.readVarInt();
+            if (count < 0 || count > MAX_ROWS) throw new io.netty.handler.codec.DecoderException("Invalid number of captured Pokémon");
+            var rows = new ArrayList<CapturedPokemon>(count);
+            for (int i = 0; i < count; i++) {
+                rows.add(new CapturedPokemon(buffer.readUUID(), buffer.readUtf(64), buffer.readUtf(256),
+                        buffer.readVarInt(), buffer.readVarInt(), buffer.readFloat(), buffer.readFloat(),
+                        buffer.readBoolean(), buffer.readBoolean(), buffer.readUtf(16)));
+            }
+            return new PokecCollection(id, List.copyOf(rows));
+        }
+
+        static void handle(PokecCollection packet, IPayloadContext context) {
+            context.enqueueWork(() -> onClient(() ->
+                    br.com.petrickfaria.minemon.menu.PokecScreen.updateCollection(packet.menuId(), packet.rows())));
+        }
     }
 
     public static void requestPokecState(BlockPos pos){ClientPacketDistributor.sendToServer(new PokecRequest(pos));}

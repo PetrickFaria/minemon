@@ -22,6 +22,9 @@ import java.util.*;
 public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     private static final int LOGICAL_WIDTH = 640, TOP_HEIGHT = 210, INVENTORY_HEIGHT = 100;
     private static final int LIST_X = 8, LIST_Y = 27, LIST_W = 136, LIST_H = 133, ROW_H = 11;
+    private static final int REGION_X = 8, REGION_Y = 24, REGION_WIDTH = 48, REGION_PITCH = 49;
+    private static final int COLLECTION_ROW_Y = 58;
+    private static final PokemonRegion[] REGIONS = PokemonRegion.values();
     private static final int INVENTORY_SLOT_WIDTH = 9 * 18, INVENTORY_LABEL_Y = 4;
     private static final int INVENTORY_MAIN_Y = 18, INVENTORY_HOTBAR_Y = 76;
     private static volatile int syncedCoins;
@@ -119,6 +122,13 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     private Map<String, MinemonCreature> previews = new HashMap<>();
     private final Map<String, PreviewBounds.Fit> previewFits = new HashMap<>();
     private List<PokecSpecies.Entry> ordered = List.of();
+    private boolean showingCollection;
+    private PokemonRegion region = PokemonRegion.ALL;
+    private final Map<PokemonRegion, List<CapturedPokemon>> regionalRows = new EnumMap<>(PokemonRegion.class);
+    private final Map<UUID, CapturedPokemon> capturedById = new HashMap<>();
+    private final Map<PokemonRegion, UUID> regionalSelection = new EnumMap<>(PokemonRegion.class);
+    private int collectionScroll;
+    private boolean draggingCollectionScrollbar;
 
     public PokecScreen(PokecMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -154,6 +164,88 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         if (mc.screen instanceof PokecScreen screen) {
             screen.selectedSlug = selected;
         }
+    }
+
+    public static void updateCollection(int menuId, List<CapturedPokemon> rows) {
+        if (Minecraft.getInstance().screen instanceof PokecScreen screen && screen.menu.containerId == menuId) {
+            screen.acceptCollection(rows);
+        }
+    }
+
+    void acceptCollection(List<CapturedPokemon> rows) {
+        var index = new EnumMap<PokemonRegion, List<CapturedPokemon>>(PokemonRegion.class);
+        capturedById.clear();
+        for (PokemonRegion tab : REGIONS) index.put(tab, new ArrayList<>());
+        for (var row : rows) {
+            var entry = PokecSpecies.get(row.species());
+            if (entry == null) continue;
+            capturedById.put(row.id(), row);
+            index.get(PokemonRegion.ALL).add(row);
+            var debut = PokemonRegion.debut(entry.number());
+            if (debut != PokemonRegion.ALL) index.get(debut).add(row);
+        }
+        for (var entry : index.entrySet()) regionalRows.put(entry.getKey(), List.copyOf(entry.getValue()));
+        collectionScroll = Math.min(collectionScroll, collectionMaxScroll());
+    }
+
+    private List<CapturedPokemon> collectionRows() { return regionalRows.getOrDefault(region, List.of()); }
+
+    private CapturedPokemon selectedCapture() {
+        UUID id = regionalSelection.get(region);
+        if (id == null) return null;
+        var row = capturedById.get(id);
+        return row == null || !region.contains(PokecSpecies.get(row.species()).number()) ? null : row;
+    }
+
+    private void selectRegion(PokemonRegion tab) {
+        if (region == tab) return;
+        region = tab;
+        collectionScroll = 0;
+        draggingCollectionScrollbar = false;
+        resetPreview();
+    }
+
+    private void resetPreview() {
+        draggingPreview = false;
+        previewYaw = targetPreviewYaw = 23F;
+        previewPitch = targetPreviewPitch = -4F;
+        previews.clear();
+    }
+
+    private int collectionVisibleRows() { return Math.max(1, (totalHeight() - COLLECTION_ROW_Y - 10) / ROW_H); }
+    private int collectionMaxScroll() { return Math.max(0, collectionRows().size() - collectionVisibleRows()); }
+    private int collectionTrackHeight() { return collectionVisibleRows() * ROW_H; }
+    private int collectionThumbHeight() {
+        int track = collectionTrackHeight();
+        return Math.min(track, Math.max(14, track * collectionVisibleRows() / Math.max(1, collectionRows().size())));
+    }
+    private int collectionThumbTop() {
+        int max = collectionMaxScroll();
+        return COLLECTION_ROW_Y + (max == 0 ? 0 : (collectionTrackHeight() - collectionThumbHeight()) * collectionScroll / max);
+    }
+    private void dragCollectionScrollbar(int mouseY) {
+        int travel = collectionTrackHeight() - collectionThumbHeight();
+        int top = net.minecraft.util.Mth.clamp(mouseY - COLLECTION_ROW_Y - listScrollbarGrabOffset, 0, travel);
+        collectionScroll = travel == 0 ? 0 : Math.round((float)top * collectionMaxScroll() / travel);
+    }
+
+    public boolean collectionOpenForSmokeTest() { return showingCollection; }
+    public PokemonRegion regionForSmokeTest() { return region; }
+    public List<UUID> visibleRosterForSmokeTest() { return collectionRows().stream().map(CapturedPokemon::id).toList(); }
+    public UUID selectedCaptureForSmokeTest() { var selected = selectedCapture(); return selected == null ? null : selected.id(); }
+    public List<String> visibleSpeciesForSmokeTest() { return collectionRows().stream().map(CapturedPokemon::species).toList(); }
+    public int collectionScrollForSmokeTest() { return collectionScroll; }
+    public boolean scrollCollectionForSmokeTest(double wheel) {
+        return mouseScrolled(leftPos + 25*uiScale, topPos + (COLLECTION_ROW_Y+3)*uiScale, wheel);
+    }
+    public boolean selectRegionForSmokeTest(PokemonRegion tab) {
+        return mouseClicked(leftPos + (REGION_X + tab.ordinal()*REGION_PITCH + 20)*uiScale, topPos + (REGION_Y+6)*uiScale, 0);
+    }
+    public boolean toggleCollectionForSmokeTest() {
+        return mouseClicked(leftPos + 231*uiScale, topPos + 8*uiScale, 0);
+    }
+    public boolean clickCaptureRowForSmokeTest(int visibleRow) {
+        return mouseClicked(leftPos + (LIST_X+14)*uiScale, topPos + (COLLECTION_ROW_Y+2+visibleRow*ROW_H)*uiScale, 0);
     }
 
     /** Exposed for the focused client smoke check; the catalog remains sourced from PokecSpecies. */
@@ -272,33 +364,38 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         MinemonGui.text(pose, font, "POKÉC  /  POKÉDEX", 10, 9, 0xFF404040);
         MinemonGui.text(pose, font, "Saldo: " + syncedCoins + " PokéCoins", 420, 9, 0xFF705028);
         pose.fill(8, 20, LOGICAL_WIDTH - 8, 21, 0xFF9A4545);
-
-        drawPanel(pose, LIST_X, LIST_Y - 5, LIST_W, totalHeight() - LIST_Y - 2);
-        drawPanel(pose, 150, 24, 248, TOP_HEIGHT - 28);
-        drawPanel(pose, 410, 24, 222, 118);
-        drawPanel(pose, 410, 146, 222, totalHeight()-154);
-        MinemonGui.text(pose, font, "ESPÉCIES", LIST_X + 5, LIST_Y - 1, 0xFF404040);
-        int visible = visibleRows();
-        for (int row = 0; row < visible; row++) {
-            int index = scrollOffset + row;
-            if (index >= ordered.size()) break;
-            PokecSpecies.Entry species = ordered.get(index);
-            int y = LIST_Y + 12 + row * ROW_H;
-            boolean selected = species.slug().equals(selectedSlug);
-            boolean unlocked = syncedUnlocked.contains(species.slug());
-            pose.fill(LIST_X + 4, y, LIST_X + LIST_W - 4, y + ROW_H - 1,
-                    selected ? 0xFFB3C3CF : (row % 2 == 0 ? 0xFFB7B7B7 : 0xFFAEAEAE));
-            if (selected) pose.fill(LIST_X + 4, y, LIST_X + 6, y + ROW_H - 1, 0xFF404040);
-            int color = unlocked ? 0xFF202020 : 0xFF555555;
-            MinemonGui.text(pose, font, fitText(String.format(Locale.ROOT, "%03d %s", species.number(), species.name()), LIST_W - 20), LIST_X + 9, y + 1, color);
+        if (syncedStarterChosen)
+            drawButton(pose, 187, 3, 90, 15, showingCollection ? "Pokédex" : "Capturados", true, mouseX, mouseY);
+        if (showingCollection) {
+            drawCollection(pose, mouseX, mouseY, partialTick);
+        } else {
+            drawPanel(pose, LIST_X, LIST_Y - 5, LIST_W, totalHeight() - LIST_Y - 2);
+            drawPanel(pose, 150, 24, 248, TOP_HEIGHT - 28);
+            drawPanel(pose, 410, 24, 222, 118);
+            drawPanel(pose, 410, 146, 222, totalHeight()-154);
+            MinemonGui.text(pose, font, "ESPÉCIES", LIST_X + 5, LIST_Y - 1, 0xFF404040);
+            int visible = visibleRows();
+            for (int row = 0; row < visible; row++) {
+                int index = scrollOffset + row;
+                if (index >= ordered.size()) break;
+                PokecSpecies.Entry species = ordered.get(index);
+                int y = LIST_Y + 12 + row * ROW_H;
+                boolean selected = species.slug().equals(selectedSlug);
+                boolean unlocked = syncedUnlocked.contains(species.slug());
+                pose.fill(LIST_X + 4, y, LIST_X + LIST_W - 4, y + ROW_H - 1,
+                        selected ? 0xFFB3C3CF : (row % 2 == 0 ? 0xFFB7B7B7 : 0xFFAEAEAE));
+                if (selected) pose.fill(LIST_X + 4, y, LIST_X + 6, y + ROW_H - 1, 0xFF404040);
+                int color = unlocked ? 0xFF202020 : 0xFF555555;
+                MinemonGui.text(pose, font, fitText(String.format(Locale.ROOT, "%03d %s", species.number(), species.name()), LIST_W - 20), LIST_X + 9, y + 1, color);
+            }
+            int maxScroll = Math.max(0, ordered.size() - visible);
+            int trackX = PokecScrollbarGeometry.X, trackY = PokecScrollbarGeometry.Y;
+            pose.fill(trackX, trackY, trackX + 2, trackY + visible * ROW_H, 0xFFC6C6C6);
+            int thumbHeight = listThumbHeight();
+            int thumbY = listThumbTop(trackY,visible*ROW_H,thumbHeight);
+            pose.fill(trackX, thumbY, trackX + 2, thumbY + thumbHeight, 0xFF404040);
+            drawSelectedPanel(pose, partialTick, mouseX, mouseY);
         }
-        int maxScroll = Math.max(0, ordered.size() - visible);
-        int trackX = PokecScrollbarGeometry.X, trackY = PokecScrollbarGeometry.Y;
-        pose.fill(trackX, trackY, trackX + 2, trackY + visible * ROW_H, 0xFFC6C6C6);
-        int thumbHeight = listThumbHeight();
-        int thumbY = listThumbTop(trackY,visible*ROW_H,thumbHeight);
-        pose.fill(trackX, thumbY, trackX + 2, thumbY + thumbHeight, 0xFF404040);
-        drawSelectedPanel(pose, partialTick, mouseX, mouseY);
         pose.pose().popMatrix();
 
         int inventoryTop = Math.round(TOP_HEIGHT * uiScale);
@@ -312,6 +409,73 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         }
         drawGhostHints(pose);
         pose.pose().popMatrix();
+    }
+
+    private void drawCollection(GuiGraphics pose, int mouseX, int mouseY, float partialTick) {
+        drawPanel(pose, LIST_X, 45, LIST_W, totalHeight() - 50);
+        drawPanel(pose, 150, 44, 248, TOP_HEIGHT - 48);
+        drawPanel(pose, 410, 24, 222, 118);
+        drawPanel(pose, 410, 146, 222, totalHeight()-154);
+        for (PokemonRegion tab : REGIONS) {
+            int tabX = REGION_X + tab.ordinal() * REGION_PITCH;
+            String label = tab.label();
+            String count = label + " (" + regionalRows.getOrDefault(tab, List.of()).size() + ")";
+            drawButton(pose, tabX, REGION_Y, REGION_WIDTH, 18,
+                    font.width(count) <= REGION_WIDTH-5 ? count : label, true, mouseX, mouseY);
+            if (tab == region) pose.fill(tabX + 3, REGION_Y + 15, tabX + REGION_WIDTH - 3, REGION_Y + 17, 0xFF536A78);
+        }
+        MinemonGui.text(pose, font, "CAPTURADOS  " + collectionRows().size(), LIST_X + 5, 48, 0xFF404040);
+        var rows = collectionRows();
+        var selected = selectedCapture();
+        if (rows.isEmpty()) drawCentered(pose, "Nenhum Pokémon", LIST_X + LIST_W/2F, 75, 0xFF454545);
+        for (int i = 0; i < collectionVisibleRows() && i + collectionScroll < rows.size(); i++) {
+            var row = rows.get(i + collectionScroll);
+            var species = PokecSpecies.get(row.species());
+            int y = COLLECTION_ROW_Y + i * ROW_H;
+            boolean highlighted = selected != null && selected.id().equals(row.id());
+            pose.fill(LIST_X+4,y,LIST_X+LIST_W-4,y+ROW_H-1,
+                    highlighted ? 0xFFB3C3CF : i % 2 == 0 ? 0xFFB7B7B7 : 0xFFAEAEAE);
+            if (highlighted) pose.fill(LIST_X+4,y,LIST_X+6,y+ROW_H-1,0xFF404040);
+            String name = String.format(Locale.ROOT, "%03d %s", species.number(), row.name());
+            MinemonGui.text(pose, font, fitText(name, LIST_W-21), LIST_X+9, y+1, 0xFF202020);
+        }
+        if (collectionMaxScroll() > 0) {
+            int x = PokecScrollbarGeometry.X, top = collectionThumbTop();
+            pose.fill(x, COLLECTION_ROW_Y, x+2, COLLECTION_ROW_Y+collectionTrackHeight(), 0xFFC6C6C6);
+            pose.fill(x, top, x+2, top+collectionThumbHeight(), 0xFF404040);
+        }
+        if (selected != null) drawCapturedDetails(pose, selected, mouseX, mouseY, partialTick);
+        else drawCentered(pose, "Selecione um Pokémon", 274, 84, 0xFF454545);
+        var species = PokecSpecies.get(selectedSlug);
+        if (species != null) {
+            boolean unlocked = syncedUnlocked.contains(selectedSlug);
+            drawAcquisitionPanel(pose, species, unlocked, species.isEvolution() && !unlocked, mouseX, mouseY);
+            drawRightAligned(pose, fitText(species.name(), 102), 624, 29, 0xFF404040);
+        }
+        drawCompactConversion(pose);
+    }
+
+    private void drawCapturedDetails(GuiGraphics pose, CapturedPokemon selected, int mouseX, int mouseY, float partialTick) {
+        var species = PokecSpecies.get(selected.species());
+        drawPanel(pose, 152, 44, 232, 88);
+        renderPreview(pose, species, 268, 88, partialTick, selected.shiny());
+        String name = selected.name() + (selected.shiny() ? " ✦" : "");
+        MinemonGui.text(pose, font, fitText(name, 228), 157, 135, 0xFF404040);
+        String stats = String.format(Locale.ROOT, "Nível %d  ·  XP %s", selected.level(),
+                selected.experienceHalfUnits()%2==0 ? Integer.toString(selected.experienceHalfUnits()/2)
+                        : (selected.experienceHalfUnits()/2)+",5");
+        MinemonGui.text(pose, font, stats, 157, 147, 0xFF404040);
+        double damage = br.com.petrickfaria.minemon.entity.PokemonProgression.damageForRarity(species.rarity(), selected.level());
+        String vitals = String.format(Locale.ROOT, "Vida %.0f / %.0f  ·  Dano %.0f", selected.health(), selected.maxHealth(), damage);
+        MinemonGui.text(pose, font, vitals, 157, 159, 0xFF404040);
+        MinemonGui.text(pose, font, selected.stored() ? "Recolhido" : "Ativo", 157, 170, 0xFF404040);
+        if (!selected.stored()) {
+            drawButton(pose, 156, 181, 70, 17, "Seguir", true, mouseX, mouseY);
+            drawButton(pose, 235, 181, 70, 17, "Sentar", true, mouseX, mouseY);
+            drawButton(pose, 314, 181, 70, 17, "Livre", true, mouseX, mouseY);
+            int selectedMode = switch (selected.behavior()) { case "sit" -> 235; case "free" -> 314; default -> 156; };
+            pose.fill(selectedMode+3,195, selectedMode+67, 197, 0xFF536A78);
+        }
     }
 
     private int totalHeight(){return Math.round(imageHeight/uiScale);}
@@ -328,7 +492,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         boolean unlocked = syncedUnlocked.contains(species.slug());
         if (unlocked) {
             drawPanel(pose, 152, 44, 232, 88);
-            renderPreview(pose, species, 268, 88, partialTick);
+            renderPreview(pose, species, 268, 88, partialTick, false);
         } else {
             drawPanel(pose, 152, 44, 232, 88);
             pose.fill(154, 46, 382, 130, 0xFFC6C6C6);
@@ -540,7 +704,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         MinemonGui.text(pose, font, text, x - font.width(text) / 2.0F, y, color);
     }
 
-    private void renderPreview(GuiGraphics pose, PokecSpecies.Entry species, int x, int y, float partialTick) {
+    private void renderPreview(GuiGraphics pose, PokecSpecies.Entry species, int x, int y, float partialTick, boolean shiny) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             drawCentered(pose, "Modelo disponível no mundo", x, y, 0xFF404040);
@@ -558,6 +722,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             return preview;
         });
         if (entity == null) return;
+        if (entity.isShiny() != shiny) entity.setShiny(shiny);
         entity.tickCount = (int) mc.level.getGameTime();
         entity.setYRot(0.0F);
         entity.yRotO = entity.getYRot();
@@ -634,10 +799,17 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             }
             return true;
         }
+        if (inRect(x,y,187,3,90,15)) {
+            showingCollection = !showingCollection;
+            draggingListScrollbar = draggingCollectionScrollbar = false;
+            resetPreview();
+            return true;
+        }
+        if (showingCollection && collectionClick(x, y)) return true;
         int trackX=PokecScrollbarGeometry.X,trackY=PokecScrollbarGeometry.Y,trackHeight=visibleRows()*ROW_H;
         // Match the two logical pixels drawn for the track and handle it before
         // the wider row hitbox so scrollbar clicks never select a species.
-        if(PokecScrollbarGeometry.containsScaledPoint(mouseX,mouseY,leftPos,topPos,uiScale,
+        if(!showingCollection && PokecScrollbarGeometry.containsScaledPoint(mouseX,mouseY,leftPos,topPos,uiScale,
                 trackX,trackY,PokecScrollbarGeometry.WIDTH,trackHeight)){
             int thumbHeight=listThumbHeight(),thumbTop=listThumbTop(trackY,trackHeight,thumbHeight);
             draggingListScrollbar=true;
@@ -645,13 +817,13 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             updateListScrollFromMouse(y,trackY,trackHeight,thumbHeight);
             return true;
         }
-        if (x >= LIST_X && x < LIST_X + LIST_W && y >= LIST_Y + 12 && y < LIST_Y + 12 + visibleRows() * ROW_H) {
+        if (!showingCollection && x >= LIST_X && x < LIST_X + LIST_W && y >= LIST_Y + 12 && y < LIST_Y + 12 + visibleRows() * ROW_H) {
             int index = scrollOffset + (y - (LIST_Y + 12)) / ROW_H;
             if (index >= 0 && index < ordered.size()) selectSpecies(ordered.get(index).slug());
             return true;
         }
         PokecSpecies.Entry species = PokecSpecies.get(selectedSlug);
-        if (species != null && syncedUnlocked.contains(species.slug()) && inRect(x,y,152,44,232,88)) { draggingPreview=true; return true; }
+        if (!showingCollection && species != null && syncedUnlocked.contains(species.slug()) && inRect(x,y,152,44,232,88)) { draggingPreview=true; return true; }
         if (species == null) return super.mouseClicked(event, doubleClick);
         boolean unlocked = syncedUnlocked.contains(species.slug());
         if(inRect(x,y,420,279,116,19)){
@@ -666,6 +838,44 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         return super.mouseClicked(event, doubleClick);
     }
 
+    private boolean collectionClick(int x, int y) {
+        if (inRect(x,y,REGION_X,REGION_Y,REGION_PITCH*REGIONS.length,18)) {
+            selectRegion(REGIONS[(x-REGION_X)/REGION_PITCH]);
+            return true;
+        }
+        if (collectionMaxScroll() > 0 && inRect(x,y,PokecScrollbarGeometry.X,COLLECTION_ROW_Y,3,collectionTrackHeight())) {
+            int top = collectionThumbTop(), height = collectionThumbHeight();
+            listScrollbarGrabOffset = y >= top && y < top+height ? y-top : height/2;
+            draggingCollectionScrollbar = true;
+            dragCollectionScrollbar(y);
+            return true;
+        }
+        if (inRect(x,y,LIST_X,COLLECTION_ROW_Y,LIST_W,collectionTrackHeight())) {
+            int index = collectionScroll + (y-COLLECTION_ROW_Y)/ROW_H;
+            var rows = collectionRows();
+            if (index < rows.size()) {
+                UUID id = rows.get(index).id();
+                if (!id.equals(regionalSelection.put(region,id))) resetPreview();
+            }
+            return true;
+        }
+        var selected = selectedCapture();
+        if (selected == null) return false;
+        if (inRect(x,y,152,44,232,88)) {
+            draggingPreview = true;
+            return true;
+        }
+        if (!selected.stored() && y >= 181 && y < 198) {
+            String command = inRect(x,y,156,181,70,17) ? "follow" : inRect(x,y,235,181,70,17) ? "sit"
+                    : inRect(x,y,314,181,70,17) ? "free" : null;
+            if (command != null) {
+                MinemonNetwork.setManagedPokemonBehavior(selected.id(), command);
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean inRect(int x, int y, int rx, int ry, int rw, int rh) { return x >= rx && x < rx + rw && y >= ry && y < ry + rh; }
     private void selectSpecies(String slug) {
         if (slug.equals(selectedSlug)) return;
@@ -678,6 +888,10 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     @Override public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event,double dx,double dy) {
         double x = event.x(), y = event.y();
         int button = event.button();
+        if (draggingCollectionScrollbar && button == 0) {
+            dragCollectionScrollbar((int)Math.floor((y-topPos)/uiScale));
+            return true;
+        }
         if(draggingListScrollbar&&button==0){
             int trackY=LIST_Y+13,trackHeight=visibleRows()*ROW_H;
             updateListScrollFromMouse((int)Math.floor((y-topPos)/uiScale),trackY,trackHeight,listThumbHeight());
@@ -693,13 +907,18 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         double x = event.x(), y = event.y();
         int button = event.button();
+        if (button == 0 && draggingCollectionScrollbar) { draggingCollectionScrollbar = false; return true; }
         if(button==0&&draggingListScrollbar){draggingListScrollbar=false;return true;}
         if(button==0&&draggingPreview){draggingPreview=false;return true;}
         return super.mouseReleased(event);
     }
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double delta) {
         int x = (int) ((mouseX - leftPos) / uiScale), y = (int) ((mouseY - topPos) / uiScale);
-        if (x >= LIST_X && x < LIST_X + LIST_W && y >= LIST_Y && y < totalHeight()-8) {
+        if (showingCollection && inRect(x,y,LIST_X,COLLECTION_ROW_Y,LIST_W,collectionTrackHeight())) {
+            collectionScroll = Math.max(0, Math.min(collectionMaxScroll(), collectionScroll + (delta < 0 ? 3 : -3)));
+            return true;
+        }
+        if (!showingCollection && x >= LIST_X && x < LIST_X + LIST_W && y >= LIST_Y && y < totalHeight()-8) {
             int max = Math.max(0, ordered.size() - visibleRows());
             scrollOffset = Math.max(0, Math.min(max, scrollOffset + (delta < 0 ? 3 : -3)));
             return true;
@@ -741,7 +960,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             pose.pose().popMatrix();
         }
         int tooltipX=(int)((mouseX-leftPos)/uiScale),tooltipY=(int)((mouseY-topPos)/uiScale);
-        if(inRect(tooltipX,tooltipY,280,146,116,25))pose.setTooltipForNextFrame(Component.literal("Dano"),mouseX,mouseY);
+        if(!showingCollection&&inRect(tooltipX,tooltipY,280,146,116,25))pose.setTooltipForNextFrame(Component.literal("Dano"),mouseX,mouseY);
         else renderTooltip(pose,mouseX,mouseY);
     }
 

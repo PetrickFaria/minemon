@@ -1,0 +1,638 @@
+{
+  "animations": {
+    "animation.spiritomb.cry": {
+      "animation_length": 1.5,
+      "bones": {
+        "mouth_closed": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.25": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                1,
+                1,
+                1
+              ]
+            },
+            "1.25": {
+              "post": [
+                1,
+                1,
+                1
+              ],
+              "pre": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "mouth_open": {
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.25": {
+              "post": [
+                1,
+                1,
+                1
+              ],
+              "pre": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1.25": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "pre": [
+                1,
+                1,
+                1
+              ]
+            }
+          }
+        },
+        "spirit": {
+          "scale": {
+            "0.2917": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                1,
+                1,
+                1
+              ],
+              "pre": [
+                1,
+                1,
+                1
+              ]
+            },
+            "0.4167": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                1.1,
+                1.1,
+                1.1
+              ]
+            },
+            "0.5": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                1,
+                1,
+                1
+              ]
+            },
+            "0.5833": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                1.1,
+                1.1,
+                1.1
+              ]
+            },
+            "0.6667": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                1,
+                1,
+                1
+              ]
+            },
+            "0.75": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                1.1,
+                1.1,
+                1.1
+              ]
+            },
+            "0.875": {
+              "lerp_mode": "catmullrom",
+              "post": [
+                1,
+                1,
+                1
+              ]
+            }
+          }
+        }
+      },
+      "loop": false
+    },
+    "animation.spiritomb.ground_idle": {
+      "bones": {
+        "back": {
+          "rotation": [
+            0,
+            0,
+            "-(query.anim_time)*40"
+          ],
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.075"
+        },
+        "face": {
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.05"
+        },
+        "mouth_open": {
+          "scale": 0
+        },
+        "orbs": {
+          "rotation": [
+            0,
+            0,
+            "(query.anim_time)*80"
+          ]
+        },
+        "spirit": {
+          "rotation": [
+            0,
+            "math.cos(query.anim_time*90*1.5)*-2",
+            0
+          ]
+        },
+        "stem": {
+          "rotation": [
+            "-15+math.cos(query.anim_time*90*1.5)*5",
+            "math.sin(query.anim_time*90*1.5)*5",
+            0
+          ]
+        },
+        "tomb": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            "math.cos(query.anim_time*90*1.5)*2"
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.spiritomb.minemon_regional_ground_walk": {
+      "bones": {
+        "back": {
+          "rotation": [
+            0,
+            0,
+            "-(query.anim_time)*40"
+          ],
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.075"
+        },
+        "face": {
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.05"
+        },
+        "mouth_open": {
+          "scale": 0
+        },
+        "orbs": {
+          "rotation": [
+            0,
+            0,
+            "(query.anim_time)*80"
+          ]
+        },
+        "spirit": {
+          "rotation": [
+            0,
+            "math.cos(query.anim_time*90*1.5)*-2",
+            0
+          ]
+        },
+        "stem": {
+          "rotation": [
+            "-15+math.cos(query.anim_time*90*1.5)*5",
+            "math.sin(query.anim_time*90*1.5)*5",
+            0
+          ]
+        },
+        "tomb": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            "math.cos(query.anim_time*90*1.5)*2"
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.475": [
+              0,
+              1.4,
+              0
+            ],
+            "0.95": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0.0,
+              0,
+              0
+            ],
+            "0.11875": [
+              8.485,
+              0,
+              0
+            ],
+            "0.2375": [
+              12.0,
+              0,
+              0
+            ],
+            "0.35625": [
+              8.485,
+              0,
+              0
+            ],
+            "0.475": [
+              0.0,
+              0,
+              0
+            ],
+            "0.59375": [
+              -8.485,
+              0,
+              0
+            ],
+            "0.7125": [
+              -12.0,
+              0,
+              0
+            ],
+            "0.83125": [
+              -8.485,
+              0,
+              0
+            ],
+            "0.95": [
+              -0.0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 0.95
+    },
+    "animation.spiritomb.minemon_regional_ground_run": {
+      "bones": {
+        "back": {
+          "rotation": [
+            0,
+            0,
+            "-((query.anim_time*1.52))*40"
+          ],
+          "scale": "1+math.sin((query.anim_time*1.52)*90*1.5)*0.075"
+        },
+        "face": {
+          "scale": "1+math.sin((query.anim_time*1.52)*90*1.5)*0.05"
+        },
+        "mouth_open": {
+          "scale": 0
+        },
+        "orbs": {
+          "rotation": [
+            0,
+            0,
+            "((query.anim_time*1.52))*80"
+          ]
+        },
+        "spirit": {
+          "rotation": [
+            0,
+            "math.cos((query.anim_time*1.52)*90*1.5)*-2",
+            0
+          ]
+        },
+        "stem": {
+          "rotation": [
+            "-15+math.cos((query.anim_time*1.52)*90*1.5)*5",
+            "math.sin((query.anim_time*1.52)*90*1.5)*5",
+            0
+          ]
+        },
+        "tomb": {
+          "rotation": [
+            "math.sin((query.anim_time*1.52)*90*1.5)*2",
+            0,
+            "math.cos((query.anim_time*1.52)*90*1.5)*2"
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.3125": [
+              0,
+              1.4,
+              0
+            ],
+            "0.625": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              8,
+              0,
+              0
+            ],
+            "0.3125": [
+              13,
+              0,
+              0
+            ],
+            "0.625": [
+              8,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 0.625
+    },
+    "animation.spiritomb.minemon_regional_sleep": {
+      "bones": {
+        "back": {
+          "rotation": [
+            0,
+            0,
+            "-(query.anim_time)*40"
+          ],
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.075"
+        },
+        "face": {
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.05"
+        },
+        "mouth_open": {
+          "scale": 0
+        },
+        "orbs": {
+          "rotation": [
+            0,
+            0,
+            "(query.anim_time)*80"
+          ]
+        },
+        "spirit": {
+          "rotation": [
+            0,
+            "math.cos(query.anim_time*90*1.5)*-2",
+            0
+          ]
+        },
+        "stem": {
+          "rotation": [
+            "-15+math.cos(query.anim_time*90*1.5)*5",
+            "math.sin(query.anim_time*90*1.5)*5",
+            0
+          ]
+        },
+        "tomb": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            "math.cos(query.anim_time*90*1.5)*2"
+          ]
+        },
+        "body": {
+          "rotation": [
+            11,
+            0,
+            0
+          ],
+          "position": {
+            "0.0": [
+              0,
+              -0.75,
+              0
+            ],
+            "1.6": [
+              0,
+              -0.5,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.75,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true,
+      "animation_length": 3.2
+    },
+    "animation.spiritomb.minemon_regional_physical_attack": {
+      "bones": {
+        "back": {
+          "rotation": [
+            0,
+            0,
+            "-(query.anim_time)*40"
+          ],
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.075"
+        },
+        "face": {
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.05"
+        },
+        "mouth_open": {
+          "scale": 0
+        },
+        "orbs": {
+          "rotation": [
+            0,
+            0,
+            "(query.anim_time)*80"
+          ]
+        },
+        "spirit": {
+          "rotation": [
+            0,
+            "math.cos(query.anim_time*90*1.5)*-2",
+            0
+          ]
+        },
+        "stem": {
+          "rotation": [
+            "-15+math.cos(query.anim_time*90*1.5)*5",
+            "math.sin(query.anim_time*90*1.5)*5",
+            0
+          ]
+        },
+        "tomb": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            "math.cos(query.anim_time*90*1.5)*2"
+          ]
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false,
+      "animation_length": 0.65
+    },
+    "animation.spiritomb.minemon_regional_recoil": {
+      "bones": {
+        "back": {
+          "rotation": [
+            0,
+            0,
+            "-(query.anim_time)*40"
+          ],
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.075"
+        },
+        "face": {
+          "scale": "1+math.sin(query.anim_time*90*1.5)*0.05"
+        },
+        "mouth_open": {
+          "scale": 0
+        },
+        "orbs": {
+          "rotation": [
+            0,
+            0,
+            "(query.anim_time)*80"
+          ]
+        },
+        "spirit": {
+          "rotation": [
+            0,
+            "math.cos(query.anim_time*90*1.5)*-2",
+            0
+          ]
+        },
+        "stem": {
+          "rotation": [
+            "-15+math.cos(query.anim_time*90*1.5)*5",
+            "math.sin(query.anim_time*90*1.5)*5",
+            0
+          ]
+        },
+        "tomb": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            "math.cos(query.anim_time*90*1.5)*2"
+          ]
+        },
+        "body": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0.6,
+              -1.6
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -11,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": false,
+      "animation_length": 0.4
+    }
+  },
+  "format_version": "1.8.0"
+}

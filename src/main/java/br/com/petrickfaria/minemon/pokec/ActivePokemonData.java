@@ -17,6 +17,7 @@ public final class ActivePokemonData extends SavedData {
                     CompoundTag.CODEC.xmap(ActivePokemonData::load, data -> data.save(new CompoundTag())));
     private static final String STORAGE_KEY = "minemon_active_pokemon";
     private final CompoundTag owners = new CompoundTag();
+    private long rosterRevision;
     public record Entry(UUID id, String species, String name, int level, String behavior) { }
 
     public static ActivePokemonData get(ServerLevel level) {
@@ -72,6 +73,7 @@ public final class ActivePokemonData extends SavedData {
         record.putString("species", pokemon.getSpeciesSlug());
         record.putString("name", pokemon.getName().getString());
         record.putInt("level", pokemon.getPokemonLevel());
+        writeVitals(record, pokemon);
         if (!record.contains("behavior")) record.putString("behavior", behaviorOf(pokemon));
         putRecord(pokemon.getOwnerUUID(), pokemon.getUUID(), record);
     }
@@ -84,8 +86,15 @@ public final class ActivePokemonData extends SavedData {
         record.putString("species", pokemon.getSpeciesSlug());
         record.putString("name", pokemon.getName().getString());
         record.putInt("level", pokemon.getPokemonLevel());
+        writeVitals(record, pokemon);
         record.putString("behavior", behaviorOf(pokemon));
         data.putRecord(pokemon.getOwnerUUID(), pokemon.getUUID(), record);
+    }
+
+    private static void writeVitals(CompoundTag record, br.com.petrickfaria.minemon.entity.MinemonCreature pokemon) {
+        record.putFloat("Health", pokemon.getHealth());
+        record.putInt("MinemonPokemonExperienceHalfUnits", pokemon.getPokemonExperienceHalfUnits());
+        record.putBoolean("MinemonShiny", pokemon.isShiny());
     }
 
     private static String behaviorOf(br.com.petrickfaria.minemon.entity.MinemonCreature pokemon) {
@@ -108,6 +117,40 @@ public final class ActivePokemonData extends SavedData {
 
     public List<Entry> capturedEntries(UUID owner) { return entries(owner, true); }
 
+    public long rosterRevision() { return rosterRevision; }
+
+    public List<CapturedPokemon> collection(ServerPlayer trainer) {
+        var owner = trainer.getUUID();
+        var world = trainer.level();
+        return capturedEntries(owner).stream()
+                .filter(entry -> PokecSpecies.get(entry.species()) != null)
+                .map(entry -> collectionEntry(world, owner, entry)).toList();
+    }
+
+    private CapturedPokemon collectionEntry(ServerLevel world, UUID owner, Entry entry) {
+        boolean stored = record(owner, entry.id()).getBooleanOr("stored", false);
+        if (!stored) {
+            for (var level : world.getServer().getAllLevels()) {
+                if (level.getEntity(entry.id()) instanceof br.com.petrickfaria.minemon.entity.MinemonCreature pokemon
+                        && owner.equals(pokemon.getOwnerUUID())) {
+                    return new CapturedPokemon(entry.id(), entry.species(), pokemon.getName().getString(),
+                            pokemon.getPokemonLevel(), pokemon.getPokemonExperienceHalfUnits(), pokemon.getHealth(),
+                            pokemon.getMaxHealth(), pokemon.isShiny(), false, behaviorOf(pokemon));
+                }
+            }
+        }
+        var body = stored ? br.com.petrickfaria.minemon.item.PokemonBallLedger.get(world).collectionBody(entry.id())
+                : record(owner, entry.id());
+        int experience = body.getIntOr("MinemonPokemonExperienceHalfUnits",
+                body.getIntOr("MinemonPokemonExperience", 0) * 2);
+        float maxHealth = (float) br.com.petrickfaria.minemon.entity.PokemonProgression.healthForRarity(
+                PokecEconomy.get().rarity(entry.species()), entry.level());
+        String name = entry.name().isEmpty() ? PokecSpecies.get(entry.species()).name() : entry.name();
+        return new CapturedPokemon(entry.id(), entry.species(), name, entry.level(), Math.max(0, experience),
+                body.getFloatOr("Health", maxHealth), maxHealth, body.getBooleanOr("MinemonShiny", false),
+                stored, entry.behavior());
+    }
+
     private List<Entry> entries(UUID owner, boolean includeStored) {
         if (owner == null) return List.of();
         CompoundTag entities = owners.getCompoundOrEmpty(owner.toString());
@@ -121,7 +164,7 @@ public final class ActivePokemonData extends SavedData {
                         Math.max(1, stored.getIntOr("level", 0)), stored.getStringOr("behavior", "").isEmpty() ? "follow" : stored.getStringOr("behavior", "")));
             } catch (IllegalArgumentException ignored) { }
         }
-        result.sort(Comparator.comparing(Entry::species).thenComparing(Entry::name));
+        result.sort(Comparator.comparing(Entry::species).thenComparing(Entry::name).thenComparing(Entry::id));
         return List.copyOf(result);
     }
 
@@ -130,10 +173,9 @@ public final class ActivePokemonData extends SavedData {
         CompoundTag ownerData = owners.getCompoundOrEmpty(owner.toString());
         if (!ownerData.contains(pokemon.toString())) return false;
         CompoundTag record = ownerData.getCompoundOrEmpty(pokemon.toString());
+        record = record.copy();
         record.putString("behavior", behavior);
-        ownerData.put(pokemon.toString(), record);
-        owners.put(owner.toString(), ownerData);
-        setDirty();
+        putRecord(owner, pokemon, record);
         return true;
     }
 
@@ -152,8 +194,10 @@ public final class ActivePokemonData extends SavedData {
 
     private void putRecord(UUID owner, UUID pokemon, CompoundTag value) {
         CompoundTag all = owners.getCompoundOrEmpty(owner.toString());
+        if (value.equals(all.get(pokemon.toString()))) return;
         all.put(pokemon.toString(), value);
         owners.put(owner.toString(), all);
+        rosterRevision++;
         setDirty();
     }
 
@@ -167,6 +211,7 @@ public final class ActivePokemonData extends SavedData {
         if (owner == null || pokemon == null) return;
         CompoundTag entities = owners.getCompoundOrEmpty(owner.toString());
         if (entities.contains(pokemon.toString())) return;
+        rosterRevision++;
         entities.putBoolean(pokemon.toString(), true);
         owners.put(owner.toString(), entities);
         setDirty();
@@ -176,6 +221,7 @@ public final class ActivePokemonData extends SavedData {
         if (owner == null || pokemon == null) return;
         CompoundTag entities = owners.getCompoundOrEmpty(owner.toString());
         if (!entities.contains(pokemon.toString())) return;
+        rosterRevision++;
         entities.remove(pokemon.toString());
         if (entities.isEmpty()) owners.remove(owner.toString());
         else owners.put(owner.toString(), entities);

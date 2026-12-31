@@ -1,0 +1,33 @@
+{
+  "region": "JOHTO",
+  "archive": "Cobblemon-neoforge-1.8.4+1.21.1.jar",
+  "reference": "https://modrinth.com/mod/cobblemon/version/xsVHrAsY",
+  "source": "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/master/blockbench/pokemon/gen2",
+  "added": [],
+  "missing": [
+    {
+      "number": 243,
+      "slug": "raikou",
+      "name": "Raikou",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 244,
+      "slug": "entei",
+      "name": "Entei",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 245,
+      "slug": "suicune",
+      "name": "Suicune",
+      "reason": "no matching licensed base rig, texture, and animation"
+    },
+    {
+      "number": 251,
+      "slug": "celebi",
+      "name": "Celebi",
+      "reason": "no matching licensed base rig, texture, and animation"
+    }
+  ]
+}

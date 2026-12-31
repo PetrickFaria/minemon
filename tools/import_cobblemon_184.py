@@ -75,7 +75,7 @@ def source_version_diff(current, upstream, visuals, packaged):
 
 
 def import_species(number, target, paths, visuals, catalog, *, behavior=None, license_path=LICENSE,
-                   clip_prefix="minemon_johto", bound_only=False):
+                   clip_prefix="minemon_johto", bound_only=False, dimensions=None, visual_suffix='cobblemon_1_8_4'):
     slug, name = target['slug'], target['name']
     metadata = read(visuals / paths['species'])
     geometry = read(visuals / paths['model'])
@@ -88,7 +88,7 @@ def import_species(number, target, paths, visuals, catalog, *, behavior=None, li
         for clip in animation['animations'].values():
             for channel in ('sound_effects', 'particle_effects', 'timeline'):
                 clip.pop(channel, None)
-    folder = f'{slug}_cobblemon_1_8_4'
+    folder = f'{slug}_{visual_suffix}'
     runtime = {'nationalPokedexNumber': number, 'slug': slug, 'name': name}
     for key, directory, filename in (
         ('model', 'geo', f'{slug}.geo.json'),
@@ -96,7 +96,7 @@ def import_species(number, target, paths, visuals, catalog, *, behavior=None, li
         ('texture', 'textures/pokemon', f'{slug}.png'),
         ('shiny_texture', 'textures/pokemon', f'{slug}_shiny.png'),
     ):
-        if key not in paths:
+        if not paths.get(key):
             continue
         relative = Path(f'assets/minemon/{directory}/{folder}/{filename}')
         destination = RESOURCES / relative
@@ -107,8 +107,20 @@ def import_species(number, target, paths, visuals, catalog, *, behavior=None, li
             shutil.copyfile(visuals / paths[key], destination)
         runtime[key] = relative.as_posix()
 
-    scale = metadata['baseScale']
-    hitbox = metadata['hitbox']
+    asset_digests = {k: sha(visuals / v) for k, v in paths.items() if isinstance(v, str)}
+    for key in ('texture', 'shiny_texture'):
+        sequence = paths.get(key + '_sequence')
+        if sequence is None:
+            continue
+        frames = [runtime[key]]
+        for index, source in enumerate(sequence['frames'][1:], 1):
+            relative = f'assets/minemon/textures/pokemon/{folder}/{key}_frame_{index}.png'
+            shutil.copyfile(visuals / source, RESOURCES / relative)
+            frames.append(relative)
+            asset_digests[source] = sha(visuals / source)
+        runtime[key + '_sequence'] = dict(fps=sequence['fps'], loop=sequence['loop'], frames=frames)
+
+    scale, hitbox = dimensions if dimensions else (metadata['baseScale'], metadata['hitbox'])
     collision_scale = 1 if hitbox.get('fixed') else scale
     stats = metadata['baseStats']
     primary = metadata['primaryType']
@@ -139,7 +151,7 @@ def import_species(number, target, paths, visuals, catalog, *, behavior=None, li
              'rarity': rarity, 'evolvesFrom': parent}
     dex = {'nationalPokedexNumber': number, 'slug': slug, 'name': name, 'registered': True}
     audit = {'number': number, 'slug': slug, 'profile': kind, 'clips': provenance,
-             'archive_members': paths, 'member_sha256': {k: sha(visuals / v) for k, v in paths.items()},
+             'archive_members': paths, 'member_sha256': asset_digests,
              'license_scope': 'species notice and repository' if 'license' in paths else 'repository generation 2 notice'}
     write(ASSETS / f'models/item/{slug}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
     return runtime, pokec, dex, audit

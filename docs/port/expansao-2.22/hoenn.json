@@ -2695,6 +2695,80 @@
       "region": "HOENN"
     },
     {
+      "number": 382,
+      "slug": "kyogre",
+      "profile": "AQUATIC_CYCLE",
+      "clips": {
+        "ground_idle": "animation.pokemans_kyogre.ground_idle",
+        "blink": "animation.pokemans_kyogre.blink",
+        "cry": "animation.pokemans_kyogre.cry",
+        "faint": "animation.pokemans_kyogre.faint",
+        "water_idle": "animation.pokemans_kyogre.water_idle",
+        "water_swim": "animation.pokemans_kyogre.water_swim",
+        "water_fast": "increased swim cadence and banking",
+        "sleep": "settled posture on head",
+        "water_sleep": "aquatic rest with low-amplitude fin or tail motion",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "pokemans/assets/pokemans/bedrock/pokemon/models/kyogre.geo.json",
+        "animation": "pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_kyogre.animation.json",
+        "resolver": "pokemans/assets/cobblemon/bedrock/pokemon/resolvers/pokemans/0_kyogre_base.json",
+        "species": "data/cobblemon/species/generation3/kyogre.json",
+        "texture": "pokemans/assets/pokemans/textures/pokemon/kyogre/kyogre.png",
+        "shiny_texture": "pokemans/assets/pokemans/textures/pokemon/kyogre/kyogre_shiny.png"
+      },
+      "member_sha256": {
+        "model": "d9a1a6a2196095d5aff86b71ec0565e5f297204dc10573f92b4ec0b8357beb29",
+        "animation": "f2c738f98bba79fda9bbd485091cf836437299bfb98b197e270ec62d2359fe14",
+        "resolver": "9908306cbd548a65005de4f241e76090d950669730e259635c0b9431f907df90",
+        "species": "015ead4702b230020c242fee34da1ab4263a6328e001a2e4242246c59a0661fb",
+        "texture": "43049e3510c962abcd361dec4717aa99feedd368977c939887756d6ad9a0f541",
+        "shiny_texture": "b9e5f83bf088d8f67e76ca45d0495dad237a45baf3cb42678e65bef608a9d8f0"
+      },
+      "license_scope": "CC BY-NC 4.0",
+      "region": "HOENN",
+      "visual_source": "https://modrinth.com/datapack/cobblemon-pokemans/version/YRMjzyUR",
+      "attribution": "Pokemans by Tontra and contributors"
+    },
+    {
+      "number": 383,
+      "slug": "groudon",
+      "profile": "GROUND",
+      "clips": {
+        "ground_idle": "animation.pokemans_groudon.ground_idle",
+        "blink": "animation.pokemans_groudon.blink",
+        "cry": "animation.pokemans_groudon.cry",
+        "faint": "animation.pokemans_groudon.faint",
+        "ground_walk": "animation.pokemans_groudon.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "pokemans/assets/pokemans/bedrock/pokemon/models/groudon.geo.json",
+        "animation": "pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_groudon.animation.json",
+        "resolver": "pokemans/assets/cobblemon/bedrock/pokemon/resolvers/pokemans/0_groudon_base.json",
+        "species": "data/cobblemon/species/generation3/groudon.json",
+        "texture": "pokemans/assets/pokemans/textures/pokemon/groudon/groudon.png",
+        "shiny_texture": "pokemans/assets/pokemans/textures/pokemon/groudon/groudon_shiny.png"
+      },
+      "member_sha256": {
+        "model": "bce989093e0ea63f8b1b68441a1b4ed45683268a1c97edfb5ba4dad5ad978d81",
+        "animation": "fc8e370850d66ca4ee54e0ed93ed2e57fcdb4b1b2a252cda964cb84d5598ddeb",
+        "resolver": "0fb35bd3b74851ff9f919f09704bb1db756ab3cc49613e971fcbd38ce6d43b3b",
+        "species": "9acebb17167bb43c8f8b4e064a31d3512f8f9b670aac999cfedd754582a4f79e",
+        "texture": "42feabe3180634300b13423573dc3a17dbd147eb9354bd2a2c440798fb97add8",
+        "shiny_texture": "3e0aa6e09bddf4f6d89838d91e44213f90142d2ce45ba14dd5e9e18fa0f55015"
+      },
+      "license_scope": "CC BY-NC 4.0",
+      "region": "HOENN",
+      "visual_source": "https://modrinth.com/datapack/cobblemon-pokemans/version/YRMjzyUR",
+      "attribution": "Pokemans by Tontra and contributors"
+    },
+    {
       "number": 384,
       "slug": "rayquaza",
       "profile": "FLYER",
@@ -2728,6 +2802,38 @@
       },
       "license_scope": "CC BY-NC 3.0 artwork, gen3",
       "region": "HOENN"
+    },
+    {
+      "number": 385,
+      "slug": "jirachi",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.jirachi.ground_idle",
+        "air_idle": "hover with root lift",
+        "air_fly": "forward flight pitch and cadence",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "species": "data/cobblemon/species/generation3/jirachi.json",
+        "model": "legendaryencounters/assets/cobblemon/bedrock/models/jirachi/jirachi.geo.json",
+        "animation": "legendaryencounters/assets/cobblemon/bedrock/animations/jirachi/jirachi.animation.json",
+        "texture": "legendaryencounters/assets/cobblemon/textures/pokemon/jirachi/jirachi.png",
+        "shiny_texture": "legendaryencounters/assets/cobblemon/textures/pokemon/jirachi/jirachi_shiny.png"
+      },
+      "member_sha256": {
+        "species": "34f791e842a726956a01f6df79d0df7c28696e4ff96fa9681cd29ad15dd78c41",
+        "model": "e1bb2dbb93ffabb3f3539fe487d9132eb1042e4ac3db2677cf49c90af0c5a966",
+        "animation": "91e3bc4970fa8f946a08f307ba1d58de2b547cd7938833af7bc2a67cc435048b",
+        "texture": "344711449892c6bcf8462d65be386f5dcffc124e8aea04d3495cfb2c5448dbc1",
+        "shiny_texture": "5b6c0fb8c1f5e01d257f35ce212b44f0dc5ff4625451810aa38c4557589e2659"
+      },
+      "license_scope": "MIT",
+      "region": "HOENN",
+      "visual_source": "https://modrinth.com/datapack/legendary-encounters(cobblemon)/version/XKUiTYjA",
+      "attribution": "Legendary Encounters by rjsonic and contributors"
     }
   ],
   "missing": [
@@ -2735,24 +2841,6 @@
       "number": 351,
       "slug": "castform",
       "name": "Castform",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 382,
-      "slug": "kyogre",
-      "name": "Kyogre",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 383,
-      "slug": "groudon",
-      "name": "Groudon",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 385,
-      "slug": "jirachi",
-      "name": "Jirachi",
       "reason": "no matching licensed base rig, texture, and animation"
     },
     {

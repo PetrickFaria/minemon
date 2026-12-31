@@ -1,0 +1,387 @@
+{
+  "animations": {
+    "animation.woobat.air_fly": {
+      "bones": {
+        "back_fluff": {
+          "rotation": [
+            7.5,
+            0,
+            0
+          ]
+        },
+        "back_fluff2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "left_wing": {
+          "rotation": [
+            35,
+            0,
+            -22.5
+          ]
+        },
+        "left_wing2": {
+          "rotation": [
+            0,
+            7.5,
+            0
+          ]
+        },
+        "nose": {
+          "rotation": [
+            -5,
+            0,
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            35,
+            0,
+            22.5
+          ]
+        },
+        "right_wing2": {
+          "rotation": [
+            0,
+            -7.5,
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            17.5,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.woobat.air_idle": {
+      "bones": {
+        "left_wing": {
+          "rotation": [
+            25,
+            0,
+            -22.5
+          ]
+        },
+        "left_wing2": {
+          "rotation": [
+            0,
+            7.5,
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            25,
+            0,
+            22.5
+          ]
+        },
+        "right_wing2": {
+          "rotation": [
+            0,
+            -7.5,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 1.0
+    },
+    "animation.woobat.minemon_regional_ground_idle": {
+      "animation_length": 2,
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0.0
+            ],
+            "0.25": [
+              0,
+              0,
+              1.273
+            ],
+            "0.5": [
+              0,
+              0,
+              1.8
+            ],
+            "0.75": [
+              0,
+              0,
+              1.273
+            ],
+            "1.0": [
+              0,
+              0,
+              0.0
+            ],
+            "1.25": [
+              0,
+              0,
+              -1.273
+            ],
+            "1.5": [
+              0,
+              0,
+              -1.8
+            ],
+            "1.75": [
+              0,
+              0,
+              -1.273
+            ],
+            "2.0": [
+              0,
+              0,
+              -0.0
+            ]
+          }
+        }
+      }
+    },
+    "animation.woobat.minemon_regional_air_fast": {
+      "bones": {
+        "back_fluff": {
+          "rotation": [
+            7.5,
+            0,
+            0
+          ]
+        },
+        "back_fluff2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "left_wing": {
+          "rotation": [
+            35,
+            0,
+            -22.5
+          ]
+        },
+        "left_wing2": {
+          "rotation": [
+            0,
+            7.5,
+            0
+          ]
+        },
+        "nose": {
+          "rotation": [
+            -5,
+            0,
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            35,
+            0,
+            22.5
+          ]
+        },
+        "right_wing2": {
+          "rotation": [
+            0,
+            -7.5,
+            0
+          ]
+        },
+        "torso": {
+          "rotation": [
+            17.5,
+            0,
+            0
+          ]
+        },
+        "woobat": {
+          "rotation": [
+            16,
+            0,
+            0
+          ]
+        }
+      },
+      "loop": true,
+      "animation_length": 0.72464
+    },
+    "animation.woobat.minemon_regional_sleep": {
+      "animation_length": 3.2,
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            0,
+            0.0
+          ],
+          "position": {
+            "0.0": [
+              0,
+              -0.75,
+              0
+            ],
+            "1.6": [
+              0,
+              -0.5,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.75,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.woobat.minemon_regional_physical_attack": {
+      "animation_length": 0.65,
+      "loop": false,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            0,
+            0.0
+          ],
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.woobat.minemon_regional_recoil": {
+      "animation_length": 0.4,
+      "loop": false,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -11,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0.6,
+              -1.6
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "format_version": "1.8.0"
+}

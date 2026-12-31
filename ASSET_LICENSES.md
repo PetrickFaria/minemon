@@ -57,3 +57,19 @@ edition, adapted to Minemon's entity and animation controllers. The CC BY-NC
 verified against the bundled license. The regional audit records the selected
 archive members, SHA-256 digests and whether each clip is authored or adapted.
 [Cobblemon contributors and artwork repository](https://gitlab.com/cable-mc/cobblemon-assets).
+
+Yveltal uses the original Cobblemon art repository at the revision named in the
+Kalos audit. The art is credited to Cobblemon Assets contributors under CC
+BY-NC 3.0.
+
+The Pokemans set is credited to Tontra and the Pokemans contributors under
+CC BY-NC 4.0, including Shippou for shiny Groudon and Kyogre, and GhostUser
+for shiny Zekrom. Minemon uses the base rigs and textures from the original
+[v9.1 pack](https://modrinth.com/datapack/cobblemon-pokemans/version/YRMjzyUR).
+Animations are adapted for GeckoLib. The CC BY-NC 4.0 legal code is bundled.
+
+Dialga and Palkia use the art from [MysticMons v3.2.1](https://modrinth.com/datapack/mysticmons/version/n1gBFmIp),
+credited to iMystxc. Jirachi and Meloetta use [Legendary Encounters v1.3](https://modrinth.com/datapack/legendary-encounters(cobblemon)/version/XKUiTYjA),
+credited to rjsonic and its contributors. Both projects publish under MIT and
+their notices are bundled. Darkrai comes from [Overgrown's Cobblemon: Darkrai](https://github.com/0vergrown/Cobblemon-Darkrai/tree/ec4291d1596ff2a57bae02b72a7c85a663921d99)
+under CC0 1.0. Each species audit records the exact visual inputs and adaptations.

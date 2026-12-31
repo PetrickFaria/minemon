@@ -3137,6 +3137,26 @@
     "evolvesFrom": null
   },
   {
+    "number": 382,
+    "slug": "kyogre",
+    "name": "Kyogre",
+    "types": [
+      "water"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 383,
+    "slug": "groudon",
+    "name": "Groudon",
+    "types": [
+      "ground"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
     "number": 384,
     "slug": "rayquaza",
     "name": "Rayquaza",
@@ -3145,6 +3165,1152 @@
       "flying"
     ],
     "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 385,
+    "slug": "jirachi",
+    "name": "Jirachi",
+    "types": [
+      "steel",
+      "psychic"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
+    "number": 387,
+    "slug": "turtwig",
+    "name": "Turtwig",
+    "types": [
+      "grass"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 388,
+    "slug": "grotle",
+    "name": "Grotle",
+    "types": [
+      "grass"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "turtwig"
+  },
+  {
+    "number": 389,
+    "slug": "torterra",
+    "name": "Torterra",
+    "types": [
+      "grass",
+      "ground"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "grotle"
+  },
+  {
+    "number": 390,
+    "slug": "chimchar",
+    "name": "Chimchar",
+    "types": [
+      "fire"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 391,
+    "slug": "monferno",
+    "name": "Monferno",
+    "types": [
+      "fire",
+      "fighting"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "chimchar"
+  },
+  {
+    "number": 392,
+    "slug": "infernape",
+    "name": "Infernape",
+    "types": [
+      "fire",
+      "fighting"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "monferno"
+  },
+  {
+    "number": 393,
+    "slug": "piplup",
+    "name": "Piplup",
+    "types": [
+      "water"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 394,
+    "slug": "prinplup",
+    "name": "Prinplup",
+    "types": [
+      "water"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "piplup"
+  },
+  {
+    "number": 395,
+    "slug": "empoleon",
+    "name": "Empoleon",
+    "types": [
+      "water",
+      "steel"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "prinplup"
+  },
+  {
+    "number": 396,
+    "slug": "starly",
+    "name": "Starly",
+    "types": [
+      "normal",
+      "flying"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 397,
+    "slug": "staravia",
+    "name": "Staravia",
+    "types": [
+      "normal",
+      "flying"
+    ],
+    "rarity": "common",
+    "evolvesFrom": "starly"
+  },
+  {
+    "number": 398,
+    "slug": "staraptor",
+    "name": "Staraptor",
+    "types": [
+      "normal",
+      "flying"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "staravia"
+  },
+  {
+    "number": 403,
+    "slug": "shinx",
+    "name": "Shinx",
+    "types": [
+      "electric"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 404,
+    "slug": "luxio",
+    "name": "Luxio",
+    "types": [
+      "electric"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "shinx"
+  },
+  {
+    "number": 405,
+    "slug": "luxray",
+    "name": "Luxray",
+    "types": [
+      "electric"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "luxio"
+  },
+  {
+    "number": 408,
+    "slug": "cranidos",
+    "name": "Cranidos",
+    "types": [
+      "rock"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 409,
+    "slug": "rampardos",
+    "name": "Rampardos",
+    "types": [
+      "rock"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "cranidos"
+  },
+  {
+    "number": 410,
+    "slug": "shieldon",
+    "name": "Shieldon",
+    "types": [
+      "rock",
+      "steel"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 411,
+    "slug": "bastiodon",
+    "name": "Bastiodon",
+    "types": [
+      "rock",
+      "steel"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "shieldon"
+  },
+  {
+    "number": 412,
+    "slug": "burmy",
+    "name": "Burmy",
+    "types": [
+      "bug"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 413,
+    "slug": "wormadam",
+    "name": "Wormadam",
+    "types": [
+      "bug",
+      "grass"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "burmy"
+  },
+  {
+    "number": 415,
+    "slug": "combee",
+    "name": "Combee",
+    "types": [
+      "bug",
+      "flying"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 416,
+    "slug": "vespiquen",
+    "name": "Vespiquen",
+    "types": [
+      "bug",
+      "flying"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "combee"
+  },
+  {
+    "number": 427,
+    "slug": "buneary",
+    "name": "Buneary",
+    "types": [
+      "normal"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 428,
+    "slug": "lopunny",
+    "name": "Lopunny",
+    "types": [
+      "normal"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "buneary"
+  },
+  {
+    "number": 429,
+    "slug": "mismagius",
+    "name": "Mismagius",
+    "types": [
+      "ghost"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "misdreavus"
+  },
+  {
+    "number": 442,
+    "slug": "spiritomb",
+    "name": "Spiritomb",
+    "types": [
+      "ghost",
+      "dark"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 447,
+    "slug": "riolu",
+    "name": "Riolu",
+    "types": [
+      "fighting"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 448,
+    "slug": "lucario",
+    "name": "Lucario",
+    "types": [
+      "fighting",
+      "steel"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "riolu"
+  },
+  {
+    "number": 456,
+    "slug": "finneon",
+    "name": "Finneon",
+    "types": [
+      "water"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 457,
+    "slug": "lumineon",
+    "name": "Lumineon",
+    "types": [
+      "water"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "finneon"
+  },
+  {
+    "number": 459,
+    "slug": "snover",
+    "name": "Snover",
+    "types": [
+      "grass",
+      "ice"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 460,
+    "slug": "abomasnow",
+    "name": "Abomasnow",
+    "types": [
+      "grass",
+      "ice"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "snover"
+  },
+  {
+    "number": 466,
+    "slug": "electivire",
+    "name": "Electivire",
+    "types": [
+      "electric"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "electabuzz"
+  },
+  {
+    "number": 467,
+    "slug": "magmortar",
+    "name": "Magmortar",
+    "types": [
+      "fire"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "magmar"
+  },
+  {
+    "number": 468,
+    "slug": "togekiss",
+    "name": "Togekiss",
+    "types": [
+      "fairy",
+      "flying"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": null
+  },
+  {
+    "number": 469,
+    "slug": "yanmega",
+    "name": "Yanmega",
+    "types": [
+      "bug",
+      "flying"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "yanma"
+  },
+  {
+    "number": 470,
+    "slug": "leafeon",
+    "name": "Leafeon",
+    "types": [
+      "grass"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "eevee"
+  },
+  {
+    "number": 471,
+    "slug": "glaceon",
+    "name": "Glaceon",
+    "types": [
+      "ice"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "eevee"
+  },
+  {
+    "number": 472,
+    "slug": "gliscor",
+    "name": "Gliscor",
+    "types": [
+      "ground",
+      "flying"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "gligar"
+  },
+  {
+    "number": 477,
+    "slug": "dusknoir",
+    "name": "Dusknoir",
+    "types": [
+      "ghost"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "dusclops"
+  },
+  {
+    "number": 479,
+    "slug": "rotom",
+    "name": "Rotom",
+    "types": [
+      "electric",
+      "ghost"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 483,
+    "slug": "dialga",
+    "name": "Dialga",
+    "types": [
+      "steel",
+      "dragon"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 484,
+    "slug": "palkia",
+    "name": "Palkia",
+    "types": [
+      "water",
+      "dragon"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 486,
+    "slug": "regigigas",
+    "name": "Regigigas",
+    "types": [
+      "normal"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 487,
+    "slug": "giratina",
+    "name": "Giratina",
+    "types": [
+      "ghost",
+      "dragon"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 491,
+    "slug": "darkrai",
+    "name": "Darkrai",
+    "types": [
+      "dark"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
+    "number": 495,
+    "slug": "snivy",
+    "name": "Snivy",
+    "types": [
+      "grass"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 496,
+    "slug": "servine",
+    "name": "Servine",
+    "types": [
+      "grass"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "snivy"
+  },
+  {
+    "number": 497,
+    "slug": "serperior",
+    "name": "Serperior",
+    "types": [
+      "grass"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "servine"
+  },
+  {
+    "number": 498,
+    "slug": "tepig",
+    "name": "Tepig",
+    "types": [
+      "fire"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 499,
+    "slug": "pignite",
+    "name": "Pignite",
+    "types": [
+      "fire",
+      "fighting"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "tepig"
+  },
+  {
+    "number": 500,
+    "slug": "emboar",
+    "name": "Emboar",
+    "types": [
+      "fire",
+      "fighting"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "pignite"
+  },
+  {
+    "number": 501,
+    "slug": "oshawott",
+    "name": "Oshawott",
+    "types": [
+      "water"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 502,
+    "slug": "dewott",
+    "name": "Dewott",
+    "types": [
+      "water"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "oshawott"
+  },
+  {
+    "number": 503,
+    "slug": "samurott",
+    "name": "Samurott",
+    "types": [
+      "water"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "dewott"
+  },
+  {
+    "number": 511,
+    "slug": "pansage",
+    "name": "Pansage",
+    "types": [
+      "grass"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 512,
+    "slug": "simisage",
+    "name": "Simisage",
+    "types": [
+      "grass"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "pansage"
+  },
+  {
+    "number": 513,
+    "slug": "pansear",
+    "name": "Pansear",
+    "types": [
+      "fire"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 514,
+    "slug": "simisear",
+    "name": "Simisear",
+    "types": [
+      "fire"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "pansear"
+  },
+  {
+    "number": 515,
+    "slug": "panpour",
+    "name": "Panpour",
+    "types": [
+      "water"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 516,
+    "slug": "simipour",
+    "name": "Simipour",
+    "types": [
+      "water"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "panpour"
+  },
+  {
+    "number": 527,
+    "slug": "woobat",
+    "name": "Woobat",
+    "types": [
+      "psychic",
+      "flying"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 528,
+    "slug": "swoobat",
+    "name": "Swoobat",
+    "types": [
+      "psychic",
+      "flying"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "woobat"
+  },
+  {
+    "number": 529,
+    "slug": "drilbur",
+    "name": "Drilbur",
+    "types": [
+      "ground"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 530,
+    "slug": "excadrill",
+    "name": "Excadrill",
+    "types": [
+      "ground",
+      "steel"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "drilbur"
+  },
+  {
+    "number": 557,
+    "slug": "dwebble",
+    "name": "Dwebble",
+    "types": [
+      "bug",
+      "rock"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 558,
+    "slug": "crustle",
+    "name": "Crustle",
+    "types": [
+      "bug",
+      "rock"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "dwebble"
+  },
+  {
+    "number": 562,
+    "slug": "yamask",
+    "name": "Yamask",
+    "types": [
+      "ghost"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 563,
+    "slug": "cofagrigus",
+    "name": "Cofagrigus",
+    "types": [
+      "ghost"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "yamask"
+  },
+  {
+    "number": 564,
+    "slug": "tirtouga",
+    "name": "Tirtouga",
+    "types": [
+      "water",
+      "rock"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 565,
+    "slug": "carracosta",
+    "name": "Carracosta",
+    "types": [
+      "water",
+      "rock"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "tirtouga"
+  },
+  {
+    "number": 570,
+    "slug": "zorua",
+    "name": "Zorua",
+    "types": [
+      "dark"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 571,
+    "slug": "zoroark",
+    "name": "Zoroark",
+    "types": [
+      "dark"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "zorua"
+  },
+  {
+    "number": 577,
+    "slug": "solosis",
+    "name": "Solosis",
+    "types": [
+      "psychic"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 578,
+    "slug": "duosion",
+    "name": "Duosion",
+    "types": [
+      "psychic"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "solosis"
+  },
+  {
+    "number": 579,
+    "slug": "reuniclus",
+    "name": "Reuniclus",
+    "types": [
+      "psychic"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "duosion"
+  },
+  {
+    "number": 585,
+    "slug": "deerling",
+    "name": "Deerling",
+    "types": [
+      "normal",
+      "grass"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 586,
+    "slug": "sawsbuck",
+    "name": "Sawsbuck",
+    "types": [
+      "normal",
+      "grass"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "deerling"
+  },
+  {
+    "number": 607,
+    "slug": "litwick",
+    "name": "Litwick",
+    "types": [
+      "ghost",
+      "fire"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 608,
+    "slug": "lampent",
+    "name": "Lampent",
+    "types": [
+      "ghost",
+      "fire"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "litwick"
+  },
+  {
+    "number": 609,
+    "slug": "chandelure",
+    "name": "Chandelure",
+    "types": [
+      "ghost",
+      "fire"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "lampent"
+  },
+  {
+    "number": 610,
+    "slug": "axew",
+    "name": "Axew",
+    "types": [
+      "dragon"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 611,
+    "slug": "fraxure",
+    "name": "Fraxure",
+    "types": [
+      "dragon"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "axew"
+  },
+  {
+    "number": 612,
+    "slug": "haxorus",
+    "name": "Haxorus",
+    "types": [
+      "dragon"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "fraxure"
+  },
+  {
+    "number": 613,
+    "slug": "cubchoo",
+    "name": "Cubchoo",
+    "types": [
+      "ice"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 614,
+    "slug": "beartic",
+    "name": "Beartic",
+    "types": [
+      "ice"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "cubchoo"
+  },
+  {
+    "number": 622,
+    "slug": "golett",
+    "name": "Golett",
+    "types": [
+      "ground",
+      "ghost"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 623,
+    "slug": "golurk",
+    "name": "Golurk",
+    "types": [
+      "ground",
+      "ghost"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "golett"
+  },
+  {
+    "number": 631,
+    "slug": "heatmor",
+    "name": "Heatmor",
+    "types": [
+      "fire"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 632,
+    "slug": "durant",
+    "name": "Durant",
+    "types": [
+      "bug",
+      "steel"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": null
+  },
+  {
+    "number": 641,
+    "slug": "tornadus",
+    "name": "Tornadus",
+    "types": [
+      "flying"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 642,
+    "slug": "thundurus",
+    "name": "Thundurus",
+    "types": [
+      "electric",
+      "flying"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 643,
+    "slug": "reshiram",
+    "name": "Reshiram",
+    "types": [
+      "dragon",
+      "fire"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 644,
+    "slug": "zekrom",
+    "name": "Zekrom",
+    "types": [
+      "dragon",
+      "electric"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 645,
+    "slug": "landorus",
+    "name": "Landorus",
+    "types": [
+      "ground",
+      "flying"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 646,
+    "slug": "kyurem",
+    "name": "Kyurem",
+    "types": [
+      "dragon",
+      "ice"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 647,
+    "slug": "keldeo",
+    "name": "Keldeo",
+    "types": [
+      "water",
+      "fighting"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
+    "number": 648,
+    "slug": "meloetta",
+    "name": "Meloetta",
+    "types": [
+      "normal",
+      "psychic"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
+    "number": 686,
+    "slug": "inkay",
+    "name": "Inkay",
+    "types": [
+      "dark",
+      "psychic"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 687,
+    "slug": "malamar",
+    "name": "Malamar",
+    "types": [
+      "dark",
+      "psychic"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "inkay"
+  },
+  {
+    "number": 700,
+    "slug": "sylveon",
+    "name": "Sylveon",
+    "types": [
+      "fairy"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": "eevee"
+  },
+  {
+    "number": 708,
+    "slug": "phantump",
+    "name": "Phantump",
+    "types": [
+      "ghost",
+      "grass"
+    ],
+    "rarity": "common",
+    "evolvesFrom": null
+  },
+  {
+    "number": 709,
+    "slug": "trevenant",
+    "name": "Trevenant",
+    "types": [
+      "ghost",
+      "grass"
+    ],
+    "rarity": "uncommon",
+    "evolvesFrom": "phantump"
+  },
+  {
+    "number": 717,
+    "slug": "yveltal",
+    "name": "Yveltal",
+    "types": [
+      "dark",
+      "flying"
+    ],
+    "rarity": "legendary",
+    "evolvesFrom": null
+  },
+  {
+    "number": 936,
+    "slug": "armarouge",
+    "name": "Armarouge",
+    "types": [
+      "fire",
+      "psychic"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": null
+  },
+  {
+    "number": 937,
+    "slug": "ceruledge",
+    "name": "Ceruledge",
+    "types": [
+      "fire",
+      "ghost"
+    ],
+    "rarity": "rare",
+    "evolvesFrom": null
+  },
+  {
+    "number": 967,
+    "slug": "cyclizar",
+    "name": "Cyclizar",
+    "types": [
+      "dragon",
+      "normal"
+    ],
+    "rarity": "rare",
     "evolvesFrom": null
   }
 ]

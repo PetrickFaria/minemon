@@ -4,7 +4,13 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 public final class SpeciesDefinitions {
- public record Definition(int nationalPokedexNumber,String slug,String name,String model,String texture,String shinyTexture,String animation,String mode,float scale,float width,float height,double health,double attack,double speed,int eggBase,int eggSpots,String idle,String walk,String movementFallback,int attackTicks,Map<String,String> clips) {}
+ public record Definition(int nationalPokedexNumber,String slug,String name,String model,String texture,String shinyTexture,String animation,String mode,float scale,float width,float height,double health,double attack,double speed,int eggBase,int eggSpots,String idle,String walk,String movementFallback,int attackTicks,Map<String,String> clips,TextureSequence textureSequence,TextureSequence shinyTextureSequence) {}
+ public record TextureSequence(List<String> frames, int fps, boolean loop) {
+  public String frameAt(int tick) {
+   long frame = (long)Math.max(0, tick) * fps / 20L;
+   return frames.get(loop ? (int)(frame % frames.size()) : (int)Math.min(frame, frames.size()-1));
+  }
+ }
  public static final Map<String,Definition> ALL=load();
  private static Map<String,Definition> load() {
   Map<String,Definition> result=new LinkedHashMap<>();
@@ -48,11 +54,20 @@ public final class SpeciesDefinitions {
     float width=o.get("width").getAsFloat()*factor,height=o.get("height").getAsFloat()*factor;
     if(slug.equals("jynx")||slug.equals("magmar")){width=1.05F;height=2.25F;}
     else if(slug.equals("victreebel")){width=1.10F*0.85F*0.90F;height=1.70F*0.85F*0.90F;}
-    Definition d=new Definition(o.get("nationalPokedexNumber").getAsInt(),str(o,"slug"),str(o,"name"),str(o,"model"),str(o,"texture"),o.has("shiny_texture")?str(o,"shiny_texture"):null,str(o,"animation"),str(o,"mode"),o.get("scale").getAsFloat()*factor,width,height,o.get("health").getAsDouble(),o.get("attack").getAsDouble(),o.get("speed").getAsDouble(),o.get("eggBase").getAsInt(),o.get("eggSpots").getAsInt(),idle,walk,fallback,o.has("attackTicks")?o.get("attackTicks").getAsInt():0,Collections.unmodifiableMap(clips));
+    Definition d=new Definition(o.get("nationalPokedexNumber").getAsInt(),str(o,"slug"),str(o,"name"),str(o,"model"),str(o,"texture"),o.has("shiny_texture")?str(o,"shiny_texture"):null,str(o,"animation"),str(o,"mode"),o.get("scale").getAsFloat()*factor,width,height,o.get("health").getAsDouble(),o.get("attack").getAsDouble(),o.get("speed").getAsDouble(),o.get("eggBase").getAsInt(),o.get("eggSpots").getAsInt(),idle,walk,fallback,o.has("attackTicks")?o.get("attackTicks").getAsInt():0,Collections.unmodifiableMap(clips),sequence(o,"texture_sequence"),sequence(o,"shiny_texture_sequence"));
     if(result.put(d.slug(),d)!=null)throw new IllegalStateException("Duplicate species "+d.slug());
    }
   }catch(Exception e){throw new IllegalStateException("Could not load runtime species",e);}
   return Collections.unmodifiableMap(result);
+ }
+ private static TextureSequence sequence(JsonObject species, String key) {
+  if (!species.has(key)) return null;
+  var sequence = species.getAsJsonObject(key);
+  List<String> frames = new ArrayList<>();
+  sequence.getAsJsonArray("frames").forEach(frame -> frames.add(frame.getAsString()));
+  int fps = sequence.get("fps").getAsInt();
+  if (frames.isEmpty() || fps <= 0) throw new IllegalArgumentException("Invalid texture sequence: " + key);
+  return new TextureSequence(List.copyOf(frames), fps, sequence.get("loop").getAsBoolean());
  }
  private static String str(JsonObject o,String key){return o.get(key).getAsString();}
  public static Definition get(String slug){return ALL.get(slug);}

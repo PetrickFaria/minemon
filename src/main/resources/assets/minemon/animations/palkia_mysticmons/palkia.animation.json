@@ -1,0 +1,713 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.palkia.ground_idle": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            5,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "-0.1*(math.sin(q.anim_time*90*2)*3+1)",
+            0
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "shoulder": {
+          "rotation": [
+            10,
+            0,
+            "(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "arm": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "shoulder2": {
+          "rotation": [
+            10,
+            0,
+            "-(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "-math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*4+12",
+            0,
+            0
+          ]
+        },
+        "left_wing": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time*90*2)",
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            0,
+            "-math.sin(query.anim_time*90*2)",
+            0
+          ]
+        }
+      },
+      "animation_length": 1.0
+    },
+    "animation.palkia.ground_walk": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            5,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "-0.1*(math.sin(q.anim_time*90*2)*3+1)",
+            0
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "shoulder": {
+          "rotation": [
+            10,
+            0,
+            "(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "arm": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "shoulder2": {
+          "rotation": [
+            10,
+            0,
+            "-(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "-math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*4+12",
+            0,
+            0
+          ]
+        },
+        "left_wing": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time*90*2)",
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            0,
+            "-math.sin(query.anim_time*90*2)",
+            0
+          ]
+        }
+      },
+      "animation_length": 1.0
+    },
+    "animation.palkia.minemon_regional_ground_run": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              8,
+              0,
+              0
+            ],
+            "0.32894": [
+              13,
+              0,
+              0
+            ],
+            "0.65789": [
+              8,
+              0,
+              0
+            ]
+          },
+          "position": [
+            0,
+            "-0.1*(math.sin((query.anim_time*1.52)*90*2)*3+1)",
+            0
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            "math.sin((query.anim_time*1.52)*90*1.5)*2",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin((query.anim_time*1.52)*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "math.sin((query.anim_time*1.52)*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "math.sin((query.anim_time*1.52)*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "shoulder": {
+          "rotation": [
+            10,
+            0,
+            "(math.sin((query.anim_time*1.52)*90*3)*1+1)"
+          ]
+        },
+        "arm": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "shoulder2": {
+          "rotation": [
+            10,
+            0,
+            "-(math.sin((query.anim_time*1.52)*90*3)*1+1)"
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "-math.sin((query.anim_time*1.52)*90*2)",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.sin((query.anim_time*1.52)*90*2)",
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "math.sin((query.anim_time*1.52)*90*1.5)*4+12",
+            0,
+            0
+          ]
+        },
+        "left_wing": {
+          "rotation": [
+            0,
+            "math.sin((query.anim_time*1.52)*90*2)",
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            0,
+            "-math.sin((query.anim_time*1.52)*90*2)",
+            0
+          ]
+        }
+      },
+      "animation_length": 0.65789
+    },
+    "animation.palkia.minemon_regional_sleep": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            5,
+            0,
+            0
+          ],
+          "position": {
+            "0.0": [
+              0,
+              -0.75,
+              0
+            ],
+            "1.6": [
+              0,
+              -0.5,
+              0
+            ],
+            "3.2": [
+              0,
+              -0.75,
+              0
+            ]
+          }
+        },
+        "tail1": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "shoulder": {
+          "rotation": [
+            10,
+            0,
+            "(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "arm": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "shoulder2": {
+          "rotation": [
+            10,
+            0,
+            "-(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "-math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*4+12",
+            0,
+            0
+          ]
+        },
+        "left_wing": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time*90*2)",
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            0,
+            "-math.sin(query.anim_time*90*2)",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            11,
+            0,
+            0
+          ]
+        }
+      },
+      "animation_length": 3.2
+    },
+    "animation.palkia.minemon_regional_physical_attack": {
+      "loop": false,
+      "bones": {
+        "body": {
+          "rotation": [
+            5,
+            0,
+            0
+          ],
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              0,
+              0,
+              -1
+            ],
+            "0.43333": [
+              0,
+              0.7,
+              2.8
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tail1": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "shoulder": {
+          "rotation": [
+            10,
+            0,
+            "(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "arm": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "shoulder2": {
+          "rotation": [
+            10,
+            0,
+            "-(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "-math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*4+12",
+            0,
+            0
+          ]
+        },
+        "left_wing": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time*90*2)",
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            0,
+            "-math.sin(query.anim_time*90*2)",
+            0
+          ]
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.21667": [
+              -13,
+              0,
+              0
+            ],
+            "0.43333": [
+              22,
+              0,
+              0
+            ],
+            "0.65": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "animation_length": 0.65
+    },
+    "animation.palkia.minemon_regional_recoil": {
+      "loop": false,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              -11,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0.6,
+              -1.6
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tail1": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*2",
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)",
+            0,
+            0
+          ]
+        },
+        "shoulder": {
+          "rotation": [
+            10,
+            0,
+            "(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "arm": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "shoulder2": {
+          "rotation": [
+            10,
+            0,
+            "-(math.sin(q.anim_time*90*3)*1+1)"
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "-math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.sin(q.anim_time*90*2)",
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "math.sin(query.anim_time*90*1.5)*4+12",
+            0,
+            0
+          ]
+        },
+        "left_wing": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time*90*2)",
+            0
+          ]
+        },
+        "right_wing": {
+          "rotation": [
+            0,
+            "-math.sin(query.anim_time*90*2)",
+            0
+          ]
+        }
+      },
+      "animation_length": 0.4
+    }
+  }
+}
