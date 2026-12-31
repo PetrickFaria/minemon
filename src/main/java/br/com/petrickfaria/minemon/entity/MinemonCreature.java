@@ -1705,8 +1705,10 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         } else if (this.isOrderedToSit() && !this.isCombatPose()) {
             clip = SpeciesAssetIndex.clip(slug, slug.equals("vaporeon") && this.isInWater() ? "awake_rest_water" : "awake_rest", "night_sleep");
         } else if (slug.equals("gengar") && this.onGround()) {
-            clip=this.isMoving(event)?firstClip(slug,"ground_walk","ground_idle")
-                    :firstClip(slug,"ground_idle","air_idle");
+            clip = this.isMoving(event)
+                    ? firstClip(slug, this.isSpontaneouslyRunning() || this.isFollowingRun() ? "ground_run" : "ground_walk",
+                            "ground_walk", "ground_idle")
+                    : firstClip(slug, "ground_idle", "air_idle");
         } else if (this.isAquaticSpecies() && this.isInWater()) {
             String swim = this.isNaturalSurface() ? firstClip(slug,"surface_water_swim","surfacewater_swim","water_surface_swim","water_swim")
                     : firstClip(slug,"water_swim","water_surface_swim","surface_water_swim","surfacewater_swim");

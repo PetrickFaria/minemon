@@ -6611,6 +6611,7 @@
       "blink": "animation.gengar.blink",
       "cry": "animation.gengar.cry",
       "ground_idle": "animation.gengar.ground_idle",
+      "ground_walk": "animation.gengar.ground_walk",
       "sit": "animation.gengar.minemon_sit",
       "sleep": "animation.gengar.minemon_sleep",
       "physical_attack": "animation.gengar.minemon_physical_attack"

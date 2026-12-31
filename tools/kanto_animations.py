@@ -104,7 +104,7 @@ def prepare_kanto_animations(data, geometry, definition):
         put('recoil', hurt)
 
     if 'ground_run' in extra:
-        run = faster(get(definition['walk']), 1.47)
+        run = faster(clip('ground_walk') or get(definition['walk']), 1.47)
         span = run['animation_length']
         if 'position' not in joint_tracks(run, root):
             joint_tracks(run, root)['position'] = pulse(span, 1, 0.45)
@@ -112,13 +112,17 @@ def prepare_kanto_animations(data, geometry, definition):
     if 'air_idle' in extra:
         hover = pose_at_start(idle)
         hover.update(loop=True, animation_length=1.65)
-        joint_tracks(hover, root)['position'] = pulse(1.65, 1, 0.65)
+        if slug != 'mew':
+            joint_tracks(hover, root)['position'] = pulse(1.65, 1, 0.65)
         put('air_idle', hover)
     if 'air_fly' in extra:
-        fly = faster(clip('air_idle') or idle, 1.2)
-        # Scyther keeps the native articulated wing pose. Levitation species
-        # instead pitch into travel without acquiring a walking gait.
-        joint_tracks(fly, root)['rotation'] = pulse(fly['animation_length'], 0, 7)
+        if slug == 'mew':
+            # The native ground_walk identifier is the airborne forward pose
+            # from Mew's source poser, including its authored arms and tail.
+            fly = get(definition['walk'])
+        else:
+            fly = faster(clip('air_idle') or idle, 1.2)
+            joint_tracks(fly, root)['rotation'] = pulse(fly['animation_length'], 0, 7)
         put('air_fly', fly)
     if 'air_fast' in extra:
         flight = clip('air_fly', 'air_idle')
