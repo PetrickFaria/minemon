@@ -1,0 +1,8 @@
+[OCCUPIED BOTTOM PASS] tick=276 maxStep=0.2796664763415845 bottom=(-1.13880855E7, -56.985, 7555126.5)
+[BOTTOM OBSERVER] i=0 entityHeight=7.8155885 previousOverlap=true currentOverlap=false
+[BOTTOM OBSERVER] i=1 entityHeight=7.8155885 previousOverlap=true currentOverlap=false
+[BOTTOM OBSERVER] i=2 entityHeight=7.8155885 previousOverlap=true currentOverlap=false
+[BOTTOM OBSERVER] i=3 entityHeight=7.8155885 previousOverlap=true currentOverlap=false
+[BOTTOM HEADINGS PASS] tick=211 headings=4 maxStep=0.09764138084929438 observersOutsideCollision=true
+[18:13:52] [Server thread/INFO] [minecraft/GameTestServer]: ========= 15 GAME TESTS COMPLETE IN 17.79 s ======================
+[18:13:52] [Server thread/INFO] [minecraft/GameTestServer]: All 15 required tests passed :)

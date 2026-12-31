@@ -1,0 +1,27 @@
+Production night sleep render scenario
+PASS NIGHT RENDER tentacool sleep clip=animation.tentacool.water_sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition] samples=25 grounded=false
+PASS NIGHT RENDER tentacruel sleep clip=animation.tentacruel.water_sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition] samples=25 grounded=false
+PASS NIGHT RENDER horsea sleep clip=animation.horsea.water_swim closed-eye tracks=[] samples=25 grounded=false
+PASS NIGHT RENDER seadra sleep clip=animation.seadra.water_idle closed-eye tracks=[] samples=25 grounded=false
+PASS NIGHT RENDER goldeen sleep clip=animation.goldeen.water_swim closed-eye tracks=[] samples=26 grounded=false
+PASS NIGHT RENDER seaking sleep clip=animation.seaking.water_swim closed-eye tracks=[] samples=25 grounded=false
+PASS NIGHT RENDER magikarp sleep clip=animation.magikarp.water_sleep closed-eye tracks=[pupil_closed_rightposition, eyelid_leftposition, pupil_leftposition, eyelid_rightposition, pupil_rightposition, pupil_closed_leftposition] samples=26 grounded=false
+PASS NIGHT RENDER shellder sleep clip=animation.shellder.sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition, eye_leftposition, eye_rightposition] samples=26 grounded=false
+PASS NIGHT RENDER cloyster sleep clip=animation.cloyster.sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition] samples=26 grounded=false
+PASS NIGHT RENDER seel sleep clip=animation.seel.minemon_night_sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition] samples=26 grounded=false
+PASS NIGHT RENDER seel_irregular sleep clip=animation.seel.minemon_night_sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition] samples=25 grounded=false
+PASS NIGHT RENDER shellder_shallow sleep clip=animation.shellder.sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition, eye_leftposition, eye_rightposition] samples=25 grounded=false
+PASS NIGHT RENDER gyarados sleep clip=animation.gyarados.minemon_night_sleep closed-eye tracks=[eyelid_expressions_rightposition, eyelid_leftposition, eyelid_expressions_rightscale, eyelid_rightposition] samples=25 grounded=false
+PASS NIGHT RENDER lapras sleep clip=animation.lapras.minemon_night_sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition] samples=25 grounded=false
+PASS NOCTURNAL ACTIVE gastly stayed awake at night; rendered active samples=26
+PASS NOCTURNAL MIDDAY gastly sleep clip=animation.gastly.minemon_night_sleep closed-eye tracks=[left_pupil_closed2position, right_pupil_closed2position, left_pupilposition, left_pupil_closed2rotation, right_pupilposition, right_pupil_closedposition, left_pupil_closedposition, right_pupil_closed2rotation] samples=25 grounded=false
+PASS NOCTURNAL ACTIVE haunter stayed awake at night; rendered active samples=25
+PASS NOCTURNAL MIDDAY haunter sleep clip=animation.haunter.minemon_night_sleep closed-eye tracks=[full_eye_rightposition, half_eye_rightposition, closed_eyelid_leftposition, pupil_leftposition, full_eye_leftposition, closed_eyelid_rightposition, pupil_rightposition, half_eye_leftposition] samples=25 grounded=false
+PASS NOCTURNAL ACTIVE gengar stayed awake at night; rendered active samples=25
+PASS NOCTURNAL MIDDAY gengar sleep clip=animation.gengar.minemon_night_sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition] samples=25 grounded=true
+PASS NOCTURNAL ACTIVE zubat stayed awake at night; rendered active samples=25
+PASS NOCTURNAL MIDDAY zubat sleep clip=animation.zubat.minemon_night_sleep closed-eye tracks=[eyes_dittoposition, eyes_blink_dittoposition] samples=25 grounded=true
+PASS NOCTURNAL ACTIVE golbat stayed awake at night; rendered active samples=26
+PASS NOCTURNAL MIDDAY golbat sleep clip=animation.golbat.minemon_night_sleep closed-eye tracks=[eyes_dittoposition, eyelid_leftposition, eyelid_rightposition, eyes_blink_dittoposition, eye_leftposition, eye_rightposition] samples=25 grounded=true
+PASS NIGHT RENDER cloyster_obstacle sleep clip=animation.cloyster.sleep closed-eye tracks=[eyelid_leftposition, eyelid_rightposition] samples=25 grounded=false
+PASS NIGHT CLIENT: ordinary species slept at night; all five nocturnal species stayed active at night, slept from midday to dusk, rendered their native closed-eye poses, and woke at dusk.

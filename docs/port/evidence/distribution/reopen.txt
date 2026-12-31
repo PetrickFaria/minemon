@@ -1,0 +1,6 @@
+Caused by: java.lang.IllegalStateException: Saved Gyarados bottom sleep was lost
+List[Double]([Double(12.5), Double(101.015), Double(8.5)]) {'MinemonFreeMode': 'Byte(1)', 'NaturalSurfaceVisits': 'Int(0)', 'MinemonSleeping': 'Byte(1)', 'Sitting': 'Byte(0)', 'NaturalSurfaceVisitLimit': 'Int(0)'}
+List[Double]([Double(22.5), Double(101.015), Double(8.5)]) {'MinemonFreeMode': 'Byte(0)', 'MinemonSitAnchorX': 'Double(22.5)', 'MinemonSitAnchorY': 'Double(101.015)', 'MinemonSitAnchorZ': 'Double(8.5)', 'NaturalSurfaceVisits': 'Int(0)', 'MinemonSleeping': 'Byte(1)', 'Sitting': 'Byte(1)', 'NaturalSurfaceVisitLimit': 'Int(0)'}
+List[Double]([Double(22.5), Double(101.015), Double(22.5)]) {'MinemonFreeMode': 'Byte(0)', 'NaturalSurfaceVisits': 'Int(0)', 'MinemonSleeping': 'Byte(1)', 'Sitting': 'Byte(0)', 'NaturalSurfaceVisitLimit': 'Int(0)'}
+PASS FOLLOWUP REOPEN: actual saved world preserved free Goldeen, seated Pidgey, wild/free/seated Gyarados bottom sleep; rendered closed eyes and server/client stability.
+PASS FOLLOWUP REOPEN: actual saved world preserved free Goldeen, seated Pidgey, wild/free/seated Gyarados bottom sleep; rendered closed eyes and server/client stability.

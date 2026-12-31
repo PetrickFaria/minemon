@@ -1,0 +1,4 @@
+[CLIENT LOAD] empty tracked=0..0 frames=366 fps=24.58 p95FrameMs=73.4 tps=20.01 avgTickMs=12.88 heapMiB=1145 cpuMs=27850
+[CLIENT LOAD] loaded tracked=151..151 frames=124 fps=8.30 p95FrameMs=154.2 tps=20.02 avgTickMs=19.05 heapMiB=1202 cpuMs=31440
+[CLIENT LOAD] sustained tracked=151..151 frames=143 fps=9.49 p95FrameMs=151.7 tps=19.98 avgTickMs=15.22 heapMiB=1082 cpuMs=26410
+[CLIENT LOAD] recovery tracked=0..0 frames=417 fps=27.72 p95FrameMs=54.8 tps=20.01 avgTickMs=3.64 heapMiB=1208 cpuMs=23350
