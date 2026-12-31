@@ -345,7 +345,14 @@ final class GhostLineClientSmokeTest {
    if(gengarWalkWindow){
     mc.getSingleplayerServer().execute(()->{
      var authoritative=mc.getSingleplayerServer().overworld().getEntity(gengarId);
-     if(authoritative instanceof MinemonCreature g){g.setOnGround(true);g.setDeltaMovement(0.055D,0,0);}
+     if(authoritative instanceof MinemonCreature g){
+      // Frozen fixtures do not integrate velocity on the new server.
+      // Walk the grounded fixture via collision-aware movement and broadcast it.
+      var step = new net.minecraft.world.phys.Vec3(.055D,0,0);
+      g.move(net.minecraft.world.entity.MoverType.SELF,step);
+      g.setDeltaMovement(step);
+      g.needsSync=true;
+     }
     });
    }
    if(gengarWalkStartTick>=0&&ticks-gengarWalkStartTick>=10&&gengarWalkWindow&&!captures.contains("gengar-walk")){

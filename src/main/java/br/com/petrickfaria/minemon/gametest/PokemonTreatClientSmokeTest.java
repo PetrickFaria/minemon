@@ -237,7 +237,7 @@ public final class PokemonTreatClientSmokeTest {
                 return;
             }
             try(var vanilla=minecraft.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft","textures/item/bone.png")).orElseThrow().open()) {
-                var reference=javax.imageio.ImageIO.read(java.nio.file.Path.of("../tools/reference/minecraft-1.19.2-bone.png").toFile());
+                var reference=javax.imageio.ImageIO.read(java.nio.file.Path.of(System.getProperty("minemon.referenceDir"), "minecraft-1.19.2-bone.png").toFile());
                 var original=javax.imageio.ImageIO.read(vanilla);
                 for(int y=0;y<16;y++)for(int x=0;x<16;x++)if(reference.getRGB(x,y)!=original.getRGB(x,y))throw new IllegalStateException("Treat reference is not the exact vanilla 1.19.2 bone");
             }

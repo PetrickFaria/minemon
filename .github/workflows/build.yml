@@ -8,7 +8,7 @@ on:
       suite:
         description: Additional checks after producing the development artifact
         type: choice
-        options: [unit, followup, server, catalog, scenarios, comparison, reference, all]
+        options: [unit, followup, server, catalog, scenarios, comparison, reference, verify, all]
         default: unit
 permissions:
   contents: read
@@ -46,11 +46,12 @@ jobs:
           path: development/*.jar
           if-no-files-found: error
       - name: Unit tests
-        if: github.event_name == 'push' || inputs.suite == 'unit' || inputs.suite == 'all'
+        if: github.event_name == 'push' || inputs.suite == 'unit' || inputs.suite == 'all' || inputs.suite == 'verify'
         run: ./gradlew --max-workers=3 test
       - name: Integrated server and second-process reopen
-        if: always() && (inputs.suite == 'followup' || inputs.suite == 'all')
+        if: always() && (inputs.suite == 'followup' || inputs.suite == 'all' || inputs.suite == 'verify')
         run: |
+          cp run-neo/startup/options.txt run-neo/options.txt
           timeout 6m xvfb-run -a ./gradlew runClient -PclientSmokeTest -PclientSmokeFollowup
           timeout 4m xvfb-run -a ./gradlew runClient -PclientSmokeTest -PclientSmokeFollowup -PfollowupReopen
           grep -F 'PASS FOLLOWUP REOPEN' run-neo/client-validation-followup-reopen.txt
@@ -65,7 +66,7 @@ jobs:
             run-neo/logs
             build/reports/tests
   server:
-    if: inputs.suite == 'server' || inputs.suite == 'all' || inputs.suite == 'comparison'
+    if: inputs.suite == 'server' || inputs.suite == 'verify' || inputs.suite == 'all' || inputs.suite == 'comparison'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -152,11 +153,11 @@ jobs:
             run/screenshots
             run/crash-reports
   scenarios:
-    if: inputs.suite == 'scenarios' || inputs.suite == 'comparison' || inputs.suite == 'all'
+    if: inputs.suite == 'scenarios' || inputs.suite == 'verify' || inputs.suite == 'comparison' || inputs.suite == 'all'
     strategy:
       fail-fast: false
       matrix:
-        scenario: [Sleep, PokemonManagement, Treats, GhostLine, RocketProfession, AlakazamPose, FirstGroup]
+        scenario: ${{ fromJSON(inputs.suite == 'verify' && '["Sleep","AlakazamPose"]' || '["Sleep","PokemonManagement","Treats","GhostLine","RocketProfession","AlakazamPose","FirstGroup"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 24
     steps:
@@ -174,13 +175,14 @@ jobs:
           set -eo pipefail
           mkdir -p run-neo
           printf 'onboardAccessibility:false\nrenderDistance:4\nenableVsync:false\nmaxFps:40\n' >run-neo/options.txt
+          if [ "$CASE" = GhostLine ]; then sed -i 's/renderDistance:4/renderDistance:8/' run-neo/options.txt; fi
           function run_client() {
             timeout 18m xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest "$@" 2>&1 | tee -a client.log
           }
           case "$CASE" in
             FirstGroup) run_client -PclientSmokeSpecies="$(seq -s, 1 25)" ;;
-            AlakazamPose) run_client -PclientSmokeAlakazamPose -PclientSmokeSpecies=alakazam ;;
-            Sleep) run_client -PclientSmokeSleep && run_client -PclientSmokeReopen ;;
+            AlakazamPose) run_client -PclientSmokeAlakazamPose -PclientSmokeSpecies=alakazam && run_client -PclientSmokeReopen ;;
+            Sleep) run_client -PclientSmokeSleep && run_client -PclientSmokeReopen -PclientSmokeSleep ;;
             GhostLine) run_client -PclientSmokeGhostLine && run_client -PclientSmokeGhostLinePersistence ;;
             *) run_client "-PclientSmoke$CASE" ;;
           esac

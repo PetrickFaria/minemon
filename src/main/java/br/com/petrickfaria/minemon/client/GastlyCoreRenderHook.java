@@ -19,6 +19,9 @@ public final class GastlyCoreRenderHook {
         maxDistance=Math.max(maxDistance,distance);
     }
 
+    private static final java.util.WeakHashMap<MinemonCreature,java.lang.ref.WeakReference<GastlySmokeParticle>> active =
+            new java.util.WeakHashMap<>();
+
     @SubscribeEvent
     public static void emit(EntityTickEvent.Post event){
         if (!(event.getEntity() instanceof MinemonCreature owner) || !owner.level().isClientSide()
@@ -26,7 +29,10 @@ public final class GastlyCoreRenderHook {
         var mc=Minecraft.getInstance();
         var camera=mc.gameRenderer.getMainCamera().position();
         if(owner.getBoundingBox().distanceToSqr(camera)>GastlyAura.MAX_RENDER_DISTANCE*GastlyAura.MAX_RENDER_DISTANCE)return;
-        GastlySmokeParticle.emit(owner, GastlyAura.largeSlot(owner.tickCount), false);
-        GastlySmokeParticle.emit(owner, GastlyAura.smallSlot(owner.tickCount), true);
+        var ref=active.get(owner);
+        var emitter=ref==null?null:ref.get();
+        if(emitter!=null&&emitter.isAlive())return;
+        emitter=GastlySmokeParticle.attach(owner);
+        if(emitter!=null)active.put(owner,new java.lang.ref.WeakReference<>(emitter));
     }
 }

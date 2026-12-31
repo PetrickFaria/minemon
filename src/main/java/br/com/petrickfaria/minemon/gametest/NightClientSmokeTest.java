@@ -16,7 +16,7 @@ import java.util.*;
 
 /** Additional real-client scenario: production night AI, rendered closed eyes, dawn. */
 final class NightClientSmokeTest {
- private static final List<String> SPECIES=List.of("tentacool","tentacruel","horsea","seadra","goldeen","seaking","magikarp","shellder","cloyster","seel","seel_irregular","shellder_shallow","gyarados","lapras","cloyster_obstacle");
+ private static final List<String> SPECIES=List.of("tentacool","tentacruel","horsea","seadra","goldeen","seaking","magikarp","shellder","cloyster","seel","seel_irregular","shellder_shallow","gyarados","lapras","gastly","haunter","gengar","zubat","golbat","cloyster_obstacle");
  private static boolean opened,setup,spawned,waking,gengarWakeEyesObserved,nocturnalMidday;
  private static int ticks,index,samples,activeSamples,sleepTick,depthSettleTicks,depthStableTicks,restSettleTicks,restStableTicks;
  private static volatile UUID entity;
@@ -35,11 +35,12 @@ final class NightClientSmokeTest {
     return;
    }
    if(opened&&mc.level!=null&&mc.player!=null&&mc.getSingleplayerServer()!=null&&mc.screen==null&&++ticks>=60){
-    var persistedAlakazam=mc.level.getEntitiesOfClass(MinemonCreature.class,
-        mc.player.getBoundingBox().inflate(64.0D),mob->mob.getSpeciesSlug().equals("alakazam"));
-    if(persistedAlakazam.isEmpty())throw new IllegalStateException("Alakazam was not present after reopening the saved client world");
-    Files.writeString(Path.of("client-world-reopen-pass.txt"),"PASS CLIENT WORLD REOPEN: Alakazam present after reload; entities="
-        +persistedAlakazam.size()+"\n",StandardOpenOption.CREATE,StandardOpenOption.APPEND);
+    String expected=Boolean.getBoolean("minemon.clientSmokeSleep")?"cloyster":"alakazam";
+    var persisted=mc.level.getEntitiesOfClass(MinemonCreature.class,
+        mc.player.getBoundingBox().inflate(64.0D),mob->mob.getSpeciesSlug().equals(expected));
+    if(persisted.isEmpty())throw new IllegalStateException(expected+" was not present after reopening the saved client world");
+    Files.writeString(Path.of("client-world-reopen-pass.txt"),"PASS CLIENT WORLD REOPEN: "+expected+" present after reload; entities="
+        +persisted.size()+"\n",StandardOpenOption.CREATE,StandardOpenOption.APPEND);
     mc.stop();
    }
   }catch(Exception e){throw new IllegalStateException("Saved client world reopen failed",e);}

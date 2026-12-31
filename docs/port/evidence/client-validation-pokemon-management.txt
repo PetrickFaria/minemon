@@ -1,0 +1,4 @@
+PASS: owned Pokémon status screen, Pokédex header, XP level sync, Seguir/Sentar controls; combined behavior/source filters, N/A ordering, settings preservation, modal click/wheel capture, close and input restoration.
+PASS BLACKLIST SCROLLBAR: large registry list, clamped limits, release, and preserved mob permissions.
+PASS NINE VISUAL CONTRACTS: rendered Dewgong eyes closed asleep, open and blinking awake; real Gastly aura rendered exactly five large and seven small particles per rendered frame while awake, sleeping, sitting and defeated. Aesthetic comparison with the historical reference remains manual.
+PASS POKÉC SCROLLBAR: direct visible-thumb center click, vertical drag, no species selection, top/bottom clamps and mouse-wheel scrolling; GUI scale=0.62857145.

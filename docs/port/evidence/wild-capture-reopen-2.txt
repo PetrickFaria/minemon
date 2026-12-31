@@ -1,0 +1,1 @@
+PASS CAPTURE REOPEN 2: occupied owner Pokébola and Trainer XP persisted; no duplicate downed encounter

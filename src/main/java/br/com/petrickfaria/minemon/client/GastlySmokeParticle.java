@@ -76,6 +76,11 @@ public final class GastlySmokeParticle extends SingleQuadParticle {
 
     @Override
     public void tick() {
+        if (aura != null) {
+            if (owner.isRemoved() || !owner.isAlive()) remove();
+            else setPos(owner.getX(), owner.getY(), owner.getZ());
+            return;
+        }
         super.tick();
         if(followsOwner){
             if(owner==null || owner.isRemoved()){remove();return;}
@@ -128,14 +133,43 @@ public final class GastlySmokeParticle extends SingleQuadParticle {
 
     @Override protected Layer getLayer(){ return Layer.TRANSLUCENT; }
 
-    static void emit(br.com.petrickfaria.minemon.entity.MinemonCreature owner, int slot, boolean small){
-        SpriteSet sprites=small?SMALL_SPRITES:LARGE_SPRITES;
-        if(slot<0 || sprites==null || !(owner.level() instanceof ClientLevel level))return;
-        var particle=new GastlySmokeParticle(level,owner.getX(),owner.getY(),owner.getZ(),
-                0,0,0,sprites,small,owner,slot,true);
-        net.minecraft.client.Minecraft.getInstance().particleEngine.add(particle);
-        SPAWN_COUNT.incrementAndGet();
-        (small?SMALL_COUNT:LARGE_COUNT).incrementAndGet();
+    // Submit the original twelve slots as one particle group. Keep their
+    // sprites and lifecycle across frames instead of allocating per draw.
+    private GastlySmokeParticle[] aura;
+    static GastlySmokeParticle attach(br.com.petrickfaria.minemon.entity.MinemonCreature owner) {
+        if (LARGE_SPRITES==null || SMALL_SPRITES==null || !(owner.level() instanceof ClientLevel level)) return null;
+        var group = new GastlySmokeParticle(level,owner.getX(),owner.getY(),owner.getZ(),
+                0,0,0,LARGE_SPRITES,false,owner,0,false);
+        group.aura = new GastlySmokeParticle[12];
+        group.setSize(4,4);
+        for (int i=0;i<group.aura.length;i++)
+            group.aura[i] = new GastlySmokeParticle(level,owner.getX(),owner.getY(),owner.getZ(),
+                    0,0,0,i<5?LARGE_SPRITES:SMALL_SPRITES,i>=5,owner,i,true);
+        net.minecraft.client.Minecraft.getInstance().particleEngine.add(group);
+        return group;
+    }
+
+    @Override public void extract(net.minecraft.client.renderer.state.QuadParticleRenderState state,
+                                  net.minecraft.client.Camera camera, float partial) {
+        if (aura == null) { super.extract(state,camera,partial);return; }
+        if (owner.getBoundingBox().distanceToSqr(camera.position())>2500 || owner.isRemoved())return;
+        for (var sprite:aura) {
+            int phase = sprite.small ? 1+(sprite.slot-5)*2 : sprite.slot*3;
+            if (owner.tickCount<phase) continue;
+            sprite.age = Math.floorMod(owner.tickCount-phase,sprite.lifetime);
+            sprite.setSpriteFromAge(sprite.sprites);
+            float progress=Math.clamp((sprite.age+partial)/sprite.lifetime,0F,1F);
+            sprite.setColor(lerp(progress,0xBE,0x7B)/255F,lerp(progress,0x81,0x23)/255F,lerp(progress,0xE8,0xD6)/255F);
+            sprite.updateSourceSize(progress);
+            sprite.followBody(partial);
+            sprite.xo=sprite.x;sprite.yo=sprite.y;sprite.zo=sprite.z;
+            sprite.extract(state,camera,partial);
+            if (MinemonRenderer.VALIDATING) {
+                SPAWN_COUNT.incrementAndGet();
+                (sprite.small?SMALL_COUNT:LARGE_COUNT).incrementAndGet();
+            }
+        }
+        if (MinemonRenderer.VALIDATING) GastlyCoreRenderHook.record(Math.sqrt(owner.distanceToSqr(camera.position())));
     }
 
     @Override protected void extractRotatedQuad(net.minecraft.client.renderer.state.QuadParticleRenderState state,
@@ -151,7 +185,7 @@ public final class GastlySmokeParticle extends SingleQuadParticle {
         } finally {quadSize=size;}
         if(Boolean.getBoolean("minemon.clientSmokeTest")){
             double distance=relative.length();
-            GastlyCoreRenderHook.record(distance);
+
             if(distance>=32)FAR_RENDER_COUNT.incrementAndGet();
             MAX_RENDER_DISTANCE_FOR_VALIDATION=Math.max(MAX_RENDER_DISTANCE_FOR_VALIDATION,distance);
         }

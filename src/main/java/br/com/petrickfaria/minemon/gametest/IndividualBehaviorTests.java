@@ -41,6 +41,7 @@ public final class IndividualBehaviorTests {
  }
 
  public static void flyerAlternatesTwoAltitudeBandsAndPausesForSleep(GameTestHelper h){
+  h.getLevel().setDayTime(1000);
   arena(h,false);var bird=spawn(h,"spearow",5,3,5);
   // Spearow has no compatible native ground gait, so it remains in its
   // source-backed continuous flight profile and alternates both altitude bands.
@@ -287,9 +288,12 @@ public final class IndividualBehaviorTests {
  public static void aquaticSeekerPhysicallyReachesWaterBeyondNinetyBlocks(GameTestHelper h){
   // A separate batch and elevated corridor keep the long route independent
   // of neighboring behavior arenas and their water fixtures.
-  for(int x=0;x<=112;x+=16){
-   var chunk=new net.minecraft.world.level.ChunkPos(h.absolutePos(BlockPos.containing(x,18,2)));
-   h.getLevel().setChunkForced(chunk.x,chunk.z,true);
+  // The randomly positioned lane can straddle a chunk border. Include
+  // the banks and flowing water, not only the line through its centre.
+  var forced=new java.util.HashSet<net.minecraft.world.level.ChunkPos>();
+  for(int x=0;x<=112;x+=16)for(int z:new int[]{-3,2,8}){
+   var chunk=new net.minecraft.world.level.ChunkPos(h.absolutePos(BlockPos.containing(x,18,z)));
+   if(h.getLevel().setChunkForced(chunk.x,chunk.z,true))forced.add(chunk);
   }
   for(int x=0;x<=105;x++)for(int z=0;z<=4;z++){
    h.setBlock(BlockPos.containing(x,18,z),Blocks.STONE);
@@ -321,6 +325,7 @@ public final class IndividualBehaviorTests {
   check(h,fish.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE)>=100,
       "Navigation must support the full advertised water-search radius");
   await(h,()->fish.isInWater()&&fish.position().distanceToSqr(start)>8100&&fish.getX()>=h.absolutePos(BlockPos.containing(96,0,0)).getX(),()->{
+   for(var chunk:forced)h.getLevel().setChunkForced(chunk.x,chunk.z,false);
    check(h,fish.getX()>=h.absolutePos(BlockPos.containing(96,0,0)).getX(),"Water seeker must physically reach the distant pond"+state(fish));
    h.succeed();
   },2400,"Water search and real navigation must reach a valid pond beyond ninety blocks"+state(fish));

@@ -1,0 +1,1 @@
+PASS WILD CAPTURE CLIENT: options label, 3D ball throw, capture wobbles, success stars, and stored Pokémon validated in the Minecraft client

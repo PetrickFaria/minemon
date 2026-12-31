@@ -36,6 +36,7 @@ neoForge {
              'clientSmokePokemonManagement','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
                 systemProperty "minemon.$key", project.hasProperty(key).toString()
             }
+            systemProperty 'minemon.referenceDir', project.file('tools/reference').absolutePath
             systemProperty 'minemon.clientSmokeSpecies', (project.findProperty('clientSmokeSpecies') ?: '').toString()
             systemProperty 'minemon.captureReopenIndex', (project.findProperty('captureReopenIndex') ?: '1').toString()
             systemProperty 'minemon.testFastAlakazamCycle', project.hasProperty('clientSmokeAlakazamPose').toString()

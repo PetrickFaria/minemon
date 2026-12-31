@@ -18,6 +18,7 @@ import org.joml.Vector3f;
 import java.util.*;
 
 /** Pokédex selector and server-authoritative purchase/unlock panel. */
+@net.neoforged.fml.common.EventBusSubscriber(modid="minemon_gen1",value=net.neoforged.api.distmarker.Dist.CLIENT)
 public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     private static final int LOGICAL_WIDTH = 640, TOP_HEIGHT = 210, INVENTORY_HEIGHT = 100;
     private static final int LIST_X = 8, LIST_Y = 27, LIST_W = 136, LIST_H = 133, ROW_H = 11;
@@ -570,7 +571,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         state.shadowPieces.clear();
         state.lightCoords=15728880;
         state.nameTag=null;
-        var rotation=new org.joml.Quaternionf().rotateZ((float)Math.PI)
+        var rotation=new org.joml.Quaternionf().rotateX((float)Math.PI)
                 .rotateX((float)Math.toRadians(previewPitch-6)).rotateY((float)Math.toRadians(previewYaw));
         var offset=rotation.transform(new Vector3f((float)-fit.x(),(float)-fit.y(),(float)-fit.z()));
         int centerX=leftPos+Math.round(x*uiScale),centerY=topPos+Math.round(y*uiScale);
@@ -578,19 +579,40 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         pose.submitEntityRenderState(state, scale*uiScale, offset, rotation, null,
                 centerX-w,centerY-h,centerX+w,centerY+h);
 
-        // GUI draws are submitted after this method returns. Sample the previous
-        // completed frame, never the framebuffer while the preview is queued.
+        // The GUI is deferred. Read back only after the picture-in-picture
+        // pass and its background have been composited onto the main target.
         String slug=species.slug();
         int frames=previewMeshFrames.merge(slug,1,Integer::sum);
-        if(frames<8 || pendingReadback || rasterFramedPreviews.contains(slug))return;
+        if(frames<8 || frames>70 || pendingReadback || rasterFramedPreviews.contains(slug))return;
+        previewCalibrationDiagnostics.put(slug,"queued frame="+frames+" initial="+fit);
+        afterPreview=()->samplePreview(mc,slug,frames,fit);
+    }
+
+    private Runnable afterPreview;
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void afterFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        if (Minecraft.getInstance().screen instanceof PokecScreen screen && screen.afterPreview != null) {
+            var readback=screen.afterPreview;
+            screen.afterPreview=null;
+            readback.run();
+        }
+    }
+
+    private void samplePreview(Minecraft mc, String slug, int frames, PreviewBounds.Fit fit) {
         pendingReadback=true;
+        previewCalibrationDiagnostics.put(slug,"submitted frame="+frames+" initial="+fit);
         net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
             pendingReadback=false;
             if(mc.screen!=this || !slug.equals(selectedSlug)) { image.close();return; }
             if(lastPreviewImage!=null)lastPreviewImage.close();
             lastPreviewImage=image;
             var framed=frameVisiblePixels(fit,image);
-            if(framed!=null){
+            if(Boolean.getBoolean("minemon.clientSmokeTest")&&frames<=12&&framed==null){
+                try { image.writeToFile(java.nio.file.Path.of("preview-empty-"+slug+".png")); }
+                catch (java.io.IOException error) { throw new java.io.UncheckedIOException(error); }
+            }
+            if(framed!=null && Float.isFinite(framed.scale()) && framed.scale()>.01F && framed.scale()<10000){
                 previewFits.put(slug,framed);
                 calibratedPreviews.add(slug);
                 if(lastPreviewFrameWithinTarget)rasterFramedPreviews.add(slug);
