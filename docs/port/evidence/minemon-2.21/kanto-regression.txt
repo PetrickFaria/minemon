@@ -1,0 +1,8 @@
+Runtime commit: 8ef4561d
+[CLIENT STATES] gengar,attack,hurt,sleep
+[CLIENT STATES] mew,attack,hurt,sleep
+BUILD SUCCESSFUL in 2m 43s
+PASS gengar: idle/walk/run clips selected; profile joints changed idle=0 walk=8 run=9
+SOURCE STATIC POSE TRANSITION mew: native idle and movement clips are stable poses; profiled joints changed between settled poses=4.
+PASS mew: idle/walk (no source run clip) clips selected; profile joints changed idle=0 walk=0 run=0
+PASS LOCOMOTION: every selected species moved and had changing body bone transforms.

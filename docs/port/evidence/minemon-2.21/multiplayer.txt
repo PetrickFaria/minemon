@@ -1,0 +1,10 @@
+Minemon 2.21 · dba8434b · Minecraft 1.21.11 · NeoForge 21.11.48
+Dedicated server on loopback and two game clients.
+
+[21:11:24] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on 127.0.0.1:26587
+[21:12:27] [Server thread/INFO] [minecraft/MinecraftServer]: MinemonRed joined the game
+[21:13:16] [Server thread/INFO] [minecraft/MinecraftServer]: MinemonBlue joined the game
+[21:13:18] [Server thread/INFO] [minecraft/MinecraftServer]: There are 2 of a max of 3 players online: MinemonRed, MinemonBlue
+[21:13:18] [Server thread/INFO] [minecraft/MinecraftServer]: Summoned new Chikorita
+[21:13:18] [Server thread/INFO] [minecraft/MinecraftServer]: Chikorita has the following entity data: 1b
+[21:13:21] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server

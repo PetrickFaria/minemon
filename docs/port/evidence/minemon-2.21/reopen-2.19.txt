@@ -1,0 +1,3 @@
+Source world: Minemon (1ª Geração) 2.19 (minemon_gen1)
+Tested copy: Minemon 2.21 (minemon_gen1)
+PASS FOLLOWUP REOPEN: actual saved world preserved free Goldeen, seated Pidgey, wild/free/seated Gyarados bottom sleep; rendered closed eyes and server/client stability.
