@@ -11,13 +11,19 @@ public final class BottomNodeRegressionTests {
   var level=h.getLevel();level.setDayTime(18000);
   var fish=new java.util.ArrayList<br.com.petrickfaria.minemon.entity.MinemonCreature>();
   var owners=new java.util.ArrayList<net.minecraft.server.level.ServerPlayer>();
+  var forced=new java.util.HashSet<net.minecraft.world.level.ChunkPos>();
   for(int i=0;i<4;i++){
    int offset=i*20;
    for(int x=0;x<16;x++)for(int z=0;z<16;z++)for(int y=0;y<=22;y++)
     h.setBlock(net.minecraft.core.BlockPos.containing(offset+x,y,z),y==0||y<=18&&(x==0||x==15||z==0||z==15)
       ?net.minecraft.world.level.block.Blocks.STONE:y<=18?net.minecraft.world.level.block.Blocks.WATER:net.minecraft.world.level.block.Blocks.AIR);
    var at=h.absolutePos(net.minecraft.core.BlockPos.containing(offset+8,13,8));
-   var chunk=new net.minecraft.world.level.ChunkPos(at);level.setChunkForced(chunk.x,chunk.z,true);
+   // The four pools extend well outside the GameTest template. A fish
+   // starting beside a chunk seam can leave the single ticking chunk.
+   for(int x:new int[]{0,15})for(int z:new int[]{0,15}){
+    var chunk=new net.minecraft.world.level.ChunkPos(at.offset(x-8,0,z-8));
+    if(level.setChunkForced(chunk.x,chunk.z,true))forced.add(chunk);
+   }
    var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BottomObserver"+i),net.minecraft.server.level.ClientInformation.createDefault());
    owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BottomConnection"+i)).connection;
    owner.snapTo(at.getX()+.5,at.getY()+6,at.getZ()+.5,0,0);owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);owner.setNoGravity(true);level.addNewPlayer(owner);owners.add(owner);
@@ -43,7 +49,9 @@ public final class BottomNodeRegressionTests {
    if(fish.stream().allMatch(br.com.petrickfaria.minemon.entity.MinemonCreature::isSleeping)){
     for(var g:fish)if(Math.abs(g.getY()-(h.absolutePos(net.minecraft.core.BlockPos.ZERO).getY()+1))>.1)h.fail("A heading slept above the bottom");
     System.out.println("[BOTTOM HEADINGS PASS] tick="+tick+" headings=4 maxStep="+maxStep[0]+" observersOutsideCollision=true");
-    fish.forEach(net.minecraft.world.entity.Entity::discard);owners.forEach(net.minecraft.world.entity.Entity::discard);level.setDayTime(1000);h.succeed();
+    fish.forEach(net.minecraft.world.entity.Entity::discard);owners.forEach(net.minecraft.world.entity.Entity::discard);level.setDayTime(1000);
+    for(var chunk:forced)level.setChunkForced(chunk.x,chunk.z,false);
+    h.succeed();
    }else if(tick==900)h.fail("Not all initial headings reached bottom sleep; positions="+fish.stream().map(g->g.position()+" sleep="+g.isSleeping()).toList());
   });
  }
