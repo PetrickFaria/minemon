@@ -21,12 +21,12 @@ Deerling preserva a textura-base da primavera e as texturas de verão, outono e 
 
 ### Espécies aguardando recursos autorizados
 
-- **Johto:** #243 Raikou, #244 Entei, #245 Suicune e #251 Celebi.
-- **Hoenn:** #351 Castform.
-- **Sinnoh:** #480 Uxie, #481 Mesprit, #482 Azelf, #485 Heatran, #488 Cresselia, #489 Phione, #490 Manaphy, #492 Shaymin e #493 Arceus.
-- **Unova:** #638 Cobalion, #639 Terrakion e #640 Virizion.
-- **Kalos:** #718 Zygarde.
-- **Paldea:** #1007 Koraidon e #1008 Miraidon.
+- **Johto** — #243 Raikou, #244 Entei, #245 Suicune e #251 Celebi.
+- **Hoenn** — #351 Castform.
+- **Sinnoh** — #480 Uxie, #481 Mesprit, #482 Azelf, #485 Heatran, #488 Cresselia, #489 Phione, #490 Manaphy, #492 Shaymin e #493 Arceus.
+- **Unova** — #638 Cobalion, #639 Terrakion e #640 Virizion.
+- **Kalos** — #718 Zygarde.
+- **Paldea** — #1007 Koraidon e #1008 Miraidon.
 
 A auditoria verificou os arquivos do Cobblemon 1.8.4, o repositório de arte e pacotes alternativos com licenças publicadas. Ainda falta um conjunto com modelo, textura, animações e permissão de redistribuição confirmada para essas 20 espécies. Os números nacionais foram preservados.
 
@@ -41,4 +41,16 @@ A seleção regional opera sobre a lista recebida. A capacidade continua sendo d
 - Hoenn, 300 espécies. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53042797540) · [JAR direto](https://raw.githubusercontent.com/PetrickFaria/minemon/97333537308ce1833409b1e0f792f94ce40b0326/minemon-2.22-1.21.11-neoforge-dev.jar)
 - Primeira integração das sete regiões, 411 espécies, commit `49248f3c56446f9a03ef933f8a61e138bc24b020`. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53044514912) · [JAR direto](https://raw.githubusercontent.com/PetrickFaria/minemon/0dbf87f7dcca116e54ffb371c278b51eac70f264/minemon-2.22-1.21.11-neoforge-dev.jar)
 
+- Build atual, 413 espécies, commit `40e48c8dd3c4da101aafe3b085d670be7af0e323`. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53046572828) · [ZIP do Actions](https://github.com/PetrickFaria/minemon/actions/runs/53046572828/artifacts/18363556597) · [JAR direto](https://raw.githubusercontent.com/PetrickFaria/minemon/b517f13a746370c1938de7697cfb50dee8cf10dc/minemon-2.22-1.21.11-neoforge-dev.jar)
+
+O SHA-256 do JAR atual é `b32ae39ff3c9ad3eb5d1b6e5508f44eee297cee13dce9165a1fb14742bf7ca36`.
+
 O workflow só publica o JAR definitivo quando os 433 números nacionais previstos estão no registro e todas as tarefas obrigatórias passam. Os links de desenvolvimento acima servem o binário `minemon-2.22-1.21.11-neoforge-dev.jar`.
+
+## Validação no Minecraft
+
+- A compilação atual passou nos testes unitários e na inicialização do cliente. O GeckoLib carregou 413 espécies e 5.689 clipes. Os sinais duplicados e os nomes de função Molang capitalizados da animação original de Deoxys foram normalizados antes do carregamento. [Verificação do build publicado](https://github.com/PetrickFaria/minemon/actions/runs/53046572828)
+- Os testes de renderização e movimento no mundo cobriram as 413 espécies. Dezoito lotes passaram no GitHub Actions e o lote de 22 espécies interrompido pelo clipe de Deoxys passou inteiro na repetição local com o código do JAR publicado. Deoxys e Genesect passaram também em um teste dedicado do mesmo build. [Matriz de renderização](https://github.com/PetrickFaria/minemon/actions/runs/53045920905)
+- O servidor dedicado passou nos 179 GameTests do catálogo de 413 espécies. A comparação com o Minemon 2.21 verificou as 222 espécies da base e mediu as 191 adições. Os testes observaram movimento, colisão, sono, despertar, retaliação e encerramento do combate. O cenário de captura recolheu e soltou um exemplar de cada espécie, verificou a identidade, a progressão e a rejeição da Pokébola de outro treinador. [Servidor no GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53045920905/job/164256549849)
+- No cliente, o primeiro cenário verificou abas vazias, contadores, rolagem, troca de escala, atualizações durante a captura, duplicatas e a aparência de inverno de Deerling. Um segundo cenário persistiu 413 Pokébolas em barris, encerrou e reabriu o Minecraft e conferiu os mesmos UUIDs e a região de cada indivíduo. [Abas do PokéC](https://github.com/PetrickFaria/minemon/actions/runs/53045920905/job/164256550243) · [Catálogo e reabertura](https://github.com/PetrickFaria/minemon/actions/runs/53045920905/job/164256550369)
+- Em um servidor dedicado local e no GitHub Actions, dois clientes abriram o PokéC após o login. O primeiro viu seu Treecko em Hoenn, com Paldea vazia. O segundo viu seu Cyclizar em Paldea, com Hoenn vazia. A verificação pode ser repetida com `python3 tools/test_regional_multiplayer.py`. [Multiplayer no GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53045920905/job/164256550436)
