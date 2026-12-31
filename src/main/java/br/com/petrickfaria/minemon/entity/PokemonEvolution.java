@@ -13,25 +13,27 @@ public final class PokemonEvolution {
     private PokemonEvolution() {}
 
     public static MinemonCreature evolve(ServerPlayer player, MinemonCreature source, String targetSlug) {
-        if (player == null || source == null || !(source.level instanceof ServerLevel level)
+        if (player == null || source == null || !(source.level() instanceof ServerLevel level)
                 || source.isDefeated() || !source.isAlive() || !source.isTame() || !source.isOwnedBy(player)
                 || !PokemonEvolutionRules.isValidEdge(source.getSpeciesSlug(), targetSlug)
                 || source.getPokemonLevel() < PokemonEvolutionRules.requiredLevel(source.getSpeciesSlug())) return null;
         PokecSpecies.Entry targetSpecies = PokecSpecies.get(targetSlug);
         var targetType = ModEntities.SPECIES.get(targetSlug);
         if (targetSpecies == null || targetType == null) return null;
-        MinemonCreature evolved = targetType.get().create(level);
+        MinemonCreature evolved = targetType.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (evolved == null) return null;
 
         float healthRatio = source.getHealth() / Math.max(1.0F, source.getMaxHealth());
-        CompoundTag saved = source.saveWithoutId(new CompoundTag());
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, source.registryAccess());
+        source.saveWithoutId(output);
+        CompoundTag saved = output.buildResult();
         saved.remove("UUID");
         saved.remove("UUIDMost");
         saved.remove("UUIDLeast");
         saved.putBoolean("MinemonSleeping", false);
         saved.putBoolean("NightRoutine", false);
-        evolved.load(saved);
-        evolved.moveTo(source.getX(), source.getY(), source.getZ(), source.getYRot(), source.getXRot());
+        evolved.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, source.registryAccess(), saved));
+        evolved.snapTo(source.getX(), source.getY(), source.getZ(), source.getYRot(), source.getXRot());
         evolved.setPokemonProgressHalfUnits(source.getPokemonLevel(), source.getPokemonExperienceHalfUnits());
         evolved.setOrderedToSit(source.isOrderedToSit());
         evolved.setTarget(null);

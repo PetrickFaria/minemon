@@ -7,8 +7,8 @@ final class ShoreNodeEvaluator extends AmphibiousNodeEvaluator {
  @Override public int getNeighbors(Node[] neighbors,Node node){
   int count=super.getNeighbors(neighbors,node);
   if(!(mob instanceof MinemonCreature pokemon)||!pokemon.isInWater()
-      ||node.type!=BlockPathTypes.WATER&&node.type!=BlockPathTypes.WATER_BORDER)return count;
-  double top=WaterMovementGoal.surfaceAt(pokemon,new BlockPos(node.x,node.y,node.z));
+      ||node.type!=PathType.WATER&&node.type!=PathType.WATER_BORDER)return count;
+  double top=WaterMovementGoal.surfaceAt(pokemon,BlockPos.containing(node.x,node.y,node.z));
   if(!Double.isFinite(top))return count;
   // Amphibious path nodes can sit at any depth. Plan the bank node from the
   // actual water surface and allow a swimmer to approach from the top two
@@ -19,11 +19,11 @@ final class ShoreNodeEvaluator extends AmphibiousNodeEvaluator {
    // Include flush shores and slab/step landings, rather than only a bank
    // exactly one full block above the surface.
    for(int bankFeetY=waterline;bankFeetY<=waterline+1;bankFeetY++){
-   var feet=new BlockPos(node.x+direction[0],bankFeetY,node.z+direction[1]);
+   var feet=BlockPos.containing(node.x+direction[0],bankFeetY,node.z+direction[1]);
    if(!WaterMovementGoal.safeDry(pokemon,feet))continue;
    if(count>=neighbors.length)break;
    Node next=getNode(feet.getX(),feet.getY(),feet.getZ());if(next.closed)continue;
-   next.type=BlockPathTypes.WALKABLE;next.costMalus=Math.max(0,next.costMalus);neighbors[count++]=next;
+   next.type=PathType.WALKABLE;next.costMalus=Math.max(0,next.costMalus);neighbors[count++]=next;
    }
   }
   return count;

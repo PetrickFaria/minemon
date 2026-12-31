@@ -56,18 +56,18 @@ public final class BreedingEggBlockEntity extends BlockEntity {
     private void tryHatch(ServerLevel level, BlockPos pos) {
         var registryType = ModEntities.SPECIES.get(species);
         if (registryType == null || owner == null) return;
-        MinemonCreature pokemon = registryType.get().create(level);
+        MinemonCreature pokemon = registryType.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (pokemon == null) return;
         BlockPos safe = safePosition(level, pokemon, pos);
         if (safe == null) { pokemon.discard(); remainingTicks = 20; setChanged(); return; }
 
         hatched = true;
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        pokemon.moveTo(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D, 0, 0);
+        pokemon.snapTo(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D, 0, 0);
         pokemon.setAge(0);
         pokemon.setPokemonLevel(1);
         pokemon.setOwnerUUID(owner);
-        pokemon.setTame(true);
+        pokemon.setTame(true,true);
         pokemon.setOrderedToSit(false);
         if (!level.addFreshEntity(pokemon)) {
             pokemon.discard();
@@ -93,22 +93,22 @@ public final class BreedingEggBlockEntity extends BlockEntity {
                 }
         return null;
     }
-    @Override protected void saveAdditional(CompoundTag tag) {
+    @Override protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
         super.saveAdditional(tag);
         tag.putString("Species", species);
         tag.putString("EggElement",elementType);
-        if (owner != null) tag.putUUID("Owner", owner);
+        if (owner != null) tag.store("Owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         tag.putInt("RemainingTicks", remainingTicks);
         tag.putBoolean("Hatched", hatched);
     }
-    @Override public CompoundTag getUpdateTag(){return this.saveWithoutMetadata();}
+    @Override public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries){return this.saveWithoutMetadata(registries);}
     @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
-    @Override public void load(CompoundTag tag) {
-        super.load(tag);
-        species = tag.getString("Species");
-        elementType=tag.contains("EggElement")?tag.getString("EggElement"):EggAppearance.choose(br.com.petrickfaria.minemon.pokec.PokemonTreatTypes.forSpecies(species),(java.util.Objects.hash(species,worldPosition)&1)==1);
-        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
-        remainingTicks = Math.max(0, tag.getInt("RemainingTicks"));
-        hatched = tag.getBoolean("Hatched");
+    @Override public void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
+        species = tag.getStringOr("Species", "");
+        elementType=tag.keySet().contains("EggElement")?tag.getStringOr("EggElement", ""):EggAppearance.choose(br.com.petrickfaria.minemon.pokec.PokemonTreatTypes.forSpecies(species),(java.util.Objects.hash(species,worldPosition)&1)==1);
+        owner = tag.read("Owner", net.minecraft.core.UUIDUtil.CODEC).isPresent() ? tag.read("Owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
+        remainingTicks = Math.max(0, tag.getIntOr("RemainingTicks", 0));
+        hatched = tag.getBooleanOr("Hatched", false);
     }
 }

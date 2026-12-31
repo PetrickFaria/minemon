@@ -5,20 +5,20 @@ import br.com.petrickfaria.minemon.network.MinemonNetwork;
 import br.com.petrickfaria.minemon.pokec.PokemonEvolutionRules;
 import br.com.petrickfaria.minemon.pokec.PokecSpecies;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Species-owned status panel for one domesticated Pokémon. */
 public final class PokemonInfoScreen extends AbstractContainerScreen<PokemonInfoMenu> {
-    private static final ResourceLocation ICONS = new ResourceLocation("minecraft", "textures/gui/icons.png");
+    private static final Identifier ICONS = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/icons.png");
     static final String PERCEPTION_RANGE_LABEL = "Alc. Percepção";
     static final String ATTACK_RANGE_LABEL = "Alc. Ataque";
     private boolean choosingEvolution;
@@ -40,23 +40,23 @@ public final class PokemonInfoScreen extends AbstractContainerScreen<PokemonInfo
         super.init();
         evolutionButtons.clear();
         int y = topPos + 174;
-        followButton = addRenderableWidget(new Button(leftPos + 14, y, 70, 20, Component.literal(
+        followButton = addRenderableWidget(MinemonGui.button(leftPos + 14, y, 70, 20, Component.literal(
                 menu.pokemon() != null && menu.pokemon().isOrderedToSit() ? "Seguir" : "Seguindo"),
                 button -> sendButton(0)));
-        sitButton = addRenderableWidget(new Button(leftPos + 93, y, 70, 20, Component.literal(
+        sitButton = addRenderableWidget(MinemonGui.button(leftPos + 93, y, 70, 20, Component.literal(
                 menu.pokemon() != null && menu.pokemon().isOrderedToSit() ? "Sentado" : "Sentar"),
                 button -> sendButton(1)));
-        freeButton = addRenderableWidget(new Button(leftPos + 172, y, 70, 20,
+        freeButton = addRenderableWidget(MinemonGui.button(leftPos + 172, y, 70, 20,
                 Component.literal(menu.pokemon() != null && menu.pokemon().isFreeMode() ? "Livre ✓" : "Livre"),
                 button -> sendButton(2)));
-        addRenderableWidget(new Button(leftPos + 93, topPos + 198, 70, 18, Component.literal("Black List"),
+        addRenderableWidget(MinemonGui.button(leftPos + 93, topPos + 198, 70, 18, Component.literal("Black List"),
                 button -> sendButton(3)));
         MinemonCreature pokemon = menu.pokemon();
         List<PokecSpecies.Entry> options = menu.evolutionOptions();
         boolean ready = pokemon != null && !options.isEmpty()
                 && pokemon.getPokemonLevel() >= PokemonEvolutionRules.requiredLevel(pokemon.getSpeciesSlug());
         if (ready) {
-            addRenderableWidget(new Button(leftPos + 83, topPos + 220, 90, 18, Component.literal("Evoluir"), button -> {
+            addRenderableWidget(MinemonGui.button(leftPos + 83, topPos + 220, 90, 18, Component.literal("Evoluir"), button -> {
                 if (options.size() == 1) sendButton(4);
                 else {
                     choosingEvolution = !choosingEvolution;
@@ -66,7 +66,7 @@ public final class PokemonInfoScreen extends AbstractContainerScreen<PokemonInfo
             int optionY = topPos + 240;
             for (int i = 0; i < options.size(); i++) {
                 final int index = i;
-                Button choice = new Button(leftPos + 8 + i * 80, optionY, 78, 18,
+                Button choice = MinemonGui.button(leftPos + 8 + i * 80, optionY, 78, 18,
                         Component.literal(options.get(i).name()), button -> sendButton(4 + index));
                 choice.visible = false;
                 evolutionButtons.add(addRenderableWidget(choice));
@@ -114,68 +114,65 @@ public final class PokemonInfoScreen extends AbstractContainerScreen<PokemonInfo
                 && pokemon.getPokemonLevel() >= PokemonEvolutionRules.requiredLevel(pokemon.getSpeciesSlug());
     }
 
-    @Override protected void renderBg(PoseStack pose, float partialTick, int mouseX, int mouseY) {
+    @Override protected void renderBg(GuiGraphics pose, float partialTick, int mouseX, int mouseY) {
         MinemonGui.panel(pose, leftPos, topPos, imageWidth, imageHeight);
-        GuiComponent.fill(pose, leftPos + 8, topPos + 34, leftPos + imageWidth - 8, topPos + 35, 0xFF647E92);
+        pose.fill(leftPos + 8, topPos + 34, leftPos + imageWidth - 8, topPos + 35, 0xFF647E92);
         MinemonCreature pokemon = menu.pokemon();
         if (pokemon == null) return;
         PokecSpecies.Entry species = PokecSpecies.get(pokemon.getSpeciesSlug());
         if (species == null) return;
         String title = String.format(java.util.Locale.ROOT, "%03d - %s", species.number(), species.name());
-        font.draw(pose, title, leftPos + (imageWidth - font.width(title)) / 2.0F, topPos + 17, 0xFF303030);
+        MinemonGui.text(pose, font, title, leftPos + (imageWidth - font.width(title)) / 2.0F, topPos + 17, 0xFF303030);
         float maxHealth = pokemon.getMaxHealth();
-        font.draw(pose, "Vida:", leftPos + 18, topPos + 44, 0xFF404040);
+        MinemonGui.text(pose, font, "Vida:", leftPos + 18, topPos + 44, 0xFF404040);
         float healthHeight=drawHeartValue(pose,leftPos+54,topPos+41,pokemon.getHealth(),maxHealth,false,188);
         int damageY=topPos+Math.max(58,(int)Math.ceil(41+healthHeight+5));
-        font.draw(pose, "Dano:", leftPos + 18, damageY+2, 0xFF404040);
+        MinemonGui.text(pose, font, "Dano:", leftPos + 18, damageY+2, 0xFF404040);
         float damageHeight=drawHeartValue(pose,leftPos+53,damageY,pokemon.pokemonAttackDamage(),
                 pokemon.pokemonAttackDamage(),true,91);
         int detailsY=damageY+Math.max(13,(int)Math.ceil(damageHeight))+4;
         String stage = "Estágio: " + evolutionStage(pokemon.getSpeciesSlug());
         String rarity = "Raridade: " + Component.translatable("rarity.minemon_gen1."+br.com.petrickfaria.minemon.entity.PokemonProgression.rarityKey(pokemon.getPokemonRarity())).getString();
-        font.draw(pose, fitText(stage, 118), leftPos + 18, detailsY, 0xFF404040);
+        MinemonGui.text(pose, font, fitText(stage, 118), leftPos + 18, detailsY, 0xFF404040);
         drawRightAligned(pose, fitText(rarity, 112), leftPos + imageWidth - 18, detailsY, 0xFF404040);
         String attackRange = ATTACK_RANGE_LABEL + ": " + formatRange(pokemon.attackRange());
         String perceptionRange = PERCEPTION_RANGE_LABEL + ": " + formatRange(pokemon.perceptionRange());
-        font.draw(pose, fitText(attackRange, 118), leftPos + 18, detailsY + 11, 0xFF404040);
+        MinemonGui.text(pose, font, fitText(attackRange, 118), leftPos + 18, detailsY + 11, 0xFF404040);
         drawRightAligned(pose, fitText(perceptionRange, 112), leftPos + imageWidth - 18, detailsY + 11, 0xFF404040);
 
         int barX = leftPos + 37, barY = topPos + Math.max(134,detailsY-topPos+31);
         int needed = pokemon.getPokemonXpToNextLevel();
         float progress = needed == 0 ? 1.0F : Math.min(1.0F, (float)(pokemon.getPokemonExperienceExact() / needed));
-        RenderSystem.setShaderTexture(0, ICONS);
-        GuiComponent.blit(pose, barX, barY, 0, 64, 182, 5, 256, 256);
+        pose.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("hud/experience_bar_background"), barX, barY, 182, 5);
         int fill = Math.round(progress * 182.0F);
-        if (fill > 0) GuiComponent.blit(pose, barX, barY, 0, 69, fill, 5, 256, 256);
+        if (fill > 0) pose.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("hud/experience_bar_progress"), 182,5,0,0,barX,barY,fill,5);
         String level = "Nível " + pokemon.getPokemonLevel();
-        font.draw(pose, level, leftPos + (imageWidth - font.width(level)) / 2.0F, barY - 12, 0xFF303030);
+        MinemonGui.text(pose, font, level, leftPos + (imageWidth - font.width(level)) / 2.0F, barY - 12, 0xFF303030);
         String xp = needed == 0 ? "XP máximo" : pokemon.getPokemonExperienceText() + " / " + needed + " XP";
-        font.draw(pose, xp, leftPos + (imageWidth - font.width(xp)) / 2.0F, barY + 8, 0xFF404040);
+        MinemonGui.text(pose, font, xp, leftPos + (imageWidth - font.width(xp)) / 2.0F, barY + 8, 0xFF404040);
         List<PokecSpecies.Entry> options = menu.evolutionOptions();
         if (!options.isEmpty()) {
             int required = PokemonEvolutionRules.requiredLevel(pokemon.getSpeciesSlug());
             String line = "Evolui no nível " + required;
-            font.draw(pose, line, leftPos + (imageWidth - font.width(line)) / 2.0F, barY + 18, 0xFF404040);
+            MinemonGui.text(pose, font, line, leftPos + (imageWidth - font.width(line)) / 2.0F, barY + 18, 0xFF404040);
         }
     }
 
-    private float drawHeartValue(PoseStack pose,int x,int y,double current,double maximum,boolean black,int maxWidth){
+    private float drawHeartValue(GuiGraphics pose,int x,int y,double current,double maximum,boolean black,int maxWidth){
         int count=Math.max(1,(int)Math.ceil(maximum/2.0D));
         float scale=Math.max(0.65F,Math.min(1.0F,maxWidth/(Math.min(count,28)*9.0F)));
         int perRow=Math.max(1,(int)Math.floor(maxWidth/(9.0F*scale)));
         int rows=(count+perRow-1)/perRow;
-        RenderSystem.setShaderTexture(0,ICONS);
-        RenderSystem.setShaderColor(black?0.03F:1.0F,black?0.03F:1.0F,black?0.03F:1.0F,1.0F);
         for(int i=0;i<count;i++){
             double hp=current-i*2.0D;
             int u=heartSpriteU(hp);
             int row=i/perRow,column=i%perRow;
-            pose.pushPose();pose.translate(x+column*9.0F*scale,y+row*9.0F*scale,0);pose.scale(scale,scale,1.0F);
-            RenderSystem.setShaderColor(black?0.03F:1.0F,black?0.03F:1.0F,black?0.03F:1.0F,1.0F);
-            GuiComponent.blit(pose,0,0,u,0,9,9,256,256);
-            pose.popPose();
+            pose.pose().pushMatrix();pose.pose().translate(x+column*9.0F*scale,y+row*9.0F*scale);pose.pose().scale(scale,scale);
+            pose.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace(
+                    "hud/heart/" + (u == 52 ? "full" : u == 61 ? "half" : "container")),
+                    0,0,9,9,black ? 0xff080808 : 0xffffffff);
+            pose.pose().popMatrix();
         }
-        RenderSystem.setShaderColor(1,1,1,1);
         return rows*9.0F*scale;
     }
 
@@ -196,8 +193,8 @@ public final class PokemonInfoScreen extends AbstractContainerScreen<PokemonInfo
         return value;
     }
 
-    private void drawRightAligned(PoseStack pose, String text, int rightX, int y, int color) {
-        font.draw(pose, text, rightX - font.width(text), y, color);
+    private void drawRightAligned(GuiGraphics pose, String text, int rightX, int y, int color) {
+        MinemonGui.text(pose, font, text, rightX - font.width(text), y, color);
     }
 
     private static String evolutionStage(String slug) {
@@ -211,9 +208,9 @@ public final class PokemonInfoScreen extends AbstractContainerScreen<PokemonInfo
         return "Final";
     }
 
-    @Override protected void renderLabels(PoseStack pose, int mouseX, int mouseY) { }
-    @Override public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-        renderBackground(pose);
+    @Override protected void renderLabels(GuiGraphics pose, int mouseX, int mouseY) { }
+    @Override public void render(GuiGraphics pose, int mouseX, int mouseY, float partialTick) {
+
         MinemonCreature pokemon = menu.pokemon();
         if (pokemon != null) {
             if (followButton != null) followButton.setMessage(Component.literal(pokemon.isOrderedToSit() ? "Seguir" : "Seguindo"));
@@ -225,43 +222,50 @@ public final class PokemonInfoScreen extends AbstractContainerScreen<PokemonInfo
         if (blackListOverlay != null) blackListOverlay.render(pose, mouseX, mouseY, partialTick);
     }
 
-    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x(), mouseY = event.y();
+        int button = event.button();
         if (blackListOverlay != null) {
             blackListOverlay.mouseClicked(mouseX, mouseY, button);
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
-    @Override public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    @Override public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x(), mouseY = event.y();
+        int button = event.button();
         if (blackListOverlay != null) {
             blackListOverlay.mouseDragged(mouseX, mouseY, button, dragX, dragY);
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
-    @Override public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        double mouseX = event.x(), mouseY = event.y();
+        int button = event.button();
         if (blackListOverlay != null) {
             blackListOverlay.mouseReleased(mouseX, mouseY, button);
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
-    @Override public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double delta) {
         if (blackListOverlay != null) {
             blackListOverlay.mouseScrolled(mouseX, mouseY, delta);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, horizontal, delta);
     }
 
-    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    @Override public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int keyCode = event.key(), scanCode = event.scancode(), modifiers = event.modifiers();
         if (blackListOverlay != null) {
             blackListOverlay.keyPressed(keyCode, scanCode, modifiers);
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 }

@@ -15,9 +15,9 @@ import br.com.petrickfaria.minemon.menu.PokecScreen;
 import br.com.petrickfaria.minemon.entity.MobTargetCategories;
 import br.com.petrickfaria.minemon.registry.ModEntities;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -47,39 +47,39 @@ public final class PokemonManagementClientSmokeTest {
         br.com.petrickfaria.minemon.client.MinemonRenderer.validationObserver=(entity,model)->{
             if(!entity.getSpeciesSlug().equals("dewgong"))return;
             dewgongRenderObservations++;
-            var left=model.getAnimationProcessor().getBone("eyelid_left");var right=model.getAnimationProcessor().getBone("eyelid_right");
-            var leftEye=model.getAnimationProcessor().getBone("eye_left");var rightEye=model.getAnimationProcessor().getBone("eye_right");
+            var left=model.bone("eyelid_left");var right=model.bone("eyelid_right");
+            var leftEye=model.bone("eye_left");var rightEye=model.bone("eye_right");
             if(left==null||right==null||leftEye==null||rightEye==null)throw new IllegalStateException("Dewgong eye bones missing");
             // The eyelid cubes are children of the eye bones in this rig, so the
             // parents must stay rendered; their closed-lid meshes cover the open-eye planes.
             lastDewgongEyeObservation="sleep="+entity.isSleeping()+", eyeHidden="+leftEye.isHidden()+"/"+rightEye.isHidden()
-                    +", lidHidden="+left.isHidden()+"/"+right.isHidden()+", lidZ="+left.getPositionZ()+"/"+right.getPositionZ();
+                    +", lidHidden="+left.isHidden()+"/"+right.isHidden()+", lidZ="+left.getTranslateZ()+"/"+right.getTranslateZ();
             boolean closed=!leftEye.isHidden()&&!rightEye.isHidden()&&!left.isHidden()&&!right.isHidden()
-                    &&Math.abs(left.getPositionZ())<.001&&Math.abs(right.getPositionZ())<.001;
+                    &&Math.abs(left.getTranslateZ())<.001&&Math.abs(right.getTranslateZ())<.001;
             boolean open=!leftEye.isHidden()&&!rightEye.isHidden()&&!left.isHidden()&&!right.isHidden()
-                    &&Math.abs(left.getPositionZ()+.1)<.001&&Math.abs(right.getPositionZ()+.1)<.001;
+                    &&Math.abs(left.getTranslateZ()+.1)<.001&&Math.abs(right.getTranslateZ()+.1)<.001;
             if(entity.isSleeping()&&closed)closedEyesSeen=true;
             if(!entity.isSleeping()&&open)openEyesSeen=true;
             boolean blinkClosed=!leftEye.isHidden()&&!rightEye.isHidden()&&!left.isHidden()&&!right.isHidden()
-                    &&Math.abs(left.getPositionZ())<.001&&Math.abs(right.getPositionZ())<.001;
+                    &&Math.abs(left.getTranslateZ())<.001&&Math.abs(right.getTranslateZ())<.001;
             if(!entity.isSleeping()&&openEyesSeen&&blinkClosed)awakeBlinkSeen=true;
         };
         var ownerId=minecraft.player.getUUID();
         minecraft.getSingleplayerServer().execute(()->{
-            var owner=minecraft.getSingleplayerServer().getPlayerList().getPlayer(ownerId);var level=(net.minecraft.server.level.ServerLevel)owner.level;
+            var owner=minecraft.getSingleplayerServer().getPlayerList().getPlayer(ownerId);var level=(net.minecraft.server.level.ServerLevel)owner.level();
             // This probe measures one Gastly, not a population. Freeze natural
             // spawning before collecting the fixture's per-frame counters.
-            level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)
+            level.getGameRules().getRule(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)
                     .set(false,level.getServer());
             // The fixture is meant to validate the rendered sleep pose. At
             // daytime tickNightRest correctly wakes natural sleepers, so use
             // an actual nighttime world clock before adding Dewgong.
             level.setDayTime(13000);
-            var dewgong=ModEntities.SPECIES.get("dewgong").get().create(level);dewgong.tame(owner);
+            var dewgong=ModEntities.SPECIES.get("dewgong").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);dewgong.tame(owner);
             // Registration restores the managed mode, whose default is Follow;
             // use Sentar so that it does not correctly wake this sleep-pose fixture.
             dewgong.setOrderedToSit(true);dewgong.setNoAi(true);dewgong.setNoGravity(true);
-            dewgong.moveTo(owner.getX(),owner.getY(),owner.getZ()+3,180,0);dewgong.setSleeping(true);level.addFreshEntity(dewgong);dewgongId=dewgong.getId();
+            dewgong.snapTo(owner.getX(),owner.getY(),owner.getZ()+3,180,0);dewgong.setSleeping(true);level.addFreshEntity(dewgong);dewgongId=dewgong.getId();
             // Count five large and seven small aura draws per visible Gastly.
             // The aura renders up to 50 blocks from the camera/body bounds;
             // the former 48-block player box missed other tracked Gastlys.
@@ -88,8 +88,8 @@ public final class PokemonManagementClientSmokeTest {
                 if(entity instanceof br.com.petrickfaria.minemon.entity.MinemonCreature candidate
                         &&candidate.getSpeciesSlug().equals("gastly"))otherGastlys.add(entity);
             otherGastlys.forEach(net.minecraft.world.entity.Entity::discard);
-            var gastly=ModEntities.SPECIES.get("gastly").get().create(level);gastly.tame(owner);gastly.setNoAi(true);gastly.setNoGravity(true);
-            gastly.moveTo(owner.getX()+1.5,owner.getY()+1,owner.getZ()+3.5,180,0);level.addFreshEntity(gastly);gastlyId=gastly.getId();
+            var gastly=ModEntities.SPECIES.get("gastly").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);gastly.tame(owner);gastly.setNoAi(true);gastly.setNoGravity(true);
+            gastly.snapTo(owner.getX()+1.5,owner.getY()+1,owner.getZ()+3.5,180,0);level.addFreshEntity(gastly);gastlyId=gastly.getId();
         });
     }
     private static void changeAuraState(Minecraft minecraft,int state){
@@ -104,9 +104,9 @@ public final class PokemonManagementClientSmokeTest {
     }
 
     private static void validateBlacklistFilters(PokemonInfoScreen parent,BlackListScreen screen,Minecraft minecraft)throws Exception{
-        ResourceLocation zombie=net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(net.minecraft.world.entity.EntityType.ZOMBIE);
-        ResourceLocation cow=net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(net.minecraft.world.entity.EntityType.COW);
-        var creeper=new ResourceLocation("minecraft","creeper");
+        Identifier zombie=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(net.minecraft.world.entity.EntityType.ZOMBIE);
+        Identifier cow=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(net.minecraft.world.entity.EntityType.COW);
+        var creeper=Identifier.fromNamespaceAndPath("minecraft","creeper");
         if(screen.rowCountForSmokeTest()==0||!screen.containsTypeForSmokeTest(zombie)||!screen.containsTypeForSmokeTest(cow)
                 ||!screen.selectedForSmokeTest(zombie)||screen.selectedForSmokeTest(cow)||screen.selectedForSmokeTest(creeper))
             throw new IllegalStateException("Blacklist did not load registered hostile/passive defaults");
@@ -119,17 +119,17 @@ public final class PokemonManagementClientSmokeTest {
         if(!consumed||!parent.pokemonForSmokeTest().isOrderedToSit()||!parent.hasBlackListOverlay())
             throw new IllegalStateException("Blacklist click leaked into the status screen behind it");
 
-        Set<ResourceLocation> all=new HashSet<>();
+        Set<Identifier> all=new HashSet<>();
         for(MobTargetCategories.Origin source:MobTargetCategories.Origin.values()){
             if(!screen.selectOriginForSmokeTest(source)||screen.originForSmokeTest()!=source)
                 throw new IllegalStateException("Source filter did not update immediately: "+source);
-            Set<ResourceLocation> bySource=new HashSet<>();
+            Set<Identifier> bySource=new HashSet<>();
             for(MobTargetCategories.Category behavior:MobTargetCategories.Category.values()){
                 if(!screen.selectCategoryForSmokeTest(behavior)||screen.categoryForSmokeTest()!=behavior)
                     throw new IllegalStateException("Behavior filter did not update immediately: "+behavior);
                 if(screen.firstRowForSmokeTest()!=0)throw new IllegalStateException("Changing a filter did not reset the scroll position");
-                for(ResourceLocation id:screen.visibleIdsForSmokeTest()){
-                    var type=net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(id);
+                for(Identifier id:screen.visibleIdsForSmokeTest()){
+                    var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(id);
                     if(type==null||MobTargetCategories.origin(id)!=source||MobTargetCategories.category(id,type)!=behavior)
                         throw new IllegalStateException("Combined source/behavior filter admitted an invalid mob: "+id);
                     if(!all.add(id)||!bySource.add(id))throw new IllegalStateException("Mob appeared in multiple filter partitions: "+id);
@@ -153,9 +153,9 @@ public final class PokemonManagementClientSmokeTest {
         if(screen.orderingForSmokeTest()!=BlackListScreen.Ordering.ALPHABETICAL||!names.equals(sortedNames))
             throw new IllegalStateException("A ordering is not alphabetical by displayed translated name");
         screen.selectOrderingForSmokeTest(BlackListScreen.Ordering.NUMERIC);
-        List<ResourceLocation> numeric=screen.visibleIdsForSmokeTest();
+        List<Identifier> numeric=screen.visibleIdsForSmokeTest();
         int previous=0;
-        for(ResourceLocation id:numeric){
+        for(Identifier id:numeric){
             int number=MobTargetCategories.nationalDexNumber(id);
             if(number<0||number<=previous)throw new IllegalStateException("N ordering is not strictly Pokédex numeric: "+id+" #"+number);
             previous=number;
@@ -166,14 +166,13 @@ public final class PokemonManagementClientSmokeTest {
             throw new IllegalStateException("Changing filters or ordering altered mob permissions");
         // N without a published number uses deterministic registry-ID order.
         var stable=MobTargetCategories.numericIdOrder();
-        if(stable.compare(new ResourceLocation("alpha","mob"),new ResourceLocation("zeta","mob"))>=0)
+        if(stable.compare(Identifier.fromNamespaceAndPath("alpha","mob"),Identifier.fromNamespaceAndPath("zeta","mob"))>=0)
             throw new IllegalStateException("Numeric ordering fallback is not stable by registry ID");
     }
 
 
-    public static void tick(TickEvent.ClientTickEvent event) {
-        if (done || event.phase != TickEvent.Phase.END
-                || !Boolean.getBoolean("minemon.clientSmokeTest")
+    public static void tick(ClientTickEvent.Post event) {
+        if (done || !Boolean.getBoolean("minemon.clientSmokeTest")
                 || !Boolean.getBoolean("minemon.clientSmokePokemonManagement")) return;
         Minecraft minecraft = Minecraft.getInstance();
         try {
@@ -188,7 +187,7 @@ public final class PokemonManagementClientSmokeTest {
                 if (++ticks < 20 || minecraft.player != null) return;
                 var dataFile = Path.of("saves/minemon-validation/level.dat").toFile();
                 var tag = net.minecraft.nbt.NbtIo.readCompressed(dataFile);
-                tag.getCompound("Data").putBoolean("confirmedExperimentalSettings", true);
+                tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings", true);
                 net.minecraft.nbt.NbtIo.writeCompressed(tag, dataFile);
                 Object flows = Minecraft.class.getMethod("createWorldOpenFlows").invoke(minecraft);
                 boolean invoked = false;
@@ -211,7 +210,7 @@ public final class PokemonManagementClientSmokeTest {
                 phase = 2;
                 minecraft.getSingleplayerServer().execute(() -> {
                     var owner = minecraft.getSingleplayerServer().getPlayerList().getPlayer(ownerId);
-                    if (owner == null || !(owner.level instanceof net.minecraft.server.level.ServerLevel level)) return;
+                    if (owner == null || !(owner.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
                     // This real-client UI smoke world also runs ordinary mob
                     // spawning. Keep the player alive so an incidental slime
                     // cannot close the container while the PokéC screen is tested.
@@ -220,18 +219,18 @@ public final class PokemonManagementClientSmokeTest {
                     // Give this empty-hand interaction its own supported stage,
                     // independent of the randomized spawn and nearby structures.
                     for(int x=0;x<24;x++)for(int z=0;z<24;z++)for(int y=100;y<=108;y++)
-                        level.setBlock(new net.minecraft.core.BlockPos(x,y,z),
+                        level.setBlock(net.minecraft.core.BlockPos.containing(x,y,z),
                                 (y==100?net.minecraft.world.level.block.Blocks.STONE:net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(),3);
-                    owner.teleportTo(level,8.5,101,8.5,0,0);
+                    owner.teleportTo(level,8.5,101,8.5,java.util.Set.of(),0,0,false);
                     owner.setItemInHand(InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
                     owner.setItemInHand(InteractionHand.OFF_HAND,net.minecraft.world.item.ItemStack.EMPTY);
                     var type = ModEntities.SPECIES.get("pikachu");
-                    var pokemon = type == null ? null : type.get().create(level);
+                    var pokemon = type == null ? null : type.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
                     if (pokemon == null) return;
                     pokemon.setNoAi(true);
                     pokemon.setNoGravity(true);
                     pokemon.tame(owner);
-                    pokemon.moveTo(owner.getX() + 2.0D, owner.getY(), owner.getZ(), owner.getYRot(), 0.0F);
+                    pokemon.snapTo(owner.getX() + 2.0D, owner.getY(), owner.getZ(), owner.getYRot(), 0.0F);
                     if (level.addFreshEntity(pokemon)) {
                         interactionSpawnTick=level.getGameTime();entityId=pokemon.getId();
                     }
@@ -430,7 +429,7 @@ public final class PokemonManagementClientSmokeTest {
                         br.com.petrickfaria.minemon.pokec.PokecPlayerData.finishStarterEgg(owner);
 
                         // The real menu stays open only while its terminal exists and is in reach.
-                        var level = owner.level;
+                        var level = owner.level();
                         var pos = owner.blockPosition().west(2);
                         var terminal = ModBlocks.POKEC.get().defaultBlockState();
                         level.setBlock(pos, terminal, Block.UPDATE_ALL);

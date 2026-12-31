@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import java.nio.file.*;
 import java.util.*;
 
@@ -74,7 +74,7 @@ final class GhostLineClientSmokeTest {
   mob.setYHeadRot(180.0F);
   server.execute(()->{
    var authoritativePlayer=server.getPlayerList().getPlayer(playerId);
-   if(authoritativePlayer!=null)authoritativePlayer.teleportTo(server.overworld(),px,py,pz,yaw,pitch);
+   if(authoritativePlayer!=null)authoritativePlayer.teleportTo(server.overworld(),px,py,pz,java.util.Set.of(),yaw,pitch,false);
    var authoritativeMob=server.overworld().getEntity(mobId);
    if(authoritativeMob instanceof net.minecraft.world.entity.LivingEntity living){
     living.setYRot(180.0F);living.setYBodyRot(180.0F);living.setYHeadRot(180.0F);
@@ -98,7 +98,7 @@ final class GhostLineClientSmokeTest {
   var server=mc.getSingleplayerServer();var playerId=player.getUUID();var mobId=mob.getUUID();
   server.execute(()->{
    var authoritativePlayer=server.getPlayerList().getPlayer(playerId);
-   if(authoritativePlayer!=null)authoritativePlayer.teleportTo(server.overworld(),px,py,pz,(float)yawDegrees,(float)pitchDegrees);
+   if(authoritativePlayer!=null)authoritativePlayer.teleportTo(server.overworld(),px,py,pz,java.util.Set.of(),(float)yawDegrees,(float)pitchDegrees,false);
    var authoritativeMob=server.overworld().getEntity(mobId);
    if(authoritativeMob instanceof net.minecraft.world.entity.LivingEntity living){
     living.setYRot(180.0F);living.setYBodyRot(180.0F);living.setYHeadRot(180.0F);
@@ -117,9 +117,9 @@ final class GhostLineClientSmokeTest {
   var server=mc.getSingleplayerServer();var playerId=player.getUUID();var mobId=mob.getUUID();
   server.execute(()->{
    var authoritativePlayer=server.getPlayerList().getPlayer(playerId);
-   if(authoritativePlayer!=null)authoritativePlayer.teleportTo(server.overworld(),px,py,pz,0.0F,pitch);
+   if(authoritativePlayer!=null)authoritativePlayer.teleportTo(server.overworld(),px,py,pz,java.util.Set.of(),0.0F,pitch,false);
    var authoritativeMob=server.overworld().getEntity(mobId);
-   if(authoritativeMob instanceof MinemonCreature gastly)gastly.moveTo(gastly.getX(),106.0D,gastly.getZ(),gastly.getYRot(),gastly.getXRot());
+   if(authoritativeMob instanceof MinemonCreature gastly)gastly.snapTo(gastly.getX(),106.0D,gastly.getZ(),gastly.getYRot(),gastly.getXRot());
   });
  }
  private static double pointCameraAt(Minecraft mc,MinemonCreature mob){
@@ -148,14 +148,14 @@ final class GhostLineClientSmokeTest {
     // face(), not from a hard-coded world origin. Keep a 0.1-block margin
     // inside the configured aura cutoff for the camera's eye-height offset
     // and floating-point rounding; the resulting view remains a 50-block test.
-    gastly.moveTo(player.getX(),player.getY()+0.2D,player.getZ()+49.9D,180.0F,0.0F);
+    gastly.snapTo(player.getX(),player.getY()+0.2D,player.getZ()+49.9D,180.0F,0.0F);
     gastly.setYBodyRot(180.0F);gastly.setYHeadRot(180.0F);
     mc.execute(()->farViewApplied=true);
    }
   });
  }
- static void tick(TickEvent.ClientTickEvent event){
-  if(event.phase!=TickEvent.Phase.END)return;
+ static void tick(ClientTickEvent.Post event){
+
   Minecraft mc=Minecraft.getInstance();
   if(setupComplete&&mc.level!=null)mc.level.setDayTime(6000L);
   try{
@@ -183,7 +183,7 @@ final class GhostLineClientSmokeTest {
       }
      }
      if(Set.of("gastly-10-block","gastly-motion","gastly-float").contains(view))verifyVisibleAura(mc,view);
-     Screenshot.grab(mc.gameDirectory,"ghost-line-1.74-"+view+".png",mc.getMainRenderTarget(),m->{screenshotInFlight=false;writtenScreenshots.add(view);System.out.println("[GHOST LINE] screenshot "+view+": "+m);});
+     Screenshot.grab(mc.gameDirectory,"ghost-line-1.74-"+view+".png",mc.getMainRenderTarget(),1,m->{screenshotInFlight=false;writtenScreenshots.add(view);System.out.println("[GHOST LINE] screenshot "+view+": "+m);});
      screenshotInFlight=true;
     }
    }
@@ -201,7 +201,7 @@ final class GhostLineClientSmokeTest {
     opened=true;
     var file=Path.of("saves/minemon-validation/level.dat").toFile();
     var tag=net.minecraft.nbt.NbtIo.readCompressed(file);
-    tag.getCompound("Data").putBoolean("confirmedExperimentalSettings",true);
+    tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);
     net.minecraft.nbt.NbtIo.writeCompressed(tag,file);
     Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
     for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
@@ -218,21 +218,21 @@ final class GhostLineClientSmokeTest {
      // Pixel color assertions need controlled daylight, rather than inheriting
      // the final nighttime GameTest batch's saved lighting conditions.
      level.setDayTime(6000L);
-     level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false,level.getServer());
+     level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME,false,level.getServer());
       // Keep the second provider fixture slightly beyond the 50-block aura cutoff
       // during primary screenshots while remaining within client tracking range.
       for(int x=-72;x<=72;x++)for(int z=-48;z<=64;z++){
-      level.setBlockAndUpdate(new BlockPos(x,100,z),Blocks.STONE.defaultBlockState());
-      for(int y=101;y<=112;y++)level.setBlockAndUpdate(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState());
+      level.setBlockAndUpdate(BlockPos.containing(x,100,z),Blocks.STONE.defaultBlockState());
+      for(int y=101;y<=112;y++)level.setBlockAndUpdate(BlockPos.containing(x,y,z),Blocks.AIR.defaultBlockState());
      }
-     var gastly=spawn(level,"gastly",0,8,net.minecraft.world.entity.MobSpawnType.NATURAL);
+     var gastly=spawn(level,"gastly",0,8,net.minecraft.world.entity.EntitySpawnReason.NATURAL);
      gastly.setCustomName(net.minecraft.network.chat.Component.literal("Minemon Gastly Persistence Fixture"));
      gastly.setCustomNameVisible(false);
-     var secondGastly=spawn(level,"gastly",64,16,net.minecraft.world.entity.MobSpawnType.SPAWN_EGG);
+     var secondGastly=spawn(level,"gastly",64,16,net.minecraft.world.entity.EntitySpawnReason.SPAWN_EGG);
      var haunter=spawn(level,"haunter",-16,8);var gengar=spawn(level,"gengar",16,8);
      gastlyId=gastly.getUUID();secondGastlyId=secondGastly.getUUID();haunterId=haunter.getUUID();gengarId=gengar.getUUID();
      var player=level.getServer().getPlayerList().getPlayers().get(0);
-     player.setGameMode(GameType.SPECTATOR);player.teleportTo(level,0,101,3,0,0);
+     player.setGameMode(GameType.SPECTATOR);player.teleportTo(level,0,101,3,java.util.Set.of(),0,0,false);
      mc.execute(()->{if(mc.level!=null)mc.level.setDayTime(6000L);setupComplete=true;});
     });
     MinemonRenderer.validationInput=null;
@@ -296,7 +296,7 @@ final class GhostLineClientSmokeTest {
     if(!farViewRequested)prepareFarGastlyView(mc,gastly);
     else if(farViewApplied){
      double playerDistance=Math.sqrt(gastly.distanceToSqr(mc.player.getX(),mc.player.getY(),mc.player.getZ()));
-     double cameraDistance=mc.gameRenderer.getMainCamera().getPosition().distanceTo(gastly.position());
+     double cameraDistance=mc.gameRenderer.getMainCamera().position().distanceTo(gastly.position());
      double renderedCameraDistance=br.com.petrickfaria.minemon.client.GastlyCoreRenderHook.maxCameraDistanceForValidation();
      double cameraAlignment=pointCameraAt(mc,gastly);
      if(playerDistance>=49.0D&&cameraDistance>=49.0D&&cameraDistance<=50.1D&&renderedCameraDistance>=49.0D
@@ -317,7 +317,7 @@ final class GhostLineClientSmokeTest {
    // so moveTo gives the alignment check deterministic horizontal travel.
    if(ticks>40&&ticks<56)mc.getSingleplayerServer().execute(()->{
     var moving=mc.getSingleplayerServer().overworld().getEntity(secondGastlyId);
-    if(moving instanceof MinemonCreature g)g.moveTo(g.getX()+.12D,g.getY(),g.getZ(),g.getYRot(),g.getXRot());
+    if(moving instanceof MinemonCreature g)g.snapTo(g.getX()+.12D,g.getY(),g.getZ(),g.getYRot(),g.getXRot());
    });
    boolean farCameraComplete=!farViewRequested||writtenScreenshots.contains("gastly-50-block");
    if(ticks>=50&&farCameraComplete&&!cameraMatrixActive()&&screenshotSlotAvailable()&&!captures.contains("gastly-motion")){
@@ -328,7 +328,7 @@ final class GhostLineClientSmokeTest {
    if(ticks==56)floatingGastlyStartY=secondGastly.getY();
    if(ticks>56&&ticks<76)mc.getSingleplayerServer().execute(()->{
     var moving=mc.getSingleplayerServer().overworld().getEntity(secondGastlyId);
-    if(moving instanceof MinemonCreature g)g.moveTo(g.getX(),g.getY()+.1D,g.getZ(),g.getYRot(),g.getXRot());
+    if(moving instanceof MinemonCreature g)g.snapTo(g.getX(),g.getY()+.1D,g.getZ(),g.getYRot(),g.getXRot());
    });
    if(ticks>=66&&farCameraComplete&&!cameraMatrixActive()&&screenshotSlotAvailable()&&!captures.contains("gastly-float")){
     if(secondGastly.getY()<floatingGastlyStartY+.35D)
@@ -498,13 +498,13 @@ final class GhostLineClientSmokeTest {
   }
  }
  private static MinemonCreature spawn(net.minecraft.server.level.ServerLevel level,String slug,double x,double z){
-  return spawn(level,slug,x,z,net.minecraft.world.entity.MobSpawnType.NATURAL);
+  return spawn(level,slug,x,z,net.minecraft.world.entity.EntitySpawnReason.NATURAL);
  }
  private static MinemonCreature spawn(net.minecraft.server.level.ServerLevel level,String slug,double x,double z,
-      net.minecraft.world.entity.MobSpawnType spawnType){
-  var mob=ModEntities.SPECIES.get(slug).get().create(level);
-  mob.finalizeSpawn(level,level.getCurrentDifficultyAt(new BlockPos((int)x,101,(int)z)),spawnType,null,null);
-  mob.moveTo(x,101,z,180,0);mob.setNoAi(true);
+      net.minecraft.world.entity.EntitySpawnReason spawnType){
+  var mob=ModEntities.SPECIES.get(slug).get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+  mob.finalizeSpawn(level,level.getCurrentDifficultyAt(BlockPos.containing((int)x,101,(int)z)),spawnType,null,null);
+  mob.snapTo(x,101,z,180,0);mob.setNoAi(true);
   level.addFreshEntity(mob);return mob;
  }
  private static String readClip(MinemonCreature mob){
@@ -513,15 +513,15 @@ final class GhostLineClientSmokeTest {
  }
  private static boolean reopenOpened,reopenFinished,reopenPositioned;
  private static int reopenTicks,reopenCaptureAt;
- static void reopenTick(TickEvent.ClientTickEvent event) {
-  if(event.phase!=TickEvent.Phase.END||reopenFinished)return;
+ static void reopenTick(ClientTickEvent.Post event) {
+  if(reopenFinished)return;
   Minecraft mc=Minecraft.getInstance();
   try {
    if(!reopenOpened&&mc.screen instanceof TitleScreen){
     reopenOpened=true;
     var file=Path.of("saves/minemon-validation/level.dat").toFile();
     var tag=net.minecraft.nbt.NbtIo.readCompressed(file);
-    tag.getCompound("Data").putBoolean("confirmedExperimentalSettings",true);
+    tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);
     net.minecraft.nbt.NbtIo.writeCompressed(tag,file);
     Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
     for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
@@ -560,7 +560,7 @@ final class GhostLineClientSmokeTest {
    verifyVisibleAura(mc,reopenLabel);
    verifyVisibleCore(mc,reopenLabel);
    Screenshot.grab(mc.gameDirectory,"gastly-persistence-reopen-"+System.getProperty("minemon.gastlyReopenIndex","1")+".png",
-      mc.getMainRenderTarget(),message->{
+      mc.getMainRenderTarget(),1,message->{
        try {
         String index=System.getProperty("minemon.gastlyReopenIndex","1");
         Files.writeString(Path.of("gastly-persistence-reopen-"+index+".txt"),

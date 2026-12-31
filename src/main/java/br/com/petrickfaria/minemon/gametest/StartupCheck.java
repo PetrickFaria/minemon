@@ -1,0 +1,48 @@
+package br.com.petrickfaria.minemon.gametest;
+
+import br.com.petrickfaria.minemon.Minemon;
+import br.com.petrickfaria.minemon.entity.SpeciesDefinitions;
+import br.com.petrickfaria.minemon.registry.ModEntities;
+import com.google.gson.JsonParser;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import software.bernie.geckolib.cache.GeckoLibResources;
+
+@EventBusSubscriber(modid=Minemon.MOD_ID, value=Dist.CLIENT)
+public final class StartupCheck {
+    private static boolean done;
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) throws Exception {
+        var mc = Minecraft.getInstance();
+        if (done || !Boolean.getBoolean("minemon.startupCheck") || mc.getOverlay()!=null || !(mc.screen instanceof TitleScreen)) return;
+        done=true;
+        if (ModEntities.SPECIES.isEmpty() || !ModEntities.SPECIES.keySet().equals(SpeciesDefinitions.ALL.keySet()))
+            throw new IllegalStateException("Registration does not match the runtime catalog");
+        int clips=0;
+        for (var d : SpeciesDefinitions.ALL.values()) {
+            var model = id(d.model().replace("assets/minemon/geo/", "").replace(".geo.json",""));
+            var file = id(d.animation().replace("assets/minemon/animations/","").replace(".animation.json",""));
+            var texture = id(d.texture().replace("assets/minemon/",""));
+            ModEntities.SPECIES.get(d.slug()).get();
+            if (!GeckoLibResources.getBakedModels().cache().containsKey(model) || mc.getResourceManager().getResource(texture).isEmpty())
+                throw new IllegalStateException("Missing model or texture for "+d.slug());
+            var baked = GeckoLibResources.getBakedAnimations().cache().get(file);
+            try (var reader = mc.getResourceManager().openAsReader(id(d.animation().replace("assets/minemon/", "geckolib/")))) {
+                var expected = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("animations");
+                for(String name : expected.keySet()) {
+                    if (baked==null || baked.getAnimation(name)==null) throw new IllegalStateException("Missing animation "+name);
+                    clips++;
+                }
+            }
+        }
+        System.out.println("MINEMON STARTUP PASS species="+ModEntities.SPECIES.size()+" clips="+clips);
+        mc.stop();
+    }
+
+    private static Identifier id(String path){return Identifier.fromNamespaceAndPath(Minemon.MOD_ID,path);}
+}

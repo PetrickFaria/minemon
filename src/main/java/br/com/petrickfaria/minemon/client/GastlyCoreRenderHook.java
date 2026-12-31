@@ -1,101 +1,32 @@
 package br.com.petrickfaria.minemon.client;
 
 import br.com.petrickfaria.minemon.Minemon;
+import br.com.petrickfaria.minemon.entity.GastlyAura;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import java.util.ArrayList;
-import java.util.Comparator;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-/** Draws Gastly's aura against the existing opaque core depth without redrawing the body. */
-@Mod.EventBusSubscriber(modid=Minemon.MOD_ID,bus=Mod.EventBusSubscriber.Bus.FORGE,value=Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid=Minemon.MOD_ID,value=Dist.CLIENT)
 public final class GastlyCoreRenderHook {
     private static int auraFrames;
-    private static double maxCameraDistanceForValidation;
+    private static double maxDistance;
     public static int auraFramesForValidation(){return auraFrames;}
-    public static double maxCameraDistanceForValidation(){return maxCameraDistanceForValidation;}
+    public static double maxCameraDistanceForValidation(){return maxDistance;}
+    static void record(double distance){
+        auraFrames++;
+        maxDistance=Math.max(maxDistance,distance);
+    }
 
     @SubscribeEvent
-    public static void renderCoreAfterParticles(RenderLevelStageEvent event){
-        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES)return;
-        Minecraft mc=Minecraft.getInstance();
-        if(mc.level==null||mc.player==null)return;
-        var camera=event.getCamera().getPosition();
-        var gastlys=new ArrayList<MinemonCreature>();
-        for(var entity:mc.level.entitiesForRendering()){
-            if(!(entity instanceof MinemonCreature gastly)||!gastly.getSpeciesSlug().equals("gastly")
-                    ||!gastly.isAlive()||gastly.isRemoved())continue;
-            gastlys.add(gastly);
-            maxCameraDistanceForValidation=Math.max(maxCameraDistanceForValidation,
-                    Math.sqrt(gastly.distanceToSqr(camera.x,camera.y,camera.z)));
-            var bounds=gastly.getBoundingBox();
-            double dx=Math.max(0.0D,Math.max(bounds.minX-camera.x,camera.x-bounds.maxX));
-            double dy=Math.max(0.0D,Math.max(bounds.minY-camera.y,camera.y-bounds.maxY));
-            double dz=Math.max(0.0D,Math.max(bounds.minZ-camera.z,camera.z-bounds.maxZ));
-            double distanceToBodySqr=dx*dx+dy*dy+dz*dz;
-            if(distanceToBodySqr>br.com.petrickfaria.minemon.entity.GastlyAura.MAX_RENDER_DISTANCE
-                    *br.com.petrickfaria.minemon.entity.GastlyAura.MAX_RENDER_DISTANCE)gastlys.remove(gastly);
-        }
-        if(gastlys.isEmpty())return;
-        if(br.com.petrickfaria.minemon.client.GastlySmokeParticle.auraSpritesReady()){
-            var draws=new ArrayList<AuraDraw>();
-            for(var gastly:gastlys){
-                double distanceSqr=gastly.distanceToSqr(camera.x,camera.y,camera.z);
-                var bounds=gastly.getBoundingBox();
-                double dx=Math.max(0.0D,Math.max(bounds.minX-camera.x,camera.x-bounds.maxX));
-                double dy=Math.max(0.0D,Math.max(bounds.minY-camera.y,camera.y-bounds.maxY));
-                double dz=Math.max(0.0D,Math.max(bounds.minZ-camera.z,camera.z-bounds.maxZ));
-                double distanceToBodySqr=dx*dx+dy*dy+dz*dz;
-                if(distanceToBodySqr>br.com.petrickfaria.minemon.entity.GastlyAura.MAX_RENDER_DISTANCE
-                        *br.com.petrickfaria.minemon.entity.GastlyAura.MAX_RENDER_DISTANCE)continue;
-                int tick=gastly.tickCount;
-                for(int slot=0;slot<5;slot++)addDraw(draws,gastly,slot,false,slot*3,tick,distanceSqr);
-                for(int slot=5;slot<12;slot++)addDraw(draws,gastly,slot,true,1+(slot-5)*2,tick,distanceSqr);
-            }
-            if(!draws.isEmpty()){
-                var tessellator=com.mojang.blaze3d.vertex.Tesselator.getInstance();
-                var builder=tessellator.getBuilder();
-                // Particle vertices are camera-relative world coordinates. Match
-                // ParticleEngine's camera rotation before submitting this extra pass.
-                var modelView=com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
-                modelView.pushPose();
-                modelView.mulPoseMatrix(event.getPoseStack().last().pose());
-                com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
-                mc.gameRenderer.lightTexture().turnOnLightLayer();
-                com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
-                com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getParticleShader);
-                com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F,1.0F,1.0F,1.0F);
-                var coreSnapshot=GastlyCoreMask.captureForValidation(auraFrames);
-                GastlySmokeParticle.beginAuraFrame(builder,mc.getTextureManager());
-                try{
-                    draws.sort(Comparator.comparingDouble(AuraDraw::distanceSqr).reversed());
-                    for(var draw:draws)GastlySmokeParticle.renderAuraParticle(draw.owner(),draw.slot(),draw.small(),
-                            draw.age(),event.getPartialTick(),event.getCamera(),builder,draw.distanceSqr());
-                }finally{
-                    try{GastlySmokeParticle.endAuraFrame(tessellator);}
-                    finally{
-                        mc.gameRenderer.lightTexture().turnOffLightLayer();
-                        modelView.popPose();
-                        com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
-                    }
-                }
-                if(coreSnapshot!=null){
-                    try{coreSnapshot.verify();}finally{coreSnapshot.close();}
-                }
-                if(Boolean.getBoolean("minemon.clientSmokeTest"))auraFrames++;
-            }
-        }
+    public static void emit(EntityTickEvent.Post event){
+        if (!(event.getEntity() instanceof MinemonCreature owner) || !owner.level().isClientSide()
+                || !owner.isAlive() || !owner.getSpeciesSlug().equals("gastly")) return;
+        var mc=Minecraft.getInstance();
+        var camera=mc.gameRenderer.getMainCamera().position();
+        if(owner.getBoundingBox().distanceToSqr(camera)>GastlyAura.MAX_RENDER_DISTANCE*GastlyAura.MAX_RENDER_DISTANCE)return;
+        GastlySmokeParticle.emit(owner, GastlyAura.largeSlot(owner.tickCount), false);
+        GastlySmokeParticle.emit(owner, GastlyAura.smallSlot(owner.tickCount), true);
     }
-    private static void addDraw(ArrayList<AuraDraw> draws,MinemonCreature owner,int slot,boolean small,
-                                int phase,int tick,double distanceSqr){
-        int age;
-        if(tick<16){age=tick-phase;if(age<0||age>=br.com.petrickfaria.minemon.entity.GastlyAura.LIFETIME)return;}
-        else age=Math.floorMod(tick-phase,br.com.petrickfaria.minemon.entity.GastlyAura.LIFETIME);
-        draws.add(new AuraDraw(owner,slot,small,age,distanceSqr));
-    }
-    private record AuraDraw(MinemonCreature owner,int slot,boolean small,int age,double distanceSqr){}
-    private GastlyCoreRenderHook(){}
 }

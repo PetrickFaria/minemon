@@ -10,8 +10,8 @@ import static org.junit.Assert.*;
 public final class WaterSearchTest {
  @Test public void searchRadiusIsExactlyOneHundredBlocks(){
   var origin=BlockPos.ZERO;
-  assertTrue(WaterMovementGoal.withinSearchRadius(origin,new BlockPos(100,0,0)));
-  assertFalse(WaterMovementGoal.withinSearchRadius(origin,new BlockPos(101,0,0)));
+  assertTrue(WaterMovementGoal.withinSearchRadius(origin,BlockPos.containing(100,0,0)));
+  assertFalse(WaterMovementGoal.withinSearchRadius(origin,BlockPos.containing(101,0,0)));
  }
 
  @Test public void threeByThreeByThreeVolumeIsRequiredForEveryAquaticProfile(){

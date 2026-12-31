@@ -40,7 +40,7 @@ final class PokecGlowClientSmokeTest {
             double x=stage==3?5:stage==5?-5:2.8,z=stage==4?5:stage==3||stage==5?2.8:-5;
             float yaw=(float)Math.toDegrees(Math.atan2(x,-z));
             float pitch=(float)Math.toDegrees(Math.atan2(1.2,Math.hypot(x,z)));
-            camera.moveTo(base.getX()+.5+x,base.getY()+2.2-camera.getEyeHeight(),base.getZ()+.5+z,yaw,pitch);
+            camera.snapTo(base.getX()+.5+x,base.getY()+2.2-camera.getEyeHeight(),base.getZ()+.5+z,yaw,pitch);
             camera.yRotO=yaw;camera.xRotO=pitch;camera.setYHeadRot(yaw);camera.yHeadRotO=yaw;
             mc.setCameraEntity(camera);mc.options.hideGui=true;return false;
         }
@@ -73,7 +73,7 @@ final class PokecGlowClientSmokeTest {
         }
         if(glowing==0||normal==0||sideGlowing==0)throw new IllegalStateException("Incomplete emissive/ordinary/side coverage");
         String file="pokec-glow-"+NAMES[stage]+".png";
-        if(!requested){requested=true;net.minecraft.client.Screenshot.grab(mc.gameDirectory,file,mc.getMainRenderTarget(),message->finished=true);return false;}
+        if(!requested){requested=true;net.minecraft.client.Screenshot.grab(mc.gameDirectory,file,mc.getMainRenderTarget(),1,message->finished=true);return false;}
         if(!finished)return false;
         if(!Files.isRegularFile(mc.gameDirectory.toPath().resolve("screenshots").resolve(file)))throw new IllegalStateException("Missing glow screenshot "+file);
         Files.writeString(Path.of("client-validation-pokec-glow.txt"),"PASS POKEC GLOW "+NAMES[stage]+": glowing="+glowing+" ordinary="+normal+" side patches="+sideGlowing+" sky="+mc.level.getBrightness(LightLayer.SKY,base.above(2))+"; original textures/geometry and inventory sprite retained.\n",StandardOpenOption.CREATE,StandardOpenOption.APPEND);

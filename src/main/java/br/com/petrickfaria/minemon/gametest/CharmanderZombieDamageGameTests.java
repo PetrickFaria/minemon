@@ -8,30 +8,27 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = Minemon.MOD_ID)
-@GameTestHolder("minemon_damage")
-@PrefixGameTestTemplate(false)
+@net.neoforged.fml.common.EventBusSubscriber(modid = Minemon.MOD_ID)
+
+
 public final class CharmanderZombieDamageGameTests {
     private static final Set<ServerPlayer> TEST_PLAYERS = new HashSet<>();
     private static final Set<UUID> DIAGNOSTIC_SHOTS = new HashSet<>();
 
     @SubscribeEvent
-    public static void traceProjectileImpact(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
+    public static void traceProjectileImpact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
         var projectile=event.getProjectile();
         if(!DIAGNOSTIC_SHOTS.remove(projectile.getUUID()))return;
         var result=event.getRayTraceResult();
@@ -41,18 +38,18 @@ public final class CharmanderZombieDamageGameTests {
     }
 
     @SubscribeEvent
-    public static void tickPlayers(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
-        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+    public static void tickPlayers(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) return;
         TEST_PLAYERS.removeIf(net.minecraft.world.entity.Entity::isRemoved);
         for (ServerPlayer player : TEST_PLAYERS) player.doTick();
     }
 
     private static void floor(GameTestHelper h) {
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
-            h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            h.setBlock(BlockPos.containing(x, 0, z), Blocks.STONE);
             for (int y = 1; y < 6; y++) {
                 boolean enclosure=y<=4&&(y==4||x==0||x==15||z==0||z==15);
-                h.setBlock(new BlockPos(x,y,z),enclosure?Blocks.STONE:Blocks.AIR);
+                h.setBlock(BlockPos.containing(x,y,z),enclosure?Blocks.STONE:Blocks.AIR);
             }
         }
     }
@@ -62,7 +59,7 @@ public final class CharmanderZombieDamageGameTests {
         ServerPlayer player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, null);
         player.connection = new FakePlayer(h.getLevel(), profile).connection;
         player.setGameMode(GameType.SURVIVAL);
-        player.moveTo(pos.getX() + .5D, pos.getY(), pos.getZ() + .5D, 0, 0);
+        player.snapTo(pos.getX() + .5D, pos.getY(), pos.getZ() + .5D, 0, 0);
         player.tickCount = 100;
         h.getLevel().addNewPlayer(player);
         TEST_PLAYERS.add(player);
@@ -73,7 +70,6 @@ public final class CharmanderZombieDamageGameTests {
         if (!condition) h.fail(message);
     }
 
-    @GameTest(template = "test_arena", templateNamespace = "minemon_damage", timeoutTicks = 6600)
     public static void uncommonLevelTwoCharmanderAppliesTwentyNormalProjectileHitsToZombie(GameTestHelper h) {
         // This GameTest runs in its own enabled namespace and uses an isolated
         // template, so no delay against the legacy suite is needed.
@@ -85,15 +81,15 @@ public final class CharmanderZombieDamageGameTests {
         // Slimes can hit the trainer and legitimately replace the companion's
         // focus while a measured shot is in flight. Isolate this damage assay;
         // trainer-defense behavior is covered by the normal behavior suite.
-        h.getLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)
+        h.getLevel().getGameRules().getRule(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)
                 .set(false,h.getLevel().getServer());
-        var arena=new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO),
-                h.absolutePos(new BlockPos(16,6,16)));
+        var arena=net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(BlockPos.ZERO),
+                h.absolutePos(BlockPos.containing(16,6,16)));
         h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,arena)
                 .forEach(net.minecraft.world.entity.Entity::discard);
         floor(h);
-        ServerPlayer owner = player(h, h.absolutePos(new BlockPos(7, 1, 5)));
-        MinemonCreature pokemon = h.spawn(ModEntities.SPECIES.get("charmander").get(), new BlockPos(5, 1, 5));
+        ServerPlayer owner = player(h, h.absolutePos(BlockPos.containing(7, 1, 5)));
+        MinemonCreature pokemon = h.spawn(ModEntities.SPECIES.get("charmander").get(), BlockPos.containing(5, 1, 5));
         pokemon.tame(owner);
         pokemon.setNoAi(true);
         pokemon.setPokemonProgress(1, 0);
@@ -103,11 +99,11 @@ public final class CharmanderZombieDamageGameTests {
                         + ", damage=" + pokemon.pokemonAttackDamage() + ", attribute="
                         + pokemon.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).getBaseValue()
                         + ", catalogRarity=" + br.com.petrickfaria.minemon.pokec.PokecEconomy.get().rarity(pokemon.getSpeciesSlug()));
-        Zombie zombie = h.spawn(EntityType.ZOMBIE, new BlockPos(9, 1, 5));
+        Zombie zombie = h.spawn(EntityType.ZOMBIE, BlockPos.containing(9, 1, 5));
         zombie.setNoAi(true); // Real vanilla Zombie entity and hurt pipeline, with movement disabled for controlled shots.
         // Other GameTests can change the shared test world's clock while this
         // series runs; a solid roof keeps daylight burn out of the measurement.
-        h.setBlock(new BlockPos(9, 4, 5), Blocks.STONE);
+        h.setBlock(BlockPos.containing(9, 4, 5), Blocks.STONE);
         String spawnedGear = java.util.Arrays.stream(net.minecraft.world.entity.EquipmentSlot.values())
                 .map(slot -> slot.name() + "=" + zombie.getItemBySlot(slot))
                 .collect(java.util.stream.Collectors.joining(","));

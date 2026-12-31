@@ -9,7 +9,6 @@ import net.minecraft.network.syncher.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.IndirectEntityDamageSource;
 
 /** Direct, single-hit damage only: no fire, explosion, terrain edit or area damage. */
 public final class ElementalProjectile extends ThrowableProjectile {
@@ -20,7 +19,7 @@ public final class ElementalProjectile extends ThrowableProjectile {
     private double maxTravelDistance;
     public ElementalProjectile(EntityType<? extends ElementalProjectile> type,Level level){super(type,level);}
     public ElementalProjectile(MinemonCreature attacker,LivingEntity target){
-        this(ModEntities.ELEMENTAL_PROJECTILE.get(),attacker.level);
+        this(ModEntities.ELEMENTAL_PROJECTILE.get(),attacker.level());
         setOwner(attacker);setPos(attacker.getX(),attacker.getEyeY()-.1,attacker.getZ());
         launchPosition=position();
         maxTravelDistance=attacker.attackRange();
@@ -37,8 +36,8 @@ public final class ElementalProjectile extends ThrowableProjectile {
     public float damageForValidation(){return damage;}
     public boolean getTargetIdForValidation(LivingEntity target){return targetId!=null&&target.getUUID().equals(targetId);}
     float configuredDamageForValidation(){return damage;}
-    @Override protected void defineSynchedData(){entityData.define(COLOR,0xFFFFFF);}
-    @Override protected float getGravity(){return 0;}
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder){builder.define(COLOR,0xFFFFFF);}
+    @Override protected double getDefaultGravity(){return 0;}
     @Override protected boolean canHitEntity(net.minecraft.world.entity.Entity entity){
         // This shot is aimed at one authorized target. Creatures crossing its
         // path (including the attacker's allies) must not absorb and waste it.
@@ -52,7 +51,7 @@ public final class ElementalProjectile extends ThrowableProjectile {
         return true;
     }
     @Override protected void onHitEntity(EntityHitResult result){
-        if(level.isClientSide)return;
+        if(level().isClientSide())return;
         try {
             if(getOwner() instanceof MinemonCreature owner && !owner.isDefeated()
                     && result.getEntity() instanceof LivingEntity target
@@ -60,27 +59,23 @@ public final class ElementalProjectile extends ThrowableProjectile {
                 // Keep the normal mob-projectile source and hurt/invulnerability
                 // behavior, while allowing the configured elemental damage to be
                 // independent of target armor.
-                target.hurt(new ArmorBypassingMobProjectile(this,owner),damage);
+                target.hurtServer((net.minecraft.server.level.ServerLevel) level(), damageSources().source(ELEMENTAL, this, owner), damage);
             }
         } finally {
             // One projectile represents one attack. A blocked hit cannot be retried later.
             discard();
         }
     }
-    private static final class ArmorBypassingMobProjectile extends IndirectEntityDamageSource {
-        private ArmorBypassingMobProjectile(ElementalProjectile projectile, MinemonCreature owner) {
-            super("mob",projectile,owner);
-            bypassArmor();
-            setProjectile();
-        }
-    }
-    @Override protected void onHitBlock(BlockHitResult result){if(!level.isClientSide)discard();}
+    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> ELEMENTAL =
+        net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon_gen1", "elemental"));
+    @Override protected void onHitBlock(BlockHitResult result){if(!level().isClientSide())discard();}
     @Override public void tick(){
         super.tick();
         // ThrowableProjectile applies 0.8 water drag after each movement. Restore
         // the normal 0.99 air retention so a straight shot keeps its intended range.
         if(isInWater())setDeltaMovement(getDeltaMovement().scale(0.99D/0.8D));
-        if(!level.isClientSide && launchPosition!=null && maxTravelDistance>0.0D){
+        if(!level().isClientSide() && launchPosition!=null && maxTravelDistance>0.0D){
             Vec3 traveled=position().subtract(launchPosition);
             if(traveled.lengthSqr()>maxTravelDistance*maxTravelDistance){
                 setPos(launchPosition.add(traveled.normalize().scale(maxTravelDistance)));
@@ -89,19 +84,18 @@ public final class ElementalProjectile extends ThrowableProjectile {
         }
         // Level 10 companions reach 23 blocks without changing projectile speed;
         // keep the projectile alive long enough to cover that configured range.
-        if(!level.isClientSide && tickCount>60)discard();
+        if(!level().isClientSide() && tickCount>60)discard();
     }
-    @Override protected void addAdditionalSaveData(CompoundTag tag){
+    @Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag){
         super.addAdditionalSaveData(tag);tag.putInt("ElementColor",color());tag.putFloat("Damage",damage);
-        if(targetId!=null)tag.putUUID("Target",targetId);
+        if(targetId!=null)tag.store("Target", net.minecraft.core.UUIDUtil.CODEC,targetId);
         if(launchPosition!=null){tag.putDouble("LaunchX",launchPosition.x);tag.putDouble("LaunchY",launchPosition.y);tag.putDouble("LaunchZ",launchPosition.z);}
         tag.putDouble("MaxTravelDistance",maxTravelDistance);
     }
-    @Override protected void readAdditionalSaveData(CompoundTag tag){
-        super.readAdditionalSaveData(tag);entityData.set(COLOR,tag.getInt("ElementColor"));damage=tag.getFloat("Damage");
-        targetId=tag.hasUUID("Target")?tag.getUUID("Target"):null;
-        launchPosition=tag.contains("LaunchX")?new Vec3(tag.getDouble("LaunchX"),tag.getDouble("LaunchY"),tag.getDouble("LaunchZ")):position();
-        maxTravelDistance=tag.contains("MaxTravelDistance")?tag.getDouble("MaxTravelDistance"):40.0D;
+    @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag){
+        super.readAdditionalSaveData(tag);entityData.set(COLOR,tag.getIntOr("ElementColor", 0));damage=tag.getFloatOr("Damage", 0F);
+        targetId=tag.read("Target", net.minecraft.core.UUIDUtil.CODEC).isPresent()?tag.read("Target", net.minecraft.core.UUIDUtil.CODEC).orElse(null):null;
+        launchPosition=tag.keySet().contains("LaunchX")?new Vec3(tag.getDoubleOr("LaunchX", 0D),tag.getDoubleOr("LaunchY", 0D),tag.getDoubleOr("LaunchZ", 0D)):position();
+        maxTravelDistance=tag.keySet().contains("MaxTravelDistance")?tag.getDoubleOr("MaxTravelDistance", 0D):40.0D;
     }
-    @Override public net.minecraft.network.protocol.Packet<?> getAddEntityPacket(){return net.minecraftforge.network.NetworkHooks.getEntitySpawningPacket(this);}
 }

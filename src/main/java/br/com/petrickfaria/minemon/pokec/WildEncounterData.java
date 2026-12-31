@@ -8,32 +8,34 @@ import java.util.UUID;
 
 /** Durable index lets per-player encounter limits include entities in unloaded chunks. */
 public final class WildEncounterData extends SavedData {
+    private static final net.minecraft.world.level.saveddata.SavedDataType<WildEncounterData> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(WildEncounterData.STORAGE_KEY, WildEncounterData::new,
+                    CompoundTag.CODEC.xmap(WildEncounterData::load, data -> data.save(new CompoundTag())));
     private static final String STORAGE_KEY = "minemon_wild_encounters";
     private final CompoundTag owners = new CompoundTag();
 
     public static WildEncounterData get(ServerLevel level) {
         ServerLevel overworld = level.getServer().overworld();
-        return overworld.getDataStorage().computeIfAbsent(WildEncounterData::load,
-                WildEncounterData::new, STORAGE_KEY);
+        return overworld.getDataStorage().computeIfAbsent(TYPE);
     }
 
     static WildEncounterData load(CompoundTag tag) {
         WildEncounterData data = new WildEncounterData();
-        data.owners.merge(tag.getCompound("Owners"));
+        data.owners.merge(tag.getCompoundOrEmpty("Owners"));
         return data;
     }
 
     public int count(UUID owner, String state) {
         if (owner == null) return 0;
-        CompoundTag encounters = owners.getCompound(owner.toString());
+        CompoundTag encounters = owners.getCompoundOrEmpty(owner.toString());
         int count = 0;
-        for (String key : encounters.getAllKeys()) if (state.equals(encounters.getString(key))) count++;
+        for (String key : encounters.keySet()) if (state.equals(encounters.getStringOr(key, ""))) count++;
         return count;
     }
 
     public void put(UUID owner, UUID encounter, String state) {
         if (owner == null || encounter == null) return;
-        CompoundTag encounters = owners.getCompound(owner.toString());
+        CompoundTag encounters = owners.getCompoundOrEmpty(owner.toString());
         encounters.putString(encounter.toString(), state);
         owners.put(owner.toString(), encounters);
         setDirty();
@@ -41,7 +43,7 @@ public final class WildEncounterData extends SavedData {
 
     public void remove(UUID owner, UUID encounter) {
         if (owner == null || encounter == null) return;
-        CompoundTag encounters = owners.getCompound(owner.toString());
+        CompoundTag encounters = owners.getCompoundOrEmpty(owner.toString());
         if (!encounters.contains(encounter.toString())) return;
         encounters.remove(encounter.toString());
         if (encounters.isEmpty()) owners.remove(owner.toString());
@@ -49,7 +51,7 @@ public final class WildEncounterData extends SavedData {
         setDirty();
     }
 
-    @Override public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag) {
         tag.put("Owners", owners.copy());
         return tag;
     }

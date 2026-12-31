@@ -19,7 +19,7 @@ final class DefeatedRest {
    path=null;double floor=mob.naturalSurface();double dy=Math.min(.08,Math.max(.02,mob.getY()-floor));
    if(dy>0)mob.move(MoverType.SELF,new Vec3(0,-dy,0));return;
   }
-  if(navigation==null){navigation=new FlyingPathNavigation(mob,mob.level);navigation.setCanFloat(true);navigation.setCanPassDoors(true);}
+  if(navigation==null){navigation=new FlyingPathNavigation(mob,mob.level());navigation.setCanFloat(true);navigation.getNodeEvaluator().setCanPassDoors(true);}
   rejected.entrySet().removeIf(e->e.getValue()<mob.tickCount);
   if(path==null||path.isDone()){
    if(retry-->0)return;retry=40;
@@ -27,8 +27,8 @@ final class DefeatedRest {
    search:for(int r=1;r<=12;r++)for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){
     if(Math.max(Math.abs(dx),Math.abs(dz))!=r)continue;
     for(int dy=4;dy>=-32;dy--){
-     var feet=origin.offset(dx,dy,dz);if(!mob.level.hasChunkAt(feet)||rejected.containsKey(feet)||!WaterMovementGoal.safeLanding(mob,feet))continue;
-     var approach=new BlockPos(feet.getX(),Math.max(feet.getY()+1,mob.getY()),feet.getZ());
+     var feet=origin.offset(dx,dy,dz);if(!mob.level().hasChunkAt(feet)||rejected.containsKey(feet)||!WaterMovementGoal.safeLanding(mob,feet))continue;
+     var approach=BlockPos.containing(feet.getX(),Math.max(feet.getY()+1,mob.getY()),feet.getZ());
      var candidate=navigation.createPath(approach,0);
      if(candidate!=null&&candidate.canReach()){path=candidate;site=feet;previous=mob.position();stalled=0;break search;}
     }

@@ -59,10 +59,10 @@ public final class MinemonFlyingCreature extends MinemonCreature {
  private boolean followingObstacle(){
   if(!isFollowingOwner())return false;var path=getNavigation().getPath();if(path==null||path.isDone())return false;
   var next=path.getNextEntityPos(this);var toward=next.subtract(position());
-  return next.y>naturalSurface()+followAltitude()+.2 && (horizontalCollision || !level.noCollision(this,getBoundingBox().move(toward.normalize().multiply(.7,0,.7))));
+  return next.y>naturalSurface()+followAltitude()+.2 && (horizontalCollision || !level().noCollision(this,getBoundingBox().move(toward.normalize().multiply(.7,0,.7))));
  }
  private boolean shouldRecoverNaturalFlight(){
-  return !this.fixedFloater()&&!this.level.isClientSide&&this.isFlyingSpecies()&&!this.isSleeping()&&!this.isNightResting()
+  return !this.fixedFloater()&&!this.level().isClientSide()&&this.isFlyingSpecies()&&!this.isSleeping()&&!this.isNightResting()
       &&!this.naturalCycle().landing()&&!this.isOrderedToSit()&&!this.isPassenger()&&!this.isNoAi()
       &&!this.isDeadOrDying()&&this.getTarget()==null;
  }
@@ -76,7 +76,7 @@ public final class MinemonFlyingCreature extends MinemonCreature {
  }
  private void updateLocomotion(){
   boolean landing=this.wantsNaturalLanding() && (this.commandLanding() || this.isNightResting() || this.isSleeping());
-  var feet=new BlockPos(this.getX(),this.naturalSurface(),this.getZ());
+  var feet=BlockPos.containing(this.getX(),this.naturalSurface(),this.getZ());
   boolean dry=WaterMovementGoal.safeLandingBelow(this)&&!NaturalMovementGoals.nightWaterSetbackRequired(this);
   boolean alakazamCycle=this.getSpeciesSlug().equals("alakazam")
       &&(this.naturalCycle().phase()==BehaviorCycle.Phase.TAKEOFF||this.naturalCycle().phase()==BehaviorCycle.Phase.AIR
@@ -86,12 +86,12 @@ public final class MinemonFlyingCreature extends MinemonCreature {
   PathNavigation desired=flying?this.airNavigation:this.isInWater()&&!landing?this.escapeNavigation:this.groundNavigation;
   if(this.navigation!=desired){this.navigation.stop();this.navigation=desired;}
   this.moveControl=flying?this.airControl:this.groundControl;
-  if(!this.level.isClientSide||!this.wantsNaturalLanding())this.setNoGravity(flying||this.isInWater());
+  if(!this.level().isClientSide()||!this.wantsNaturalLanding())this.setNoGravity(flying||this.isInWater());
  }
- @Override protected PathNavigation createNavigation(Level level){FlyingPathNavigation n=new FlyingPathNavigation(this,level);n.setCanOpenDoors(false);n.setCanFloat(true);n.setCanPassDoors(true);return n;}
+ @Override protected PathNavigation createNavigation(Level level){FlyingPathNavigation n=new FlyingPathNavigation(this,level);n.setCanOpenDoors(false);n.setCanFloat(true);n.getNodeEvaluator().setCanPassDoors(true);return n;}
  @Override public void travel(net.minecraft.world.phys.Vec3 input){
   var opponent=this.getTarget();
-  boolean combatFlight=!this.level.isClientSide&&this.isFlyingSpecies()&&!this.isOrderedToSit()
+  boolean combatFlight=!this.level().isClientSide()&&this.isFlyingSpecies()&&!this.isOrderedToSit()
       &&!this.isSleeping()&&!this.isNightResting()&&!this.isDefeated()
       &&opponent!=null&&opponent.isAlive()&&this.canAttack(opponent);
   boolean alakazamCycle=this.getSpeciesSlug().equals("alakazam")&&this.naturalBehaviorActive()
@@ -105,7 +105,7 @@ public final class MinemonFlyingCreature extends MinemonCreature {
    double floor=this.naturalSurface();
    double target=this.naturalCycle().phase()==BehaviorCycle.Phase.LANDING?floor:floor+1.0D;
    double difference=target-this.getY();
-   double step=BehaviorCycle.naturalLandingStep(this.naturalCycle().phase(),difference,this.onGround);
+   double step=BehaviorCycle.naturalLandingStep(this.naturalCycle().phase(),difference,this.onGround());
    if(step!=0.0D)this.move(net.minecraft.world.entity.MoverType.SELF,new net.minecraft.world.phys.Vec3(0.0D,step,0.0D));
    // The flight controller can retain a horizontal destination while the
    // natural Alakazam cycle is active; keep takeoff, hover, and landing fixed.
@@ -113,7 +113,7 @@ public final class MinemonFlyingCreature extends MinemonCreature {
    this.setDeltaMovement(0.0D,0.0D,0.0D);this.fallDistance=0.0F;
    return;
   }
-  if(!combatFlight&&!this.fixedFloater()&&this.isFlyingSpecies()&&!this.level.isClientSide&&!this.wantsNaturalLanding()
+  if(!combatFlight&&!this.fixedFloater()&&this.isFlyingSpecies()&&!this.level().isClientSide()&&!this.wantsNaturalLanding()
       &&!this.isSleeping()&&!this.isNightResting()&&!this.isOrderedToSit()&&!this.isDefeated()){
    double support=this.naturalSurface();
    double clearance=this.getY()-support;
@@ -157,8 +157,8 @@ public final class MinemonFlyingCreature extends MinemonCreature {
   boolean retreat=combatFlight&&CombatGeometry.horizontalCenterDistanceSquared(this,opponent)<safeDistance*safeDistance;
   float groundFriction=.6F;
   if(retreat){
-   var support=new BlockPos(this.getX(),this.naturalSurface()-.01D,this.getZ());
-   groundFriction=this.level.getBlockState(support).getBlock().getFriction();
+   var support=BlockPos.containing(this.getX(),this.naturalSurface()-.01D,this.getZ());
+   groundFriction=this.level().getBlockState(support).getBlock().getFriction();
    // Vanilla walking uses speed as both movement input and ground acceleration.
    // Copy the Spider's 0.30 reference and the support friction, rather than multiplying
    // a flying-speed attribute through air's much smaller 0.02 acceleration.
@@ -210,7 +210,7 @@ public final class MinemonFlyingCreature extends MinemonCreature {
   }
   this.updateLocomotion();
   if(!this.isFlyingSpecies() && !this.wantsNaturalLanding()){return;}
-  if(!this.level.isClientSide){
+  if(!this.level().isClientSide()){
    this.recoveryTickSamples++;
    if(this.naturalCycle().phase()==BehaviorCycle.Phase.AIR||this.naturalCycle().phase()==BehaviorCycle.Phase.TAKEOFF)this.recoveryAirPhaseSamples++;
    if(this.naturalBehaviorActive())this.recoveryNaturalActiveSamples++;
@@ -236,9 +236,9 @@ public final class MinemonFlyingCreature extends MinemonCreature {
   if(sleeping){
   // Gravity is synchronized by the server. The client has no active landing
   // navigation and must not override that decision during interpolation.
-  if(this.level.isClientSide){this.fallDistance=0;return;}
+  if(this.level().isClientSide()){this.fallDistance=0;return;}
   double support=this.naturalSurface();
-  net.minecraft.core.BlockPos feet=new net.minecraft.core.BlockPos(this.getX(),support,this.getZ());
+  net.minecraft.core.BlockPos feet=net.minecraft.core.BlockPos.containing(this.getX(),support,this.getZ());
   boolean safe=WaterMovementGoal.safeLandingBelow(this)&&!NaturalMovementGoals.nightWaterSetbackRequired(this);
   // Keep hovering while the column is unsafe, even if the entity touched the
   // bottom of water. The rest goal can then move it toward a dry landing.
@@ -250,12 +250,12 @@ public final class MinemonFlyingCreature extends MinemonCreature {
   // fractionally above its support. Keep the sleep landing state authoritative
   // and carry it through the final descent instead of letting the move control
   // hold it at the edge of its altitude band.
-  if(safe&&this.wantsNaturalLanding()&&!this.isOnGround())
+  if(safe&&this.wantsNaturalLanding()&&!this.onGround())
    this.setDeltaMovement(this.getDeltaMovement().x,Math.min(this.getDeltaMovement().y,-0.08D),this.getDeltaMovement().z);
   this.fallDistance=0;return;
   }
   this.setNoGravity(true);
-  if(!this.level.isClientSide){
+  if(!this.level().isClientSide()){
    double surface=this.naturalSurface();
    double altitude=this.getY()-surface;
    // Correct only excursions outside the natural band; normal navigation remains
@@ -286,7 +286,7 @@ public final class MinemonFlyingCreature extends MinemonCreature {
     // collision checked and capped at 0.12 blocks per tick so it stays smooth.
     this.flightRecoveryAttempts++;
     var liftedBox=this.getBoundingBox().move(0.0D,lift,0.0D);
-    if(this.level.noCollision(this,liftedBox)){
+    if(this.level().noCollision(this,liftedBox)){
      this.setPos(this.getX(),this.getY()+lift,this.getZ());
      this.flightRecoveryMoves++;
     }
@@ -298,5 +298,5 @@ public final class MinemonFlyingCreature extends MinemonCreature {
  public int flightRecoveryAttemptsForValidation(){return this.flightRecoveryAttempts;}
  public int flightRecoveryMovesForValidation(){return this.flightRecoveryMoves;}
  public String flightRecoverySamplesForValidation(){return this.recoveryTickSamples+"/"+this.recoveryAirPhaseSamples+"/"+this.recoveryNaturalActiveSamples+"/"+this.recoveryAwakeSamples+"/"+this.recoveryTargetFreeSamples+"/"+this.recoveryNotLandingSamples+"/"+this.recoveryBelowMinimumSamples;}
- @Override public boolean causeFallDamage(float distance,float multiplier,DamageSource source){return this.isFlyingSpecies()||this.wantsNaturalLanding()?false:super.causeFallDamage(distance,multiplier,source);}
+ @Override public boolean causeFallDamage(double distance,float multiplier,DamageSource source){return this.isFlyingSpecies()||this.wantsNaturalLanding()?false:super.causeFallDamage(distance,multiplier,source);}
 }

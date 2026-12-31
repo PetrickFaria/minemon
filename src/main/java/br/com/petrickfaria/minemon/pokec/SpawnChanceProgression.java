@@ -11,18 +11,18 @@ public final class SpawnChanceProgression {
     private SpawnChanceProgression() {}
 
     public static long elapsedTicks(CompoundTag playerData, String species) {
-        return Math.max(0L, playerData.getCompound(ROOT).getLong(species));
+        return Math.max(0L, playerData.getCompoundOrEmpty(ROOT).getLongOr(species, 0L));
     }
 
     public static void tick(CompoundTag playerData, String species) {
-        CompoundTag progress = playerData.getCompound(ROOT);
-        long current = Math.max(0L, progress.getLong(species));
+        CompoundTag progress = playerData.getCompoundOrEmpty(ROOT);
+        long current = Math.max(0L, progress.getLongOr(species, 0L));
         if (current < Long.MAX_VALUE) progress.putLong(species, current + 1L);
         playerData.put(ROOT, progress);
     }
 
     public static void reset(CompoundTag playerData, String species) {
-        CompoundTag progress = playerData.getCompound(ROOT);
+        CompoundTag progress = playerData.getCompoundOrEmpty(ROOT);
         progress.putLong(species, 0L);
         playerData.put(ROOT, progress);
     }

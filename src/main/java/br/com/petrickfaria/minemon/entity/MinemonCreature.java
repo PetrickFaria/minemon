@@ -7,7 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraftforge.registries.ForgeRegistries;
+
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -22,7 +22,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
@@ -47,19 +47,19 @@ import java.util.UUID;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib3.core.IAnimatable;
-import software.bernie.geckolib3.core.AnimationState;
-import software.bernie.geckolib3.core.PlayState;
-import software.bernie.geckolib3.core.builder.AnimationBuilder;
-import software.bernie.geckolib3.core.controller.AnimationController;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
-import software.bernie.geckolib3.core.manager.AnimationData;
-import software.bernie.geckolib3.core.manager.AnimationFactory;
-import software.bernie.geckolib3.util.GeckoLibUtil;
+import net.minecraft.resources.Identifier;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.animation.state.AnimationTest;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
 
 /** Shared wolf-like companion behavior. This first registered species is the integration fixture. */
-public class MinemonCreature extends TamableAnimal implements IAnimatable {
+public class MinemonCreature extends TamableAnimal implements GeoEntity {
     private static final EntityDataAccessor<Boolean> DEFEATED = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> WILD_ENCOUNTER = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> WILD_ENCOUNTER_DOWNED = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.BOOLEAN);
@@ -102,13 +102,13 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     private static final EntityDataAccessor<Integer> POKEMON_XP = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> POKEMON_XP_TO_NEXT = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> POKEMON_RARITY = SynchedEntityData.defineId(MinemonCreature.class, EntityDataSerializers.STRING);
-    private static final java.util.UUID SPONTANEOUS_RUN_SPEED_ID = java.util.UUID.fromString("b4db65e0-39b8-43a6-a454-3c6e9f16d920");
+    private static final Identifier SPONTANEOUS_RUN_SPEED_ID = Identifier.fromNamespaceAndPath("minemon_gen1","spontaneous_run");
     private static final AttributeModifier SPONTANEOUS_RUN_SPEED = new AttributeModifier(
-            SPONTANEOUS_RUN_SPEED_ID, "Minemon spontaneous natural run", 0.55D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+            SPONTANEOUS_RUN_SPEED_ID, 0.55D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final int WILD_AGGRESSION_DURATION_TICKS = 20 * 20;
     private static final int WILD_MAX_CHASE_DISTANCE = 24;
     private static final int WILD_UNREACHABLE_LIMIT_TICKS = 20 * 5;
-    private final AnimationFactory animationFactory = GeckoLibUtil.createFactory(this);
+    private final AnimatableInstanceCache animationFactory = GeckoLibUtil.createInstanceCache(this);
     private int wildAggressionTicks;
     private UUID pendingBreedOffspring;
     private static final java.util.Set<String> NON_BREEDABLE_SPECIES = java.util.Set.of("articuno", "zapdos", "moltres", "mewtwo", "mew");
@@ -167,7 +167,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     }
 
     @Override public void travel(net.minecraft.world.phys.Vec3 input){
-        if(!this.level.isClientSide&&!this.isAquaticSpecies()&&!SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug()))
+        if(!this.level().isClientSide()&&!this.isAquaticSpecies()&&!SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug()))
             this.setNoGravity(this.isInWater());
         if (isDefeated() || this.isOrderedToSit() && !(isNightResting()&&getSpeciesSlug().equals("gyarados"))) {
             input=net.minecraft.world.phys.Vec3.ZERO;
@@ -177,7 +177,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     }
 
     public String getSpeciesSlug() {
-        net.minecraft.resources.ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(this.getType());
+        net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(this.getType());
         return key == null ? "bulbasaur" : key.getPath();
     }
 
@@ -205,7 +205,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         super.tame(player);
         AttributeInstance followRange=getAttribute(Attributes.FOLLOW_RANGE);
         if(followRange!=null)followRange.setBaseValue(perceptionRange());
-        if (!level.isClientSide) br.com.petrickfaria.minemon.pokec.ActivePokemonData.register(this);
+        if (!level().isClientSide()) br.com.petrickfaria.minemon.pokec.ActivePokemonData.register(this);
     }
     public boolean isFlyingSpecies() { return SpeciesBehaviorProfiles.isAirborne(this.getSpeciesSlug())
             &&!(this.isNightResting()&&SpeciesBehaviorProfiles.landsForNightRest(this.getSpeciesSlug()))
@@ -226,7 +226,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     public boolean isFollowingRun() { return this.entityData.get(FOLLOWING_RUN); }
     public boolean isSpontaneouslyRunning() { return this.entityData.get(SPONTANEOUS_RUN); }
     public void setSpontaneousRunForValidation(boolean running) {
-        if (Boolean.getBoolean("minemon.clientSmokeTest") && !this.level.isClientSide
+        if (Boolean.getBoolean("minemon.clientSmokeTest") && !this.level().isClientSide()
                 && (!this.isFlyingSpecies() || this.getSpeciesSlug().equals("geodude")) && !SpeciesBehaviorProfiles.isAquatic(this.getSpeciesSlug())) {
             this.entityData.set(SPONTANEOUS_RUN, running);
             this.spontaneousRunTicks = running ? 100 : 0;
@@ -240,7 +240,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     static final double FREE_RETURN_RELEASE_DISTANCE_SQR = 81.0D;
     /** A submerged companion shares the trainer's shore region, not their air height. */
     public double freeOwnerDistanceSqr(LivingEntity owner) {
-        return isAquaticSpecies() && isInWaterOrBubble()
+        return isAquaticSpecies() && isInWater()
                 ? horizontalDistanceToSqr(owner.getX(),owner.getZ()) : distanceToSqr(owner);
     }
     public double navigationRange() {
@@ -256,7 +256,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     }
     boolean needsFreeReturn() {
         LivingEntity owner=getOwner();
-        return isFreeMode()&&owner!=null&&owner.isAlive()&&!owner.isSpectator()&&owner.level==level
+        return isFreeMode()&&owner!=null&&owner.isAlive()&&!owner.isSpectator()&&owner.level()==level()
                 &&freeOwnerDistanceSqr(owner)>NATURAL_OWNER_DISTANCE_SQR&&!isDefeated()&&!isOrderedToSit()
                 &&!isPassenger()&&getTarget()==null;
     }
@@ -276,11 +276,11 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             setSleeping(false);
             entityData.set(NIGHT_REST, false);
         }
-        if (!level.isClientSide && !loadingPokemonData) br.com.petrickfaria.minemon.pokec.ActivePokemonData.updateSnapshot(this);
+        if (!level().isClientSide() && !loadingPokemonData) br.com.petrickfaria.minemon.pokec.ActivePokemonData.updateSnapshot(this);
     }
     /** Applies a server-authorized team manager command and persists through ordinary entity NBT. */
     public void applyManagedBehavior(String behavior) {
-        if (level.isClientSide || !isTame() || isDefeated()) return;
+        if (level().isClientSide() || !isTame() || isDefeated()) return;
         switch (behavior) {
             case "sit" -> setOrderedToSit(true);
             case "free" -> {
@@ -314,7 +314,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             if(isFlyingSpecies()){
                 double hoverY=naturalSurface()+Math.min(1.0D,Math.max(0.0D,naturalCycle.minimumAltitude()));
                 var destination=getBoundingBox().move(0.0D,hoverY-getY(),0.0D);
-                if(level.noCollision(this,destination)){sitAnchorY=hoverY;setPos(getX(),hoverY,getZ());}
+                if(level().noCollision(this,destination)){sitAnchorY=hoverY;setPos(getX(),hoverY,getZ());}
                 setNoGravity(true);
             }
             this.setSleeping(false); this.entityData.set(NIGHT_REST, false); this.nightRoutine=false;
@@ -335,11 +335,11 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 setTarget(null);getNavigation().stop();
             }
         }
-        if (!level.isClientSide && !loadingPokemonData) br.com.petrickfaria.minemon.pokec.ActivePokemonData.updateSnapshot(this);
+        if (!level().isClientSide() && !loadingPokemonData) br.com.petrickfaria.minemon.pokec.ActivePokemonData.updateSnapshot(this);
     }
 
-    @Override public void moveTo(double x, double y, double z, float yaw, float pitch) {
-        super.moveTo(x, y, z, yaw, pitch);
+    @Override public void snapTo(double x, double y, double z, float yaw, float pitch) {
+        super.snapTo(x, y, z, yaw, pitch);
         if (isOrderedToSit() && !loadingPokemonData) {
             // Teleports, including a Pokéball release, establish the new stay point.
             sitAnchorX = x; sitAnchorY = y; sitAnchorZ = z;
@@ -363,39 +363,39 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         }
     }
 
-    @Override protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(RANGED_CHARGES,3);
-        this.entityData.define(DEFEATED, false);
-        this.entityData.define(WILD_ENCOUNTER, false);
-        this.entityData.define(WILD_ENCOUNTER_DOWNED, false);
-        this.entityData.define(WILD_ENCOUNTER_OWNER, "");
-        this.entityData.define(NIGHT_REST, false);
-        this.entityData.define(NATURAL_LANDING, false);
-        this.entityData.define(NATURAL_FLIGHT, false);
-        this.entityData.define(NATURAL_PHASE, -1);
-        this.entityData.define(NATURAL_SURFACE, SpeciesBehaviorProfiles.profile(this.getSpeciesSlug())==SpeciesBehaviorProfiles.Profile.AQUATIC_SURFACE);
-        this.entityData.define(SLEEPING, false);
-        this.entityData.define(ORDERED_SIT, false);
-        this.entityData.define(SIT_COMBAT_POSE, false);
-        this.entityData.define(FREE_MODE, false);
-        this.entityData.define(SPONTANEOUS_RUN, false);
-        this.entityData.define(FOLLOWING_RUN, false);
-        this.entityData.define(FOLLOWING,false);
-        this.entityData.define(ROCKET_SPECIAL, false);
-        this.entityData.define(POKEMON_LEVEL, 1);
-        this.entityData.define(POKEMON_XP, 0);
-        this.entityData.define(POKEMON_XP_TO_NEXT, 5);
-        this.entityData.define(POKEMON_RARITY, "common");
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(RANGED_CHARGES,3);
+        builder.define(DEFEATED, false);
+        builder.define(WILD_ENCOUNTER, false);
+        builder.define(WILD_ENCOUNTER_DOWNED, false);
+        builder.define(WILD_ENCOUNTER_OWNER, "");
+        builder.define(NIGHT_REST, false);
+        builder.define(NATURAL_LANDING, false);
+        builder.define(NATURAL_FLIGHT, false);
+        builder.define(NATURAL_PHASE, -1);
+        builder.define(NATURAL_SURFACE, SpeciesBehaviorProfiles.profile(this.getSpeciesSlug())==SpeciesBehaviorProfiles.Profile.AQUATIC_SURFACE);
+        builder.define(SLEEPING, false);
+        builder.define(ORDERED_SIT, false);
+        builder.define(SIT_COMBAT_POSE, false);
+        builder.define(FREE_MODE, false);
+        builder.define(SPONTANEOUS_RUN, false);
+        builder.define(FOLLOWING_RUN, false);
+        builder.define(FOLLOWING,false);
+        builder.define(ROCKET_SPECIAL, false);
+        builder.define(POKEMON_LEVEL, 1);
+        builder.define(POKEMON_XP, 0);
+        builder.define(POKEMON_XP_TO_NEXT, 5);
+        builder.define(POKEMON_RARITY, "common");
     }
 
-    @Override public void addAdditionalSaveData(CompoundTag tag) {
+    @Override public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("MinemonDefeated",isDefeated());
         tag.putBoolean("MinemonAiBeforeDefeat",aiBeforeDefeat);
         rangedCharges.save(tag);
         tag.putInt("MinemonMeleeSequence",successfulMeleeAttacks);
-        tag.putInt("MinemonCombatCooldown",(int)Math.max(0,nextCombatTick-level.getGameTime()));
+        tag.putInt("MinemonCombatCooldown",(int)Math.max(0,nextCombatTick-level().getGameTime()));
         tag.putInt("MinemonPokemonLevel", this.getPokemonLevel());
         tag.putInt("MinemonPokemonExperience", this.getPokemonExperience()); // Legacy whole-XP value for older builds.
         tag.putInt("MinemonPokemonExperienceHalfUnits", this.getPokemonExperienceHalfUnits());
@@ -407,8 +407,8 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         tag.putInt("MinemonNaturalHealTicks", naturalHealTicks);
         tag.putInt("MinemonChanseyCooldownTicks", this.chanseyCooldownTicks);
         tag.putBoolean("MinemonRocketSpecial", this.isRocketSpecial());
-        if (this.getPersistentData().hasUUID("RocketVillager"))
-            tag.putUUID("MinemonRocketVillager", this.getPersistentData().getUUID("RocketVillager"));
+        if (this.getPersistentData().read("RocketVillager", net.minecraft.core.UUIDUtil.CODEC).isPresent())
+            tag.store("MinemonRocketVillager", net.minecraft.core.UUIDUtil.CODEC, this.getPersistentData().read("RocketVillager", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
         tag.putBoolean("MinemonSleeping", this.isSleeping());
         tag.putBoolean("MinemonFreeMode", this.isFreeMode());
         tag.putBoolean("NightRoutine",this.nightRoutine);
@@ -420,51 +420,51 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         tag.putBoolean("MinemonCustomSoundDayActive", this.customSoundDayActive);
     }
 
-    @Override public void readAdditionalSaveData(CompoundTag tag) {
+    @Override public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
         this.entityData.set(ORDERED_SIT, super.isOrderedToSit());
-        this.entityData.set(FREE_MODE, tag.getBoolean("MinemonFreeMode"));
+        this.entityData.set(FREE_MODE, tag.getBooleanOr("MinemonFreeMode", false));
         this.loadingPokemonData=true;
-        this.entityData.set(DEFEATED,tag.getBoolean("MinemonDefeated"));
-        this.entityData.set(WILD_ENCOUNTER, this.getPersistentData().getBoolean("MinemonWildEncounter"));
-        this.entityData.set(WILD_ENCOUNTER_DOWNED, this.getPersistentData().getString("MinemonEncounterState").equals("downed"));
-        this.entityData.set(WILD_ENCOUNTER_OWNER, this.getPersistentData().hasUUID("MinemonEncounterOwner")                ? this.getPersistentData().getUUID("MinemonEncounterOwner").toString() : "");
-        this.aiBeforeDefeat=tag.getBoolean("MinemonAiBeforeDefeat");
+        this.entityData.set(DEFEATED,tag.getBooleanOr("MinemonDefeated", false));
+        this.entityData.set(WILD_ENCOUNTER, this.getPersistentData().getBooleanOr("MinemonWildEncounter", false));
+        this.entityData.set(WILD_ENCOUNTER_DOWNED, this.getPersistentData().getStringOr("MinemonEncounterState", "").equals("downed"));
+        this.entityData.set(WILD_ENCOUNTER_OWNER, this.getPersistentData().read("MinemonEncounterOwner", net.minecraft.core.UUIDUtil.CODEC).isPresent()                ? this.getPersistentData().read("MinemonEncounterOwner", net.minecraft.core.UUIDUtil.CODEC).orElse(null).toString() : "");
+        this.aiBeforeDefeat=tag.getBooleanOr("MinemonAiBeforeDefeat", false);
         rangedCharges.load(tag);entityData.set(RANGED_CHARGES,rangedCharges.charges());
-        this.successfulMeleeAttacks=Math.max(0,Math.min(4,tag.getInt("MinemonMeleeSequence")));
-        this.nextCombatTick=level.getGameTime()+Math.max(0,tag.getInt("MinemonCombatCooldown"));
-        this.setRocketSpecial(tag.getBoolean("MinemonRocketSpecial"));
-        int savedHalfUnits = tag.contains("MinemonPokemonExperienceHalfUnits")
-                ? Math.max(0, tag.getInt("MinemonPokemonExperienceHalfUnits"))
-                : (int)Math.min(Integer.MAX_VALUE, (long)Math.max(0, tag.getInt("MinemonPokemonExperience")) * 2L);
-        this.setPokemonProgressHalfUnits(tag.contains("MinemonPokemonLevel") ? tag.getInt("MinemonPokemonLevel") : 1,
+        this.successfulMeleeAttacks=Math.max(0,Math.min(4,tag.getIntOr("MinemonMeleeSequence", 0)));
+        this.nextCombatTick=level().getGameTime()+Math.max(0,tag.getIntOr("MinemonCombatCooldown", 0));
+        this.setRocketSpecial(tag.getBooleanOr("MinemonRocketSpecial", false));
+        int savedHalfUnits = tag.keySet().contains("MinemonPokemonExperienceHalfUnits")
+                ? Math.max(0, tag.getIntOr("MinemonPokemonExperienceHalfUnits", 0))
+                : (int)Math.min(Integer.MAX_VALUE, (long)Math.max(0, tag.getIntOr("MinemonPokemonExperience", 0)) * 2L);
+        this.setPokemonProgressHalfUnits(tag.keySet().contains("MinemonPokemonLevel") ? tag.getIntOr("MinemonPokemonLevel", 0) : 1,
                 savedHalfUnits);
         this.entityData.set(POKEMON_RARITY, br.com.petrickfaria.minemon.pokec.PokecEconomy.get().rarity(this.getSpeciesSlug()));
         this.refreshPokemonXpThreshold();
-        this.chanseyCooldownTicks = Math.max(0, tag.getInt("MinemonChanseyCooldownTicks"));
-        this.naturalHealTicks = tag.contains("MinemonNaturalHealTicks")
-                ? Math.max(1, Math.min(1200, tag.getInt("MinemonNaturalHealTicks"))) : 1200;
-        this.setRocketSpecial(tag.getBoolean("MinemonRocketSpecial"));
-        if (tag.hasUUID("MinemonRocketVillager")) this.getPersistentData().putUUID("RocketVillager", tag.getUUID("MinemonRocketVillager"));
-        this.setSleeping(tag.getBoolean("MinemonSleeping"));
-        this.nightRoutine=tag.getBoolean("NightRoutine");
-        this.wakeGraceTicks=tag.getInt("WakeGraceTicks");
-        if(tag.contains("NaturalBehaviorStartDelay"))this.naturalStartDelay=Math.max(0,Math.min(29,tag.getInt("NaturalBehaviorStartDelay")));
+        this.chanseyCooldownTicks = Math.max(0, tag.getIntOr("MinemonChanseyCooldownTicks", 0));
+        this.naturalHealTicks = tag.keySet().contains("MinemonNaturalHealTicks")
+                ? Math.max(1, Math.min(1200, tag.getIntOr("MinemonNaturalHealTicks", 0))) : 1200;
+        this.setRocketSpecial(tag.getBooleanOr("MinemonRocketSpecial", false));
+        if (tag.read("MinemonRocketVillager", net.minecraft.core.UUIDUtil.CODEC).isPresent()) this.getPersistentData().store("RocketVillager", net.minecraft.core.UUIDUtil.CODEC, tag.read("MinemonRocketVillager", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
+        this.setSleeping(tag.getBooleanOr("MinemonSleeping", false));
+        this.nightRoutine=tag.getBooleanOr("NightRoutine", false);
+        this.wakeGraceTicks=tag.getIntOr("WakeGraceTicks", 0);
+        if(tag.keySet().contains("NaturalBehaviorStartDelay"))this.naturalStartDelay=Math.max(0,Math.min(29,tag.getIntOr("NaturalBehaviorStartDelay", 0)));
         this.naturalCycle.restore(tag);
-        if (tag.contains("MinemonCustomSoundTicks")) {
-            this.customSoundTicks = Math.max(0, Math.min(6000, tag.getInt("MinemonCustomSoundTicks")));
+        if (tag.keySet().contains("MinemonCustomSoundTicks")) {
+            this.customSoundTicks = Math.max(0, Math.min(6000, tag.getIntOr("MinemonCustomSoundTicks", 0)));
             // Saves from before the day-only scheduler had a valid five-minute timer.
-            this.customSoundDayActive = tag.contains("MinemonCustomSoundDayActive")
-                    ? tag.getBoolean("MinemonCustomSoundDayActive") : this.customSoundTicks > 0;
+            this.customSoundDayActive = tag.keySet().contains("MinemonCustomSoundDayActive")
+                    ? tag.getBooleanOr("MinemonCustomSoundDayActive", false) : this.customSoundTicks > 0;
         }
-        this.aquaticSleepY=tag.contains("AquaticSleepAnchorY")?tag.getDouble("AquaticSleepAnchorY"):Double.NaN;
+        this.aquaticSleepY=tag.keySet().contains("AquaticSleepAnchorY")?tag.getDoubleOr("AquaticSleepAnchorY", 0D):Double.NaN;
         if (isOrderedToSit()) {
             // A stored Pokémon may be released somewhere else; the old anchor
             // belongs to the previous world position and must not pull it back.
             sitAnchorX = getX(); sitAnchorY = getY(); sitAnchorZ = getZ();
         }
         this.refreshPokemonAttributes(0);
-        if(tag.contains("Health"))this.setHealth(Math.min(this.getMaxHealth(),tag.getFloat("Health")));
+        if(tag.keySet().contains("Health"))this.setHealth(Math.min(this.getMaxHealth(),tag.getFloatOr("Health", 0F)));
         if(isDefeated()){setNoAi(true);setTarget(null);setSleeping(true);}
         this.loadingPokemonData=false;
         this.syncNaturalState();
@@ -502,7 +502,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         return awardPokemonExperienceHalfUnits((int)Math.min(Integer.MAX_VALUE, (long)amount * 2L)) / 2;
     }
     public int awardPokemonExperienceHalfUnits(int amountHalfUnits) {
-        if (this.isDefeated() || amountHalfUnits <= 0 || !this.isTame() || this.level.isClientSide) return 0;
+        if (this.isDefeated() || amountHalfUnits <= 0 || !this.isTame() || this.level().isClientSide()) return 0;
         int oldLevel=this.getPokemonLevel();
         long pending = Math.min((long) amountHalfUnits, Integer.MAX_VALUE);
         while (pending > 0 && this.getPokemonLevel() < PokemonProgression.maxLevel()) {
@@ -522,7 +522,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         return amountHalfUnits - (int)pending;
     }
     private void refreshPokemonAttributes(int gainedLevels) {
-        if(this.level.isClientSide)return;
+        if(this.level().isClientSide())return;
         String rarity=br.com.petrickfaria.minemon.pokec.PokecEconomy.get().rarity(this.getSpeciesSlug());
         this.entityData.set(POKEMON_RARITY,rarity);
         float health=this.getHealth();
@@ -540,11 +540,11 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     public int chanseyCooldownTicksForValidation() { return this.chanseyCooldownTicks; }
     public void tryChanseyHealForValidation() { this.tickChanseyHealing(); }
     private void tickChanseyHealing() {
-        if (this.level.isClientSide || !"chansey".equals(this.getSpeciesSlug()) || !this.isTame()) return;
+        if (this.level().isClientSide() || !"chansey".equals(this.getSpeciesSlug()) || !this.isTame()) return;
         if (this.chanseyCooldownTicks > 0) { this.chanseyCooldownTicks--; return; }
         if (this.chanseyScanDelay > 0) { this.chanseyScanDelay--; return; }
         this.chanseyScanDelay = 20;
-        MinemonCreature target = this.level.getEntitiesOfClass(MinemonCreature.class,
+        MinemonCreature target = this.level().getEntitiesOfClass(MinemonCreature.class,
                         this.getBoundingBox().inflate(10.0D), candidate -> candidate != this
                                 && candidate.isAlive() && !candidate.isDefeated() && candidate.isTame()
                                 && candidate.getHealth() < candidate.getMaxHealth()
@@ -558,16 +558,25 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 net.minecraft.world.effect.MobEffects.REGENERATION, 200, 0), this);
         if (!applied) return;
         this.chanseyCooldownTicks = PokemonProgression.chanseyCooldownTicks(this.getPokemonLevel());
-        if (this.level instanceof ServerLevel serverLevel)
+        if (this.level() instanceof ServerLevel serverLevel)
             serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART,
                     target.getX(), target.getY() + target.getBbHeight() + 0.25D, target.getZ(), 5,
                     0.25D, 0.2D, 0.25D, 0.0D);
     }
     public boolean isRocketSpecial() { return this.entityData.get(ROCKET_SPECIAL); }
     public void setRocketSpecial(boolean special) { this.entityData.set(ROCKET_SPECIAL, special); }
-    public void setRocketVillager(UUID villager) { this.getPersistentData().putUUID("RocketVillager", villager); }
+    public void setRocketVillager(UUID villager) { this.getPersistentData().store("RocketVillager", net.minecraft.core.UUIDUtil.CODEC, villager); }
 
     /** Combat, movement, rest, and animation state must never make an owned companion un-storable. */
+    public UUID getOwnerUUID() {
+        var owner = getOwnerReference();
+        return owner == null ? null : owner.getUUID();
+    }
+
+    public void setOwnerUUID(UUID id) {
+        setOwnerReference(id == null ? null : net.minecraft.world.entity.EntityReference.of(id));
+    }
+
     public boolean canBeStoredInPokeball() {
         return (!this.isDeadOrDying() || this.isDefeated()) && !this.isPassenger();
     }
@@ -583,10 +592,10 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 this.getSpeciesSlug(), other.getSpeciesSlug(), this.getRandom()::nextDouble);
         var babyType = br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get(initialForm);
         if (babyType == null) return null;
-        MinemonCreature child = babyType.get().create(level);
+        MinemonCreature child = babyType.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (child != null) {
             child.setOwnerUUID(this.getOwnerUUID());
-            child.setTame(true);
+            child.setTame(true,true);
             child.setOrderedToSit(false);
             this.pendingBreedOffspring = child.getUUID();
         }
@@ -601,7 +610,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         if (!this.isTame() || !other.isTame()) return false;
         if (!isBreedingPermitted(this.getSpeciesSlug()) || !isBreedingPermitted(other.getSpeciesSlug())) return false;
         if (isBreedingBusy() || other.isBreedingBusy()) return false;
-        if (!hasSafeBabyPosition((ServerLevel)this.level, this) || !hasSafeBabyPosition((ServerLevel)other.level, other)) return false;
+        if (!hasSafeBabyPosition((ServerLevel)this.level(), this) || !hasSafeBabyPosition((ServerLevel)other.level(), other)) return false;
         // Animal.canMate requires identical Java classes; aquatic Minemon use a subclass,
         // so reproduce its remaining age/love rules without excluding cross-class species.
         return !this.isBaby() && !other.isBaby()
@@ -655,18 +664,18 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         int cooldown = MinemonConfig.TREAT_BREEDING_COOLDOWN_TICKS.get();
         this.setAge(cooldown);
         partner.setAge(cooldown);
-        net.minecraft.world.entity.Entity spawned = level.getEntity(offspringId);
+        net.minecraft.world.entity.Entity spawned = level().getEntity(offspringId);
         if (spawned instanceof MinemonCreature baby) {
             BlockPos safe = findSafeBabyPosition(level, this, baby);
-            if (safe != null && level.getBlockState(safe).canBeReplaced(level.getFluidState(safe).getType())) {
+            if (safe != null && level().getBlockState(safe).canBeReplaced(level().getFluidState(safe).getType())) {
                 var eggBlock = br.com.petrickfaria.minemon.registry.ModBlocks.BREEDING_EGG.get();
-                if (level.setBlock(safe, eggBlock.defaultBlockState(), 3)) {
-                    var blockEntity = level.getBlockEntity(safe);
+                if (level().setBlock(safe, eggBlock.defaultBlockState(), 3)) {
+                    var blockEntity = level().getBlockEntity(safe);
                     if (blockEntity instanceof BreedingEggBlockEntity egg) {
                         egg.initialize(baby.getSpeciesSlug(), baby.getOwnerUUID(), BreedingEggBlockEntity.INCUBATION_TICKS);
                         baby.discard();
                     } else {
-                        level.setBlock(safe, Blocks.AIR.defaultBlockState(), 3);
+                        level().setBlock(safe, Blocks.AIR.defaultBlockState(), 3);
                     }
                 }
             }
@@ -709,7 +718,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             this.goalSelector.addGoal(5, new NaturalMovementGoals.GroundWander(this));
         } else if (this.isAquaticSpecies()) {
             this.getNavigation().setCanFloat(true);
-            this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+            this.setPathfindingMalus(PathType.WATER, 0.0F);
             this.goalSelector.addGoal(4, new WaterMovementGoal(this));
             this.goalSelector.addGoal(5, new NaturalMovementGoals.AquaticLandWander(this));
         } else {
@@ -736,7 +745,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             }
         });
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.Mob.class,
-                10, true, false, target -> MinemonCreature.this.isTame()
+                10, true, false, (target, server) -> MinemonCreature.this.isTame()
                 && !(target instanceof MinemonCreature)
                 && MinemonCreature.this.canPerceive(target)
                 && MinemonCreature.this.isBlackListTarget((net.minecraft.world.entity.Mob) target)));
@@ -770,7 +779,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                     && !(target instanceof MinemonCreature) && isBlackListTarget(mob);
             if (!ownerTarget && this.getLastHurtByMob()!=target && !selectedHostile) return false;
         }
-        if (playerFocusTarget != null && (target.level != this.level || !playerFocusTarget.equals(target.getUUID()))) return false;
+        if (playerFocusTarget != null && (target.level() != this.level() || !playerFocusTarget.equals(target.getUUID()))) return false;
         // Perception and projectile reach are separate: an authorized target can remain
         // focused while the companion navigates into its actual firing range.
         if (target instanceof MinemonCreature other) {
@@ -792,7 +801,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         return isTame() && getPokemonLevel() >= 6 ? 25.0D : isTame() ? 15.0D : 24.0D;
     }
     public boolean canPerceive(LivingEntity target) {
-        return target != null && target.isAlive() && target.level == level
+        return target != null && target.isAlive() && target.level() == level()
                 && CombatGeometry.distanceSquared(this, target) <= perceptionRange() * perceptionRange();
     }
 
@@ -816,20 +825,20 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 br.com.petrickfaria.minemon.pokec.WildEncounterManager.owner(encounter))) return true;
         if (target instanceof MinemonCreature pokemon && pokemon.isTame()
                 && this.getOwnerUUID() != null && this.getOwnerUUID().equals(pokemon.getOwnerUUID())) return false;
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
+        Identifier id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
         if (id == null) return false;
-        CompoundTag overrides = this.getPersistentData().getCompound(BLACK_LIST_KEY);
-        return overrides.contains(id.toString()) ? overrides.getBoolean(id.toString())
+        CompoundTag overrides = this.getPersistentData().getCompoundOrEmpty(BLACK_LIST_KEY);
+        return overrides.contains(id.toString()) ? overrides.getBooleanOr(id.toString(),false)
                 : MobTargetCategories.defaultSelected(target.getType());
     }
     public Map<String, Boolean> getBlackListOverrides() {
-        CompoundTag stored = this.getPersistentData().getCompound(BLACK_LIST_KEY);
+        CompoundTag stored = this.getPersistentData().getCompoundOrEmpty(BLACK_LIST_KEY);
         Map<String, Boolean> result = new TreeMap<>();
-        for (String id : stored.getAllKeys()) result.put(id, stored.getBoolean(id));
+        for (String id : stored.keySet()) result.put(id, stored.getBooleanOr(id,false));
         return result;
     }
-    public void setBlackListOverride(ResourceLocation type, boolean selected) {
-        CompoundTag stored = this.getPersistentData().getCompound(BLACK_LIST_KEY);
+    public void setBlackListOverride(Identifier type, boolean selected) {
+        CompoundTag stored = this.getPersistentData().getCompoundOrEmpty(BLACK_LIST_KEY);
         stored.putBoolean(type.toString(), selected);
         this.getPersistentData().put(BLACK_LIST_KEY, stored);
     }
@@ -843,15 +852,15 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             if (held.getItem() instanceof br.com.petrickfaria.minemon.item.PokeballItem)
                 return InteractionResult.PASS;
             if (!br.com.petrickfaria.minemon.pokec.WildEncounterManager.isDowned(this))
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
-            if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.sidedSuccess(this.level.isClientSide);
+                return InteractionResult.SUCCESS;
+            if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
             if (held.getItem() instanceof PokemonTreatItem) {
-                if (this.level.isClientSide) return InteractionResult.sidedSuccess(true);
-                return InteractionResult.sidedSuccess(br.com.petrickfaria.minemon.pokec.WildEncounterManager.offerTreat(this, serverPlayer, hand));
+                if (this.level().isClientSide()) return InteractionResult.SUCCESS;
+                return br.com.petrickfaria.minemon.pokec.WildEncounterManager.offerTreat(this, serverPlayer, hand) ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
             }
-            if (player.isCrouching() && held.isEmpty() && !this.level.isClientSide)
-                return InteractionResult.sidedSuccess(br.com.petrickfaria.minemon.pokec.WildEncounterManager.loot(this, serverPlayer));
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            if (player.isCrouching() && held.isEmpty() && !this.level().isClientSide())
+                return br.com.petrickfaria.minemon.pokec.WildEncounterManager.loot(this, serverPlayer) ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+            return InteractionResult.SUCCESS;
         }
         // A Pokébola in either hand owns this entity interaction. Route it before
         // sit, info-screen, or other Pokémon interactions can consume the click.
@@ -867,15 +876,15 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         }
         if (held.getItem() instanceof PokemonTreatItem treat) {
             boolean compatible = PokemonTreatTypes.accepts(this.getSpeciesSlug(), treat.getTreatType().pokemonType());
-            if (this.level.isClientSide) return InteractionResult.sidedSuccess(compatible);
+            if (this.level().isClientSide()) return compatible ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
             if (!compatible || this.getTarget() != null || this.attackAnimationTicks > 0)
-                return InteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS_SERVER;
             if (!this.isTame()) {
                 if (player instanceof ServerPlayer owner
                         && !br.com.petrickfaria.minemon.pokec.ActivePokemonData.hasCapacity(owner)) {
                     owner.displayClientMessage(net.minecraft.network.chat.Component.literal(
                             "Seu nível de Treinador não permite manter mais Pokémon ativos."), true);
-                    return InteractionResult.sidedSuccess(false);
+                    return InteractionResult.SUCCESS_SERVER;
                 }
                 if (!player.getAbilities().instabuild) held.shrink(1);
                 int chance = MinemonConfig.TAME_CHANCE_PERCENT.get();
@@ -886,17 +895,17 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                     this.setOrderedToSit(true);
                     this.setTarget(null);
                     this.getNavigation().stop();
-                    this.level.broadcastEntityEvent(this, (byte) 7);
+                    this.level().broadcastEntityEvent(this, (byte) 7);
                 } else {
-                    this.level.broadcastEntityEvent(this, (byte) 6);
+                    this.level().broadcastEntityEvent(this, (byte) 6);
                 }
-                return InteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS_SERVER;
             }
-            if (!this.isOwnedBy(player)) return InteractionResult.sidedSuccess(false);
+            if (!this.isOwnedBy(player)) return InteractionResult.SUCCESS_SERVER;
             float maximum = this.getMaxHealth();
             if (this.getHealth() < maximum) {
                 float amount = Math.min((float)MinemonConfig.TREAT_HEAL_AMOUNT.get(), maximum - this.getHealth());
-                if (amount <= 0.0F) return InteractionResult.sidedSuccess(false);
+                if (amount <= 0.0F) return InteractionResult.SUCCESS_SERVER;
                 boolean recoveringFromDefeat = isDefeated();
                 this.setHealth(this.getHealth() + amount);
                 if(isDefeated() && this.getHealth()>=this.getMaxHealth()){
@@ -904,33 +913,33 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 }
                 consumeTreat(player, held);
                 if (recoveringFromDefeat && !isDefeated()) resetCustomSoundTimerAndPlay();
-                return InteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS_SERVER;
             }
             if (!this.isInLove() && !this.isBaby() && this.getAge() == 0 && !this.isBreedingBusy()
-                    && isBreedingPermitted(this.getSpeciesSlug()) && hasSafeBabyPosition((ServerLevel)this.level, this)) {
+                    && isBreedingPermitted(this.getSpeciesSlug()) && hasSafeBabyPosition((ServerLevel)this.level(), this)) {
                 this.setInLove(player);
                 consumeTreat(player, held);
                 resetCustomSoundTimerAndPlay();
             }
-            return InteractionResult.sidedSuccess(false);
+            return InteractionResult.SUCCESS_SERVER;
         }
         // TamableAnimal has vanilla bone taming; handle it here without mutation.
         if (held.is(Items.BONE)) {
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         if (this.isTame() && this.isOwnedBy(player) && !this.isFood(held)) {
-            if (!this.level.isClientSide && player instanceof ServerPlayer serverPlayer)
+            if (!this.level().isClientSide() && player instanceof ServerPlayer serverPlayer)
                 br.com.petrickfaria.minemon.menu.PokemonMenus.openInfo(serverPlayer, this);
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
         if (isDefeated()) {
-            if (!level.isClientSide && source.getEntity() instanceof ServerPlayer player
+            if (!level().isClientSide() && source.getEntity() instanceof ServerPlayer player
                     && source.getDirectEntity() == player
                     && br.com.petrickfaria.minemon.pokec.WildEncounterManager.isDowned(this))
                 br.com.petrickfaria.minemon.pokec.WildEncounterManager.loot(this, player);
@@ -950,11 +959,11 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 amount = Math.max(0.0F, this.getHealth() - 1.0F);
         }
         boolean wokeFromRest=this.isSleeping()||this.isNightResting();
-        boolean hurt = super.hurt(source, amount);
-        if(hurt&&!this.level.isClientSide){
+        boolean hurt = super.hurtServer(serverLevel, source, amount);
+        if(hurt&&!this.level().isClientSide()){
             this.setSleeping(false);this.entityData.set(NIGHT_REST,false);this.wakeGraceTicks=100;this.syncNaturalState();
         }
-        if (hurt && !directPlayerMelee && !this.level.isClientSide && source.getEntity() instanceof LivingEntity attacker
+        if (hurt && !directPlayerMelee && !this.level().isClientSide() && source.getEntity() instanceof LivingEntity attacker
                 && this.canAttack(attacker)) {
             this.setTarget(attacker);
             if(wokeFromRest){this.nightCombatTicks=WILD_AGGRESSION_DURATION_TICKS;this.nightUnreachableTicks=0;}
@@ -973,9 +982,9 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             var desired=this.isInWater()?this.escapeNavigation:this.dryNavigation;
             if(this.navigation!=desired){this.navigation.stop();this.navigation=desired;}
         }
-        if(!this.level.isClientSide&&!(Boolean.getBoolean("minemon.clientSmokeTest")&&this.getTags().contains("minemon-locomotion-fixture"))){if(!isDefeated())this.tickNightRest();}
+        if(!this.level().isClientSide()&&!(Boolean.getBoolean("minemon.clientSmokeTest")&&this.getTags().contains("minemon-locomotion-fixture"))){if(!isDefeated())this.tickNightRest();}
         super.tick();
-        if(!level.isClientSide&&isTame()){
+        if(!level().isClientSide()&&isTame()){
             AttributeInstance followRange=getAttribute(Attributes.FOLLOW_RANGE);
             if(followRange!=null&&Math.abs(followRange.getBaseValue()-navigationRange())>1.0E-4D)
                 followRange.setBaseValue(navigationRange());
@@ -1007,34 +1016,34 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             }
             setSpeed(0); setXxa(0); setYya(0); setZza(0); setJumping(false);
         }
-        if (!level.isClientSide && isTame() && !isDefeated()) tickNaturalHealing();
-        if(!level.isClientSide && isTame()){rangedCharges.tick(!isDefeated());entityData.set(RANGED_CHARGES,rangedCharges.charges());}
+        if (!level().isClientSide() && isTame() && !isDefeated()) tickNaturalHealing();
+        if(!level().isClientSide() && isTame()){rangedCharges.tick(!isDefeated());entityData.set(RANGED_CHARGES,rangedCharges.charges());}
         if(isDefeated()){
             this.getNavigation().stop();this.setTarget(null);this.setJumping(false);
             this.setSpeed(0);this.setXxa(0);this.setYya(0);this.setZza(0);
-            if(!level.isClientSide){
+            if(!level().isClientSide()){
                 if(!defeatTargetsCleared){DefeatedTargetProtection.clear(this);defeatTargetsCleared=true;}
                 defeatedRest.tick();
             }else this.setDeltaMovement(0,0,0);
-            if(!level.isClientSide && tickCount%12==0)((ServerLevel)level).sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,
+            if(!level().isClientSide() && tickCount%12==0)((ServerLevel)level()).sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,
                     getX(),getY()+getBbHeight()*.5,getZ(),1,getBbWidth()*.2,getBbHeight()*.15,getBbWidth()*.2,.005);
             return;
         }
-        if(!level.isClientSide)ShoreTraversal.tick(this);
+        if(!level().isClientSide())ShoreTraversal.tick(this);
         if(this.getTarget()!=null && !canAttack(this.getTarget())){this.setTarget(null);this.getNavigation().stop();}
-        if (!level.isClientSide) {
+        if (!level().isClientSide()) {
             LivingEntity target = getTarget();
             entityData.set(SIT_COMBAT_POSE, isOrderedToSit() && target != null && canAttack(target) && !isDefeated());
         }
         // A target acquired by autonomous combat remains replaceable when a closer valid
         // threat arrives. Explicit trainer commands still use playerFocusTarget below.
-        if (!level.isClientSide && isTame() && playerFocusTarget == null
+        if (!level().isClientSide() && isTame() && playerFocusTarget == null
                 && --nearbyThreatScanTicks <= 0) {
             net.minecraft.world.entity.Mob current=getTarget() instanceof net.minecraft.world.entity.Mob mobTarget
                     &&isBlackListTarget(mobTarget)?mobTarget:null;
             nearbyThreatScanTicks = current==null?10:5;
             double currentDistance=current==null?Double.POSITIVE_INFINITY:CombatGeometry.distanceSquared(this,current);
-            var nearest = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+            var nearest = level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
                             getBoundingBox().inflate(perceptionRange()+4.0D), candidate -> candidate != current
                                     && isBlackListTarget(candidate) && canPerceive(candidate)
                                     && canSeeHitbox(candidate)).stream()
@@ -1045,10 +1054,10 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 getNavigation().stop();
             }
         } else if (nearbyThreatScanTicks > 0) nearbyThreatScanTicks--;
-        if (!level.isClientSide && playerFocusTarget != null) {
-            Entity focused = level instanceof ServerLevel serverLevel ? serverLevel.getEntity(playerFocusTarget) : null;
+        if (!level().isClientSide() && playerFocusTarget != null) {
+            Entity focused = level() instanceof ServerLevel serverLevel ? serverLevel.getEntity(playerFocusTarget) : null;
             if (!(focused instanceof LivingEntity living) || !living.isAlive()
-                    || focused.level != level || !canAttack(living)) {
+                    || focused.level() != level() || !canAttack(living)) {
                 clearPlayerFocus();
             } else {
                 if (CombatGeometry.distanceSquared(this, living) > perceptionRange() * perceptionRange())
@@ -1058,31 +1067,31 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 else if (getTarget() != living) setTarget(living);
             }
         }
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide()) {
             this.tickNaturalCycle();
             this.tickChanseyHealing();
             this.tickCustomSoundTimer();
             // Keep the challenge entity in the Rocket workstation's loaded area so an
             // unloaded chunk cannot look like a vanished Rattata and spawn a duplicate.
-            if (this.isRocketSpecial() && this.getPersistentData().hasUUID("RocketVillager")
-                    && this.level instanceof ServerLevel serverLevel) {
-                var linked = serverLevel.getEntity(this.getPersistentData().getUUID("RocketVillager"));
-                if (linked instanceof net.minecraft.world.entity.npc.Villager villager
+            if (this.isRocketSpecial() && this.getPersistentData().read("RocketVillager", net.minecraft.core.UUIDUtil.CODEC).isPresent()
+                    && this.level() instanceof ServerLevel serverLevel) {
+                var linked = serverLevel.getEntity(this.getPersistentData().read("RocketVillager", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
+                if (linked instanceof net.minecraft.world.entity.npc.villager.Villager villager
                         && this.distanceToSqr(villager) > 36.0D * 36.0D) {
-                    this.moveTo(villager.getX() + 1.5D, villager.getY(), villager.getZ() + 0.5D,
+                    this.snapTo(villager.getX() + 1.5D, villager.getY(), villager.getZ() + 0.5D,
                             this.getYRot(), this.getXRot());
                     this.setTarget(null);
                     this.getNavigation().stop();
                 }
             }
         }
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.isRocketSpecial() && !this.isDeadOrDying() && this.tickCount % 4 == Math.floorMod(this.getId(), 4)) {
                 double radius = Math.max(0.12D, this.getBbWidth() * 0.46D);
                 for (int i = 0; i < 2; i++) {
                     double angle = this.random.nextDouble() * Math.PI * 2.0D;
                     double spread = radius * (0.82D + this.random.nextDouble() * 0.36D);
-                    this.level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                    this.level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
                             this.getX() + Math.cos(angle) * spread,
                             this.getY() + this.getBbHeight() * (0.28D + this.random.nextDouble() * 0.48D),
                             this.getZ() + Math.sin(angle) * spread,
@@ -1099,7 +1108,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 for (int i = 0; i < 2; i++) {
                     double angle = this.random.nextDouble() * Math.PI * 2.0D;
                     double spread = radius * (0.5D + this.random.nextDouble() * 0.8D);
-                    this.level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                    this.level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
                             this.getX() + Math.cos(angle) * spread,
                             this.getY() + this.getBbHeight() * (0.30D + this.random.nextDouble() * 0.42D),
                             this.getZ() + Math.sin(angle) * spread,
@@ -1125,7 +1134,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
                 }
             }
         } else {
-            if (!this.level.isClientSide) this.tickSpontaneousRun();
+            if (!this.level().isClientSide()) this.tickSpontaneousRun();
             this.tickWildAggression();
             this.tickNightCombat();
         }
@@ -1141,8 +1150,8 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     }
 
     public void focusPlayerTarget(LivingEntity target) {
-        if (level.isClientSide || !isTame() || isDefeated() || getOwnerUUID() == null
-                || target == null || !target.isAlive() || target.level != level || !canPerceive(target)) return;
+        if (level().isClientSide() || !isTame() || isDefeated() || getOwnerUUID() == null
+                || target == null || !target.isAlive() || target.level() != level() || !canPerceive(target)) return;
         UUID previousFocus = playerFocusTarget;
         playerFocusTarget = target.getUUID();
         focusOutsidePerceptionTicks = 0;
@@ -1165,8 +1174,8 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
 
     /** Accepts a target delivered by the trainer's incoming damage event. */
     public void focusTrainerDefenseTarget(LivingEntity target) {
-        if (level.isClientSide || !isTame() || isDefeated() || getOwnerUUID() == null
-                || target == null || !target.isAlive() || target.level != level || !canPerceive(target)
+        if (level().isClientSide() || !isTame() || isDefeated() || getOwnerUUID() == null
+                || target == null || !target.isAlive() || target.level() != level() || !canPerceive(target)
                 || target instanceof MinemonCreature pokemon && pokemon.isTame()) return;
         UUID previousFocus = playerFocusTarget;
         playerFocusTarget = target.getUUID();
@@ -1251,7 +1260,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
 
     /** Uses this world's daylight state, never the host computer clock. Dimensions without a day/night cycle stay eligible. */
     public boolean isCustomSoundDaytime() {
-        return !this.level.dimensionType().hasSkyLight() || !this.level.isNight();
+        return !this.level().dimensionType().hasSkyLight() || !this.level().isDarkOutside();
     }
 
     public int customSoundTicksForValidation() { return this.customSoundTicks; }
@@ -1280,10 +1289,10 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             if(this.getLastHurtByMob()==target)this.setLastHurtByMob(null);
             target=null;
         }
-        boolean night=this.level.dimensionType().hasSkyLight()
-                &&SpeciesBehaviorProfiles.shouldSleep(this.getSpeciesSlug(), this.level.getDayTime());
-        boolean waterRest=SpeciesBehaviorProfiles.waterCapable(this.getSpeciesSlug())&&this.isInWaterOrBubble();
-        boolean restingEnvironment=SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug())||waterRest||!SpeciesBehaviorProfiles.isAquatic(this.getSpeciesSlug())&&!this.isInWaterOrBubble();
+        boolean night=this.level().dimensionType().hasSkyLight()
+                &&SpeciesBehaviorProfiles.shouldSleep(this.getSpeciesSlug(), this.level().getDayTime());
+        boolean waterRest=SpeciesBehaviorProfiles.waterCapable(this.getSpeciesSlug())&&this.isInWater();
+        boolean restingEnvironment=SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug())||waterRest||!SpeciesBehaviorProfiles.isAquatic(this.getSpeciesSlug())&&!this.isInWater();
         boolean allowSittingFlyerToRest=this.isOrderedToSit()&&SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug());
         boolean allowSittingGyaradosToRest=this.isOrderedToSit()&&waterRest&&getSpeciesSlug().equals("gyarados");
         boolean eligible=restingEnvironment&&(!this.isOrderedToSit()||allowSittingFlyerToRest||allowSittingGyaradosToRest)
@@ -1313,7 +1322,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             double waterTolerance=SpeciesBehaviorProfiles.locksPositionDuringWaterSleep(this.getSpeciesSlug())?.01D:.18D;
             boolean settled=waterRest?Math.abs(this.getY()-waterRestY)<waterTolerance
                 :hover?Math.abs(this.getY()-this.naturalSurface()-restHeight)<0.18D
-                :this.isOnGround()&&WaterMovementGoal.safeDryRestingSupport(this,this.blockPosition());
+                :this.onGround()&&WaterMovementGoal.safeDryRestingSupport(this,this.blockPosition());
             if(settled&&!this.isSleeping()&&waterRest&&getSpeciesSlug().equals("gyarados"))
                 settled=WaterMovementGoal.gyaradosRestPositionClear(this,new net.minecraft.world.phys.Vec3(getX(),waterRestY,getZ()));
             if(settled&&!this.isSleeping()){
@@ -1339,7 +1348,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         // SmoothSwimmingMoveControl supplies an attribute-scaled input (<1),
         // which previously multiplied this down a second time. Match the
         // player's full forward input (including LivingEntity's 0.98 damping).
-        if(this.isInWater()&&!this.level.isClientSide&&!this.isSleeping()
+        if(this.isInWater()&&!this.level().isClientSide()&&!this.isSleeping()
                 &&this.getMoveControl().hasWanted()&&input.lengthSqr()>1.0E-8){
             input=input.normalize().scale(0.98D);
             if(!this.isAquaticSpecies())acceleration*=1.25F;
@@ -1415,19 +1424,19 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     }
 
     /** Physical contact never deals Minemon combat damage; all combat uses projectiles. */
-    @Override public boolean doHurtTarget(net.minecraft.world.entity.Entity target) { return false; }
+    @Override public boolean doHurtTarget(ServerLevel server, net.minecraft.world.entity.Entity target) { return false; }
     public boolean projectileReady(){return !isDefeated();}
     /** Returns a reachable, unobstructed point inside the target's real hitbox. */
     public net.minecraft.world.phys.Vec3 attackAimPoint(LivingEntity target){
-        return target==null||!target.isAlive()||target.level!=level?null:visibleHitboxPoint(target,attackRange());
+        return target==null||!target.isAlive()||target.level()!=level()?null:visibleHitboxPoint(target,attackRange());
     }
     /** Tests visibility to the real target volume instead of only its eye point. */
     public boolean canSeeHitbox(LivingEntity target){
-        return target!=null&&target.isAlive()&&target.level==level
+        return target!=null&&target.isAlive()&&target.level()==level()
                 &&visibleHitboxPoint(target,Double.POSITIVE_INFINITY)!=null;
     }
     private net.minecraft.world.phys.Vec3 visibleHitboxPoint(LivingEntity target,double maxRange){
-        if(target==null||!target.isAlive()||target.level!=level)return null;
+        if(target==null||!target.isAlive()||target.level()!=level())return null;
         var start=new net.minecraft.world.phys.Vec3(getX(),getEyeY()-.1D,getZ());
         var box=target.getBoundingBox();
         var nearest=CombatGeometry.closestPoint(start,box);
@@ -1448,21 +1457,21 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
         return null;
     }
     private boolean clearShot(net.minecraft.world.phys.Vec3 start,net.minecraft.world.phys.Vec3 point){
-        return level.clip(new net.minecraft.world.level.ClipContext(start,point,
+        return level().clip(new net.minecraft.world.level.ClipContext(start,point,
                 net.minecraft.world.level.ClipContext.Block.COLLIDER,
                 net.minecraft.world.level.ClipContext.Fluid.NONE,this)).getType()==net.minecraft.world.phys.HitResult.Type.MISS;
     }
     public boolean canFireAt(LivingEntity target){
         return canAttack(target)&&target!=null&&target.isAlive()&&attackAimPoint(target)!=null;
     }
-    public boolean combatReady(){return !isDefeated() && !isSleeping() && level.getGameTime()>=nextCombatTick;}
+    public boolean combatReady(){return !isDefeated() && !isSleeping() && level().getGameTime()>=nextCombatTick;}
     public boolean fireElementalProjectile(LivingEntity target){
-        if(level.isClientSide || !projectileReady() || !combatReady() || !canAttack(target)
+        if(level().isClientSide() || !projectileReady() || !combatReady() || !canAttack(target)
                 || !canFireAt(target))return false;
         ElementalProjectile shot=new ElementalProjectile(this,target);
-        if(!level.addFreshEntity(shot))return false;
-        nextCombatTick=level.getGameTime()+60L;
-        level.broadcastEntityEvent(this,(byte)61);return true;
+        if(!level().addFreshEntity(shot))return false;
+        nextCombatTick=level().getGameTime()+60L;
+        level().broadcastEntityEvent(this,(byte)61);return true;
     }
     public boolean isDefeated(){return entityData.get(DEFEATED);}
     public boolean isWildEncounter(){return entityData.get(WILD_ENCOUNTER);}
@@ -1518,27 +1527,28 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     public void handleEntityEvent(byte id) {
         if (id == 61 && this.attackAnimationTicks <= 0) { this.attackAnimationTicks=SpeciesDefinitions.get(this.getSpeciesSlug()).attackTicks(); this.attackSequence++; }
         else if (id == 61) { /* Let the current physical clip finish instead of restarting its first frames. */ }
-        else if (id == 7) this.level.addParticle(net.minecraft.core.particles.ParticleTypes.HEART,
+        else if (id == 7) this.level().addParticle(net.minecraft.core.particles.ParticleTypes.HEART,
                 this.getX(), this.getY() + 0.5D, this.getZ(), 0.0D, 0.1D, 0.0D);
-        else if (id == 6) this.level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
+        else if (id == 6) this.level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
                 this.getX(), this.getY() + 0.5D, this.getZ(), 0.0D, 0.1D, 0.0D);
         else super.handleEntityEvent(id);
     }
 
     @Override
-    public void registerControllers(AnimationData data) {
+    public void registerControllers(AnimatableManager.ControllerRegistrar data) {
         // A detached preview starts directly in its species idle; there is no
         // previous world pose to blend from. A four-tick startup transition can
         // keep its mesh-measurement gate waiting on the shared renderer clock.
-        data.addAnimationController(new AnimationController<>(this, "movement", pokecPreview ? 0 : 4, this::animationPredicate));
-        data.addAnimationController(new AnimationController<>(this, "blink", 0, this::blinkPredicate));
-        data.addAnimationController(new AnimationController<>(this, "tail_flame", 0, this::tailFlamePredicate));
+        data.add(new AnimationController<MinemonCreature>("movement", pokecPreview ? 0 : 4, this::animationPredicate));
+        data.add(new AnimationController<MinemonCreature>("blink", 0, this::blinkPredicate));
+        data.add(new AnimationController<MinemonCreature>("tail_flame", 0, this::tailFlamePredicate));
     }
 
     private boolean pokecIdleReady;
+    public boolean isPokecPreview(){return pokecPreview;}
     public boolean isPokecIdleReady(){return pokecPreview&&pokecIdleReady;}
-    private <E extends IAnimatable> PlayState animationPredicate(AnimationEvent<E> event) {
-        AnimationController<?> controller = event.getController();
+    private PlayState animationPredicate(AnimationTest<MinemonCreature> event) {
+        AnimationController<?> controller = event.controller();
         String slug = this.getSpeciesSlug();
         String clip;
         boolean loop = true;
@@ -1561,9 +1571,9 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             loop = false;
         } else if (this.attackAnimationTicks>0 && attack!=null) {
             clip=attack;loop=false;
-            if(this.playedAttackSequence!=this.attackSequence){controller.markNeedsReload();this.playedAttackSequence=this.attackSequence;}
+            if(this.playedAttackSequence!=this.attackSequence){controller.reset();this.playedAttackSequence=this.attackSequence;}
         } else if (this.isSleeping() && SpeciesBehaviorProfiles.usesSwimmingSleepAnimation(slug)
-                && this.isInWaterOrBubble()) {
+                && this.isInWater()) {
             // These species have native sleep clips in the imported rigs. Keep
             // their authored closed-eye/rest poses instead of substituting swim.
             if(slug.equals("shellder")||slug.equals("cloyster")) {
@@ -1578,17 +1588,17 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             if(clip==null)clip=SpeciesAssetIndex.clip(slug,"water_idle",definition.idle());
         } else if (this.isSleeping()) {
             String restKey=slug.equals("vaporeon")
-                    ? (this.isInWaterOrBubble()?"night_sleep_water":"night_sleep_land") : "night_sleep";
+                    ? (this.isInWater()?"night_sleep_water":"night_sleep_land") : "night_sleep";
             clip = SpeciesAssetIndex.clip(slug, restKey, "night_sleep");
         } else if (slug.equals("alakazam") && this.naturalPhaseForRender()==BehaviorCycle.Phase.AIR) {
             clip=SpeciesAssetIndex.clip(slug,"meditate","ground_idle");
-        } else if ((this.isNightResting() || this.commandLanding()) && this.wantsNaturalLanding() && !this.isOnGround()) {
+        } else if ((this.isNightResting() || this.commandLanding()) && this.wantsNaturalLanding() && !this.onGround()) {
             // Keep a real air pose while descending. A ground gait during the
             // landing path looks like Spearow/Fearow are walking in mid-air.
             clip = firstClip(slug, "air_idle", "air_fly");
         } else if (this.isOrderedToSit() && !this.isCombatPose()) {
-            clip = SpeciesAssetIndex.clip(slug, slug.equals("vaporeon") && this.isInWaterOrBubble() ? "awake_rest_water" : "awake_rest", "night_sleep");
-        } else if (slug.equals("gengar") && this.isOnGround()) {
+            clip = SpeciesAssetIndex.clip(slug, slug.equals("vaporeon") && this.isInWater() ? "awake_rest_water" : "awake_rest", "night_sleep");
+        } else if (slug.equals("gengar") && this.onGround()) {
             clip=this.isMoving(event)?firstClip(slug,"ground_walk","ground_idle")
                     :firstClip(slug,"ground_idle","air_idle");
         } else if (this.isAquaticSpecies() && this.isInWater()) {
@@ -1616,7 +1626,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             String airIdle = this.isFlyingSpecies() ? SpeciesAssetIndex.clip(slug, "air_idle", "air_idle") : null;
             clip = airIdle != null ? airIdle : definition.idle();
         }
-        if (clip != null) controller.setAnimation(new AnimationBuilder().addAnimation(clip, loop));
+        if (clip != null) controller.setAnimation(loop ? RawAnimation.begin().thenLoop(clip) : RawAnimation.begin().thenPlay(clip));
         if (Boolean.getBoolean("minemon.clientSmokeTest")) this.selectedAnimationForValidation = clip;
         return PlayState.CONTINUE;
     }
@@ -1652,8 +1662,8 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     }
 
     private boolean canSpontaneouslyRun() {
-        return this.isOnGround() && !this.isFlyingSpecies() && !SpeciesBehaviorProfiles.isAquatic(this.getSpeciesSlug()) && !this.isSleeping() && !this.isOrderedToSit()
-                && !this.isInWaterOrBubble() && !this.isDeadOrDying() && this.getTarget() == null && this.naturalCycle.walking()
+        return this.onGround() && !this.isFlyingSpecies() && !SpeciesBehaviorProfiles.isAquatic(this.getSpeciesSlug()) && !this.isSleeping() && !this.isOrderedToSit()
+                && !this.isInWater() && !this.isDeadOrDying() && this.getTarget() == null && this.naturalCycle.walking()
                 && this.goalSelector.getAvailableGoals().stream().noneMatch(goal -> goal.isRunning() && goal.getGoal() instanceof NaturalFollowOwnerGoal)
                 && SpeciesAssetIndex.clip(this.getSpeciesSlug(), "ground_run", "run") != null;
     }
@@ -1670,7 +1680,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     public BehaviorCycle naturalCycle(){return this.naturalCycle;}
     /** Server-authored phase for Alakazam's client render; all other species use their local cycle state. */
     public BehaviorCycle.Phase naturalPhaseForRender(){
-        if(this.getSpeciesSlug().equals("alakazam")&&this.level.isClientSide){
+        if(this.getSpeciesSlug().equals("alakazam")&&this.level().isClientSide()){
             int ordinal=this.entityData.get(NATURAL_PHASE);
             if(ordinal>=0&&ordinal<BehaviorCycle.Phase.values().length)return BehaviorCycle.Phase.values()[ordinal];
         }
@@ -1699,7 +1709,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
     public double naturalSurface(){
         var column=this.blockPosition();
         if(this.surfaceColumn==null||!column.equals(this.surfaceColumn)||this.tickCount-this.surfaceTick>=10){
-            this.cachedSurface=NaturalMovementGoals.surfaceBelow(this.level,this.getX(),this.getY(),this.getZ());
+            this.cachedSurface=NaturalMovementGoals.surfaceBelow(this.level(),this.getX(),this.getY(),this.getZ());
             this.surfaceColumn=column;this.surfaceTick=this.tickCount;
         }
         return this.cachedSurface;
@@ -1730,7 +1740,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             }
         }
         boolean band=flying&&altitude>=this.naturalCycle.minimumAltitude()&&altitude<=this.naturalCycle.maximumAltitude();
-        boolean submerged=wet&&this.level.getFluidState(new net.minecraft.core.BlockPos(this.getX(),this.getY()+this.getBbHeight()+0.1D,this.getZ())).is(net.minecraft.tags.FluidTags.WATER);
+        boolean submerged=wet&&this.level().getFluidState(net.minecraft.core.BlockPos.containing(this.getX(),this.getY()+this.getBbHeight()+0.1D,this.getZ())).is(net.minecraft.tags.FluidTags.WATER);
         double waterTop=wet&&this instanceof MinemonAquaticCreature water?water.waterSurface():this.getY();
         boolean surface=wet&&Math.abs(this.getY()-WaterMovementGoal.surfaceSwimY(this,waterTop))<0.3D;
         boolean canDive=wet&&(this.naturalCycle.phase()==BehaviorCycle.Phase.SEEK_WATER
@@ -1745,7 +1755,7 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
             &&this.naturalCycle.phase()==BehaviorCycle.Phase.LANDING
             &&Math.abs(this.getY()-this.naturalSurface())<0.15D
             &&WaterMovementGoal.safeLandingBelow(this);
-        boolean dryGround=(this.isOnGround()||alakazamSupportedLanding)&&!wet;
+        boolean dryGround=(this.onGround()||alakazamSupportedLanding)&&!wet;
         this.naturalCycle.tick(new BehaviorCycle.Observation(this.naturalBehaviorActive(),
             dryGround,
             band,wet,submerged,surface,dryGround,canDive));
@@ -1778,36 +1788,36 @@ public class MinemonCreature extends TamableAnimal implements IAnimatable {
 
     public String getSelectedTailFlameAnimationForValidation() { return this.selectedTailFlameAnimationForValidation; }
 
-    private <E extends IAnimatable> PlayState tailFlamePredicate(AnimationEvent<E> event) {
+    private PlayState tailFlamePredicate(AnimationTest<MinemonCreature> event) {
         String clip=SpeciesAssetIndex.clip(this.getSpeciesSlug(), "tail_flame", "tail_flame");
         if (clip == null) return PlayState.STOP;
-        event.getController().setAnimation(new AnimationBuilder().addAnimation(clip, true));
+        event.controller().setAnimation(RawAnimation.begin().thenLoop(clip));
         if (Boolean.getBoolean("minemon.clientSmokeTest")) this.selectedTailFlameAnimationForValidation=clip;
         return PlayState.CONTINUE;
     }
 
-    private boolean isMoving(AnimationEvent<?> event) {
+    private boolean isMoving(AnimationTest<?> event) {
         return !this.isOrderedToSit() && (event.isMoving() || this.getDeltaMovement().horizontalDistanceSqr() > 0.0004D || (this.getX()-this.xo)*(this.getX()-this.xo)+(this.getZ()-this.zo)*(this.getZ()-this.zo)>0.0001D);
     }
 
-    private <E extends IAnimatable> PlayState blinkPredicate(AnimationEvent<E> event) {
-        AnimationController<?> controller = event.getController();
+    private PlayState blinkPredicate(AnimationTest<MinemonCreature> event) {
+        AnimationController<?> controller = event.controller();
         String slug=this.getSpeciesSlug();
         boolean ghostBlinker=slug.equals("haunter")||slug.equals("gengar");
         if (this.isSleeping() || this.isOrderedToSit() || this.isDeadOrDying()
                 || (!ghostBlinker&&this.isMoving(event)) || this.attackAnimationTicks > 0) return PlayState.STOP;
 
         String blink = SpeciesAssetIndex.clip(slug, "blink", "blink");
-        if (this.blinkPending && blink != null && controller.getAnimationState() == AnimationState.Stopped) {
-            controller.markNeedsReload();
-            controller.setAnimation(new AnimationBuilder().addAnimation(blink, false));
+        if (this.blinkPending && blink != null && (controller.getCurrentRawAnimation()==null || controller.hasAnimationFinished())) {
+            controller.reset();
+            controller.setAnimation(RawAnimation.begin().thenPlay(blink));
             this.blinkPending = false;
         }
         return PlayState.CONTINUE;
     }
 
     @Override
-    public AnimationFactory getFactory() {
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.animationFactory;
     }
 }

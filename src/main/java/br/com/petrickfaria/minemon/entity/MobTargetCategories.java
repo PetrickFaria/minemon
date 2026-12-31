@@ -1,6 +1,6 @@
 package br.com.petrickfaria.minemon.entity;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import java.util.Set;
@@ -11,11 +11,11 @@ public final class MobTargetCategories {
     public enum Category { PASSIVE, NEUTRAL, HOSTILE }
     public enum Origin { VANILLA, MINEMON, MODS }
     private static final Set<String> NEUTRAL=Set.of("bee","cave_spider","dolphin","enderman","goat","iron_golem","llama","trader_llama","panda","piglin","polar_bear","spider","wolf","zombified_piglin");
-    public static Category category(ResourceLocation id,EntityType<?> type){
+    public static Category category(Identifier id,EntityType<?> type){
         if(id.getNamespace().equals("minecraft") && NEUTRAL.contains(id.getPath()))return Category.NEUTRAL;
         return type.getCategory()==MobCategory.MONSTER?Category.HOSTILE:Category.PASSIVE;
     }
-    public static Origin origin(ResourceLocation id){
+    public static Origin origin(Identifier id){
         String namespace=id.getNamespace();
         if(namespace.equals("minecraft"))return Origin.VANILLA;
         // "minemon" is the established namespace; current registry IDs use the
@@ -24,11 +24,11 @@ public final class MobTargetCategories {
         return Origin.MODS;
     }
     /** National Pokédex ordering where a species has a published number. */
-    public static int nationalDexNumber(ResourceLocation id){
+    public static int nationalDexNumber(Identifier id){
         SpeciesDefinitions.Definition definition=SpeciesDefinitions.get(id.getPath());
         return origin(id)==Origin.MINEMON&&definition!=null?definition.nationalPokedexNumber():-1;
     }
-    public static Comparator<ResourceLocation> numericIdOrder(){
+    public static Comparator<Identifier> numericIdOrder(){
         return (left,right)->{
             int leftNumber=nationalDexNumber(left),rightNumber=nationalDexNumber(right);
             if(leftNumber>=0||rightNumber>=0){

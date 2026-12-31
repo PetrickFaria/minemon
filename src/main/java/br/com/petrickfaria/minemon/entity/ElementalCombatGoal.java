@@ -140,7 +140,7 @@ final class ElementalCombatGoal extends Goal {
                 // can push a retreat goal against the arena edge before it can fire.
                 double destinationX = target.getX() + dx * radius;
                 double destinationZ = target.getZ() + dz * radius;
-                BlockPos destination = new BlockPos((int)Math.floor(destinationX),
+                BlockPos destination = BlockPos.containing((int)Math.floor(destinationX),
                         (int)Math.floor(pokemon.getY()), (int)Math.floor(destinationZ));
                 var path = navigation.createPath(destination, 0);
                 if (path != null && path.canReach() && endsAtSafeDistance(path, target, safeDistance)) {

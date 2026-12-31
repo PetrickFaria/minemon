@@ -7,13 +7,13 @@ import br.com.petrickfaria.minemon.pokec.*;
 import br.com.petrickfaria.minemon.registry.ModEntities;
 import br.com.petrickfaria.minemon.registry.ModItems;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import net.minecraft.client.gui.GuiGraphics;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -38,7 +38,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     private static volatile boolean syncedConversionConfirming;
     private static volatile boolean syncedStarterChosen;
 
-    private final Map<net.minecraft.resources.ResourceLocation,net.minecraft.resources.ResourceLocation> ghostTextures=new HashMap<>();
+    private final Map<net.minecraft.resources.Identifier,net.minecraft.resources.Identifier> ghostTextures=new HashMap<>();
     private float uiScale = 1.0F;
     private boolean draggingPreview;
     private boolean draggingListScrollbar;
@@ -54,17 +54,17 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     public String previewCalibrationDiagnosticsForSmokeTest(String slug){
         return previewCalibrationDiagnostics.getOrDefault(slug,"no idle mesh measurement recorded");
     }
-    private PreviewBounds.Fit frameVisiblePixels(PreviewBounds.Fit current){
+    private PreviewBounds.Fit frameVisiblePixels(PreviewBounds.Fit current, com.mojang.blaze3d.platform.NativeImage frame){
         lastPreviewFrameWithinTarget=false;
         lastPreviewFrameOutsideTarget=false;
         var mc=Minecraft.getInstance();double pixels=uiScale*mc.getWindow().getGuiScale();
         int left=(int)((leftPos+155*uiScale)*mc.getWindow().getGuiScale());
         int top=(int)((topPos+46*uiScale)*mc.getWindow().getGuiScale());
         int right=(int)(left+226*pixels),bottom=(int)(top+84*pixels);
-        try(var frame=net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())){
-            int bg=frame.getPixelRGBA(left,top),minX=right,minY=bottom,maxX=left,maxY=top,count=0;
+        {
+            int bg=frame.getPixel(left,top),minX=right,minY=bottom,maxX=left,maxY=top,count=0;
             for(int py=top;py<bottom;py++)for(int px=left;px<right;px++){
-                int c=frame.getPixelRGBA(px,py);
+                int c=frame.getPixel(px,py);
                 int difference=Math.max(Math.abs((c&255)-(bg&255)),Math.max(Math.abs(((c>>>8)&255)-((bg>>>8)&255)),Math.abs(((c>>>16)&255)-((bg>>>16)&255))));
                 if(difference<18)continue;
                 minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);count++;
@@ -91,10 +91,12 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         int left=(int)((leftPos+155*uiScale)*mc.getWindow().getGuiScale());
         int top=(int)((topPos+46*uiScale)*mc.getWindow().getGuiScale());
         int right=(int)(left+226*pixels),bottom=(int)(top+84*pixels);
-        try(var frame=net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())){
-            int bg=frame.getPixelRGBA(left,top),minX=right,minY=bottom,maxX=left,maxY=top,count=0;
+        var frame=lastPreviewImage;
+        if(frame==null)throw new IllegalStateException("No preview frame available for "+slug);
+        {
+            int bg=frame.getPixel(left,top),minX=right,minY=bottom,maxX=left,maxY=top,count=0;
             for(int py=top;py<bottom;py++)for(int px=left;px<right;px++){
-                int c=frame.getPixelRGBA(px,py);
+                int c=frame.getPixel(px,py);
                 int difference=Math.max(Math.abs((c&255)-(bg&255)),Math.max(Math.abs(((c>>>8)&255)-((bg>>>8)&255)),Math.abs(((c>>>16)&255)-((bg>>>16)&255))));
                 if(difference<18)continue;
                 minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);count++;
@@ -109,6 +111,8 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
                         +" bounds="+minX+","+minY+".."+maxX+","+maxY+" center="+centerX+","+centerY);
         }
     }
+    private com.mojang.blaze3d.platform.NativeImage lastPreviewImage;
+    private boolean pendingReadback;
     private int scrollOffset;
     private String selectedSlug = "bulbasaur";
     private Map<String, MinemonCreature> previews = new HashMap<>();
@@ -256,23 +260,23 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     }
 
     @Override public boolean isPauseScreen() { return false; }
-    @Override protected void renderLabels(PoseStack pose, int mouseX, int mouseY) { }
+    @Override protected void renderLabels(GuiGraphics pose, int mouseX, int mouseY) { }
 
-    @Override protected void renderBg(PoseStack pose, float partialTick, int mouseX, int mouseY) {
-        pose.pushPose();
-        pose.translate(leftPos, topPos, 0);
-        pose.pushPose();
-        pose.scale(uiScale, uiScale, 1);
+    @Override protected void renderBg(GuiGraphics pose, float partialTick, int mouseX, int mouseY) {
+        pose.pose().pushMatrix();
+        pose.pose().translate(leftPos, topPos);
+        pose.pose().pushMatrix();
+        pose.pose().scale(uiScale, uiScale);
         MinemonGui.panel(pose, 0, 0, LOGICAL_WIDTH, totalHeight());
-        font.draw(pose, "POKÉC  /  POKÉDEX", 10, 9, 0xFF404040);
-        font.draw(pose, "Saldo: " + syncedCoins + " PokéCoins", 420, 9, 0xFF705028);
-        GuiComponent.fill(pose, 8, 20, LOGICAL_WIDTH - 8, 21, 0xFF9A4545);
+        MinemonGui.text(pose, font, "POKÉC  /  POKÉDEX", 10, 9, 0xFF404040);
+        MinemonGui.text(pose, font, "Saldo: " + syncedCoins + " PokéCoins", 420, 9, 0xFF705028);
+        pose.fill(8, 20, LOGICAL_WIDTH - 8, 21, 0xFF9A4545);
 
         drawPanel(pose, LIST_X, LIST_Y - 5, LIST_W, totalHeight() - LIST_Y - 2);
         drawPanel(pose, 150, 24, 248, TOP_HEIGHT - 28);
         drawPanel(pose, 410, 24, 222, 118);
         drawPanel(pose, 410, 146, 222, totalHeight()-154);
-        font.draw(pose, "ESPÉCIES   001–151", LIST_X + 5, LIST_Y - 1, 0xFF404040);
+        MinemonGui.text(pose, font, "ESPÉCIES   001–151", LIST_X + 5, LIST_Y - 1, 0xFF404040);
         int visible = visibleRows();
         for (int row = 0; row < visible; row++) {
             int index = scrollOffset + row;
@@ -281,24 +285,24 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             int y = LIST_Y + 12 + row * ROW_H;
             boolean selected = species.slug().equals(selectedSlug);
             boolean unlocked = syncedUnlocked.contains(species.slug());
-            GuiComponent.fill(pose, LIST_X + 4, y, LIST_X + LIST_W - 4, y + ROW_H - 1,
+            pose.fill(LIST_X + 4, y, LIST_X + LIST_W - 4, y + ROW_H - 1,
                     selected ? 0xFFB3C3CF : (row % 2 == 0 ? 0xFFB7B7B7 : 0xFFAEAEAE));
-            if (selected) GuiComponent.fill(pose, LIST_X + 4, y, LIST_X + 6, y + ROW_H - 1, 0xFF404040);
+            if (selected) pose.fill(LIST_X + 4, y, LIST_X + 6, y + ROW_H - 1, 0xFF404040);
             int color = unlocked ? 0xFF202020 : 0xFF555555;
-            font.draw(pose, fitText(String.format(Locale.ROOT, "%03d %s", species.number(), species.name()), LIST_W - 20), LIST_X + 9, y + 1, color);
+            MinemonGui.text(pose, font, fitText(String.format(Locale.ROOT, "%03d %s", species.number(), species.name()), LIST_W - 20), LIST_X + 9, y + 1, color);
         }
         int maxScroll = Math.max(0, ordered.size() - visible);
         int trackX = PokecScrollbarGeometry.X, trackY = PokecScrollbarGeometry.Y;
-        GuiComponent.fill(pose, trackX, trackY, trackX + 2, trackY + visible * ROW_H, 0xFFC6C6C6);
+        pose.fill(trackX, trackY, trackX + 2, trackY + visible * ROW_H, 0xFFC6C6C6);
         int thumbHeight = listThumbHeight();
         int thumbY = listThumbTop(trackY,visible*ROW_H,thumbHeight);
-        GuiComponent.fill(pose, trackX, thumbY, trackX + 2, thumbY + thumbHeight, 0xFF404040);
+        pose.fill(trackX, thumbY, trackX + 2, thumbY + thumbHeight, 0xFF404040);
         drawSelectedPanel(pose, partialTick, mouseX, mouseY);
-        pose.popPose();
+        pose.pose().popMatrix();
 
         int inventoryTop = Math.round(TOP_HEIGHT * uiScale);
         drawPanel(pose, Math.round(276*uiScale)-INVENTORY_SLOT_WIDTH/2-2, inventoryTop, INVENTORY_SLOT_WIDTH+4, INVENTORY_HEIGHT);
-        font.draw(pose, "INVENTÁRIO", Math.round(276*uiScale)-INVENTORY_SLOT_WIDTH/2+2, inventoryTop + INVENTORY_LABEL_Y, 0xFF404040);
+        MinemonGui.text(pose, font, "INVENTÁRIO", Math.round(276*uiScale)-INVENTORY_SLOT_WIDTH/2+2, inventoryTop + INVENTORY_LABEL_Y, 0xFF404040);
         for (int i=0;i<menu.slots.size();i++) {
             var slot=menu.slots.get(i);
             if(!slot.isActive())continue;
@@ -306,19 +310,19 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             MinemonGui.slot(pose, slot.x-1, slot.y-1, 18, 18);
         }
         drawGhostHints(pose);
-        pose.popPose();
+        pose.pose().popMatrix();
     }
 
     private int totalHeight(){return Math.round(imageHeight/uiScale);}
     private int visibleRows() { return Math.max(1, (totalHeight() - LIST_Y - 22) / ROW_H); }
-    private void drawPanel(PoseStack pose, int x, int y, int w, int h) {
+    private void drawPanel(GuiGraphics pose, int x, int y, int w, int h) {
         MinemonGui.slot(pose, x, y, w, h);
     }
 
-    private void drawSelectedPanel(PoseStack pose, float partialTick, int mouseX, int mouseY) {
+    private void drawSelectedPanel(GuiGraphics pose, float partialTick, int mouseX, int mouseY) {
         PokecSpecies.Entry species = PokecSpecies.get(selectedSlug);
         if (species == null) return;
-        font.draw(pose, String.format(Locale.ROOT, "%03d  %s", species.number(), fitText(species.name(), 145)), 155, 28, 0xFF404040);
+        MinemonGui.text(pose, font, String.format(Locale.ROOT, "%03d  %s", species.number(), fitText(species.name(), 145)), 155, 28, 0xFF404040);
         drawRightAligned(pose, rarityLabel(PokecEconomy.get().rarity(species.slug())), 379, 28, 0xFF404040);
         boolean unlocked = syncedUnlocked.contains(species.slug());
         if (unlocked) {
@@ -326,65 +330,63 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             renderPreview(pose, species, 268, 88, partialTick);
         } else {
             drawPanel(pose, 152, 44, 232, 88);
-            GuiComponent.fill(pose, 154, 46, 382, 130, 0xFFC6C6C6);
+            pose.fill(154, 46, 382, 130, 0xFFC6C6C6);
             drawCentered(pose, "?", 268, 61, 0xFF404040);
             drawCentered(pose, "ESPÉCIE BLOQUEADA", 268, 105, 0xFF404040);
         }
         // Retire the preview's depth before text render types enable depth testing again.
-        com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
-        pose.pushPose();
-        pose.translate(0,0,300);
-        GuiComponent.fill(pose, 154, 136, 382, 137, 0xFFC6C6C6);
-        font.draw(pose, "VIDA", 191, 139, 0xFF404040);
-        font.draw(pose, "DANO", 316, 139, 0xFF404040);
+        pose.pose().pushMatrix();
+        pose.pose().translate(0,0);
+        pose.fill(154, 136, 382, 137, 0xFFC6C6C6);
+        MinemonGui.text(pose, font, "VIDA", 191, 139, 0xFF404040);
+        MinemonGui.text(pose, font, "DANO", 316, 139, 0xFF404040);
         String rarity=PokecEconomy.get().rarity(species.slug());
         int level=1;
         drawHealthHearts(pose,(int)Math.ceil(br.com.petrickfaria.minemon.entity.PokemonProgression.healthForRarity(rarity,level)),191,149);
         drawDamageHearts(pose,br.com.petrickfaria.minemon.entity.PokemonProgression.damageForRarity(rarity,level),316,149);
-        font.draw(pose,"Estágio: "+evolutionStage(species),154,176,0xFF404040);
-        font.draw(pose,"Nível: "+level,302,176,0xFF404040);
-        font.draw(pose,"Raridade: "+rarityLabel(rarity),154,188,0xFF404040);
+        MinemonGui.text(pose, font, "Estágio: "+evolutionStage(species),154,176,0xFF404040);
+        MinemonGui.text(pose, font, "Nível: "+level,302,176,0xFF404040);
+        MinemonGui.text(pose, font, "Raridade: "+rarityLabel(rarity),154,188,0xFF404040);
         String types=species.types().stream().map(type->{var soul=SoulType.fromSpeciesType(type);return soul==null?type:soulTypeLabel(soul.name());}).collect(java.util.stream.Collectors.joining(" / "));
-        font.draw(pose,fitText("Tipo: "+types,234),154,197,0xFF404040);
+        MinemonGui.text(pose, font, fitText("Tipo: "+types,234),154,197,0xFF404040);
         drawAcquisitionPanel(pose, species, unlocked, species.isEvolution() && !unlocked, mouseX, mouseY);
         drawCompactConversion(pose);
-        pose.popPose();
+        pose.pose().popMatrix();
     }
 
-    private void drawAcquisitionPanel(PoseStack pose,PokecSpecies.Entry species,boolean unlocked,boolean evolution,int mouseX,int mouseY){
-        font.draw(pose,unlocked?"COMPRA":"DESBLOQUEIO",420,29,0xFF404040);
-        if(evolution){font.draw(pose,"Libere por evolução",420,47,0xFF404040);return;}
-        font.draw(pose,"Valor",420,43,0xFF404040);
+    private void drawAcquisitionPanel(GuiGraphics pose,PokecSpecies.Entry species,boolean unlocked,boolean evolution,int mouseX,int mouseY){
+        MinemonGui.text(pose, font, unlocked?"COMPRA":"DESBLOQUEIO",420,29,0xFF404040);
+        if(evolution){MinemonGui.text(pose, font, "Libere por evolução",420,47,0xFF404040);return;}
+        MinemonGui.text(pose, font, "Valor",420,43,0xFF404040);
         if(unlocked){
-            font.draw(pose,"→",503,59,0xFF202020);
+            MinemonGui.text(pose, font, "→",503,59,0xFF202020);
             drawButton(pose,420,87,95,19,"Comprar",true,mouseX,mouseY);
             boolean enabled=menu.terminal.spawnEnabled();
             drawButton(pose,420,114,63,19,"Spawn",true,mouseX,mouseY);
-            GuiComponent.fill(pose,423,117,480,130,enabled?0xFF398348:0xFFAB3939);
+            pose.fill(423,117,480,130,enabled?0xFF398348:0xFFAB3939);
             drawCentered(pose,"Spawn",451,120,0xFFFFFFFF);
             Locale locale=Locale.forLanguageTag(minecraft.options.languageCode.replace('_','-'));
-            font.draw(pose,SpawnChanceLabel.format(menu.terminal.currentSpawnChance(),
+            MinemonGui.text(pose, font, SpawnChanceLabel.format(menu.terminal.currentSpawnChance(),
                     menu.terminal.spawnIncrementCount(),enabled,locale),488,120,0xFF404040);
         }else drawButton(pose,420,87,116,19,"Desbloquear",menu.terminal.payment().getCount()>0,mouseX,mouseY);
     }
-    private void drawCompactConversion(PoseStack pose){
-        font.draw(pose,"LIBERAÇÃO",420,152,0xFF404040);
+    private void drawCompactConversion(GuiGraphics pose){
+        MinemonGui.text(pose, font, "LIBERAÇÃO",420,152,0xFF404040);
         var stored=br.com.petrickfaria.minemon.item.PokeballItem.readStored(menu.terminal.ball());
         if(stored!=null){
             var species=PokecSpecies.get(stored.species());
             String rarity=PokecEconomy.get().rarity(stored.species());
-            font.draw(pose,fitText(species==null?stored.species():species.name(),195),420,166,0xFF404040);
-            font.draw(pose,"Vida:",420,180,0xFF404040);
+            MinemonGui.text(pose, font, fitText(species==null?stored.species():species.name(),195),420,166,0xFF404040);
+            MinemonGui.text(pose, font, "Vida:",420,180,0xFF404040);
             drawHealthHearts(pose,(int)Math.ceil(stored.health()),454,178);
-            font.draw(pose,"Dano:",420,205,0xFF404040);
+            MinemonGui.text(pose, font, "Dano:",420,205,0xFF404040);
             drawDamageHearts(pose,br.com.petrickfaria.minemon.entity.PokemonProgression.damageForRarity(rarity,stored.level()),454,203);
-            font.draw(pose,"Nível: "+stored.level()+"  "+rarityLabel(rarity),420,230,0xFF404040);
-        }else font.draw(pose,"Insira uma bola com Pokémon",420,174,0xFF666666);
-        font.draw(pose,"→",503,249,0xFF202020);
+            MinemonGui.text(pose, font, "Nível: "+stored.level()+"  "+rarityLabel(rarity),420,230,0xFF404040);
+        }else MinemonGui.text(pose, font, "Insira uma bola com Pokémon",420,174,0xFF666666);
+        MinemonGui.text(pose, font, "→",503,249,0xFF202020);
         drawButton(pose,420,279,116,19,"Liberar",stored!=null&&menu.slots.get(39).getItem().isEmpty(),-1,-1);
     }
-    private void drawGhostHints(PoseStack pose){
+    private void drawGhostHints(GuiGraphics pose){
         var species=PokecSpecies.get(selectedSlug);if(species==null)return;
         boolean unlocked=syncedUnlocked.contains(selectedSlug);
         net.minecraft.world.item.Item item=null;
@@ -394,53 +396,50 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         if(!species.isEvolution()||unlocked){
             var input=menu.slots.get(36);
             if(input.getItem().isEmpty()&&item!=null)ghostItem(pose,new ItemStack(item),input.x,input.y);
-            font.draw(pose,Integer.toString(Math.max(0,remaining-input.getItem().getCount())),input.x+23,input.y+4,0xFF404040);
+            MinemonGui.text(pose, font, Integer.toString(Math.max(0,remaining-input.getItem().getCount())),input.x+23,input.y+4,0xFF404040);
         }
         var ball=menu.slots.get(38);if(ball.getItem().isEmpty())ghostItem(pose,new ItemStack(ModItems.POKEBALL.get()),ball.x,ball.y);
     }
-    private void ghostItem(PoseStack pose,ItemStack stack,int x,int y){
-        var key=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+    private void ghostItem(GuiGraphics pose,ItemStack stack,int x,int y){
+        var key=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         if(key==null)return;
         var texture=ghostTextures.computeIfAbsent(key,id->{
-            var source=new net.minecraft.resources.ResourceLocation(id.getNamespace(),"textures/item/"+id.getPath()+".png");
+            var source=net.minecraft.resources.Identifier.fromNamespaceAndPath(id.getNamespace(),"textures/item/"+id.getPath()+".png");
             try(var stream=minecraft.getResourceManager().getResource(source).orElseThrow().open()){
                 var pixels=com.mojang.blaze3d.platform.NativeImage.read(stream);
                 for(int py=0;py<pixels.getHeight();py++)for(int px=0;px<pixels.getWidth();px++){
-                    int color=pixels.getPixelRGBA(px,py);
-                    int gray=((color&255)*299+((color>>>8)&255)*587+((color>>>16)&255)*114)/1000;
-                    pixels.setPixelRGBA(px,py,(color&0xFF000000)|(gray<<16)|(gray<<8)|gray);
+                    int color=pixels.getPixel(px,py);
+                    int gray=((color&255)*114+((color>>>8)&255)*587+((color>>>16)&255)*299)/1000;
+                    pixels.setPixel(px,py,(color&0xFF000000)|(gray<<16)|(gray<<8)|gray);
                 }
-                return minecraft.getTextureManager().register("pokec_hint",new net.minecraft.client.renderer.texture.DynamicTexture(pixels));
+                var hint = net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon_gen1","pokec_hint/"+id.getNamespace()+"/"+id.getPath());
+                minecraft.getTextureManager().register(hint,new net.minecraft.client.renderer.texture.DynamicTexture(hint::toString,pixels));
+                return hint;
             }catch(java.io.IOException|java.util.NoSuchElementException error){return null;}
         });
         if(texture==null)return;
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0,texture);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1,1,1,.45F);
-        GuiComponent.blit(pose,x,y,0,0F,0F,16,16,16,16);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1,1,1,1);
-        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        pose.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0F, 0F, 16, 16, 16, 16, 0x73FFFFFF);
     }
     @Override public void removed(){
         for(var texture:ghostTextures.values())minecraft.getTextureManager().release(texture);
-        ghostTextures.clear();super.removed();
+        ghostTextures.clear();
+        if(lastPreviewImage!=null){lastPreviewImage.close();lastPreviewImage=null;}
+        super.removed();
     }
-    private void drawDamageHearts(PoseStack pose,double damage,int x,int y){
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(.22F,.22F,.22F,1);
+    private void drawDamageHearts(GuiGraphics pose,double damage,int x,int y){
         drawHealthHearts(pose,(int)Math.ceil(damage),x,y);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1,1,1,1);
     }
 
-    private void drawCompactItemSlot(PoseStack pose, int x, int y, net.minecraft.world.item.Item item, int count) {
+    private void drawCompactItemSlot(GuiGraphics pose, int x, int y, net.minecraft.world.item.Item item, int count) {
         MinemonGui.slot(pose, x, y, 20, 20);
         if (item == null) return;
         ItemStack stack = new ItemStack(item);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(stack, x + 2, y + 2);
-        if (count > 1) font.draw(pose, Integer.toString(count), x + 11, y + 11, 0xFF303030);
+        pose.renderItem(stack, x + 2, y + 2);
+        if (count > 1) MinemonGui.text(pose, font, Integer.toString(count), x + 11, y + 11, 0xFF303030);
     }
 
-    private void drawRightAligned(PoseStack pose, String text, int rightX, int y, int color) {
-        font.draw(pose, text, rightX - font.width(text), y, color);
+    private void drawRightAligned(GuiGraphics pose, String text, int rightX, int y, int color) {
+        MinemonGui.text(pose, font, text, rightX - font.width(text), y, color);
     }
 
     private String fitText(String text, int maxWidth) {
@@ -449,20 +448,20 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         return value;
     }
 
-    private void drawConversionSlot(PoseStack pose, int x, int y, ItemStack stack, boolean input) {
+    private void drawConversionSlot(GuiGraphics pose, int x, int y, ItemStack stack, boolean input) {
         int accent = stack.isEmpty() ? 0xFFC6C6C6 : 0xFF404040;
         MinemonGui.slot(pose, x, y, 36, 36);
-        if (!stack.isEmpty()) Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(stack, x + 10, y + 9);
+        if (!stack.isEmpty()) pose.renderItem(stack, x + 10, y + 9);
         else if (input) {
-            GuiComponent.fill(pose, x + 11, y + 7, x + 25, y + 10, 0xFFC6C6C6);
-            GuiComponent.fill(pose, x + 8, y + 10, x + 28, y + 17, 0xFF404040);
-            GuiComponent.fill(pose, x + 6, y + 17, x + 30, y + 22, 0xFFC6C6C6);
-            GuiComponent.fill(pose, x + 8, y + 22, x + 28, y + 28, 0xFF404040);
-            GuiComponent.fill(pose, x + 11, y + 28, x + 25, y + 30, 0xFFC6C6C6);
-            GuiComponent.fill(pose, x + 15, y + 14, x + 21, y + 23, 0xFFC6C6C6);
-            GuiComponent.fill(pose, x + 16, y + 16, x + 20, y + 21, 0xFF404040);
+            pose.fill(x + 11, y + 7, x + 25, y + 10, 0xFFC6C6C6);
+            pose.fill(x + 8, y + 10, x + 28, y + 17, 0xFF404040);
+            pose.fill(x + 6, y + 17, x + 30, y + 22, 0xFFC6C6C6);
+            pose.fill(x + 8, y + 22, x + 28, y + 28, 0xFF404040);
+            pose.fill(x + 11, y + 28, x + 25, y + 30, 0xFFC6C6C6);
+            pose.fill(x + 15, y + 14, x + 21, y + 23, 0xFFC6C6C6);
+            pose.fill(x + 16, y + 16, x + 20, y + 21, 0xFF404040);
         } else drawCentered(pose, "→", x + 18, y + 13, 0xFFC6C6C6);
-        if (!stack.isEmpty() && stack.getCount() > 1) font.draw(pose, Integer.toString(stack.getCount()), x + 27, y + 25, 0xFF303030);
+        if (!stack.isEmpty() && stack.getCount() > 1) MinemonGui.text(pose, font, Integer.toString(stack.getCount()), x + 27, y + 25, 0xFF303030);
     }
 
     private String conversionStageLabel(String stage) {
@@ -478,20 +477,19 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         };
     }
 
-    private void drawHealthHearts(PoseStack pose, int health, int x, int y) {
+    private void drawHealthHearts(GuiGraphics pose, int health, int x, int y) {
         int fullHearts = Math.max(0, health / 2);
         boolean halfHeart = health % 2 != 0;
         int visible = Math.min(fullHearts + (halfHeart ? 1 : 0), 20);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, GuiComponent.GUI_ICONS_LOCATION);
         for (int i = 0; i < visible; i++) {
             int row = i / 10, column = i % 10;
             int hx = x + column * 8, hy = y + row * 9;
-            GuiComponent.blit(pose, hx, hy, 0, 16, 0, 9, 9, 256, 256);
-            if (i < fullHearts) GuiComponent.blit(pose, hx, hy, 0, 52, 0, 9, 9, 256, 256);
-            else if (halfHeart) GuiComponent.blit(pose, hx, hy, 0, 61, 0, 9, 9, 256, 256);
+            pose.blitSprite(RenderPipelines.GUI_TEXTURED,net.minecraft.resources.Identifier.withDefaultNamespace("hud/heart/container"),hx,hy,9,9);
+            if (i < fullHearts) pose.blitSprite(RenderPipelines.GUI_TEXTURED,net.minecraft.resources.Identifier.withDefaultNamespace("hud/heart/full"),hx,hy,9,9);
+            else if (halfHeart) pose.blitSprite(RenderPipelines.GUI_TEXTURED,net.minecraft.resources.Identifier.withDefaultNamespace("hud/heart/half"),hx,hy,9,9);
         }
         int remaining = Math.max(0, fullHearts + (halfHeart ? 1 : 0) - visible);
-        if (remaining > 0) font.draw(pose, "+" + remaining, x, y + 19, 0xFF404040);
+        if (remaining > 0) MinemonGui.text(pose, font, "+" + remaining, x, y + 19, 0xFF404040);
     }
     private String formatStat(double value) { return String.format(Locale.ROOT, "%.0f", value); }
     private String rarityLabel(String rarity) {
@@ -515,33 +513,33 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         return depth == 1 ? "Intermediário" : "Final";
     }
 
-    private void drawSlot(PoseStack pose, int x, int y, String icon, int accent, boolean active) {
+    private void drawSlot(GuiGraphics pose, int x, int y, String icon, int accent, boolean active) {
         int border = active ? accent : 0xFFC6C6C6;
         MinemonGui.slot(pose, x, y, 36, 36);
         drawCentered(pose, icon, x + 18, y + 12, active ? accent : 0xFF404040);
         if (!active) drawCentered(pose, "X", x + 18, y + 12, 0xFF705028);
     }
 
-    private void drawItemSlot(PoseStack pose, int x, int y, net.minecraft.world.item.Item item, int count, int accent) {
+    private void drawItemSlot(GuiGraphics pose, int x, int y, net.minecraft.world.item.Item item, int count, int accent) {
         MinemonGui.slot(pose, x, y, 36, 36);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(new ItemStack(item), x + 10, y + 9);
-        if (count > 0) font.draw(pose, Integer.toString(count), x + 24 - font.width(Integer.toString(count)), y + 26, 0xFF303030);
+        pose.renderItem(new ItemStack(item), x + 10, y + 9);
+        if (count > 0) MinemonGui.text(pose, font, Integer.toString(count), x + 24 - font.width(Integer.toString(count)), y + 26, 0xFF303030);
     }
 
-    private void drawButton(PoseStack pose, int x, int y, int w, int h, String label, boolean enabled, int mouseX, int mouseY) {
+    private void drawButton(GuiGraphics pose, int x, int y, int w, int h, String label, boolean enabled, int mouseX, int mouseY) {
         int mx = (int) ((mouseX - leftPos) / uiScale), my = (int) ((mouseY - topPos) / uiScale);
         boolean hover = enabled && mx >= x && mx < x + w && my >= y && my < y + h;
         MinemonGui.panel(pose, x, y, w, h);
-        GuiComponent.fill(pose, x + 3, y + 3, x + w - 3, y + h - 3,
+        pose.fill(x + 3, y + 3, x + w - 3, y + h - 3,
                 !enabled ? 0xFFAAAAAA : hover ? 0xFFB3C3CF : 0xFFC6C6C6);
         drawCentered(pose, label, x + w / 2.0F, y + (h - 8) / 2.0F, enabled ? 0xFF202020 : 0xFF666666);
     }
 
-    private void drawCentered(PoseStack pose, String text, float x, float y, int color) {
-        font.draw(pose, text, x - font.width(text) / 2.0F, y, color);
+    private void drawCentered(GuiGraphics pose, String text, float x, float y, int color) {
+        MinemonGui.text(pose, font, text, x - font.width(text) / 2.0F, y, color);
     }
 
-    private void renderPreview(PoseStack pose, PokecSpecies.Entry species, int x, int y, float partialTick) {
+    private void renderPreview(GuiGraphics pose, PokecSpecies.Entry species, int x, int y, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             drawCentered(pose, "Modelo disponível no mundo", x, y, 0xFF404040);
@@ -551,7 +549,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             calibratedPreviews.remove(slug);rasterFramedPreviews.remove(slug);previewMeshFrames.remove(slug);previewFits.remove(slug);previewCalibrationDiagnostics.remove(slug);
             var type = ModEntities.SPECIES.get(slug);
             if (type == null) return null;
-            MinemonCreature preview = type.get().create(mc.level);
+            MinemonCreature preview = type.get().create(mc.level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             if (preview != null) {
                 preview.setNoAi(true);preview.setNoGravity(true);preview.setDeltaMovement(0,0,0);
                 preview.setPokecPreview(true);
@@ -568,68 +566,43 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         previewYaw += net.minecraft.util.Mth.wrapDegrees(targetPreviewYaw-previewYaw)*.25F;
         previewPitch += (targetPreviewPitch-previewPitch)*.25F;
         float scale = fit.scale();
-        double windowScale = mc.getWindow().getGuiScale();
-        int sx=(int)Math.floor((leftPos+152*uiScale)*windowScale);
-        int sy=(int)Math.floor(mc.getWindow().getHeight()-(topPos+132*uiScale)*windowScale);
-        com.mojang.blaze3d.systems.RenderSystem.enableScissor(sx,sy,
-                (int)Math.ceil(232*uiScale*windowScale),(int)Math.ceil(88*uiScale*windowScale));
-        pose.pushPose();
-        pose.translate(x, y, 120);
-        pose.scale(scale, -scale, scale);
-        // PoseStack post-multiplies: these rotations followed by the local-space
-        // pivot compensation render as R * T(-pivot), so each model turns around
-        // its own measured body center instead of orbiting an external point.
-        pose.mulPose(Vector3f.XP.rotationDegrees(previewPitch-6));
-        pose.mulPose(Vector3f.YP.rotationDegrees(previewYaw));
-        pose.translate(-fit.x(), -fit.y(), -fit.z());
-        var measured=new PreviewMeshBounds(pose.last().pose());
-        var dispatcher = mc.getEntityRenderDispatcher();
-        dispatcher.setRenderShadow(false);
-        try {
-            br.com.petrickfaria.minemon.client.MinemonRenderer.previewRendering=true;
-            if(entity.isPokecIdleReady()&&!calibratedPreviews.contains(species.slug()))PreviewMeshBounds.begin(measured);
-            boolean visible=entity.isPokecIdleReady()&&calibratedPreviews.contains(species.slug());
-            net.minecraft.client.renderer.MultiBufferSource previewBuffers=type->PreviewMeshBounds.wrap(visible
-                    ?mc.renderBuffers().bufferSource().getBuffer(type):PreviewMeshBounds.sink());
-            dispatcher.render(entity, 0, 0, 0, 0, partialTick, pose, previewBuffers, 15728880);
-            mc.renderBuffers().bufferSource().endBatch();
-            // Transparent texture regions and folded alternate meshes can make
-            // geometric bounds larger than what the player actually sees. Refine
-            // the rendered silhouette until its measured frame is within target;
-            // never resize the world model.
-            if(visible){
-                var framed=frameVisiblePixels(fit);
-                if(framed!=null){
-                    boolean alreadyFramed=rasterFramedPreviews.contains(species.slug());
-                    if(!alreadyFramed||lastPreviewFrameOutsideTarget)previewFits.put(species.slug(),framed);
-                    if(lastPreviewFrameOutsideTarget)rasterFramedPreviews.remove(species.slug());
-                    else if(lastPreviewFrameWithinTarget)rasterFramedPreviews.add(species.slug());
-                }
+        var state = mc.getEntityRenderDispatcher().getRenderer(entity).createRenderState(entity, partialTick);
+        state.shadowPieces.clear();
+        state.lightCoords=15728880;
+        state.nameTag=null;
+        var rotation=new org.joml.Quaternionf().rotateZ((float)Math.PI)
+                .rotateX((float)Math.toRadians(previewPitch-6)).rotateY((float)Math.toRadians(previewYaw));
+        var offset=rotation.transform(new Vector3f((float)-fit.x(),(float)-fit.y(),(float)-fit.z()));
+        int centerX=leftPos+Math.round(x*uiScale),centerY=topPos+Math.round(y*uiScale);
+        int w=Math.round(114*uiScale), h=Math.round(42*uiScale);
+        pose.submitEntityRenderState(state, scale*uiScale, offset, rotation, null,
+                centerX-w,centerY-h,centerX+w,centerY+h);
+
+        // GUI draws are submitted after this method returns. Sample the previous
+        // completed frame, never the framebuffer while the preview is queued.
+        String slug=species.slug();
+        int frames=previewMeshFrames.merge(slug,1,Integer::sum);
+        if(frames<8 || pendingReadback || rasterFramedPreviews.contains(slug))return;
+        pendingReadback=true;
+        net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
+            pendingReadback=false;
+            if(mc.screen!=this || !slug.equals(selectedSlug)) { image.close();return; }
+            if(lastPreviewImage!=null)lastPreviewImage.close();
+            lastPreviewImage=image;
+            var framed=frameVisiblePixels(fit,image);
+            if(framed!=null){
+                previewFits.put(slug,framed);
+                calibratedPreviews.add(slug);
+                if(lastPreviewFrameWithinTarget)rasterFramedPreviews.add(slug);
+                previewCalibrationDiagnostics.put(slug,"frames="+frames+",fit="+framed+",within="+lastPreviewFrameWithinTarget);
             }
-            if(entity.isPokecIdleReady()&&!calibratedPreviews.contains(species.slug())){
-                int frames=previewMeshFrames.merge(species.slug(),1,Integer::sum);
-                var calibrated=frames>=8?measured.fit():null;
-                previewCalibrationDiagnostics.put(species.slug(),"idleReady=true,frames="+frames+","+measured.diagnostic()
-                        +",fit="+calibrated+",rasterFramed="+rasterFramedPreviews.contains(species.slug())
-                        +",lastRasterWithin="+lastPreviewFrameWithinTarget+",lastRasterOutside="+lastPreviewFrameOutsideTarget);
-                if(calibrated!=null){
-                    previewFits.put(species.slug(),calibrated);calibratedPreviews.add(species.slug());
-                    if(Boolean.getBoolean("minemon.clientSmokeTest"))System.out.println("[POKEC MESH] "+species.slug()+" "+calibrated);
-                }
-            }
-        } catch (RuntimeException ex) {
-            if (Boolean.getBoolean("minemon.clientSmokeTest")) throw ex;
-        } finally {
-            PreviewMeshBounds.end();
-            br.com.petrickfaria.minemon.client.MinemonRenderer.previewRendering=false;
-            com.mojang.blaze3d.systems.RenderSystem.disableScissor();
-            dispatcher.setRenderShadow(true);
-            pose.popPose();
-        }
+        });
     }
 
-    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x(), mouseY = event.y();
+        int button = event.button();
+        if (button != 0) return super.mouseClicked(event, doubleClick);
         int x = (int) ((mouseX - leftPos) / uiScale), y = (int) ((mouseY - topPos) / uiScale);
         if(!syncedStarterChosen){
             String[] starters={"bulbasaur","charmander","squirtle","pikachu","eevee"};
@@ -657,7 +630,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         }
         PokecSpecies.Entry species = PokecSpecies.get(selectedSlug);
         if (species != null && syncedUnlocked.contains(species.slug()) && inRect(x,y,152,44,232,88)) { draggingPreview=true; return true; }
-        if (species == null) return super.mouseClicked(mouseX, mouseY, button);
+        if (species == null) return super.mouseClicked(event, doubleClick);
         boolean unlocked = syncedUnlocked.contains(species.slug());
         if(inRect(x,y,420,279,116,19)){
             MinemonNetwork.performPokecAction(menu.pos(),selectedSlug,PokecTransactions.Action.RELEASE_INPUT);return true;
@@ -668,7 +641,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         if(inRect(x,y,420,87,116,19)){
             MinemonNetwork.performPokecAction(menu.pos(),selectedSlug,unlocked?PokecTransactions.Action.BUY_INPUT:PokecTransactions.Action.UNLOCK_INPUT);return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private boolean inRect(int x, int y, int rx, int ry, int rw, int rh) { return x >= rx && x < rx + rw && y >= ry && y < ry + rh; }
@@ -680,7 +653,9 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         MinemonNetwork.performPokecAction(menu.pos(), slug, PokecTransactions.Action.SELECT);
     }
 
-    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {
+    @Override public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event,double dx,double dy) {
+        double x = event.x(), y = event.y();
+        int button = event.button();
         if(draggingListScrollbar&&button==0){
             int trackY=LIST_Y+13,trackHeight=visibleRows()*ROW_H;
             updateListScrollFromMouse((int)Math.floor((y-topPos)/uiScale),trackY,trackHeight,listThumbHeight());
@@ -691,21 +666,23 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             targetPreviewPitch=net.minecraft.util.Mth.clamp(targetPreviewPitch+(float)(dy/uiScale)*1.5F,-40,40);
             return true;
         }
-        return super.mouseDragged(x,y,button,dx,dy);
+        return super.mouseDragged(event,dx,dy);
     }
-    @Override public boolean mouseReleased(double x,double y,int button) {
+    @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        double x = event.x(), y = event.y();
+        int button = event.button();
         if(button==0&&draggingListScrollbar){draggingListScrollbar=false;return true;}
         if(button==0&&draggingPreview){draggingPreview=false;return true;}
-        return super.mouseReleased(x,y,button);
+        return super.mouseReleased(event);
     }
-    @Override public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double delta) {
         int x = (int) ((mouseX - leftPos) / uiScale), y = (int) ((mouseY - topPos) / uiScale);
         if (x >= LIST_X && x < LIST_X + LIST_W && y >= LIST_Y && y < totalHeight()-8) {
             int max = Math.max(0, ordered.size() - visibleRows());
             scrollOffset = Math.max(0, Math.min(max, scrollOffset + (delta < 0 ? 3 : -3)));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, horizontal, delta);
     }
 
     private int listThumbHeight(){
@@ -724,25 +701,33 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         scrollOffset=net.minecraft.util.Mth.clamp(scrollOffset,0,max);
     }
 
-    @Override public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-        renderBackground(pose);
+    @Override public void render(GuiGraphics pose, int mouseX, int mouseY, float partialTick) {
+
         super.render(pose, mouseX, mouseY, partialTick);
         if(!syncedStarterChosen){
-            pose.pushPose();pose.translate(leftPos,topPos,500);pose.scale(uiScale,uiScale,1);
-            GuiComponent.fill(pose,164,66,476,187,0xEE20242A);
-            GuiComponent.fill(pose,166,68,474,185,0xFFF0F0F0);
-            font.draw(pose,"ESCOLHA SEU POKÉMON INICIAL",193,76,0xFF202020);
+            pose.pose().pushMatrix();pose.pose().translate(leftPos,topPos);pose.pose().scale(uiScale,uiScale);
+            pose.fill(164,66,476,187,0xEE20242A);
+            pose.fill(166,68,474,185,0xFFF0F0F0);
+            MinemonGui.text(pose, font, "ESCOLHA SEU POKÉMON INICIAL",193,76,0xFF202020);
             String[] names={"Bulbasaur","Charmander","Squirtle","Pikachu","Eevee"};
             for(int i=0;i<names.length;i++){
                 int col=i<3?i:i-3,row=i<3?0:1,x=176+col*98+(row==1?49:0),y=96+row*35;
                 boolean hover=mouseX>=leftPos+x*uiScale&&mouseX<leftPos+(x+90)*uiScale&&mouseY>=topPos+y*uiScale&&mouseY<topPos+(y+28)*uiScale;
-                GuiComponent.fill(pose,x,y,x+90,y+28,hover?0xFFB7D6E8:0xFFC8C8C8);
-                font.draw(pose,names[i],x+5,y+10,0xFF202020);
+                pose.fill(x,y,x+90,y+28,hover?0xFFB7D6E8:0xFFC8C8C8);
+                MinemonGui.text(pose, font, names[i],x+5,y+10,0xFF202020);
             }
-            pose.popPose();
+            pose.pose().popMatrix();
         }
         int tooltipX=(int)((mouseX-leftPos)/uiScale),tooltipY=(int)((mouseY-topPos)/uiScale);
-        if(inRect(tooltipX,tooltipY,280,146,116,25))renderTooltip(pose,Component.literal("Dano"),mouseX,mouseY);
+        if(inRect(tooltipX,tooltipY,280,146,116,25))pose.setTooltipForNextFrame(Component.literal("Dano"),mouseX,mouseY);
         else renderTooltip(pose,mouseX,mouseY);
     }
+
+    private static net.minecraft.client.input.MouseButtonEvent click(double x, double y, int button) {
+        return new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(button,0));
+    }
+    public boolean mouseClicked(double x, double y, int button) { return mouseClicked(click(x,y,button), false); }
+    public boolean mouseReleased(double x, double y, int button) { return mouseReleased(click(x,y,button)); }
+    public boolean mouseDragged(double x, double y, int button,double dx,double dy) { return mouseDragged(click(x,y,button),dx,dy); }
+    public boolean mouseScrolled(double x, double y, double delta) { return mouseScrolled(x,y,0,delta); }
 }

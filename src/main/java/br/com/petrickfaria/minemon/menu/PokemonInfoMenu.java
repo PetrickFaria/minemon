@@ -16,7 +16,7 @@ public final class PokemonInfoMenu extends AbstractContainerMenu {
     private final MinemonCreature pokemon;
 
     public PokemonInfoMenu(int id, Inventory inventory, FriendlyByteBuf data) {
-        this(id, inventory, inventory.player.level.getEntity(data.readVarInt()) instanceof MinemonCreature found ? found : null);
+        this(id, inventory, inventory.player.level().getEntity(data.readVarInt()) instanceof MinemonCreature found ? found : null);
     }
 
     public PokemonInfoMenu(int id, Inventory inventory, MinemonCreature pokemon) {
@@ -71,7 +71,7 @@ public final class PokemonInfoMenu extends AbstractContainerMenu {
     @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
     @Override public boolean stillValid(Player player) {
         boolean valid = pokemon != null && pokemon.isAlive() && !pokemon.isRemoved() && pokemon.isTame()
-                && pokemon.isOwnedBy(player) && pokemon.level == player.level && player.distanceToSqr(pokemon) <= 64.0D;
+                && pokemon.isOwnedBy(player) && pokemon.level() == player.level() && player.distanceToSqr(pokemon) <= 64.0D;
         return valid;
     }
 }

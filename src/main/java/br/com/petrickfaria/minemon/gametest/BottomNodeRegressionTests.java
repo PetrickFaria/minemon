@@ -1,14 +1,12 @@
 package br.com.petrickfaria.minemon.gametest;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraft.gametest.framework.*;
-@GameTestHolder("minemon_bottom") @PrefixGameTestTemplate(false)
+
 public final class BottomNodeRegressionTests {
- @GameTest(template="test_arena",templateNamespace="minemon_bottom",batch="followup_fractional_bottom",timeoutTicks=1000)
+
  public static void gyaradosFinishesRestBelowAnAlreadyReachedIntegerWaterNode(GameTestHelper h){
   MovementSleepFollowupTests.bottomGyarados(h,"wild",2.25D);
  }
- @GameTest(template="test_arena",templateNamespace="minemon_bottom",batch="followup_bottom_headings",timeoutTicks=1000)
+
  public static void wildGyaradosDescendFromAllFourInitialHeadings(GameTestHelper h){
   var level=h.getLevel();level.setDayTime(18000);
   var fish=new java.util.ArrayList<br.com.petrickfaria.minemon.entity.MinemonCreature>();
@@ -16,17 +14,17 @@ public final class BottomNodeRegressionTests {
   for(int i=0;i<4;i++){
    int offset=i*20;
    for(int x=0;x<16;x++)for(int z=0;z<16;z++)for(int y=0;y<=22;y++)
-    h.setBlock(new net.minecraft.core.BlockPos(offset+x,y,z),y==0||y<=18&&(x==0||x==15||z==0||z==15)
+    h.setBlock(net.minecraft.core.BlockPos.containing(offset+x,y,z),y==0||y<=18&&(x==0||x==15||z==0||z==15)
       ?net.minecraft.world.level.block.Blocks.STONE:y<=18?net.minecraft.world.level.block.Blocks.WATER:net.minecraft.world.level.block.Blocks.AIR);
-   var at=h.absolutePos(new net.minecraft.core.BlockPos(offset+8,13,8));
+   var at=h.absolutePos(net.minecraft.core.BlockPos.containing(offset+8,13,8));
    var chunk=new net.minecraft.world.level.ChunkPos(at);level.setChunkForced(chunk.x,chunk.z,true);
    var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BottomObserver"+i),null);
-   owner.connection=new net.minecraftforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BottomConnection"+i)).connection;
-   owner.moveTo(at.getX()+.5,at.getY()+6,at.getZ()+.5,0,0);owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);owner.setNoGravity(true);level.addNewPlayer(owner);owners.add(owner);
-   var g=br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get("gyarados").get().create(level);
-   g.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,i*90,0);level.addFreshEntity(g);fish.add(g);
+   owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BottomConnection"+i)).connection;
+   owner.snapTo(at.getX()+.5,at.getY()+6,at.getZ()+.5,0,0);owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);owner.setNoGravity(true);level.addNewPlayer(owner);owners.add(owner);
+   var g=br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get("gyarados").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+   g.snapTo(at.getX()+.5,at.getY(),at.getZ()+.5,i*90,0);level.addFreshEntity(g);fish.add(g);
    boolean oldOverlap=g.getBoundingBox().intersects(owner.getBoundingBox());
-   owner.moveTo(owner.getX(),Math.max(owner.getY(),h.absolutePos(new net.minecraft.core.BlockPos(0,19,0)).getY()+g.getBbHeight()+1),owner.getZ(),0,0);
+   owner.snapTo(owner.getX(),Math.max(owner.getY(),h.absolutePos(net.minecraft.core.BlockPos.containing(0,19,0)).getY()+g.getBbHeight()+1),owner.getZ(),0,0);
    System.out.println("[BOTTOM OBSERVER] i="+i+" entityHeight="+g.getBbHeight()+" previousOverlap="+oldOverlap+" currentOverlap="+g.getBoundingBox().intersects(owner.getBoundingBox()));
   }
   var previous=fish.stream().map(net.minecraft.world.entity.Entity::position).toArray(net.minecraft.world.phys.Vec3[]::new);
@@ -49,25 +47,25 @@ public final class BottomNodeRegressionTests {
    }else if(tick==900)h.fail("Not all initial headings reached bottom sleep; positions="+fish.stream().map(g->g.position()+" sleep="+g.isSleeping()).toList());
   });
  }
- @GameTest(template="test_arena",templateNamespace="minemon_bottom",batch="followup_occupied_bottom",timeoutTicks=1000)
+
  public static void gyaradosRoutesAroundAnOccupiedSleepColumn(GameTestHelper h){occupiedBottom(h,false);}
- @GameTest(template="test_arena",templateNamespace="minemon_bottom",batch="followup_occupied_bottom_sit",timeoutTicks=1000)
+
  public static void seatedGyaradosKeepsSafeRestPositionAfterDawn(GameTestHelper h){occupiedBottom(h,true);}
  private static void occupiedBottom(GameTestHelper h,boolean seated){
   var level=h.getLevel();level.setDayTime(18000);
   for(int x=0;x<16;x++)for(int z=0;z<16;z++)for(int y=0;y<=22;y++)
-   h.setBlock(new net.minecraft.core.BlockPos(x,y,z),y==0||y<=18&&(x==0||x==15||z==0||z==15)
+   h.setBlock(net.minecraft.core.BlockPos.containing(x,y,z),y==0||y<=18&&(x==0||x==15||z==0||z==15)
     ?net.minecraft.world.level.block.Blocks.STONE:y<=18?net.minecraft.world.level.block.Blocks.WATER:net.minecraft.world.level.block.Blocks.AIR);
-  var at=h.absolutePos(new net.minecraft.core.BlockPos(8,0,8));
-  var blocker=br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get("goldeen").get().create(level);
-  blocker.moveTo(at.getX()+.5,at.getY()+5,at.getZ()+.5,0,0);blocker.setNoAi(true);blocker.setNoGravity(true);blocker.setSleeping(true);level.addFreshEntity(blocker);
-  var g=br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get("gyarados").get().create(level);
-  g.moveTo(at.getX()+.5,at.getY()+13,at.getZ()+.5,270,0);
+  var at=h.absolutePos(net.minecraft.core.BlockPos.containing(8,0,8));
+  var blocker=br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get("goldeen").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+  blocker.snapTo(at.getX()+.5,at.getY()+5,at.getZ()+.5,0,0);blocker.setNoAi(true);blocker.setNoGravity(true);blocker.setSleeping(true);level.addFreshEntity(blocker);
+  var g=br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get("gyarados").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+  g.snapTo(at.getX()+.5,at.getY()+13,at.getZ()+.5,270,0);
   final net.minecraft.server.level.ServerPlayer owner;
   if(seated){
    owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SeatedBottomOwner"),null);
-   owner.connection=new net.minecraftforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SeatedBottomConnection")).connection;
-   owner.moveTo(at.getX()+.5,at.getY()+28,at.getZ()+.5,0,0);owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);owner.setNoGravity(true);level.addNewPlayer(owner);
+   owner.connection=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SeatedBottomConnection")).connection;
+   owner.snapTo(at.getX()+.5,at.getY()+28,at.getZ()+.5,0,0);owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);owner.setNoGravity(true);level.addNewPlayer(owner);
    g.tame(owner);g.applyManagedBehavior("sit");
   }else owner=null;
   level.addFreshEntity(g);

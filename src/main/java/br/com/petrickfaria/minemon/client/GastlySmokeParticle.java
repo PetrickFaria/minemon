@@ -7,11 +7,11 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 
 /** GeckoLib/Forge client adapter for Cobblemon 1.8.2's ghostly_smoke emitter. */
-public final class GastlySmokeParticle extends TextureSheetParticle {
+public final class GastlySmokeParticle extends SingleQuadParticle {
     private static final java.util.concurrent.atomic.AtomicInteger LARGE_COUNT=new java.util.concurrent.atomic.AtomicInteger(),SMALL_COUNT=new java.util.concurrent.atomic.AtomicInteger();
     private static final java.util.concurrent.atomic.AtomicInteger FAR_RENDER_COUNT=new java.util.concurrent.atomic.AtomicInteger();
     private static volatile double MAX_RENDER_DISTANCE_FOR_VALIDATION;
@@ -38,7 +38,7 @@ public final class GastlySmokeParticle extends TextureSheetParticle {
     private GastlySmokeParticle(ClientLevel level, double x, double y, double z,
                                 double xd, double yd, double zd, SpriteSet sprites,boolean small,
                                 net.minecraft.world.entity.Entity owner,int slot,boolean followsOwner) {
-        super(level, x, y, z, xd, yd, zd);
+        super(level, x, y, z, xd, yd, zd, sprites.get(0,1));
         this.sprites = sprites;
         this.emitterX=x;this.emitterY=y;this.emitterZ=z;
         this.owner=owner;this.slot=slot;this.small=small;this.followsOwner=followsOwner;
@@ -71,7 +71,7 @@ public final class GastlySmokeParticle extends TextureSheetParticle {
         if(sprites==null)return null;
         return new Provider(sprites).createParticle(
                 br.com.petrickfaria.minemon.registry.ModParticles.GASTLY_GHOSTLY_SMOKE.get(),
-                level,x,y,z,xd,yd,zd);
+                level,x,y,z,xd,yd,zd,level.random);
     }
 
     @Override
@@ -126,67 +126,35 @@ public final class GastlySmokeParticle extends TextureSheetParticle {
         return Math.round(from + (to - from) * Math.min(1.0F, Math.max(0.0F, t)));
     }
 
-    private static final ParticleRenderType TRANSLUCENT_WITHOUT_DEPTH_WRITES = new ParticleRenderType() {
-        @Override
-        public void begin(com.mojang.blaze3d.vertex.BufferBuilder buffer,
-                          net.minecraft.client.renderer.texture.TextureManager textureManager) {
-            ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT.begin(buffer, textureManager);
-            // Depth alone rejects only smoke behind the core. The stencil made
-            // during the normal core draw also rejects smoke in front of it.
-            com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
-            com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
-            GastlyCoreMask.beginAura();
-        }
+    @Override protected Layer getLayer(){ return Layer.TRANSLUCENT; }
 
-        @Override
-        public void end(com.mojang.blaze3d.vertex.Tesselator tesselator) {
-            try {
-                ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT.end(tesselator);
-            } finally {
-                GastlyCoreMask.endAura();
-                com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
-            }
-        }
-
-        @Override
-        public String toString() {
-            return "GASTLY_TRANSLUCENT_WITHOUT_DEPTH_WRITES";
-        }
-    };
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return TRANSLUCENT_WITHOUT_DEPTH_WRITES;
-    }
-
-    static boolean auraSpritesReady(){return LARGE_SPRITES!=null&&SMALL_SPRITES!=null;}
-    static void beginAuraFrame(com.mojang.blaze3d.vertex.BufferBuilder buffer,
-                               net.minecraft.client.renderer.texture.TextureManager textures){
-        TRANSLUCENT_WITHOUT_DEPTH_WRITES.begin(buffer,textures);
-    }
-    static void endAuraFrame(com.mojang.blaze3d.vertex.Tesselator tesselator){
-        TRANSLUCENT_WITHOUT_DEPTH_WRITES.end(tesselator);
-    }
-    static void renderAuraParticle(br.com.petrickfaria.minemon.entity.MinemonCreature owner,int slot,
-                                  boolean small,int age,float partialTick,net.minecraft.client.Camera camera,
-                                  com.mojang.blaze3d.vertex.VertexConsumer buffer,double distanceSqr){
+    static void emit(br.com.petrickfaria.minemon.entity.MinemonCreature owner, int slot, boolean small){
         SpriteSet sprites=small?SMALL_SPRITES:LARGE_SPRITES;
-        if(sprites==null||!(owner.level instanceof ClientLevel level))return;
-        GastlySmokeParticle particle=new GastlySmokeParticle(level,owner.getX(),owner.getY(),owner.getZ(),
-                0.0D,0.0D,0.0D,sprites,small,owner,slot,true);
-        particle.age=Math.max(0,Math.min(age,particle.lifetime-1));
-        particle.setSpriteFromAge(sprites);
-        float progress=Math.min(1.0F,Math.max(0.0F,(age+partialTick)/(float)particle.lifetime));
-        particle.setColor(lerp(progress,0xBE,0x7B)/255.0F,lerp(progress,0x81,0x23)/255.0F,
-                lerp(progress,0xE8,0xD6)/255.0F);
-        particle.updateSourceSize(progress);
-        particle.followBody(partialTick);
-        particle.xo=particle.x;particle.yo=particle.y;particle.zo=particle.z;
-        particle.render(buffer,camera,partialTick);
+        if(slot<0 || sprites==null || !(owner.level() instanceof ClientLevel level))return;
+        var particle=new GastlySmokeParticle(level,owner.getX(),owner.getY(),owner.getZ(),
+                0,0,0,sprites,small,owner,slot,true);
+        net.minecraft.client.Minecraft.getInstance().particleEngine.add(particle);
         SPAWN_COUNT.incrementAndGet();
         (small?SMALL_COUNT:LARGE_COUNT).incrementAndGet();
-        if(distanceSqr>=32.0D*32.0D)FAR_RENDER_COUNT.incrementAndGet();
-        MAX_RENDER_DISTANCE_FOR_VALIDATION=Math.max(MAX_RENDER_DISTANCE_FOR_VALIDATION,Math.sqrt(distanceSqr));
+    }
+
+    @Override protected void extractRotatedQuad(net.minecraft.client.renderer.state.QuadParticleRenderState state,
+                net.minecraft.client.Camera camera, org.joml.Quaternionf rotation, float partial){
+        if(owner==null){super.extractRotatedQuad(state,camera,rotation,partial);return;}
+        var relative=new net.minecraft.world.phys.Vec3(xo+(x-xo)*partial,yo+(y-yo)*partial,zo+(z-zo)*partial)
+                .subtract(camera.position());
+        float ratio=(float)GastlyCoreMask.depthRatio(owner,camera,relative,partial);
+        float size=quadSize;
+        quadSize*=ratio;
+        try {
+            extractRotatedQuad(state, rotation,(float)relative.x*ratio,(float)relative.y*ratio,(float)relative.z*ratio,partial);
+        } finally {quadSize=size;}
+        if(Boolean.getBoolean("minemon.clientSmokeTest")){
+            double distance=relative.length();
+            GastlyCoreRenderHook.record(distance);
+            if(distance>=32)FAR_RENDER_COUNT.incrementAndGet();
+            MAX_RENDER_DISTANCE_FOR_VALIDATION=Math.max(MAX_RENDER_DISTANCE_FOR_VALIDATION,distance);
+        }
     }
 
     public static final class Provider implements ParticleProvider<SimpleParticleType> {
@@ -201,7 +169,7 @@ public final class GastlySmokeParticle extends TextureSheetParticle {
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level,
                                        double x, double y, double z,
-                                       double xd, double yd, double zd) {
+                                       double xd, double yd, double zd, net.minecraft.util.RandomSource random) {
             NATIVE_EMITTER_COUNT.incrementAndGet();
             if(Boolean.getBoolean("minemon.clientSmokeTest")){
                 double closest=Double.POSITIVE_INFINITY;

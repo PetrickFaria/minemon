@@ -19,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
-import net.minecraftforge.network.NetworkHooks;
 
 /** Short-lived world visual for a Pokéball throw and its capture shake sequence. */
 public final class CaptureBallProjectile extends Entity {
@@ -39,9 +38,9 @@ public final class CaptureBallProjectile extends Entity {
     public static boolean launch(ServerLevel level, ServerPlayer player, MinemonCreature wild,
                                  boolean success, boolean expired, boolean masterBall,
                                  net.minecraft.world.InteractionHand hand) {
-        CaptureBallProjectile ball = ModEntities.CAPTURE_BALL.get().create(level);
+        CaptureBallProjectile ball = ModEntities.CAPTURE_BALL.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (ball == null) return false;
-        ball.moveTo(player.getX(), player.getEyeY() - .12D, player.getZ(), player.getYRot(), player.getXRot());
+        ball.snapTo(player.getX(), player.getEyeY() - .12D, player.getZ(), player.getYRot(), player.getXRot());
         ball.startX = ball.getX(); ball.startY = ball.getY(); ball.startZ = ball.getZ();
         ball.entityData.set(TARGET_X, (float) wild.getX());
         ball.entityData.set(TARGET_Y, (float) wild.getY());
@@ -49,19 +48,19 @@ public final class CaptureBallProjectile extends Entity {
         ball.entityData.set(SUCCESS, success);
         ball.pendingWild=wild.getUUID();ball.pendingOwner=player.getUUID();
         ball.pendingExpired=expired;ball.masterBall=masterBall;
-        ball.destinationSlot=hand==net.minecraft.world.InteractionHand.MAIN_HAND?player.getInventory().selected:40;
+        ball.destinationSlot=hand==net.minecraft.world.InteractionHand.MAIN_HAND?player.getInventory().getSelectedSlot():40;
         ball.setNoGravity(true);
         return level.addFreshEntity(ball);
     }
 
-    @Override protected void defineSynchedData() {
-        entityData.define(TARGET_X, 0.0F); entityData.define(TARGET_Y, 0.0F);
-        entityData.define(TARGET_Z, 0.0F); entityData.define(SUCCESS, false);
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(TARGET_X, 0.0F); builder.define(TARGET_Y, 0.0F);
+        builder.define(TARGET_Z, 0.0F); builder.define(SUCCESS, false);
     }
 
     @Override public void tick() {
         super.tick();
-        if (tickCount == 1 && level.isClientSide) { startX = getX(); startY = getY(); startZ = getZ(); }
+        if (tickCount == 1 && level().isClientSide()) { startX = getX(); startY = getY(); startZ = getZ(); }
         Vec3 target = new Vec3(entityData.get(TARGET_X), entityData.get(TARGET_Y) + .35D, entityData.get(TARGET_Z));
         if (tickCount <= 12) {
             double t = tickCount / 12.0D, eased = t * t * (3.0D - 2.0D * t);
@@ -80,7 +79,7 @@ public final class CaptureBallProjectile extends Entity {
             setRot(getYRot(), wobble);
         } else setRot(getYRot(), 0.0F);
 
-        if (!level.isClientSide && level instanceof ServerLevel server) {
+        if (!level().isClientSide() && level() instanceof ServerLevel server) {
             if (tickCount == 1) server.playSound(null, blockPosition(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, .9F, .8F);
             if (tickCount == 13) {
                 server.playSound(null, blockPosition(), SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.PLAYERS, .65F, 1.2F);
@@ -103,7 +102,7 @@ public final class CaptureBallProjectile extends Entity {
         if(player==null)player=server.getEntitiesOfClass(ServerPlayer.class,
                 getBoundingBox().inflate(128.0D),candidate->pendingOwner.equals(candidate.getUUID()))
                 .stream().findFirst().orElse(null);
-        if (player == null || player.level != server) return; // Keep the persisted transaction until its owner returns.
+        if (player == null || player.level() != server) return; // Keep the persisted transaction until its owner returns.
         Entity target=server.getEntity(pendingWild);
         if (!(target instanceof MinemonCreature wild)) { discard(); return; }
         if (entityData.get(SUCCESS)) {
@@ -136,25 +135,26 @@ public final class CaptureBallProjectile extends Entity {
 
     public ItemStack renderStack() {
         ItemStack stack = new ItemStack(ModItems.POKEBALL.get());
-        stack.getOrCreateTag().putBoolean("MinemonCaptureAnimation", true);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                new net.minecraft.world.item.component.CustomModelData(java.util.List.of(), java.util.List.of(true), java.util.List.of(), java.util.List.of()));
         return stack;
     }
     public boolean captureSucceeded() { return entityData.get(SUCCESS); }
 
-    @Override protected void addAdditionalSaveData(CompoundTag tag) {
+    @Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag) {
         tag.putDouble("StartX", startX); tag.putDouble("StartY", startY); tag.putDouble("StartZ", startZ);
         tag.putFloat("TargetX", entityData.get(TARGET_X)); tag.putFloat("TargetY", entityData.get(TARGET_Y));
         tag.putFloat("TargetZ", entityData.get(TARGET_Z)); tag.putBoolean("Success", entityData.get(SUCCESS));
-        if(pendingWild!=null)tag.putUUID("PendingWild",pendingWild);if(pendingOwner!=null)tag.putUUID("PendingOwner",pendingOwner);
+        if(pendingWild!=null)tag.store("PendingWild", net.minecraft.core.UUIDUtil.CODEC,pendingWild);if(pendingOwner!=null)tag.store("PendingOwner", net.minecraft.core.UUIDUtil.CODEC,pendingOwner);
         tag.putBoolean("PendingExpired",pendingExpired);tag.putBoolean("MasterBall",masterBall);tag.putInt("DestinationSlot",destinationSlot);
     }
-    @Override protected void readAdditionalSaveData(CompoundTag tag) {
-        startX=tag.getDouble("StartX"); startY=tag.getDouble("StartY"); startZ=tag.getDouble("StartZ");
-        entityData.set(TARGET_X,tag.getFloat("TargetX")); entityData.set(TARGET_Y,tag.getFloat("TargetY"));
-        entityData.set(TARGET_Z,tag.getFloat("TargetZ")); entityData.set(SUCCESS,tag.getBoolean("Success"));
-        pendingWild=tag.hasUUID("PendingWild")?tag.getUUID("PendingWild"):null;
-        pendingOwner=tag.hasUUID("PendingOwner")?tag.getUUID("PendingOwner"):null;
-        pendingExpired=tag.getBoolean("PendingExpired");masterBall=tag.getBoolean("MasterBall");destinationSlot=tag.getInt("DestinationSlot");
+    @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
+        startX=tag.getDoubleOr("StartX", 0D); startY=tag.getDoubleOr("StartY", 0D); startZ=tag.getDoubleOr("StartZ", 0D);
+        entityData.set(TARGET_X,tag.getFloatOr("TargetX", 0F)); entityData.set(TARGET_Y,tag.getFloatOr("TargetY", 0F));
+        entityData.set(TARGET_Z,tag.getFloatOr("TargetZ", 0F)); entityData.set(SUCCESS,tag.getBooleanOr("Success", false));
+        pendingWild=tag.read("PendingWild", net.minecraft.core.UUIDUtil.CODEC).isPresent()?tag.read("PendingWild", net.minecraft.core.UUIDUtil.CODEC).orElse(null):null;
+        pendingOwner=tag.read("PendingOwner", net.minecraft.core.UUIDUtil.CODEC).isPresent()?tag.read("PendingOwner", net.minecraft.core.UUIDUtil.CODEC).orElse(null):null;
+        pendingExpired=tag.getBooleanOr("PendingExpired", false);masterBall=tag.getBooleanOr("MasterBall", false);destinationSlot=tag.getIntOr("DestinationSlot", 0);
     }
-    @Override public Packet<?> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
+    @Override public boolean hurtServer(ServerLevel server, net.minecraft.world.damagesource.DamageSource source, float amount) { return false; }
 }

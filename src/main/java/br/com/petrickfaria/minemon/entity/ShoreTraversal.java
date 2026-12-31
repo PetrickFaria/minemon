@@ -9,13 +9,13 @@ final class ShoreTraversal {
   if(mob.isAquaticSpecies()&&!SpeciesBehaviorProfiles.isVisitor(mob.getSpeciesSlug())
       &&(state==null||state.bank==null))return false;
   if(!mob.isInWater())return false;
-  if(state!=null&&state.bank!=null&&mob.level.getFluidState(state.bank).isEmpty())return true;
+  if(state!=null&&state.bank!=null&&mob.level().getFluidState(state.bank).isEmpty())return true;
   var path=mob.getNavigation().getPath();if(path==null||path.isDone())return false;
   var point=path.getNextEntityPos(mob);
   // Rounded paths may first climb through air over the last wet column,
   // especially beside a slab. Require an actual dry supported destination,
   // rather than treating every air-over-water swim waypoint as a shore.
-  boolean dryRoute=WaterMovementGoal.safeDry(mob,new BlockPos(point))
+  boolean dryRoute=WaterMovementGoal.safeDry(mob,BlockPos.containing(point))
       ||WaterMovementGoal.safeDry(mob,path.getNodePos(path.getNodeCount()-1));
   return point.y>=mob.getY()-.2 && dryRoute;
  }
@@ -28,8 +28,8 @@ final class ShoreTraversal {
   Vec3 shore=state!=null&&state.bank!=null
       ?new Vec3(state.bank.getX()+.5D,state.bank.getY(),state.bank.getZ()+.5D):point;
   double pointY=point.y;
-  var supportPos=new BlockPos(point).below();
-  var support=mob.level.getBlockState(supportPos).getCollisionShape(mob.level,supportPos);
+  var supportPos=BlockPos.containing(point).below();
+  var support=mob.level().getBlockState(supportPos).getCollisionShape(mob.level(),supportPos);
   if(!support.isEmpty())pointY=supportPos.getY()+support.max(net.minecraft.core.Direction.Axis.Y);
   double dy=pointY-mob.getY();
   double top=mob instanceof MinemonAquaticCreature aquatic?aquatic.waterSurface():WaterMovementGoal.restSurfaceAt(mob,mob.blockPosition());
@@ -62,13 +62,13 @@ final class ShoreTraversal {
   double ownerDistance=towardX*towardX+towardZ*towardZ;
   var candidates=new java.util.ArrayList<BlockPos>();
   for(int dx=-12;dx<=12;dx++)for(int dz=-12;dz<=12;dz++){
-   var column=new BlockPos(mob.blockPosition().getX()+dx,mob.getY(),mob.blockPosition().getZ()+dz);
-   if(!mob.level.hasChunkAt(column))continue;
+   var column=BlockPos.containing(mob.blockPosition().getX()+dx,mob.getY(),mob.blockPosition().getZ()+dz);
+   if(!mob.level().hasChunkAt(column))continue;
    double top=WaterMovementGoal.restSurfaceAt(mob,column);if(!Double.isFinite(top))continue;
    boolean submerged=!mob.isNaturalSurface();
    double feetY=submerged?Math.min(mob.getY(),top-mob.getBbHeight()-.3D)
        :top-WaterMovementGoal.preferredSurfaceDepth(mob);
-   var feet=new BlockPos(column.getX(),Math.floor(feetY),column.getZ());
+   var feet=BlockPos.containing(column.getX(),Math.floor(feetY),column.getZ());
    if(!WaterMovementGoal.waterFits(mob,feet,submerged))continue;
    double x=feet.getX()+.5D-mob.getX(),z=feet.getZ()+.5D-mob.getZ();
    double distance=x*x+z*z;
@@ -87,7 +87,7 @@ final class ShoreTraversal {
    var path=mob.getNavigation().createPath(feet,0);
    boolean wetPath=path!=null&&path.canReach();
    if(wetPath&&!SpeciesBehaviorProfiles.isVisitor(mob.getSpeciesSlug()))
-    for(int i=0;i<path.getNodeCount();i++)if(!mob.level.getFluidState(path.getNodePos(i)).is(FluidTags.WATER)){wetPath=false;break;}
+    for(int i=0;i<path.getNodeCount();i++)if(!mob.level().getFluidState(path.getNodePos(i)).is(FluidTags.WATER)){wetPath=false;break;}
    if(wetPath){clear(mob);mob.getNavigation().moveTo(path,speed);return true;}
    if(fallback==null)fallback=feet;
    if(++tried>=12)break;
@@ -99,8 +99,8 @@ final class ShoreTraversal {
    var end=new Vec3(fallback.getX()+.5D,targetY,fallback.getZ()+.5D);var start=mob.position();boolean clear=Double.isFinite(targetY);
    for(int i=1;i<=24;i++){
     var at=start.lerp(end,i/24.0D);
-    if(!mob.level.getFluidState(new BlockPos(at)).is(FluidTags.WATER)
-        ||!mob.level.noCollision(mob,mob.getBoundingBox().move(at.subtract(start)))){clear=false;break;}
+    if(!mob.level().getFluidState(BlockPos.containing(at)).is(FluidTags.WATER)
+        ||!mob.level().noCollision(mob,mob.getBoundingBox().move(at.subtract(start)))){clear=false;break;}
    }
    if(clear){var state=STATES.computeIfAbsent(mob,key->new State());state.bank=fallback;state.direct=true;
     mob.getNavigation().stop();mob.getMoveControl().setWantedPosition(end.x,end.y,end.z,speed);return true;}
@@ -111,7 +111,7 @@ final class ShoreTraversal {
   var origin=owner.blockPosition();
   for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)for(int dy=-1;dy<=2;dy++){
    var cell=origin.offset(dx,dy,dz);
-   if(owner.level.hasChunkAt(cell)&&owner.level.getFluidState(cell).is(net.minecraft.tags.FluidTags.WATER))return true;
+   if(owner.level().hasChunkAt(cell)&&owner.level().getFluidState(cell).is(net.minecraft.tags.FluidTags.WATER))return true;
   }
   return false;
  }
@@ -120,14 +120,14 @@ static boolean followBank(MinemonCreature mob,net.minecraft.world.entity.LivingE
   if(!SpeciesBehaviorProfiles.isVisitor(mob.getSpeciesSlug())){defer(mob);return true;}
   var state=STATES.get(mob);
   if(!mob.isInWater()&&(state==null||state.bank==null)){STATES.remove(mob);return false;}
-  if(state!=null&&state.bank!=null&&!mob.isInWater()&&mob.isOnGround()
+  if(state!=null&&state.bank!=null&&!mob.isInWater()&&mob.onGround()
       &&WaterMovementGoal.safeDry(mob,mob.blockPosition())){
    double dx=state.bank.getX()+.5D-mob.getX(),dz=state.bank.getZ()+.5D-mob.getZ();
    double arrivalRadius=.75D+mob.getBbWidth()*.5D;
    if(dx*dx+dz*dz<=arrivalRadius*arrivalRadius){STATES.remove(mob);return false;}
   }
   if(state==null){state=new State();STATES.put(mob,state);}
-  if(state.bank!=null&&!mob.level.getFluidState(state.bank).isEmpty()){
+  if(state.bank!=null&&!mob.level().getFluidState(state.bank).isEmpty()){
    state.bank=null;state.direct=false;
   }
   state.blocked.entrySet().removeIf(e->e.getValue()<mob.tickCount);
@@ -155,11 +155,11 @@ static boolean followBank(MinemonCreature mob,net.minecraft.world.entity.LivingE
   double top=mob instanceof MinemonAquaticCreature aquatic?aquatic.waterSurface():WaterMovementGoal.restSurfaceAt(mob,mob.blockPosition());if(!Double.isFinite(top))return false;
   var candidates=new java.util.ArrayList<BlockPos>();
   for(int dx=-12;dx<=12;dx++)for(int dz=-12;dz<=12;dz++){
-   var column=mob.blockPosition().offset(dx,0,dz);if(!mob.level.hasChunkAt(column))continue;
+   var column=mob.blockPosition().offset(dx,0,dz);if(!mob.level().hasChunkAt(column))continue;
    // Search at the waterline, including passages beneath a roof. A heightmap
    // reports the roof/wall top and misses the walkable opening underneath it.
    for(int y=(int)Math.floor(top);y<=(int)Math.ceil(top)+1;y++){
-   var feet=new BlockPos(column.getX(),y,column.getZ());
+   var feet=BlockPos.containing(column.getX(),y,column.getZ());
    // A real path may initially lead sideways or away from the trainer to go
    // around a wall. Geometry/pathfinding, not alignment, decides reachability.
    if(y<=top+1.5 && y>=top-.5 && !state.blocked.containsKey(feet) && WaterMovementGoal.safeDry(mob,feet))candidates.add(feet);
@@ -197,8 +197,8 @@ static boolean followBank(MinemonCreature mob,net.minecraft.world.entity.LivingE
       ||end.y>surface+1.5D||delta.y<-.5D)return false;
   double rise=Math.max(0,delta.y);
   for(int i=1;i<=8;i++){
-   if(!mob.level.noCollision(mob,mob.getBoundingBox().move(0,rise*i/8.0D,0)))return false;
-   if(!mob.level.noCollision(mob,mob.getBoundingBox().move(delta.x*i/8.0D,rise,delta.z*i/8.0D)))return false;
+   if(!mob.level().noCollision(mob,mob.getBoundingBox().move(0,rise*i/8.0D,0)))return false;
+   if(!mob.level().noCollision(mob,mob.getBoundingBox().move(delta.x*i/8.0D,rise,delta.z*i/8.0D)))return false;
   }
   return true;
  }

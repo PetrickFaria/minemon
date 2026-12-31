@@ -9,12 +9,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.gametest.*;
+import net.neoforged.neoforge.gametest.*;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
-@GameTestHolder(Minemon.MOD_ID)
-@PrefixGameTestTemplate(false)
+
 public final class NightAndSwimmingTests {
  private static void check(GameTestHelper h,boolean ok,String why){if(!ok){h.getLevel().setDayTime(1000);h.fail(why);}}
  private static void await(GameTestHelper h,BooleanSupplier condition,Runnable next,int ticks,String why){
@@ -44,24 +43,24 @@ public final class NightAndSwimmingTests {
  private static boolean flightResumeComplete(MinemonCreature m,Map<MinemonCreature,Integer> clocks){
   double altitude=m.getY()-m.naturalSurface();
   return switch(SpeciesBehaviorProfiles.profile(m.getSpeciesSlug())){
-   case GROUND -> m.isOnGround()&&altitude<=0.15D;
+   case GROUND -> m.onGround()&&altitude<=0.15D;
    case GROUND_FLOAT_CYCLE -> m.getSpeciesSlug().equals("alakazam")
-       ?m.naturalCycle().phase()==BehaviorCycle.Phase.LAND&&m.isOnGround()
-       :!m.isOnGround()&&m.naturalCycle().ticks()>clocks.get(m);
-   case FLOAT_HALF -> !m.isOnGround()&&Math.abs(altitude-m.naturalCycle().minimumAltitude())<=0.12D;
-   case FLOAT_LOW -> !m.isOnGround()&&altitude>=0.5D&&altitude<=1.0D;
-   default -> !m.isOnGround()&&m.naturalCycle().ticks()>clocks.get(m);
+       ?m.naturalCycle().phase()==BehaviorCycle.Phase.LAND&&m.onGround()
+       :!m.onGround()&&m.naturalCycle().ticks()>clocks.get(m);
+   case FLOAT_HALF -> !m.onGround()&&Math.abs(altitude-m.naturalCycle().minimumAltitude())<=0.12D;
+   case FLOAT_LOW -> !m.onGround()&&altitude>=0.5D&&altitude<=1.0D;
+   default -> !m.onGround()&&m.naturalCycle().ticks()>clocks.get(m);
   };
  }
  private static String flightResumeSnapshot(MinemonCreature m){
-  var level=m.getCommandSenderWorld();
+  var level=m.level();
   String recovery=m instanceof MinemonFlyingCreature flyer
       ? flyer.flightRecoveryAttemptsForValidation()+"/"+flyer.flightRecoveryMovesForValidation()+",samples="
           +flyer.flightRecoverySamplesForValidation() : "not-applicable";
   return m.getSpeciesSlug()+"{phase="+m.naturalCycle().phase()+",ticks="+m.naturalCycle().ticks()
       +",entityTick="+m.tickCount+",stage="+m.naturalCycle().stage()+",air="+m.isFlyingSpecies()
       +",active="+m.naturalBehaviorActive()
-      +",ground="+m.isOnGround()+",alt="+(m.getY()-m.naturalSurface())+",min="+m.naturalCycle().minimumAltitude()
+      +",ground="+m.onGround()+",alt="+(m.getY()-m.naturalSurface())+",min="+m.naturalCycle().minimumAltitude()
       +",landing="+m.wantsNaturalLanding()+",sleep="+m.isSleeping()+",night="+m.isNightResting()
       +",gravity="+!m.isNoGravity()+",noAI="+m.isNoAi()+",passenger="+m.isPassenger()
       +",target="+(m.getTarget()==null?"null":m.getTarget().getType())+",pos="+m.position()+",motion="+m.getDeltaMovement()
@@ -88,11 +87,11 @@ public final class NightAndSwimmingTests {
  }
  private static void arena(GameTestHelper h){
   for(int x=0;x<32;x++)for(int z=0;z<24;z++){
-   h.setBlock(new BlockPos(x,0,z),Blocks.STONE);
-   for(int y=1;y<20;y++)h.setBlock(new BlockPos(x,y,z),Blocks.AIR);
+   h.setBlock(BlockPos.containing(x,0,z),Blocks.STONE);
+   for(int y=1;y<20;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.AIR);
   }
  }
- private static MinemonCreature spawn(GameTestHelper h,String slug,int x,int y,int z){return h.spawn(ModEntities.SPECIES.get(slug).get(),new BlockPos(x,y,z));}
+ private static MinemonCreature spawn(GameTestHelper h,String slug,int x,int y,int z){return h.spawn(ModEntities.SPECIES.get(slug).get(),BlockPos.containing(x,y,z));}
  private static void awaitAwakeGyaradosSurface(GameTestHelper h,MinemonCreature mob,int remaining,
      net.minecraft.world.phys.Vec3 start,Runnable done){
   double top=WaterMovementGoal.restSurfaceAt(mob,mob.blockPosition());
@@ -141,27 +140,27 @@ public final class NightAndSwimmingTests {
       +" motion="+mob.getDeltaMovement());
   if(elapsed<300)h.runAfterDelay(50,()->traceAwakeGyarados(h,mob,elapsed+50));
  }
- @GameTest(template="test_arena",batch="night_landing_water",timeoutTicks=700)
+
  public static void landRestingFlyerFindsDryGroundBeforeStartingSleepOverWater(GameTestHelper h){
   arena(h);var level=h.getLevel();
   // Keep a real water column and a three-block-safe dry landing site inside
   // the loaded test area, so this test measures shore flight rather than chunk loading.
-  for(int z=2;z<=12;z++)for(int y=1;y<=8;y++)h.setBlock(new BlockPos(16,y,z),Blocks.WATER);
+  for(int z=2;z<=12;z++)for(int y=1;y<=8;y++)h.setBlock(BlockPos.containing(16,y,z),Blocks.WATER);
   var pidgeot=spawn(h,"pidgeot",16,10,7);level.setDayTime(18000);
-  await(h,()->pidgeot.isSleeping()&&pidgeot.isOnGround(),()->{
+  await(h,()->pidgeot.isSleeping()&&pidgeot.onGround(),()->{
    var support=pidgeot.blockPosition().below();
    var supportState=level.getBlockState(support);
-   check(h,!pidgeot.isInWaterOrBubble()&&level.getFluidState(support).isEmpty()
-           &&supportState.isSolidRender(level,support),
+   check(h,!pidgeot.isInWater()&&level.getFluidState(support).isEmpty()
+           &&supportState.isSolidRender(),
        "a land-resting flyer must reach a safe dry support before entering sleep");
    h.succeed();
   },500,()->"A flyer over water must navigate to a reachable shoreline and sleep there; pos="+pidgeot.position()
-      +",night="+pidgeot.isNightResting()+",sleep="+pidgeot.isSleeping()+",ground="+pidgeot.isOnGround()
+      +",night="+pidgeot.isNightResting()+",sleep="+pidgeot.isSleeping()+",ground="+pidgeot.onGround()
       +",target="+pidgeot.getNavigation().getTargetPos()+",navDone="+pidgeot.getNavigation().isDone());
  }
- @GameTest(template="test_arena",batch="nocturnal_schedule",timeoutTicks=800)
+
  public static void nocturnalSpeciesSleepFromMiddayUntilNightAndPauseTheirRoutine(GameTestHelper h){
-  arena(h);var level=h.getLevel();level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false,level.getServer());
+  arena(h);var level=h.getLevel();level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME,false,level.getServer());
   level.setDayTime(5000);
   var nocturnal=new ArrayList<MinemonCreature>();
   var slugs=List.of("gastly","haunter","gengar","zubat","golbat");
@@ -171,7 +170,7 @@ public final class NightAndSwimmingTests {
    await(h,()->nocturnal.stream().allMatch(MinemonCreature::isSleeping),()->{
     check(h,nocturnal.get(0).getY()-nocturnal.get(0).naturalSurface()>.8D,"Gastly must sleep at its one-block hover height");
     check(h,nocturnal.get(1).getY()-nocturnal.get(1).naturalSurface()>.8D,"Haunter must sleep at its one-block hover height");
-    for(int i=2;i<nocturnal.size();i++)check(h,nocturnal.get(i).isOnGround(),nocturnal.get(i).getSpeciesSlug()+" must land for daytime sleep");
+    for(int i=2;i<nocturnal.size();i++)check(h,nocturnal.get(i).onGround(),nocturnal.get(i).getSpeciesSlug()+" must land for daytime sleep");
     var paused=new HashMap<MinemonCreature,Integer>();nocturnal.forEach(m->paused.put(m,m.naturalCycle().ticks()));
     h.runAfterDelay(30,()->{
      nocturnal.forEach(m->check(h,m.naturalCycle().ticks()==paused.get(m),m.getSpeciesSlug()+" must pause its routine while asleep"));
@@ -186,10 +185,10 @@ public final class NightAndSwimmingTests {
    },250,"Gastly, Haunter, Gengar, Zubat, and Golbat must begin daytime sleep at world time 6,000");
   },40,"Nocturnal species must remain awake during the first half of daylight");
  }
- @GameTest(template="test_arena",batch="night_aquatic",timeoutTicks=1500)
+
  public static void aquaticNightRestKeepsSurfaceAndBottomRoutinesSafe(GameTestHelper h){
   arena(h);var level=h.getLevel();
-  for(int x=2;x<=15;x++)for(int z=3;z<=10;z++)for(int y=1;y<=14;y++)h.setBlock(new BlockPos(x,y,z),Blocks.WATER);
+  for(int x=2;x<=15;x++)for(int z=3;z<=10;z++)for(int y=1;y<=14;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.WATER);
   level.setDayTime(18000);
   var gyarados=spawn(h,"gyarados",4,3,6);var magikarp=spawn(h,"magikarp",8,4,6);var dratini=spawn(h,"dratini",12,6,6);var shellder=spawn(h,"shellder",5,8,9);var vaporeon=spawn(h,"vaporeon",14,7,6);var cloyster=spawn(h,"cloyster",10,7,9);
   await(h,()->gyarados.isSleeping()&&magikarp.isSleeping()&&dratini.isSleeping()&&shellder.isSleeping()&&vaporeon.isSleeping()&&cloyster.isSleeping(),()->{
@@ -205,9 +204,9 @@ public final class NightAndSwimmingTests {
    // Keep the aggressor north of Dratini, clear of the sleeping Vaporeon body.
    // Keep the target within the covered water arena while leaving more than
    // seven horizontal blocks of clear firing distance from the visitor.
-   var attacker=h.spawn(EntityType.COW,new BlockPos(3,1,5));attacker.setNoAi(true);
+   var attacker=h.spawn(EntityType.COW,BlockPos.containing(3,1,5));attacker.setNoAi(true);
     float health=attacker.getHealth();
-   check(h,dratini.hurt(DamageSource.mobAttack(attacker),1)&&!dratini.isSleeping()&&dratini.getTarget()==attacker,
+   check(h,dratini.hurtOrSimulate(attacker.damageSources().mobAttack(attacker),1)&&!dratini.isSleeping()&&dratini.getTarget()==attacker,
        "An aquatic night sleeper must wake and retain its attacker");
    await(h,()->attacker.getHealth()<health,()->{
     attacker.discard();await(h,dratini::isSleeping,()->{
@@ -226,23 +225,23 @@ public final class NightAndSwimmingTests {
        +" attacker="+attacker.position()+" health="+attacker.getHealth());
   },500,"Permanent swimmers must rest in water and water visitors must settle at the bottom");
  }
- @GameTest(template="test_arena",batch="water_bottom",timeoutTicks=900)
+
  public static void bottomPreferringSpeciesNavigateCloseToTheChangingLakeFloor(GameTestHelper h){
   h.getLevel().setDayTime(1000);
   arena(h);
   for(int x=2;x<=27;x++)for(int z=2;z<=21;z++){
    int floor=(x>=13&&z>=9&&z<=15)?2:0;
-   for(int y=1;y<=10;y++)h.setBlock(new BlockPos(x,y,z),Blocks.WATER);
-   if(floor==0)h.setBlock(new BlockPos(x,0,z),Blocks.STONE);
-   else {h.setBlock(new BlockPos(x,1,z),Blocks.STONE);h.setBlock(new BlockPos(x,2,z),Blocks.STONE);}
+   for(int y=1;y<=10;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.WATER);
+   if(floor==0)h.setBlock(BlockPos.containing(x,0,z),Blocks.STONE);
+   else {h.setBlock(BlockPos.containing(x,1,z),Blocks.STONE);h.setBlock(BlockPos.containing(x,2,z),Blocks.STONE);}
   }
   var shellder=spawn(h,"shellder",7,8,10);var krabby=spawn(h,"krabby",22,8,10);
   // Krabby is also a land/water visitor and starts in its land cooldown.
   // This probe is specifically for bottom navigation, so place it in its
   // established submerged phase instead of exercising the separate exit rule.
-  var cycle=new CompoundTag();krabby.addAdditionalSaveData(cycle);
+  var cycle=new CompoundTag();FixtureData.save(krabby,cycle);
   cycle.putInt("NaturalBehaviorStartDelay",0);cycle.putString("NaturalBehaviorPhase","SUBMERGED");
-  cycle.putInt("NaturalBehaviorTicks",0);krabby.readAdditionalSaveData(cycle);
+  cycle.putInt("NaturalBehaviorTicks",0);FixtureData.load(krabby,cycle);
   double originY=h.absolutePos(BlockPos.ZERO).getY();
   awaitBottom(h,shellder,krabby,originY,650,0,()->{
    check(h,h.getLevel().noCollision(shellder,shellder.getBoundingBox()),"Shellder must avoid the solid bottom while seeking it");
@@ -252,20 +251,20 @@ public final class NightAndSwimmingTests {
    h.succeed();
   });
  }
- @GameTest(template="test_arena",batch="night_mixed",timeoutTicks=1000)
+
  public static void realNightLandingHoverWakeRetaliationReturnAndDawn(GameTestHelper h){
   arena(h);var level=h.getLevel();level.setDayTime(1000);
   // Slime and Ghast are hostile-category Mobs without extending Monster.
   // Keep the timed rest probe quiet; its explicit cow aggressor stays active.
-  var nightArena=new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(0,0,0)),h.absolutePos(new BlockPos(32,22,44))).inflate(8);
+  var nightArena=net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(BlockPos.ZERO),h.absolutePos(BlockPos.containing(32,22,44))).inflate(8);
   h.onEachTick(()->level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,nightArena,
       candidate->candidate.getType().getCategory()==net.minecraft.world.entity.MobCategory.MONSTER)
       .forEach(net.minecraft.world.entity.Entity::discard));
   // Keep sleepers on a continuous floor while they navigate to rest points;
   // a gap here lets an edge route fall and confounds natural landing checks.
   for(int ax=0;ax<32;ax++)for(int az=24;az<44;az++){
-   h.setBlock(new BlockPos(ax,0,az),Blocks.STONE);
-   for(int ay=1;ay<20;ay++)h.setBlock(new BlockPos(ax,ay,az),Blocks.AIR);
+   h.setBlock(BlockPos.containing(ax,0,az),Blocks.STONE);
+   for(int ay=1;ay<20;ay++)h.setBlock(BlockPos.containing(ax,ay,az),Blocks.AIR);
   }
   var ground=spawn(h,"bulbasaur",3,1,3);
   var mixed=new ArrayList<MinemonCreature>();var air=new ArrayList<MinemonCreature>();
@@ -275,8 +274,8 @@ public final class NightAndSwimmingTests {
   for(int i=0;i<mixedSpecies.size();i++){
    String slug=mixedSpecies.get(i);x=3+(i%5)*6;int z=5+(i/5)*5;
    var m=spawn(h,slug,x,7,z);
-   var tag=new CompoundTag();m.addAdditionalSaveData(tag);tag.putInt("NaturalBehaviorStartDelay",0);
-   tag.putString("NaturalBehaviorPhase","AIR");tag.putInt("NaturalBehaviorTicks",1234);m.readAdditionalSaveData(tag);mixed.add(m);
+   var tag=new CompoundTag();FixtureData.save(m,tag);tag.putInt("NaturalBehaviorStartDelay",0);
+   tag.putString("NaturalBehaviorPhase","AIR");tag.putInt("NaturalBehaviorTicks",1234);FixtureData.load(m,tag);mixed.add(m);
   }
   x=3;
   // These airborne species keep their one-block hover while asleep.
@@ -285,17 +284,17 @@ public final class NightAndSwimmingTests {
   }
   h.runAfterDelay(5,()->{
    level.setDayTime(18000);
-   await(h,()->ground.isSleeping()&&mixed.stream().allMatch(m->m.isSleeping()&&m.isOnGround())
-       &&air.stream().allMatch(m->m.isSleeping()&&!m.isOnGround()&&Math.abs(m.getY()-m.naturalSurface()-1)<.2),()->{
+   await(h,()->ground.isSleeping()&&mixed.stream().allMatch(m->m.isSleeping()&&m.onGround())
+       &&air.stream().allMatch(m->m.isSleeping()&&!m.onGround()&&Math.abs(m.getY()-m.naturalSurface()-1)<.2),()->{
     var clocks=new HashMap<MinemonCreature,Integer>();mixed.forEach(m->clocks.put(m,m.naturalCycle().ticks()));
     var positions=new HashMap<MinemonCreature,net.minecraft.world.phys.Vec3>();air.forEach(m->positions.put(m,m.position()));
     h.runAfterDelay(30,()->{
      mixed.forEach(m->check(h,m.naturalCycle().ticks()==clocks.get(m),"Night must preserve cycle progress: "+m.getSpeciesSlug()));
      air.forEach(m->check(h,m.position().subtract(positions.get(m)).horizontalDistanceSqr()<.001,
          "Sleeping hover must stop horizontal travel: "+m.getSpeciesSlug()+" drift="+m.position().subtract(positions.get(m))
-         +" sleeping="+m.isSleeping()+" night="+m.isNightResting()+" target="+m.getTarget()+" wet="+m.isInWaterOrBubble()));
-     var attacker=h.spawn(EntityType.COW,new BlockPos(14,1,3));attacker.setNoAi(true);float health=attacker.getHealth();
-     check(h,ground.hurt(DamageSource.mobAttack(attacker),1),"Attack must damage sleeping creature");
+         +" sleeping="+m.isSleeping()+" night="+m.isNightResting()+" target="+m.getTarget()+" wet="+m.isInWater()));
+     var attacker=h.spawn(EntityType.COW,BlockPos.containing(14,1,3));attacker.setNoAi(true);float health=attacker.getHealth();
+     check(h,ground.hurtOrSimulate(attacker.damageSources().mobAttack(attacker),1),"Attack must damage sleeping creature");
      check(h,!ground.isSleeping()&&ground.getTarget()==attacker,"Attack must wake and retain aggressor immediately");
      await(h,()->attacker.getHealth()<health,()->{
       attacker.discard();
@@ -308,27 +307,27 @@ public final class NightAndSwimmingTests {
        },30,"All night sleepers must wake at dawn");
       },180,()->"After combat, a creature must return to sleep while still night; sleeping="+ground.isSleeping()
           +",night="+ground.isNightResting()+",target="+ground.getTarget()
-          +",lastHurt="+ground.getLastHurtByMob()+",pos="+ground.position()+",onGround="+ground.isOnGround()
+          +",lastHurt="+ground.getLastHurtByMob()+",pos="+ground.position()+",onGround="+ground.onGround()
           +",noAI="+ground.isNoAi()+",time="+level.getDayTime()+",wakeGrace="+ground.wakeGraceTicksForValidation()
           +",nightCombat="+ground.nightCombatTicksForValidation()+",nightRoutine="+ground.nightRoutineForValidation());
      },150,"Woken creature must retaliate with ranged damage from a safe distance");
     });
    },350,()->"Night must settle ground/mixed creatures on land and air-only creatures in a one-block hover; mixed="
-       +mixed.stream().map(m->m.getSpeciesSlug()+"{sleep="+m.isSleeping()+",ground="+m.isOnGround()+",night="+m.isNightResting()+",pos="+m.position()+",nav="+m.getNavigation().getTargetPos()+"}").toList()
-       +" air="+air.stream().map(m->m.getSpeciesSlug()+"{sleep="+m.isSleeping()+",ground="+m.isOnGround()+",night="+m.isNightResting()+",pos="+m.position()+"}").toList());
+       +mixed.stream().map(m->m.getSpeciesSlug()+"{sleep="+m.isSleeping()+",ground="+m.onGround()+",night="+m.isNightResting()+",pos="+m.position()+",nav="+m.getNavigation().getTargetPos()+"}").toList()
+       +" air="+air.stream().map(m->m.getSpeciesSlug()+"{sleep="+m.isSleeping()+",ground="+m.onGround()+",night="+m.isNightResting()+",pos="+m.position()+"}").toList());
   });
  }
- @GameTest(template="test_arena",batch="night_eevee_line",timeoutTicks=2400)
+
  public static void eeveeLineSleepsWakesRetaliatesReturnsAndWakesAtDawn(GameTestHelper h){
   arena(h);var level=h.getLevel();level.setDayTime(18000);
   // Combat recovery includes normal roaming during its grace period; seal the arena.
   for(int x=0;x<32;x++)for(int z=0;z<24;z++)if(x==0||x==31||z==0||z==23)
-   for(int y=1;y<=6;y++)h.setBlock(new BlockPos(x,y,z),Blocks.STONE);
+   for(int y=1;y<=6;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.STONE);
   var sleepers=new ArrayList<MinemonCreature>();
   int[][] positions={{4,3},{10,3},{16,3},{22,3}};
   var slugs=List.of("eevee","vaporeon","jolteon","flareon");
   for(int i=0;i<slugs.size();i++)sleepers.add(spawn(h,slugs.get(i),positions[i][0],1,positions[i][1]));
-  await(h,()->sleepers.stream().allMatch(m->m.isSleeping()&&m.isOnGround()),()->{
+  await(h,()->sleepers.stream().allMatch(m->m.isSleeping()&&m.onGround()),()->{
    runEeveeLineCombat(h,sleepers,0,()->{
     level.setDayTime(1000);
     await(h,()->sleepers.stream().noneMatch(MinemonCreature::isSleeping),h::succeed,40,
@@ -343,15 +342,15 @@ public final class NightAndSwimmingTests {
   // Flareon sleeps near x=22: x+9 puts its attacker inside the sealed x=31
   // wall. Keep the same nine-block ranged encounter on the open side instead.
   int attackerX=x<=16?x+9:x-9;
-  var attacker=h.spawn(EntityType.COW,new BlockPos(attackerX,1,z));attacker.setNoAi(true);float health=attacker.getHealth();
+  var attacker=h.spawn(EntityType.COW,BlockPos.containing(attackerX,1,z));attacker.setNoAi(true);float health=attacker.getHealth();
   check(h,h.getLevel().noCollision(attacker,attacker.getBoundingBox()),
       "The ranged attacker must spawn in open space inside the arena: "+attacker.position());
-  check(h,mob.hurt(DamageSource.mobAttack(attacker),1)&&!mob.isSleeping()&&mob.getTarget()==attacker,
+  check(h,mob.hurtOrSimulate(attacker.damageSources().mobAttack(attacker),1)&&!mob.isSleeping()&&mob.getTarget()==attacker,
       mob.getSpeciesSlug()+" must wake and retain its attacker");
   await(h,()->attacker.getHealth()<health,()->{
    attacker.discard();
    await(h,mob::isSleeping,()->runEeveeLineCombat(h,sleepers,index+1,done),240,
-       ()->mob.getSpeciesSlug()+" must return to sleep after combat while it is still night: pos="+mob.position()+" ground="+mob.isOnGround()+" night="+mob.isNightResting()+" target="+mob.getTarget()+" time="+h.getLevel().getDayTime()+" collision="+h.getLevel().noCollision(mob,mob.getBoundingBox()));
+       ()->mob.getSpeciesSlug()+" must return to sleep after combat while it is still night: pos="+mob.position()+" ground="+mob.onGround()+" night="+mob.isNightResting()+" target="+mob.getTarget()+" time="+h.getLevel().getDayTime()+" collision="+h.getLevel().noCollision(mob,mob.getBoundingBox()));
   },180,()->mob.getSpeciesSlug()+" must retaliate with ranged damage from a safe distance; target="+mob.getTarget()
       +" canAttack="+mob.canAttack(attacker)+" canFireAt="+mob.canFireAt(attacker)+" combatReady="+mob.combatReady()
       +" sight="+mob.getSensing().hasLineOfSight(attacker)+" distance="+mob.distanceTo(attacker)
@@ -359,37 +358,37 @@ public final class NightAndSwimmingTests {
       +" sleeping="+mob.isSleeping()+" nightRest="+mob.isNightResting()+" nightCombat="+mob.nightCombatTicksForValidation()
       +" attackerHealth="+attacker.getHealth());
  }
- @GameTest(template="test_arena",batch="water_speed",timeoutTicks=240)
+
  public static void nonAquaticCreatureEscapesToReachableShore(GameTestHelper h){
   arena(h);
   for(int x=4;x<=14;x++)for(int z=4;z<=18;z++){
-   h.setBlock(new BlockPos(x,0,z),Blocks.STONE);
-   for(int y=1;y<=4;y++)h.setBlock(new BlockPos(x,y,z),Blocks.WATER);
+   h.setBlock(BlockPos.containing(x,0,z),Blocks.STONE);
+   for(int y=1;y<=4;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.WATER);
   }
   // Shore is at the water surface, with a dry step the amphibious path can reach.
   for(int z=0;z<24;z++)for(int x=0;x<32;x++)if(x<4||x>14||z<4||z>18)
-   for(int y=1;y<=4;y++)h.setBlock(new BlockPos(x,y,z),Blocks.STONE);
+   for(int y=1;y<=4;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.STONE);
   var mob=spawn(h,"bulbasaur",7,3,10);
   h.runAfterDelay(5,()->{
    check(h,mob.isInWater(),"Escape fixture must begin immersed");
    for(int tick=20;tick<=180;tick+=20){final int sample=tick;h.runAfterDelay(tick,()->com.mojang.logging.LogUtils.getLogger().info("ESCAPE TRACE tick={} pos={} velocity={} water={} nav={} done={} control={} wanted={}",sample,mob.position(),mob.getDeltaMovement(),mob.isInWater(),mob.getNavigation().getTargetPos(),mob.getNavigation().isDone(),mob.getMoveControl().getClass(),mob.getMoveControl().hasWanted()));}
-   await(h,()->!mob.isInWater()&&mob.isOnGround(),()->{
+   await(h,()->!mob.isInWater()&&mob.onGround(),()->{
     check(h,h.getLevel().noCollision(mob,mob.getBoundingBox()),"Escape must respect solid shore collisions");h.succeed();
    },200,"Non-aquatic creature must physically leave the pool for its reachable shore");
   });
  }
- @GameTest(template="test_arena",batch="water_speed_reference",timeoutTicks=60)
+
  public static void realPlayerTravelMatchesSwimAndQuarterFasterEscape(GameTestHelper h){
   arena(h);
   // This is an awake locomotion comparison; isolate it from night-rest state
   // left by other GameTest batches sharing the server's world clock.
   h.getLevel().setDayTime(1000);
-  for(int x=1;x<30;x++)for(int z=1;z<23;z++)for(int y=1;y<=6;y++)h.setBlock(new BlockPos(x,y,z),Blocks.WATER);
-  var player=new net.minecraftforge.common.util.FakePlayer(h.getLevel(),new com.mojang.authlib.GameProfile(UUID.randomUUID(),"SwimReference"));
-  var p=h.absolutePos(new BlockPos(4,3,4));player.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
+  for(int x=1;x<30;x++)for(int z=1;z<23;z++)for(int y=1;y<=6;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.WATER);
+  var player=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),new com.mojang.authlib.GameProfile(UUID.randomUUID(),"SwimReference"));
+  var p=h.absolutePos(BlockPos.containing(4,3,4));player.snapTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
   player.setNoGravity(true);player.setSprinting(false);
   var swimmer=spawn(h,"goldeen",10,3,4);var visitor=spawn(h,"vaporeon",16,3,4);var escape=spawn(h,"bulbasaur",22,3,4);
-  for(var m:List.of(swimmer,visitor,escape)){m.goalSelector.removeAllGoals();m.targetSelector.removeAllGoals();}
+  for(var m:List.of(swimmer,visitor,escape)){m.goalSelector.removeAllGoals(goal -> true);m.targetSelector.removeAllGoals(goal -> true);}
   h.runAfterDelay(3,()->{
    double[] measured=new double[4];var entities=List.<net.minecraft.world.entity.LivingEntity>of(player,swimmer,visitor,escape);
    for(int i=0;i<entities.size();i++){
@@ -398,7 +397,7 @@ public final class NightAndSwimmingTests {
     for(int tick=0;tick<80;tick++){
      e.baseTick();check(h,e.isInWater(),"Reference must remain fully immersed: "+i);
      if(e instanceof MinemonCreature m){
-      var target=new BlockPos(m.getX(),m.getY(),m.getZ()+10);
+      var target=BlockPos.containing(m.getX(),m.getY(),m.getZ()+10);
       m.getNavigation().moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,.85);
       m.getNavigation().tick();
       m.getMoveControl().setWantedPosition(m.getX(),m.getY(),m.getZ()+10,.85);

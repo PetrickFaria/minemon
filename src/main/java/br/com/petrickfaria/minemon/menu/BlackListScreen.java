@@ -2,21 +2,21 @@ package br.com.petrickfaria.minemon.menu;
 
 import br.com.petrickfaria.minemon.entity.MobTargetCategories;
 import br.com.petrickfaria.minemon.network.MinemonNetwork;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraftforge.registries.ForgeRegistries;
+
 
 import java.util.*;
 
 /** Scrollable, modal registry-backed target selector for one owned companion. */
 public final class BlackListScreen {
-    private record Row(EntityType<?> type, ResourceLocation id, String name) { }
+    private record Row(EntityType<?> type, Identifier id, String name) { }
     public enum Ordering { NUMERIC, ALPHABETICAL }
 
     private static final int ROW_HEIGHT = 22;
@@ -47,9 +47,9 @@ public final class BlackListScreen {
         this.entityId = entityId;
         this.pokemonUuid = pokemonUuid;
         this.overrides.putAll(overrides);
-        this.rows = ForgeRegistries.ENTITY_TYPES.getEntries().stream()
+        this.rows = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.entrySet().stream()
                 .filter(entry -> entry.getValue().getCategory() != MobCategory.MISC)
-                .map(entry -> new Row(entry.getValue(), entry.getKey().location(),
+                .map(entry -> new Row(entry.getValue(), entry.getKey().identifier(),
                         Component.translatable(entry.getValue().getDescriptionId()).getString()))
                 .toList();
     }
@@ -61,7 +61,7 @@ public final class BlackListScreen {
 
     private Comparator<Row> rowComparator() {
         if (ordering == Ordering.NUMERIC) {
-            Comparator<ResourceLocation> ids = MobTargetCategories.numericIdOrder();
+            Comparator<Identifier> ids = MobTargetCategories.numericIdOrder();
             return (a, b) -> ids.compare(a.id(), b.id());
         }
         return Comparator.comparing(Row::name, String.CASE_INSENSITIVE_ORDER)
@@ -80,15 +80,15 @@ public final class BlackListScreen {
         firstRow = 0;
     }
 
-    public List<ResourceLocation> visibleIdsForSmokeTest() { return visible().stream().map(Row::id).toList(); }
-    public List<ResourceLocation> allIdsForSmokeTest() { return rows.stream().map(Row::id).toList(); }
+    public List<Identifier> visibleIdsForSmokeTest() { return visible().stream().map(Row::id).toList(); }
+    public List<Identifier> allIdsForSmokeTest() { return rows.stream().map(Row::id).toList(); }
     public List<String> visibleNamesForSmokeTest() { return visible().stream().map(Row::name).toList(); }
     public int firstRowForSmokeTest() { return firstRow; }
     public int maxFirstRowForSmokeTest() { return Math.max(0, visible().size() - visibleRows); }
     public int rowCountForSmokeTest() { return rows.size(); }
     public int visibleCountForSmokeTest() { return visible().size(); }
-    public boolean containsTypeForSmokeTest(ResourceLocation id) { return rows.stream().anyMatch(row -> row.id().equals(id)); }
-    public boolean selectedForSmokeTest(ResourceLocation id) {
+    public boolean containsTypeForSmokeTest(Identifier id) { return rows.stream().anyMatch(row -> row.id().equals(id)); }
+    public boolean selectedForSmokeTest(Identifier id) {
         return rows.stream().filter(row -> row.id().equals(id)).findFirst().map(this::selected).orElse(false);
     }
     public MobTargetCategories.Category categoryForSmokeTest() { return category; }
@@ -249,10 +249,10 @@ public final class BlackListScreen {
     public void onClose() { parent.closeBlackListOverlay(this); }
     public boolean isPauseScreen() { return false; }
 
-    public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-        GuiComponent.fill(pose, 0, 0, width, height, 0xA0000000);
+    public void render(GuiGraphics pose, int mouseX, int mouseY, float partialTick) {
+        pose.fill(0, 0, width, height, 0xA0000000);
         MinemonGui.panel(pose, left, top, panelWidth, panelHeight);
-        font.draw(pose, "Black List", left + 14, top + 14, 0xFF303030);
+        MinemonGui.text(pose, font, "Black List", left + 14, top + 14, 0xFF303030);
         drawSortButton(pose, left + panelWidth - 48, "N", ordering == Ordering.NUMERIC);
         drawSortButton(pose, left + panelWidth - 26, "A", ordering == Ordering.ALPHABETICAL);
         drawTabs(pose, MobTargetCategories.Category.values(), new String[]{"Pacíficos", "Neutros", "Agressivos"}, top + 28,
@@ -262,7 +262,7 @@ public final class BlackListScreen {
         int listTop = top + LIST_TOP_OFFSET;
         List<Row> displayed = visible();
         if (displayed.isEmpty()) {
-            font.draw(pose, "Nenhum mob nesta categoria", left + 15, listTop + 6, 0xFF404040);
+            MinemonGui.text(pose, font, "Nenhum mob nesta categoria", left + 15, listTop + 6, 0xFF404040);
         } else {
             int end = Math.min(displayed.size(), firstRow + visibleRows);
             for (int i = firstRow; i < end; i++) {
@@ -270,31 +270,31 @@ public final class BlackListScreen {
                 int y = listTop + (i - firstRow) * ROW_HEIGHT;
                 int color = mouseX >= left + 12 && mouseX < left + panelWidth - 12 && mouseY >= y && mouseY < y + ROW_HEIGHT
                         ? 0xFFB3C3CF : 0xFFB7B7B7;
-                GuiComponent.fill(pose, left + 12, y, left + panelWidth - 12, y + ROW_HEIGHT - 1, color);
-                font.draw(pose, selected(row) ? "[✓]" : "[ ]", left + 19, y + 6, selected(row) ? 0xFF705028 : 0xFF404040);
-                font.draw(pose, font.plainSubstrByWidth(row.name(), panelWidth - 75), left + 55, y + 3, 0xFF303030);
-                font.draw(pose, font.plainSubstrByWidth(row.id().toString(), panelWidth - 75), left + 55, y + 12, 0xFF404040);
+                pose.fill(left + 12, y, left + panelWidth - 12, y + ROW_HEIGHT - 1, color);
+                MinemonGui.text(pose, font, selected(row) ? "[✓]" : "[ ]", left + 19, y + 6, selected(row) ? 0xFF705028 : 0xFF404040);
+                MinemonGui.text(pose, font, font.plainSubstrByWidth(row.name(), panelWidth - 75), left + 55, y + 3, 0xFF303030);
+                MinemonGui.text(pose, font, font.plainSubstrByWidth(row.id().toString(), panelWidth - 75), left + 55, y + 12, 0xFF404040);
             }
         }
         int trackHeight = visibleRows * ROW_HEIGHT;
         int thumbHeight = thumbHeight(), thumbY = thumbTop(listTop, trackHeight, thumbHeight);
-        GuiComponent.fill(pose, left + panelWidth - 9, listTop, left + panelWidth - 4, listTop + trackHeight, 0xFFC6C6C6);
-        GuiComponent.fill(pose, left + panelWidth - 9, thumbY, left + panelWidth - 4, thumbY + thumbHeight, 0xFF404040);
-        font.draw(pose, "Tipos: " + displayed.size(), left + 14, top + panelHeight - 13, 0xFF404040);
+        pose.fill(left + panelWidth - 9, listTop, left + panelWidth - 4, listTop + trackHeight, 0xFFC6C6C6);
+        pose.fill(left + panelWidth - 9, thumbY, left + panelWidth - 4, thumbY + thumbHeight, 0xFF404040);
+        MinemonGui.text(pose, font, "Tipos: " + displayed.size(), left + 14, top + panelHeight - 13, 0xFF404040);
     }
 
-    private void drawSortButton(PoseStack pose, int x, String label, boolean selected) {
-        GuiComponent.fill(pose, x, top + 8, x + 19, top + 27, selected ? 0xFF91A8BB : 0xFFB7B7B7);
-        font.draw(pose, label, x + 6, top + 13, 0xFF303030);
+    private void drawSortButton(GuiGraphics pose, int x, String label, boolean selected) {
+        pose.fill(x, top + 8, x + 19, top + 27, selected ? 0xFF91A8BB : 0xFFB7B7B7);
+        MinemonGui.text(pose, font, label, x + 6, top + 13, 0xFF303030);
     }
 
-    private void drawTabs(PoseStack pose, Enum<?>[] values, String[] labels, int y, int selected) {
+    private void drawTabs(GuiGraphics pose, Enum<?>[] values, String[] labels, int y, int selected) {
         int tabWidth = (panelWidth - 28) / 3;
         for (int tab = 0; tab < 3; tab++) {
             int x = left + 14 + tab * tabWidth;
-            GuiComponent.fill(pose, x, y, x + tabWidth - 2, y + 19,
+            pose.fill(x, y, x + tabWidth - 2, y + 19,
                     selected == tab ? 0xFF91A8BB : 0xFFB7B7B7);
-            font.draw(pose, labels[tab], x + 4, y + 5, 0xFF303030);
+            MinemonGui.text(pose, font, labels[tab], x + 4, y + 5, 0xFF303030);
         }
     }
 }

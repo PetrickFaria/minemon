@@ -5,24 +5,24 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
 import br.com.petrickfaria.minemon.registry.ModItems;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid=Minemon.MOD_ID)
+@net.neoforged.fml.common.EventBusSubscriber(modid=Minemon.MOD_ID)
 public final class PokecEvents {
     @SubscribeEvent public static void lootDownedOnAttack(AttackEntityEvent event) {
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
@@ -32,15 +32,15 @@ public final class PokecEvents {
         event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void playerPokemonAttack(LivingAttackEvent event) {
-        if (event.getEntity().level.isClientSide) return;
+    @SubscribeEvent public static void playerPokemonAttack(LivingIncomingDamageEvent event) {
+        if (event.getEntity().level().isClientSide()) return;
         // A trainer under attack calls every nearby active companion into defense,
         // including companions whose normal mode is sit, free, or sleep.
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer defending
                 && event.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker
                 && attacker != defending) {
             var defenseArea = defending.getBoundingBox().inflate(16.0D);
-            for (MinemonCreature companion : defending.level.getEntitiesOfClass(MinemonCreature.class, defenseArea,
+            for (MinemonCreature companion : defending.level().getEntitiesOfClass(MinemonCreature.class, defenseArea,
                     pokemon -> pokemon.isTame() && defending.getUUID().equals(pokemon.getOwnerUUID())
                             && !pokemon.isDefeated() && pokemon.isAlive())) {
                 companion.focusTrainerDefenseTarget(attacker);
@@ -59,7 +59,7 @@ public final class PokecEvents {
             return;
         }
         var area=event.getEntity().getBoundingBox().inflate(16.0D);
-        for (MinemonCreature companion : event.getEntity().level.getEntitiesOfClass(MinemonCreature.class, area,
+        for (MinemonCreature companion : event.getEntity().level().getEntitiesOfClass(MinemonCreature.class, area,
                 pokemon -> pokemon.isTame() && player.getUUID().equals(pokemon.getOwnerUUID())
                         && !pokemon.isDefeated() && pokemon.isAlive())) {
             companion.focusTrainerDefenseTarget(event.getEntity());
@@ -77,17 +77,17 @@ public final class PokecEvents {
         PokecEconomy.load();
         if (event.getServer().overworld() != null) WildEncounterManager.loadConfig(event.getServer().overworld());
     }
-    @SubscribeEvent public static void wildEncounters(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.player instanceof net.minecraft.server.level.ServerPlayer player)
+    @SubscribeEvent public static void wildEncounters(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
             WildEncounterManager.tickPlayer(player);
     }
     @SubscribeEvent public static void trackActivePokemon(EntityJoinLevelEvent event) {
-        if (event.getEntity().level.isClientSide || !(event.getEntity() instanceof MinemonCreature pokemon)) return;
+        if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof MinemonCreature pokemon)) return;
         if (WildEncounterManager.isEncounter(pokemon)) WildEncounterManager.trackLoaded(pokemon);
         else ActivePokemonData.register(pokemon);
     }
     @SubscribeEvent public static void untrackRemovedPokemon(EntityLeaveLevelEvent event) {
-        if (event.getEntity().level.isClientSide || !(event.getEntity() instanceof MinemonCreature)) return;
+        if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof MinemonCreature)) return;
         var reason = event.getEntity().getRemovalReason();
         if (reason == net.minecraft.world.entity.Entity.RemovalReason.DISCARDED
                 || reason == net.minecraft.world.entity.Entity.RemovalReason.KILLED)
@@ -99,17 +99,17 @@ public final class PokecEvents {
         if (event.getEntity() instanceof net.minecraft.world.entity.Mob defeated)
             WildEncounterManager.awardCompanionExperience(defeated, event.getSource());
     }
-    @SubscribeEvent public static void recordCompanionCombatDamage(LivingDamageEvent event) {
-        if (event.getEntity().level.isClientSide || event.getAmount() <= 0.0F) return;
+    @SubscribeEvent public static void recordCompanionCombatDamage(LivingDamageEvent.Post event) {
+        if (event.getEntity().level().isClientSide() || event.getNewDamage() <= 0.0F) return;
         MinemonCreature attacker = WildEncounterManager.pokemonAttacker(event.getSource());
         if (attacker != null) WildEncounterManager.recordCompanionHit(event.getEntity(), attacker);
     }
     @SubscribeEvent public static void pokemonSoulDrops(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof MinemonCreature pokemon) || event.getEntity().level.isClientSide) return;
+        if (!(event.getEntity() instanceof MinemonCreature pokemon) || event.getEntity().level().isClientSide()) return;
         // Wild Pokémon can reward souls; a domesticated Pokémon's protection and ownership rules remain intact.
         if (pokemon.isTame()) return;
         var marker = pokemon.getPersistentData();
-        if (marker.getBoolean("MinemonSoulDropHandled")) return;
+        if (marker.getBooleanOr("MinemonSoulDropHandled", false)) return;
         marker.putBoolean("MinemonSoulDropHandled", true);
         var preview = PokemonSoulConversion.preview(pokemon.getSpeciesSlug(), pokemon.getPokemonLevel());
         if (preview == null || preview.soulType() == null) return;
@@ -118,9 +118,9 @@ public final class PokecEvents {
         for(var awarded:PokemonSoulConversion.rollSoulTypes(pokemon.getSpeciesSlug(),count,pokemon.getRandom()::nextDouble).entrySet()){
             var soul=ModItems.SOULS.get(awarded.getKey().id());
             if(soul==null)continue;
-            for(int remaining=awarded.getValue();remaining>0;remaining-=Math.min(remaining,soul.get().getMaxStackSize())){
-                int stackSize=Math.min(remaining,soul.get().getMaxStackSize());
-                event.getDrops().add(new net.minecraft.world.entity.item.ItemEntity(pokemon.level,pokemon.getX(),pokemon.getY(),pokemon.getZ(),new ItemStack(soul.get(),stackSize)));
+            for(int remaining=awarded.getValue();remaining>0;remaining-=Math.min(remaining,soul.get().getDefaultInstance().getMaxStackSize())){
+                int stackSize=Math.min(remaining,soul.get().getDefaultInstance().getMaxStackSize());
+                event.getDrops().add(new net.minecraft.world.entity.item.ItemEntity(pokemon.level(),pokemon.getX(),pokemon.getY(),pokemon.getZ(),new ItemStack(soul.get(),stackSize)));
             }
         }
     }
@@ -128,12 +128,12 @@ public final class PokecEvents {
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player){PokecTransactions.recoverEscrow(player);TrainerXpLedger.deliver(player);br.com.petrickfaria.minemon.network.MinemonNetwork.syncTrainer(player);}}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)PokecTransactions.recoverEscrow(player);PokecTransactions.clearTransactions(event.getEntity().getUUID());}
     @SubscribeEvent public static void commands(RegisterCommandsEvent event){
-        event.getDispatcher().register(Commands.literal("pokec").requires(source->source.hasPermission(2))
+        event.getDispatcher().register(Commands.literal("pokec").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(Commands.literal("coins").then(Commands.argument("player",EntityArgument.player()).then(Commands.argument("amount",IntegerArgumentType.integer(0)).executes(ctx->{
                 var target=EntityArgument.getPlayer(ctx,"player");int amount=IntegerArgumentType.getInteger(ctx,"amount");PokecPlayerData.setCoins(target,amount);br.com.petrickfaria.minemon.network.MinemonNetwork.refreshPokec(target);
-                ctx.getSource().sendSuccess(Component.literal("Saldo de "+target.getName().getString()+" definido para "+amount+" PokéCoins."),true);return 1;
+                ctx.getSource().sendSuccess(()->Component.literal("Saldo de "+target.getName().getString()+" definido para "+amount+" PokéCoins."),true);return 1;
             }))))
-            .then(Commands.literal("reload").executes(ctx->{PokecEconomy.load();for(var p:ctx.getSource().getServer().getPlayerList().getPlayers())br.com.petrickfaria.minemon.network.MinemonNetwork.refreshPokec(p);ctx.getSource().sendSuccess(Component.literal("Configuração da economia PokéC recarregada."),true);return 1;})));
+            .then(Commands.literal("reload").executes(ctx->{PokecEconomy.load();for(var p:ctx.getSource().getServer().getPlayerList().getPlayers())br.com.petrickfaria.minemon.network.MinemonNetwork.refreshPokec(p);ctx.getSource().sendSuccess(()->Component.literal("Configuração da economia PokéC recarregada."),true);return 1;})));
     }
     private PokecEvents(){}
 }

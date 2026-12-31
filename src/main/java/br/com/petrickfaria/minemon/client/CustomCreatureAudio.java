@@ -6,10 +6,10 @@ import br.com.petrickfaria.minemon.sound.CustomSoundFolders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.openal.AL10;
@@ -43,7 +43,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Local-only MP3/OGG playback through Minecraft's OpenAL context. */
-@Mod.EventBusSubscriber(modid = Minemon.MOD_ID, value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = Minemon.MOD_ID, value = Dist.CLIENT)
 public final class CustomCreatureAudio {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final long MAX_FILE_BYTES = 8L * 1024 * 1024;
@@ -127,7 +127,7 @@ public final class CustomCreatureAudio {
 
     private static float effectiveGain(Minecraft minecraft, double x, double y, double z) {
         // Every client uses its own SoundEngine camera/listener position, never the clicker's position.
-        var listener = minecraft.gameRenderer.getMainCamera().getPosition();
+        var listener = minecraft.gameRenderer.getMainCamera().position();
         double dx = listener.x - x, dy = listener.y - y, dz = listener.z - z;
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
         float configuredVolume = minecraft.options.getSoundSourceVolume(SoundSource.MASTER)
@@ -136,8 +136,8 @@ public final class CustomCreatureAudio {
     }
 
     @SubscribeEvent
-    public static void clientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    public static void clientTick(ClientTickEvent.Post event) {
+
         Minecraft minecraft = Minecraft.getInstance();
         boolean daytime = isDaytime(minecraft);
         if (!daytime) {
@@ -175,7 +175,7 @@ public final class CustomCreatureAudio {
 
     private static boolean isDaytime(Minecraft minecraft) {
         return minecraft.level != null
-                && (!minecraft.level.dimensionType().hasSkyLight() || !minecraft.level.isNight());
+                && (!minecraft.level.dimensionType().hasSkyLight() || !minecraft.level.isDarkOutside());
     }
 
     static Pcm decode(Path file) throws Exception {

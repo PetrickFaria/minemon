@@ -10,7 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 
@@ -20,17 +20,17 @@ final class TwelveAdjustmentChecks {
   var level=h.getLevel();
   var owner=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,new GameProfile(UUID.randomUUID(),"RecoveryTester"),null);
   owner.connection=new FakePlayer(level,new GameProfile(UUID.randomUUID(),"RecoveryConnection")).connection;
-  var ownerPos=h.absolutePos(new BlockPos(7,1,7));owner.moveTo(ownerPos.getX()+.5,ownerPos.getY(),ownerPos.getZ()+.5,0,0);
+  var ownerPos=h.absolutePos(BlockPos.containing(7,1,7));owner.snapTo(ownerPos.getX()+.5,ownerPos.getY(),ownerPos.getZ()+.5,0,0);
   level.addNewPlayer(owner);
   try{
-  var mob=ModEntities.SPECIES.get("bulbasaur").get().create(level);
+  var mob=ModEntities.SPECIES.get("bulbasaur").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
   mob.tame(owner);mob.setPokemonProgress(3,2);
   mob.die(DamageSource.GENERIC);
   if(!mob.isDefeated() || !mob.isAlive() || mob.isRemoved() || !mob.isSleeping())h.fail("Defeat must preserve living entity identity and sleep pose");
   if(mob.awardPokemonExperience(5)!=0)h.fail("Defeated companion gained XP");
   mob.heal(999);if(mob.getHealth()!=0)h.fail("Natural healing revived defeated companion");
-  var saved=mob.saveWithoutId(new CompoundTag());
-  var copy=ModEntities.SPECIES.get("bulbasaur").get().create(level);copy.load(saved);
+  var saved=FixtureData.write(mob);
+  var copy=ModEntities.SPECIES.get("bulbasaur").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);FixtureData.read(copy,saved);
   if(!copy.isDefeated() || !copy.getUUID().equals(mob.getUUID()) || copy.getPokemonLevel()!=3 || copy.getPokemonExperience()!=2 || !owner.getUUID().equals(copy.getOwnerUUID()))h.fail("Defeat lost identity, owner or progress on reload");
   var treat=ModItems.TREATS.get(br.com.petrickfaria.minemon.item.PokemonTreatType.GRASS).get();
   owner.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(treat,64));
@@ -38,17 +38,17 @@ final class TwelveAdjustmentChecks {
   if(copy.getHealth()<copy.getMaxHealth() && !copy.isDefeated())h.fail("Partial treat healing revived companion");
   for(int n=0;n<64 && copy.isDefeated();n++)copy.mobInteract(owner,InteractionHand.MAIN_HAND);
   if(copy.isDefeated() || copy.getHealth()!=copy.getMaxHealth())h.fail("Matching treats failed to fully recover companion");
-  var creeper=EntityType.CREEPER.create(level);creeper.setPos(copy.getX()+2,copy.getY(),copy.getZ());
+  var creeper=EntityType.CREEPER.create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);creeper.setPos(copy.getX()+2,copy.getY(),copy.getZ());
   if(copy.isBlackListTarget(creeper))h.fail("Creeper must be unselected by default");
-  var id=new net.minecraft.resources.ResourceLocation("minecraft","creeper");copy.setBlackListOverride(id,true);
-  saved=copy.saveWithoutId(new CompoundTag());mob.load(saved);
+  var id=net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft","creeper");copy.setBlackListOverride(id,true);
+  saved=FixtureData.write(copy);FixtureData.read(mob,saved);
   if(!mob.isBlackListTarget(creeper))h.fail("Explicit creeper choice did not persist");
   creeper.setPos(mob.getX()+20,mob.getY(),mob.getZ());
   if(mob.canPerceive(creeper)||mob.canFireAt(creeper))h.fail("Target beyond perception and projectile ranges remained visible or hittable");
   verifyCombat(h,owner);
   verifyRecipes(h,owner);
   verifyExactHatching(h);
-  var pos=new BlockPos(0,1,0);var state=ModBlocks.BREEDING_EGG.get().defaultBlockState();
+  var pos=BlockPos.containing(0,1,0);var state=ModBlocks.BREEDING_EGG.get().defaultBlockState();
   var egg=new BreedingEggBlockEntity(pos,state);egg.initialize("bulbasaur",owner.getUUID(),BreedingEggBlockEntity.INCUBATION_TICKS);
   for(int n=0;n<1234;n++)BreedingEggBlockEntity.serverTick(level,pos,state,egg);
   var restored=new BreedingEggBlockEntity(pos,state);restored.load(egg.saveWithoutMetadata());
@@ -59,12 +59,12 @@ final class TwelveAdjustmentChecks {
  }
  private static void verifyCombat(GameTestHelper h,ServerPlayer owner){
   var level=h.getLevel();long originalTime=level.getGameTime();
-  var attacker=ModEntities.SPECIES.get("charmander").get().create(level);
-  var point=h.absolutePos(new BlockPos(5,2,5));attacker.moveTo(point.getX()+.5,point.getY(),point.getZ()+.5,0,0);
+  var attacker=ModEntities.SPECIES.get("charmander").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+  var point=h.absolutePos(BlockPos.containing(5,2,5));attacker.snapTo(point.getX()+.5,point.getY(),point.getZ()+.5,0,0);
   attacker.tame(owner);attacker.setOwnerUUID(owner.getUUID());attacker.setNoAi(true);
-  var cow=EntityType.COW.create(level);cow.moveTo(attacker.getX()+4,attacker.getY(),attacker.getZ(),0,0);
+  var cow=EntityType.COW.create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);cow.snapTo(attacker.getX()+4,attacker.getY(),attacker.getZ(),0,0);
   cow.setNoAi(true);cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);cow.setHealth(200);level.addFreshEntity(cow);
-  var blocker=EntityType.COW.create(level);blocker.moveTo(attacker.getX()+4.5D,attacker.getY(),attacker.getZ(),0,0);
+  var blocker=EntityType.COW.create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);blocker.snapTo(attacker.getX()+4.5D,attacker.getY(),attacker.getZ(),0,0);
   blocker.setNoAi(true);float blockerHealth=blocker.getHealth();level.addFreshEntity(blocker);
   try{
    cow.setPos(attacker.getX()+4,attacker.getY(),attacker.getZ());
@@ -108,10 +108,10 @@ final class TwelveAdjustmentChecks {
  }
  private static void verifySpeciesDamageSeries(GameTestHelper h,ServerPlayer owner,String species){
   var level=h.getLevel();
-  var attacker=ModEntities.SPECIES.get(species).get().create(level);
-  var point=h.absolutePos(new BlockPos(5,2,9));attacker.moveTo(point.getX()+.5D,point.getY(),point.getZ()+.5D,0,0);
+  var attacker=ModEntities.SPECIES.get(species).get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+  var point=h.absolutePos(BlockPos.containing(5,2,9));attacker.snapTo(point.getX()+.5D,point.getY(),point.getZ()+.5D,0,0);
   attacker.tame(owner);attacker.setOwnerUUID(owner.getUUID());attacker.setNoAi(true);level.addFreshEntity(attacker);
-  var cow=EntityType.COW.create(level);cow.moveTo(attacker.getX()+4.0D,attacker.getY(),attacker.getZ(),0,0);
+  var cow=EntityType.COW.create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);cow.snapTo(attacker.getX()+4.0D,attacker.getY(),attacker.getZ(),0,0);
   cow.setNoAi(true);cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0D);cow.setHealth(200.0F);level.addFreshEntity(cow);
   try{
    for(int pokemonLevel=1;pokemonLevel<=3;pokemonLevel++){
@@ -134,7 +134,7 @@ final class TwelveAdjustmentChecks {
  }
  private static void verifyRecipes(GameTestHelper h,net.minecraft.server.level.ServerPlayer owner){
   for(var type:br.com.petrickfaria.minemon.item.PokemonTreatType.values()){
-   var id=new net.minecraft.resources.ResourceLocation("minemon",type.itemId());
+   var id=net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon",type.itemId());
    var found=h.getLevel().getRecipeManager().byKey(id).orElse(null);
    if(!(found instanceof net.minecraft.world.item.crafting.ShapelessRecipe))h.fail("Missing shapeless treat recipe: "+id);
    var recipe=(net.minecraft.world.item.crafting.ShapelessRecipe)found;
@@ -152,8 +152,8 @@ final class TwelveAdjustmentChecks {
    grid.setItem(0,new ItemStack(ModItems.SOULS.get(other).get()));
    if(recipe.matches(grid,h.getLevel()))h.fail("Treat recipe accepted a different elemental soul: "+id);
   }
-  var ball=(net.minecraft.world.item.crafting.ShapedRecipe)h.getLevel().getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("minemon","pokeball")).orElseThrow();
-  var upgrade=(net.minecraft.world.item.crafting.ShapedRecipe)h.getLevel().getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("minemon","master_ball")).orElseThrow();
+  var ball=(net.minecraft.world.item.crafting.ShapedRecipe)h.getLevel().getRecipeManager().byKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon","pokeball")).orElseThrow();
+  var upgrade=(net.minecraft.world.item.crafting.ShapedRecipe)h.getLevel().getRecipeManager().byKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("minemon","master_ball")).orElseThrow();
   var grid=new net.minecraft.world.inventory.CraftingContainer(owner.inventoryMenu,3,3);
   grid.setItem(1,new ItemStack(net.minecraft.world.item.Items.RED_DYE));
   grid.setItem(3,new ItemStack(net.minecraft.world.item.Items.IRON_INGOT));
@@ -170,7 +170,7 @@ final class TwelveAdjustmentChecks {
   if(upgrade.matches(grid,h.getLevel()))h.fail("Master Ball accepted an occupied Pokeball");
  }
  private static void verifyExactHatching(GameTestHelper h){
-  var level=h.getLevel();var pos=h.absolutePos(new BlockPos(12,1,12));
+  var level=h.getLevel();var pos=h.absolutePos(BlockPos.containing(12,1,12));
   var previousBlocks=new java.util.LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
   // Legacy GameTest templates contain a floor only: prior water batches may
   // leave fluid above it. Establish an explicit dry, collision-free hatch site.

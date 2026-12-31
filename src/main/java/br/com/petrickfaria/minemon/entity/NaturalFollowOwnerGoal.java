@@ -23,18 +23,18 @@ final class NaturalFollowOwnerGoal extends Goal {
         LivingEntity current = mob.getOwner();
         boolean freeReturn=mob.needsFreeReturn();
         if (current == null || !current.isAlive() || current.isSpectator()
-                || current.level != mob.level || mob.isDefeated() || mob.isOrderedToSit()
+                || current.level() != mob.level() || mob.isDefeated() || mob.isOrderedToSit()
                 || (mob.isSleeping() || mob.isNightResting())&&!freeReturn
                 || mob.isPassenger() || mob.getTarget() != null) return false;
         return true;
     }
 
     private boolean isAtShore() {
-        if(mob.isInWaterOrBubble())return true;
+        if(mob.isInWater())return true;
         var origin=mob.blockPosition();
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int dy=-3;dy<=1;dy++){
             var cell=origin.offset(dx,dy,dz);
-            if(mob.level.hasChunkAt(cell)&&mob.level.getFluidState(cell).is(net.minecraft.tags.FluidTags.WATER))return true;
+            if(mob.level().hasChunkAt(cell)&&mob.level().getFluidState(cell).is(net.minecraft.tags.FluidTags.WATER))return true;
         }
         return false;
     }
@@ -69,7 +69,7 @@ final class NaturalFollowOwnerGoal extends Goal {
             if(ShoreTraversal.followWaterline(mob,owner,speed))return;
             if(ShoreTraversal.followBank(mob,owner,speed))return;
             if(mob.isFlyingSpecies()){
-                double surface=NaturalMovementGoals.surfaceBelow(mob.level,owner.getX(),Math.max(owner.getY()+4,mob.getY()),owner.getZ());
+                double surface=NaturalMovementGoals.surfaceBelow(mob.level(),owner.getX(),Math.max(owner.getY()+4,mob.getY()),owner.getZ());
                 mob.getNavigation().moveTo(owner.getX(),surface+mob.followAltitude(),owner.getZ(),speed);
             }else mob.getNavigation().moveTo(owner, speed);
         }

@@ -14,17 +14,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+
 
 /** Persistent per-villager Rocket challenge progression and gated exchanges. */
-@Mod.EventBusSubscriber(modid = Minemon.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = Minemon.MOD_ID)
 public final class RocketChallengeManager {
     private static final String INITIALIZED = "MinemonRocketProgressionInitialized";
     private static final String LEVEL = "MinemonRocketLevel";
@@ -46,13 +46,13 @@ public final class RocketChallengeManager {
     public static int getLevel(Villager villager) {
         if (!isRocket(villager)) return 0;
         initialize(villager);
-        return villager.getPersistentData().getInt(LEVEL);
+        return villager.getPersistentData().getIntOr(LEVEL, 0);
     }
 
     public static int getTradesThisLevel(Villager villager) {
         if (!isRocket(villager)) return 0;
         initialize(villager);
-        return villager.getPersistentData().getInt(TRADES);
+        return villager.getPersistentData().getIntOr(TRADES, 0);
     }
 
     public static int requiredTradesForNextLevel(int level) {
@@ -81,18 +81,18 @@ public final class RocketChallengeManager {
     public static boolean isChallengeComplete(Villager villager) {
         if (!isRocket(villager)) return false;
         initialize(villager);
-        return villager.getPersistentData().getBoolean(UNLOCKED);
+        return villager.getPersistentData().getBooleanOr(UNLOCKED, false);
     }
 
     private static boolean isRocket(Villager villager) {
-        return villager != null && villager.getVillagerData().getProfession() == ModVillagers.ROCKET.get();
+        return villager != null && villager.getVillagerData().profession().value() == ModVillagers.ROCKET.get();
     }
 
     /** One-time migration retains access for villagers that beat the former single Rattata challenge. */
     private static void initialize(Villager villager) {
         var data = villager.getPersistentData();
-        if (data.getBoolean(INITIALIZED)) return;
-        boolean completedLegacyChallenge = data.getBoolean("MinemonRocketChallengeComplete");
+        if (data.getBooleanOr(INITIALIZED, false)) return;
+        boolean completedLegacyChallenge = data.getBooleanOr("MinemonRocketChallengeComplete", false);
         data.putInt(LEVEL, 1);
         data.putInt(TRADES, 0);
         data.putBoolean(UNLOCKED, completedLegacyChallenge);
@@ -100,9 +100,9 @@ public final class RocketChallengeManager {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
-                || !(player.level instanceof ServerLevel level) || player.tickCount % 10 != 0) return;
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !(player.level() instanceof ServerLevel level) || player.tickCount % 10 != 0) return;
         List<Villager> nearby = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(5.0D),
                 villager -> villager.isAlive() && isRocket(villager));
         for (Villager villager : nearby) activateIfReady(level, villager, player);
@@ -111,9 +111,9 @@ public final class RocketChallengeManager {
     private static void activateIfReady(ServerLevel level, Villager villager, ServerPlayer player) {
         initialize(villager);
         var data = villager.getPersistentData();
-        if (data.getBoolean(UNLOCKED)) return;
-        if (data.hasUUID(ACTIVE)) return; // An unloaded entity may still be alive; never create a duplicate.
-        if (level.getGameTime() < data.getLong(COOLDOWN)) return;
+        if (data.getBooleanOr(UNLOCKED, false)) return;
+        if (data.read(ACTIVE, net.minecraft.core.UUIDUtil.CODEC).isPresent()) return; // An unloaded entity may still be alive; never create a duplicate.
+        if (level.getGameTime() < data.getLongOr(COOLDOWN, 0L)) return;
         spawnChallengePokemon(level, villager, player);
     }
 
@@ -122,13 +122,13 @@ public final class RocketChallengeManager {
         if (!isRocket(villager) || player == null) return null;
         initialize(villager);
         var data = villager.getPersistentData();
-        if (data.getBoolean(UNLOCKED) || data.hasUUID(ACTIVE)) return null;
+        if (data.getBooleanOr(UNLOCKED, false) || data.read(ACTIVE, net.minecraft.core.UUIDUtil.CODEC).isPresent()) return null;
 
-        int currentLevel = data.getInt(LEVEL);
+        int currentLevel = data.getIntOr(LEVEL, 0);
         String species = speciesForLevel(currentLevel);
         var type = ModEntities.SPECIES.get(species);
         if (type == null) return null;
-        MinemonCreature challenge = type.get().create(level);
+        MinemonCreature challenge = type.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (challenge == null) return null;
 
         if (!moveToSafeSpawn(level, villager, challenge, player.getYRot())) {
@@ -150,7 +150,7 @@ public final class RocketChallengeManager {
         challenge.setPersistenceRequired();
         challenge.setTarget(player);
         if (!level.addFreshEntity(challenge)) return null;
-        data.putUUID(ACTIVE, challenge.getUUID());
+        data.store(ACTIVE, net.minecraft.core.UUIDUtil.CODEC, challenge.getUUID());
         data.putBoolean(VICTORY, false);
         return challenge;
     }
@@ -171,7 +171,7 @@ public final class RocketChallengeManager {
                 double x = villager.getX() + offset[0];
                 double y = villager.getY() + height;
                 double z = villager.getZ() + offset[1];
-                challenge.moveTo(x, y, z, yaw, 0.0F);
+                challenge.snapTo(x, y, z, yaw, 0.0F);
                 BlockPos pos = challenge.blockPosition();
                 if (!level.getFluidState(pos).isEmpty()) continue;
                 if (!challenge.isFlyingSpecies() && !hasGroundBelow(level, pos)) continue;
@@ -188,20 +188,20 @@ public final class RocketChallengeManager {
     private static boolean hasGroundBelow(ServerLevel level, BlockPos pos) {
         for (int depth = 1; depth <= 3; depth++) {
             BlockPos below = pos.below(depth);
-            if (level.getBlockState(below).isSolidRender(level, below)) return true;
+            if (level.getBlockState(below).isSolidRender()) return true;
         }
         return false;
     }
 
     /** Records exactly one server-confirmed output pickup from the Rocket exchange menu. */
     public static void recordCompletedTrade(Villager villager, ServerPlayer player) {
-        if (!isRocket(villager) || player == null || player.level != villager.level) return;
+        if (!isRocket(villager) || player == null || player.level() != villager.level()) return;
         initialize(villager);
         var data = villager.getPersistentData();
-        if (!data.getBoolean(UNLOCKED)) return;
-        int currentLevel = data.getInt(LEVEL);
+        if (!data.getBooleanOr(UNLOCKED, false)) return;
+        int currentLevel = data.getIntOr(LEVEL, 0);
         if (currentLevel >= 10) return;
-        int trades = data.getInt(TRADES) + 1;
+        int trades = data.getIntOr(TRADES, 0) + 1;
         int needed = requiredTradesForNextLevel(currentLevel);
         if (trades < needed) {
             data.putInt(TRADES, trades);
@@ -217,25 +217,25 @@ public final class RocketChallengeManager {
     @SubscribeEvent
     public static void onSpecialPokemonDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof MinemonCreature challenge) || !challenge.isRocketSpecial()
-                || !(challenge.level instanceof ServerLevel level)) return;
-        UUID villagerId = challenge.getPersistentData().hasUUID("RocketVillager")
-                ? challenge.getPersistentData().getUUID("RocketVillager") : null;
+                || !(challenge.level() instanceof ServerLevel level)) return;
+        UUID villagerId = challenge.getPersistentData().read("RocketVillager", net.minecraft.core.UUIDUtil.CODEC).isPresent()
+                ? challenge.getPersistentData().read("RocketVillager", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
         Entity entity = villagerId == null ? null : level.getEntity(villagerId);
         if (!(entity instanceof Villager villager) || !isRocket(villager)) return;
         var data = villager.getPersistentData();
-        if (!data.hasUUID(ACTIVE) || !data.getUUID(ACTIVE).equals(challenge.getUUID())) return;
+        if (!data.read(ACTIVE, net.minecraft.core.UUIDUtil.CODEC).isPresent() || !data.read(ACTIVE, net.minecraft.core.UUIDUtil.CODEC).orElse(null).equals(challenge.getUUID())) return;
         data.remove(ACTIVE);
         if (!(event.getSource().getEntity() instanceof ServerPlayer)) {
             data.putLong(COOLDOWN, level.getGameTime() + 200L);
             return;
         }
-        if (data.getBoolean(UNLOCKED)) return;
+        if (data.getBooleanOr(UNLOCKED, false)) return;
         data.putBoolean(VICTORY, true);
         data.putBoolean(UNLOCKED, true);
         data.remove(COOLDOWN);
-        if (!data.getBoolean(REWARDED)) {
+        if (!data.getBooleanOr(REWARDED, false)) {
             data.putBoolean(REWARDED, true);
-            villager.spawnAtLocation(new ItemStack(ModItems.POKE_COIN.get(), 1), 0.2F);
+            villager.spawnAtLocation((ServerLevel)villager.level(),new ItemStack(ModItems.POKE_COIN.get(), 1), 0.2F);
         }
     }
 
@@ -250,7 +250,7 @@ public final class RocketChallengeManager {
                     + " Rocket para liberar as trocas do nível " + level + "."));
             return;
         }
-        NetworkHooks.openScreen(player, new SimpleMenuProvider(
+        player.openMenu(new SimpleMenuProvider(
                 (id, inventory, user) -> new RocketTradeMenu(id, inventory, villager),
                 Component.literal("Trocas Rocket — Lv. " + getLevel(villager))),
                 buffer -> buffer.writeInt(villager.getId()));

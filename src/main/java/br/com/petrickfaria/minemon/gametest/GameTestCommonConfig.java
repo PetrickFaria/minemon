@@ -3,8 +3,8 @@ package br.com.petrickfaria.minemon.gametest;
 import br.com.petrickfaria.minemon.config.MinemonConfig;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
-import net.minecraftforge.fml.config.ConfigTracker;
-import net.minecraftforge.fml.config.ModConfig;
+import net.neoforged.fml.config.ConfigTracker;
+import net.neoforged.fml.config.ModConfig;
 
 /** A scoped config override that cannot be replaced by the file watcher's reload. */
 final class GameTestCommonConfig implements AutoCloseable {

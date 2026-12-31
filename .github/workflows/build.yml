@@ -1,600 +1,82 @@
-name: Build Minemon
+name: Minemon 1.21.11 NeoForge
 on:
   push:
-    branches-ignore: ["feature/minemon-1.63-aquatic-sleep", "feature/minemon-1.67-kadabra-alakazam-clean", "feature/minemon-1.68-alakazam-floating-fixes", "feature/minemon-1.69-wild-capture-trainer", "feature/minemon-1.75-wild-capture-integration"]
-    paths-ignore: [".github/workflows/cobblemon-source-audit.yml", ".github/workflows/prepare-cobblemon-batch.yml", "tools/import_cobblemon_182_batch.py", "docs/**"]
-  pull_request:
+    branches: [port/minemon-1.21.11-neoforge]
+    paths-ignore: ['docs/**']
   workflow_dispatch:
     inputs:
-      combat_diagnostics:
-        description: Run three isolated combat measurements instead of a full build
+      suite:
+        description: Additional checks after producing the development artifact
         type: choice
-        options: ['0', '3']
-        default: '0'
-      full_suite:
-        description: Run the full legacy movement, sleep, audio, and GameTest suite
-        required: false
-        default: false
-        type: boolean
+        options: [unit, followup, server, all]
+        default: unit
 permissions:
   contents: read
-  actions: read
+concurrency:
+  group: minemon-neoforge-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+env:
+  ALSOFT_DRIVERS: 'null'
+  LIBGL_ALWAYS_SOFTWARE: '1'
 jobs:
-  build:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.combat_diagnostics != '3' || inputs.full_suite }}
+  development:
     runs-on: ubuntu-latest
-    env:
-      # Intermediate safety-branch commits run build/unit/resource checks.
-      # Dispatch full_suite=true once the fixes are assembled for all native/client tests.
-      MINEMON_RUN_GAME_VALIDATION: ${{ (github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.ref != 'refs/heads/fix/minemon-2.15-six-ingame-corrections' && github.head_ref != 'fix/minemon-2.15-six-ingame-corrections') }}
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Verify extracted project resources
-        run: |
-          python3 tools/verify_project.py
-          python3 -m unittest discover -s tools -p test_model_metrics.py
-          python3 tools/verify_pokec_model_textures.py
-      - name: Verify Rocket workstation and villager resources
-        run: python3 tools/verify_rocket.py
-      - name: Verify Pokémon treat models, textures, and translations
-        run: |
-          python3 -m pip install "Pillow>=10,<12"
-          python3 tools/verify_treats.py
-          python3 tools/verify_requested_behaviors.py
-      - name: Verify PokéCoin registration and resources
-        run: python3 tools/verify_poke_coin.py
-      - name: Verify Pokébola registration and resources
-        run: python3 tools/verify_pokeball.py
-      - name: Preflight active animation Molang compatibility
-        run: python3 tools/verify_molang_compatibility.py
-      - name: Verify batches 8 to 15, prior assets, and Pidge wing rigs
-        run: |
-          git fetch --no-tags --depth=1 origin b77eac9c38aa0d6a1d35c3cfab36a707ac6cab24
-          git fetch --no-tags --depth=1 origin 2503dd085402211ec2e9c6287fca83ab4747d2d5
-          git fetch --no-tags --depth=1 origin eeb3054e6b461dbd713d28029a717f31fa098492
-          git fetch --no-tags --depth=1 origin b7b81592f4e2e0097a32f9342e3890f7257182e5
-          git fetch --no-tags --depth=1 origin 0816533addee80e9e17a684c94bed399f4a9488f
-          git fetch --no-tags --depth=1 origin 364fab1caf136d2e645f6ca77c4199570230eabd
-          git fetch --no-tags --depth=1 origin c91e12ac3067317f97898a16f5deec3bfa919277
-          git fetch --no-tags --depth=1 origin 76fcb3074cc65c62dea6b94c291de90925494e95
-          python3 tools/verify_batch8.py
-          python3 tools/verify_batch9.py
-          python3 tools/verify_batch10.py
-          python3 tools/verify_batch11.py
-          python3 tools/verify_batch12.py
-          python3 tools/verify_batch13.py
-          python3 tools/verify_batch14.py
-          python3 tools/verify_batch15.py
-          python3 tools/verify_batch16.py
-          python3 tools/verify_pidge_wing_visibility.py
-      - name: Ensure Gradle Wrapper is executable
-        run: chmod +x gradlew
-      - name: Compile and run all unit tests
-        id: compile
-        run: |
-          ./gradlew --no-daemon clean compileJava compileTestJava
-          ./gradlew --no-daemon test
-          ./gradlew --no-daemon build -x test
-      - name: Prepare development JAR after essential checks
-        if: ${{ success() && github.event_name != 'pull_request' }}
+      - name: Build and check every model and clip on the Minecraft title screen
         shell: bash
         run: |
-          set -euo pipefail
-          dev_version="$(python3 tools/minemon_version.py)"
-          echo "MINEMON_DEV_VERSION=${dev_version}" >> "$GITHUB_ENV"
-          mkdir -p build/development
-          dev_jar="build/development/minemon-${dev_version}-dev.jar"
-          cp "build/libs/minemon-${dev_version}.jar" "$dev_jar"
-          unzip -t "$dev_jar"
-          unzip -p "$dev_jar" META-INF/mods.toml | grep -F "version=\"${dev_version}\""
-          unzip -p "$dev_jar" META-INF/MANIFEST.MF | grep -F "Implementation-Version: ${dev_version}"
-          cat > build/development/DEVELOPMENT.txt <<'NOTICE'
-          DEVELOPMENT BUILD: compilation, unit tests and essential resource checks passed.
-          Extensive Minecraft/client validation is not a prerequisite for this artifact.
-          This artifact alone does not certify full validation. Use the final artifact
-          without the -dev suffix when its complete validation has passed.
-          NOTICE
-      - name: Publish development JAR independently of extensive tests
-        if: ${{ success() && github.event_name != 'pull_request' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-${{ env.MINEMON_DEV_VERSION }}-dev
-          path: build/development/
-          if-no-files-found: error
-          retention-days: 14
-      - name: Run isolated 20-hit Charmander zombie validation
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          rm -rf run/minemon-gametest
-          python3 tools/prepare_gametest_world.py
-          set -o pipefail
-          timeout 600s ./gradlew --no-daemon runGameTestServer -PcombatGameTest 2>&1 | tee run/combat-zombie-damage-tests.log
-          grep -F '[MINEMON COMBAT] summary acceptedHits=20 totalProjectileDamage=100.0 finalZombieHP=96.0' run/combat-zombie-damage-tests.log
-      - name: Summarize controlled zombie validation
-        id: combat_summary
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          python3 - <<'PY'
-          import os, re
-          from pathlib import Path
-          path = Path("run/combat-zombie-damage-tests.log")
-          log = path.read_text(errors="replace") if path.exists() else ""
-          lines = [line.strip() for line in log.splitlines() if "MINEMON COMBAT" in line or "MINEMON ZOMBIE FIXTURE" in line or "failed" in line.lower() or "error" in line.lower()]
-          success = "[MINEMON COMBAT] summary acceptedHits=20 totalProjectileDamage=100.0 finalZombieHP=96.0" in log
-          details = "\n".join(lines[-24:]) if lines else "No combat test output recorded."
-          safe = re.sub(r"[^A-Za-z0-9_-]+", "-", details).strip("-")[:180]
-          label = "passed-20" if success else "failed-" + (safe or "no-output")
-          Path("run/combat-summary.txt").write_text(details + "\n")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"result={label}\n")
-          print(details)
-          PY
-      - name: Upload controlled zombie validation summary
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-combat-${{ steps.combat_summary.outputs.result }}
-          path: |
-            run/combat-summary.txt
-            run/combat-zombie-damage-tests.log
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Run Minecraft server behavior tests
-        id: gametests
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          mkdir -p run
-          echo eula=true > run/eula.txt
-          rm -rf run/minemon-gametest
-          python3 tools/prepare_gametest_world.py
-          set -o pipefail
-          timeout 1200s ./gradlew --no-daemon runGameTestServer 2>&1 | tee run/server-behavior-tests.log
-      - name: Summarize Minecraft GameTest result
-        id: gametest_summary
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          python3 - <<'PY'
-          import os, re
-          from pathlib import Path
-          log_path = Path("run/server-behavior-tests.log")
-          log = log_path.read_text(errors="replace") if log_path.exists() else ""
-          passed = re.search(r"All (\d+) required tests passed", log)
-          failure_lines = [line.strip() for line in log.splitlines()
-                           if re.search(r"(?:GameTest.*failed|failed.*GameTest|test.*failed|failed.*test)", line, re.I)]
-          if passed:
-              label = f"passed-{passed.group(1)}"
-              details = passed.group(0)
-          elif failure_lines:
-              details = " | ".join(failure_lines[-6:])
-              slug = re.sub(r"[^A-Za-z0-9_-]+", "-", details).strip("-")[:200]
-              label = "failed-" + (slug or "unparsed")
-          else:
-              details = "No GameTest result marker found; inspect the workflow log."
-              label = "no-result"
-          Path("run").mkdir(exist_ok=True)
-          Path("run/gametest-summary.txt").write_text(details + "\n")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"result={label}\n")
-          print(f"GameTest summary artifact label: {label}")
-          print(details)
-          PY
-      - name: Upload concise GameTest summary
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-gametest-${{ steps.gametest_summary.outputs.result }}
-          path: run/gametest-summary.txt
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Validate Rocket villager profession and uniform on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          python3 tools/prepare_client_world.py
-          ALSOFT_DRIVERS=null timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeRocketProfession
-          grep -F 'PASS ROCKET CLIENT:' run/client-validation-rocket.txt
-          grep -F 'PASS ROCKET SCROLLBAR:' run/client-validation-rocket.txt
-      - name: Validate treat and PokéCoin models on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          python3 tools/prepare_client_world.py
-          ALSOFT_DRIVERS=null timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeTreats
-          grep -F '[TREAT CLIENT] PASS:' run/client-validation-treats.txt
-          grep -F 'PokéCoin and Pokébola models, translations, textures, and creative entries loaded' run/client-validation-treats.txt
-      - name: Validate the physical PokéC model on the real client
-        id: pokec_world
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          python3 tools/prepare_client_world.py
-          ALSOFT_DRIVERS=null timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokePokecBlock
-          grep -F 'PASS POKÉC BLOCK:' run/client-validation-pokec-block.txt
-          grep -F 'PASS POKEC GLOW' run/client-validation-pokec-glow.txt
-          for view in 1-frente 2-lado-esquerdo 3-lado-direito 4-traseira 5-frontal-diagonal 6-traseira-diagonal 7-escala-jogador; do
-            test -s "run/screenshots/pokec-print-${view}.png"
-          done
-      - name: Upload seven in-world PokéC screenshots
-        if: ${{ !cancelled() && steps.pokec_world.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-pokec-world-7-screenshots
-          path: run/screenshots/pokec-print-*.png
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload PokéC client evidence
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-pokec-client-evidence
-          path: |
-            run/screenshots/pokec*.png
-            run/logs/
-            run/client-validation-treats.txt
-            run/client-validation-pokec-block.txt
-            run/client-validation-pokec-glow.txt
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Validate Pokémon management screens on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          python3 tools/prepare_client_world.py
-          set +e
-          ALSOFT_DRIVERS=null timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokePokemonManagement 2>&1 | tee run/client-management-command.txt
-          client_status=${PIPESTATUS[0]}
-          set -e
-          if [ "$client_status" -ne 0 ]; then tail -n 100 run/client-management-command.txt; exit "$client_status"; fi
-          grep -F 'PASS: owned Pokémon status screen, Pokédex header, XP level sync, Seguir/Sentar controls; combined behavior/source filters, N/A ordering, settings preservation, modal click/wheel capture, close and input restoration.' run/client-validation-pokemon-management.txt
-          grep -F 'PASS BLACKLIST SCROLLBAR:' run/client-validation-pokemon-management.txt
-          grep -F 'PASS POKÉC SCROLLBAR:' run/client-validation-pokemon-management.txt
-      - name: Validate PokéC preview orientation and species framing on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          grep -F 'PASS POKÉC PREVIEW:' run/client-validation-treats.txt
-          for species in squirtle bulbasaur charmander; do
-            test -f "run/screenshots/pokec-preview-${species}.png"
-          done
-      - name: Validate Pidgey and bird flight visuals on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && ((github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && (github.ref == 'refs/heads/fix/minemon-pending-eight-corrections'))) }}
-        run: |
-          python3 tools/prepare_client_world.py
-          set +e
-          ALSOFT_DRIVERS=null timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeAir -PclientSmokeSpecies=pidgey,spearow,fearow,gastly,haunter,gengar
-          client_status=$?
-          set -e
-          cp run/client-validation.txt run/client-validation-flight.txt 2>/dev/null || true
-          if [ "$client_status" -ne 0 ]; then exit "$client_status"; fi
-          grep -F 'PASS ROSTER' run/client-validation.txt
-          grep -F 'ARTICULATION PROFILES:' run/client-validation.txt
-      - name: Validate Geodude locomotion selection on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && ((github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && github.ref == 'refs/heads/fix/minemon-pending-eight-corrections')) }}
-        run: |
-          python3 tools/prepare_client_world.py
-          ALSOFT_DRIVERS=null timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeSpecies=geodude
-          grep -F 'PASS ROSTER:' run/client-validation.txt
-          grep -F 'PASS LOCOMOTION:' run/client-validation.txt
-          grep -F 'ARTICULATION PROFILES:' run/client-validation.txt
-          grep -F 'geodude' run/client-validation.txt
-      - name: Validate Gastly core and aura occlusion on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && ((github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && github.ref == 'refs/heads/fix/minemon-pending-eight-corrections')) }}
-        run: |
-          python3 tools/prepare_client_world.py --ghost-line
-          ALSOFT_DRIVERS=null timeout --kill-after=30s 900s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeGhostLine
-          grep -F 'PASS GHOST LINE CLIENT:' run/client-validation-ghost-line.txt
-          for shot in gastly-front gastly-right gastly-back gastly-left gastly-top gastly-bottom; do
-            test -f "run/screenshots/ghost-line-1.74-${shot}.png"
-          done
-      - name: Reopen saved Gastly world and validate aura twice
-        if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && github.ref == 'refs/heads/fix/minemon-pending-eight-corrections')) }}
-        run: |
-          for index in 1 2; do
-            python3 tools/prepare_client_world.py --reuse-world --ghost-line
-            ALSOFT_DRIVERS=null timeout --kill-after=30s 900s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeGhostLinePersistence -PgastlyReopenIndex="$index"
-            grep -F "PASS GASTLY PERSISTENCE REOPEN $index:" "run/gastly-persistence-reopen-$index.txt"
-          done
-      - name: Upload Gastly visual and persistence evidence
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-gastly-visual-evidence
-          path: |
-            run/screenshots/ghost-line-1.74-*.png
-            run/gastly-persistence-reopen-1.txt
-            run/gastly-persistence-reopen-2.txt
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Capture runtime API diagnostics
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: python3 tools/collect_diagnostics.py
-      - name: Upload server behavior logs
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-server-tests
-          path: |
-            run/logs/
-            run/server-behavior-tests.log
-            run/client-validation-ghost-line.txt
-            build/diagnostics/
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Validate production nighttime sleep and closed eyes on the real client
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && (github.ref == 'refs/heads/fix/minemon-pending-eight-corrections')) }}
-        run: |
-          python3 tools/prepare_client_world.py
-          timeout --kill-after=30s 900s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeSleep
-          grep -F 'PASS NIGHT CLIENT:' run/client-validation-night.txt
-      - name: Validate requested bird and ghost flight on the real client
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && (github.ref == 'refs/heads/fix/minemon-pending-eight-corrections')) }}
-        run: |
-          python3 tools/prepare_client_world.py
-          timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeAir -PclientSmokeSpecies=pidgey,spearow,fearow,gastly,haunter,gengar
-          grep -F 'PASS ROSTER' run/client-validation.txt
-          grep -F 'ARTICULATION PROFILES:' run/client-validation.txt
-          cp run/client-validation.txt run/client-validation-requested-flight.txt
-      - name: Observe Haunter production patrol without forced movement
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && (github.ref == 'refs/heads/fix/minemon-pending-eight-corrections')) }}
-        run: |
-          python3 tools/prepare_client_world.py
-          timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokePatrol
-          grep -F 'PASS HAUNTER PATROL:' run/client-validation-patrol.txt
-      - name: Validate Gyarados near-surface animation on the real client
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && (github.ref == 'refs/heads/fix/minemon-pending-eight-corrections')) }}
-        run: |
-          python3 tools/prepare_client_world.py
-          timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeWater -PclientSmokeSpecies=gyarados
-          grep -F 'PASS ROSTER' run/client-validation.txt
-          grep -F 'PASS gyarados: idle/walk' run/client-validation.txt
-          grep -F 'ARTICULATION PROFILES:' run/client-validation.txt
-      - name: Validate reported movement, sleep and actual world reopening on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: |
-          validate_followup() {
-            local fixture_label="$1"
-            shift
-            python3 tools/prepare_client_world.py
-            rm -f run/client-validation-followup.txt run/client-validation-followup-reopen.txt
-            ALSOFT_DRIVERS=null timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeFollowup "$@"
-            for marker in DAY GOLDEEN GYARADOS 'PIDGEY NIGHT' 'PIDGEY COMBAT' 'PIDGEY RECOVERY' DAWN SAVE; do
-              grep -F "PASS FOLLOWUP ${marker}:" run/client-validation-followup.txt
-            done
-            cp run/client-validation-followup.txt "run/client-validation-followup-${fixture_label}.txt"
-            # Reopen the same saved world twice, each in a fresh JVM; never recreate it.
-            for reopen_index in 1 2; do
-              rm -f run/client-validation-followup-reopen.txt
-              ALSOFT_DRIVERS=null timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeFollowup -PfollowupReopen "$@"
-              grep -F 'PASS FOLLOWUP REOPEN:' run/client-validation-followup-reopen.txt
-              cp run/client-validation-followup-reopen.txt "run/client-validation-followup-reopen-${fixture_label}-${reopen_index}.txt"
-            done
-          }
-          validate_followup deep
-          validate_followup shallow-delayed -PfollowupShallow -PfollowupClientDelay
-      - name: Launch Minecraft client and validate GeckoLib cache
-        id: full_client
-        if: ${{ success() && steps.compile.outcome == 'success' && ((github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && (github.ref == 'refs/heads/fix/minemon-pending-eight-corrections'))) }}
-        run: |
-          python3 tools/prepare_client_world.py
-          mkdir -p run/config/minemon/sounds/001_Bulbasaur
-          cp src/test/resources/audio/synthetic.ogg run/config/minemon/sounds/001_Bulbasaur/ci-synthetic.ogg
-          set +e
-          ALSOFT_DRIVERS=null timeout --kill-after=30s 5400s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeAudio
-          smoke_status=$?
-          set -e
-          if [ "$smoke_status" -ne 0 ]; then
-            if [ "$smoke_status" -eq 124 ]; then
-              echo "[CLIENT SMOKE] FAIL timeout after 5400s; last phase and species progress follow."
-            else
-              echo "[CLIENT SMOKE] FAIL exit=$smoke_status; no automatic full-client retry will be started."
-            fi
-            tail -n 120 run/client-validation.txt 2>/dev/null || true
-            tail -n 160 run/logs/latest.log 2>/dev/null || true
-            exit "$smoke_status"
-          fi
-          grep -F 'PASS WORLD' run/client-validation.txt
-          grep -F 'PASS COMBAT' run/client-validation.txt
-          grep -F 'PASS CUSTOM AUDIO' run/client-validation.txt
-          grep -F 'PASS LOCOMOTION' run/client-validation.txt
-          grep -F 'PASS ROSTER' run/client-validation.txt
-          grep -F 'PASS CHARMANDER TAIL FLAME' run/client-validation.txt
-          grep -F 'PASS CHARMELEON TAIL FLAME' run/client-validation.txt
-          grep -F 'PASS CHARIZARD TAIL FLAME' run/client-validation.txt
-          grep -F 'PASS PONYTA/RAPIDASH FIRE OVERLAYS' run/client-validation.txt
-          grep -F 'PASS EMISSIVE FIRE' run/client-validation.txt
-          grep -F 'PASS FIRE-STARTER ARMS' run/client-validation.txt
-          grep -F 'PASS PIDGE WINGS' run/client-validation.txt
-          grep -F 'PASS SOURCE LOOK' run/client-validation.txt
-          grep -F 'PASS SOURCE PITCH' run/client-validation.txt
-          grep -F 'PASS SOURCE PITCH: mew source q.pitch_tilt input moves the body bone:' run/client-validation.txt
-          grep -F 'ARTICULATION PROFILES:' run/client-validation.txt
-      - name: Validate mixed flight and Vaporeon swimming on the real client
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' && ((github.event_name == 'workflow_dispatch' && inputs.full_suite) || (github.event_name == 'push' && (github.ref == 'refs/heads/fix/minemon-pending-eight-corrections'))) }}
-        run: |
-          cp run/client-validation.txt run/client-validation-full.txt
-          for scenario in air water; do
-            python3 tools/prepare_client_world.py
-            if [ "$scenario" = air ]; then
-              air_species='charizard,scyther,dragonite,articuno,zapdos,moltres,fearow,spearow,pidgey,pidgeotto,pidgeot,zubat,golbat,venomoth,gastly,aerodactyl,mewtwo,mew'
-              air_count=$(python3 -c 'import sys; print(len(sys.argv[1].split(",")))' "$air_species")
-              # The 18-species run reached species 17 at the old 600-second cap.
-              # Allow startup plus the measured rendering windows per species.
-              air_timeout=$((90 + 45 * air_count))
-              timeout --kill-after=30s "${air_timeout}s" xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeAir "-PclientSmokeSpecies=$air_species"
-            else
-              timeout --kill-after=30s 600s xvfb-run -a ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G runClient -PclientSmokeTest -PclientSmokeWater -PclientSmokeSpecies=vaporeon
-            fi
-            grep -F 'PASS ROSTER' run/client-validation.txt
-            grep -F 'ARTICULATION PROFILES:' run/client-validation.txt
-            cp run/client-validation.txt "run/client-validation-$scenario.txt"
-          done
-      - name: Verify executable mod JAR contents
-        id: verify_jar
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          MINEMON_VERSION="$(python3 tools/minemon_version.py)"
-          echo "MINEMON_VERSION=${MINEMON_VERSION}" >> "$GITHUB_ENV"
-          jar_file="build/libs/minemon-${MINEMON_VERSION}.jar"
-          test -f "$jar_file"
-          unzip -t "$jar_file"
-          if jar tf "$jar_file" | grep -E '^data/minemon_(followup|shore|navigation|bottom|damage)/|^data/minemon_gen1/structures/test_arena\.nbt$'; then
-            echo 'Test-only structures must not ship in the executable mod JAR.'
-            exit 1
-          fi
-          unzip -p "$jar_file" META-INF/mods.toml | grep -F "version=\"${MINEMON_VERSION}\""
-          unzip -p "$jar_file" META-INF/MANIFEST.MF | grep -F "Implementation-Version: ${MINEMON_VERSION}"
-          python3 tools/verify_treats.py "$jar_file"
-          jar tf "$jar_file" | grep -Fx 'data/minemon_gen1/model_metrics.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/models/item/breeding_egg.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/block/breeding_egg_shell.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/block/breeding_egg_marks.png'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/entity/ModelMetrics.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/entity/EggAppearance.class'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon/models/item/grass_treat.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon/textures/item/grass_treat.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/pokemon/rattata_rocket.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/emissive/rocket_eye_red.png'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/menu/RocketTradeMenu.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/menu/RocketTradeScreen.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/registry/RocketChallengeManager.class'
-          python3 tools/verify_poke_coin.py "$jar_file"
-          python3 tools/verify_pokeball.py "$jar_file"
-          jar tf "$jar_file" | grep -Fx 'assets/minemon/models/item/pokeball.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon/textures/item/pokeball.png'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/item/PokeballItem.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/pokec/PokemonSoulConversion.class'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon/models/item/poke_coin.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon/textures/item/poke_coin.png'
-          jar tf "$jar_file" | grep -Fx 'META-INF/ASSET_LICENSES.md'
-          jar tf "$jar_file" | grep -Fx 'pack.mcmeta'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/Minemon.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/block/PokecBlock.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/pokec/PokecTransactions.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/menu/PokecScreen.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/block/RocketBlock.class'
-          jar tf "$jar_file" | grep -Fx 'br/com/petrickfaria/minemon/registry/ModVillagers.class'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/blockstates/rocket_block.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/models/block/rocket_block.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/models/item/rocket_block.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/block/rocket_front.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/entity/villager/profession/rocket.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/entity/villager/profession/rocket.png.mcmeta'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/entity/zombie_villager/profession/rocket.png'
-          jar tf "$jar_file" | grep -Fx 'data/minemon_gen1/loot_tables/blocks/rocket_block.json'
-          jar tf "$jar_file" | grep -Fx 'data/minecraft/tags/point_of_interest_type/acquirable_job_site.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/entity/zombie_villager/profession/rocket.png.mcmeta'
-          jar tf "$jar_file" | grep -Fx 'data/minemon_gen1/pokec_species.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/blockstates/pokec.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/models/block/pokec_lower.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/models/block/pokec_upper.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/block/pokec_lower.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/block/pokec_upper.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/models/item/grass_soul.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/item/grass_soul.png'
-          jar tf "$jar_file" | grep -Fx 'data/minemon/species_catalog.json'
-          jar tf "$jar_file" | grep -Fx 'data/minemon_gen1/pokedex.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/geo/bulbasaur_cobblemon_1_8_2/bulbasaur.geo.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/pokemon/bulbasaur_cobblemon_1_8_2/bulbasaur.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/animations/bulbasaur_cobblemon_1_8_2/bulbasaur.animation.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/models/item/bulbasaur_spawn_egg.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/geo/lapras_cobblemon_1_8_2/lapras.geo.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/pokemon/lapras_cobblemon_1_8_2/lapras.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/animations/lapras_cobblemon_1_8_2/lapras.animation.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/geo/aerodactyl_cobblemon_1_8_2/aerodactyl.geo.json'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/textures/pokemon/moltres_cobblemon_1_8_2/moltres.png'
-          jar tf "$jar_file" | grep -Fx 'assets/minemon_gen1/animations/dragonair_cobblemon_1_8_2/dragonair.animation.json'
-          python3 tools/verify_runtime.py "$jar_file"
-          python3 tools/verify_rocket.py "$jar_file"
-          python3 tools/verify_batch8.py "$jar_file"
-          python3 tools/verify_batch9.py "$jar_file"
-          python3 tools/verify_batch10.py "$jar_file"
-          python3 tools/verify_batch11.py "$jar_file"
-          python3 tools/verify_batch12.py "$jar_file"
-          python3 tools/verify_batch13.py "$jar_file"
-          python3 tools/verify_batch14.py "$jar_file"
-          python3 tools/verify_batch15.py "$jar_file"
-          python3 tools/verify_batch16.py "$jar_file"
-          python3 tools/verify_pidge_wing_visibility.py "$jar_file"
-          unzip -p "$jar_file" META-INF/mods.toml | grep -F 'modId="minemon_gen1"'
-          unzip -p "$jar_file" META-INF/mods.toml | grep -F 'versionRange="[1.19.2,1.20)"'
-          unzip -p "$jar_file" META-INF/mods.toml | grep -F 'modId="geckolib3"'
-          unzip -p "$jar_file" META-INF/ASSET_LICENSES.md | grep -F 'CC BY-NC 3.0'
-          unzip -p "$jar_file" assets/minemon_gen1/models/item/bulbasaur_spawn_egg.json | grep -F 'minecraft:item/template_spawn_egg'
-          unzip -p "$jar_file" assets/minemon_gen1/lang/pt_br.json | grep -F '"block.minemon_gen1.rocket_block": "Bloco Rocket"'
-          unzip -p "$jar_file" pack.mcmeta | grep -F '"pack_format": 9'
-      - name: Upload Minemon JAR
-        if: ${{ success() && steps.verify_jar.outcome == 'success' && steps.full_client.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-${{ env.MINEMON_VERSION }}
-          path: build/libs/minemon-${{ env.MINEMON_VERSION }}.jar
-          if-no-files-found: error
-          retention-days: 14
-      - name: Collect diagnostics
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        run: python3 tools/collect_diagnostics.py
-      - name: Upload test diagnostics
-        if: ${{ always() && env.MINEMON_RUN_GAME_VALIDATION == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: minemon-test-diagnostics
-          path: |
-            run/logs/
-            run/client-validation*.txt
-            run/client-management-command.txt
-            run/screenshots/
-            build/test-results/
-            build/diagnostics/
-          retention-days: 7
-
-  combat_diagnostics:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.combat_diagnostics == '3' && !inputs.full_suite }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Measure every independent combat attempt and preserve its world
-        shell: bash
-        env:
-          REPETITIONS: '3'
-        run: |
-          set -euo pipefail
-          chmod +x gradlew
-          python3 -m pip install 'Pillow>=10,<12'
-          mkdir -p run/combat-diagnostics
-          overall_status=0
-          for attempt in $(seq 1 "$REPETITIONS"); do
-            python3 tools/prepare_gametest_world.py
-            set +e
-            timeout 600s ./gradlew --no-daemon runGameTestServer -PcombatGameTest 2>&1 | tee "run/combat-diagnostics/attempt-${attempt}.log"
-            attempt_status=${PIPESTATUS[0]}
-            set -e
-            printf 'attempt=%s exit=%s\n' "$attempt" "$attempt_status" | tee -a run/combat-diagnostics/results.txt
-            if [ "$attempt_status" -ne 0 ]; then overall_status=1; fi
-            if [ -d run/minemon-gametest ]; then
-              mv run/minemon-gametest "run/combat-diagnostics/world-${attempt}"
-            fi
-          done
-          exit "$overall_status"
+          set -eo pipefail
+          mkdir -p run-neo/startup
+          printf 'onboardAccessibility:false\nrenderDistance:4\n' >run-neo/startup/options.txt
+          timeout 20m xvfb-run -a ./gradlew --max-workers=3 jar runClient -PstartupCheck 2>&1 | tee startup.log
+          grep -F 'MINEMON STARTUP PASS species=151' startup.log
+          mkdir development
+          cp build/libs/minemon-*-1.21.11-neoforge.jar "development/minemon-$(python3 tools/minemon_version.py)-1.21.11-neoforge-dev.jar"
       - uses: actions/upload-artifact@v4
-        if: ${{ always() }}
         with:
-          name: minemon-combat-diagnostics-${{ github.sha }}
+          name: Minemon-1.21.11-NeoForge-DEV-incomplete-validation
+          path: development/*.jar
+          if-no-files-found: error
+      - name: Unit tests
+        if: github.event_name == 'push' || inputs.suite == 'unit' || inputs.suite == 'all'
+        run: ./gradlew --max-workers=3 test
+      - name: Integrated server and second-process reopen
+        if: always() && (inputs.suite == 'followup' || inputs.suite == 'all')
+        run: |
+          timeout 6m xvfb-run -a ./gradlew runClient -PclientSmokeTest -PclientSmokeFollowup
+          timeout 4m xvfb-run -a ./gradlew runClient -PclientSmokeTest -PclientSmokeFollowup -PfollowupReopen
+          grep -F 'PASS FOLLOWUP REOPEN' run-neo/client-validation-followup-reopen.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: client-and-unit-reports
           path: |
-            run/combat-diagnostics/
-            run/logs/
-            run/config/minemon/wild-spawn.properties
-          retention-days: 7
+            startup.log
+            run-neo/client-validation*.txt
+            run-neo/screenshots
+            run-neo/logs
+            build/reports/tests
+  server:
+    if: inputs.suite == 'server' || inputs.suite == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --max-workers=3 runGameTestServer -Pvalidation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-report
+          path: run-neo/logs

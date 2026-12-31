@@ -3,10 +3,13 @@ package br.com.petrickfaria.minemon.client;
 import br.com.petrickfaria.minemon.Minemon;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
 import br.com.petrickfaria.minemon.entity.SpeciesAssetIndex;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib3.model.AnimatedGeoModel;
+import net.minecraft.resources.Identifier;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
+import software.bernie.geckolib.renderer.base.BoneSnapshots;
+import software.bernie.geckolib.animation.state.BoneSnapshot;
 
-public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
+public class MinemonModel extends GeoModel<MinemonCreature> {
     private static final java.util.Set<java.util.UUID> GHOST_EYES_CLOSED_FOR_VALIDATION=java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Set<java.util.UUID> GASTLY_TONGUE_HIDDEN_FOR_VALIDATION=java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Set<java.util.UUID> GENGAR_TEETH_MOUTH_FOR_VALIDATION=java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -19,24 +22,45 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
 
     private static final java.util.Map<MinemonCreature, Boolean> DEWGONG_SLEEPING =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
-    @Override
-    public ResourceLocation getModelResource(MinemonCreature entity) {
+    private BoneSnapshots snapshots;
+
+    public BoneSnapshot bone(String name) {
+        return snapshots.get(name).orElse(null);
+    }
+
+    @Override public Identifier getModelResource(GeoRenderState state) {
+        return getModelResource(((MinemonRenderer.State)state).entity);
+    }
+
+    @Override public Identifier getTextureResource(GeoRenderState state) {
+        return getTextureResource(((MinemonRenderer.State)state).entity);
+    }
+
+    public Identifier getModelResource(MinemonCreature entity) {
         return location(entity, "models", "geo/" + entity.getSpeciesSlug() + "/" + entity.getSpeciesSlug() + ".geo.json");
     }
 
-    @Override
-    public ResourceLocation getTextureResource(MinemonCreature entity) {
+    public Identifier getTextureResource(MinemonCreature entity) {
         return location(entity, "textures", "textures/pokemon/" + entity.getSpeciesSlug() + "/" + entity.getSpeciesSlug() + ".png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(MinemonCreature entity) {
+    public Identifier getAnimationResource(MinemonCreature entity) {
         return location(entity, "animations", "animations/" + entity.getSpeciesSlug() + "/" + entity.getSpeciesSlug() + ".animation.json");
     }
 
-    @Override
-    public void setLivingAnimations(MinemonCreature entity, Integer uniqueID, software.bernie.geckolib3.core.event.predicate.AnimationEvent event) {
-        super.setLivingAnimations(entity, uniqueID, event);
+    void adjust(MinemonRenderer.State state, BoneSnapshots bones) {
+        this.snapshots = bones;
+        try {
+            applyPose(state.entity, state);
+            if (MinemonRenderer.validationObserver != null)
+                MinemonRenderer.validationObserver.accept(state.entity, this);
+        } finally {
+            this.snapshots = null;
+        }
+    }
+
+    private void applyPose(MinemonCreature entity, MinemonRenderer.State input) {
         applyDewgongEyeVisibility(entity);
         applyAquaticSleepEyeVisibility(entity);
         applyPidgeWingVisibility(entity);
@@ -59,10 +83,7 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
         if((!headLook&&!bodyPitch)||!getModelResource(entity).getPath().contains("_cobblemon_1_8_2/"))return;
         // Source posers declare q.look on a real head bone. Mew uses the native
         // asymmetric yaw/pitch limits from q.look(head, 1, 1, 20, -90, 60, -37).
-        var data=event.getExtraDataOfType(software.bernie.geckolib3.model.provider.data.EntityModelData.class);
-        var head=headLook?getAnimationProcessor().getBone("head"):null;
-        if(data.isEmpty())return;
-        var input=(software.bernie.geckolib3.model.provider.data.EntityModelData)data.get(0);
+        var head=headLook?bone("head"):null;
         if(head!=null) {
             float basePitch=slug.equals("fearow")?(entity.isFlyingSpecies()?5.0F:-10.0F):0.0F;
             float minPitch=slug.equals("mew")?-37.0F:(slug.equals("geodude")?-15.0F:-25.0F);
@@ -70,20 +91,20 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
             float minYaw=slug.equals("mew")?-90.0F:(slug.equals("geodude")?-15.0F:-60.0F);
             float maxYaw=slug.equals("mew")?20.0F:(slug.equals("geodude")?15.0F:60.0F);
             if(slug.equals("fearow"))
-                head.setRotationX(head.getRotationX()+net.minecraft.util.Mth.clamp(input.headPitch,-10.0F,10.0F)*(float)Math.PI/180.0F);
+                head.setRotX(head.getRotX()+net.minecraft.util.Mth.clamp((-input.xRot),-10.0F,10.0F)*(float)Math.PI/180.0F);
             else if(alakazamFloating)
                 // Keep the ground-walk head track over the sleeping torso pose;
                 // the old q.look assignment replaced that track with a neutral
                 // angle and made the head pitch down with the folded torso.
-                head.setRotationX(head.getRotationX()+net.minecraft.util.Mth.clamp(input.headPitch,minPitch,maxPitch)*(float)Math.PI/180.0F);
-            else head.setRotationX((basePitch+net.minecraft.util.Mth.clamp(input.headPitch,minPitch,maxPitch))*(float)Math.PI/180.0F);
+                head.setRotX(head.getRotX()+net.minecraft.util.Mth.clamp((-input.xRot),minPitch,maxPitch)*(float)Math.PI/180.0F);
+            else head.setRotX((basePitch+net.minecraft.util.Mth.clamp((-input.xRot),minPitch,maxPitch))*(float)Math.PI/180.0F);
             if(alakazamFloating)
-                head.setRotationY(head.getRotationY()+net.minecraft.util.Mth.clamp(input.netHeadYaw,minYaw,maxYaw)*(float)Math.PI/180.0F);
-            else head.setRotationY(net.minecraft.util.Mth.clamp(input.netHeadYaw,minYaw,maxYaw)*(float)Math.PI/180.0F);
+                head.setRotY(head.getRotY()+net.minecraft.util.Mth.clamp((-input.yRot),minYaw,maxYaw)*(float)Math.PI/180.0F);
+            else head.setRotY(net.minecraft.util.Mth.clamp((-input.yRot),minYaw,maxYaw)*(float)Math.PI/180.0F);
         }
         if(bodyPitch) {
-            var body=getAnimationProcessor().getBone("body");
-            if(body!=null)body.setRotationX(body.getRotationX()+input.headPitch*(float)Math.PI/180.0F);
+            var body=bone("body");
+            if(body!=null)body.setRotX(body.getRotX()+(-input.xRot)*(float)Math.PI/180.0F);
         }
     }
 
@@ -94,18 +115,18 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
         for (String side : java.util.List.of("left", "right")) {
             // The eyelid is parented below the eye bone in the approved source rig.
             // Keep that parent rendered so the closed-lid mesh remains visible over it.
-            var eye = getAnimationProcessor().getBone("eye_" + side);
-            if (eye != null) eye.setHidden(false, false);
+            var eye = bone("eye_" + side);
+            if (eye != null) eye.skipRender(false).skipChildrenRender(false);
             for (String overlay : java.util.List.of("eye_highlight_", "eye_angry_", "eye_sad_", "eye_happy_", "eye_hurt_")) {
-                var expression = getAnimationProcessor().getBone(overlay + side);
-                if (expression != null) expression.setHidden(sleeping, true);
+                var expression = bone(overlay + side);
+                if (expression != null) expression.skipRender(sleeping).skipChildrenRender(true);
             }
-            var lid = getAnimationProcessor().getBone("eyelid_" + side);
+            var lid = bone("eyelid_" + side);
             if (lid != null) {
-                lid.setHidden(false, false);
+                lid.skipRender(false).skipChildrenRender(false);
                 // Keep both lids closed while asleep, but write the open position
                 // only when waking so the source blink animation can move them.
-                if (sleeping || wasSleeping) lid.setPositionZ(sleeping ? 0.0F : -0.1F);
+                if (sleeping || wasSleeping) lid.setTranslateZ(sleeping ? 0.0F : -0.1F);
             }
         }
         DEWGONG_SLEEPING.put(entity, sleeping);
@@ -121,39 +142,38 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
         boolean foundRig=false;
         for(String side:java.util.List.of("left","right")){
             for(String name:java.util.List.of("eye_"+side,side+"_eye",side+"eye")){
-                var bone=getAnimationProcessor().getBone(name);
-                if(bone!=null){bone.setHidden(sleeping,false);foundRig=true;}
+                var bone=bone(name);
+                if(bone!=null){bone.skipRender(sleeping).skipChildrenRender(false);foundRig=true;}
             }
             for(String name:java.util.List.of("pupil_"+side,"eye_highlight_"+side,"eye_angry_"+side,
                     "eye_sad_"+side,"eye_happy_"+side,"eye_hurt_"+side)){
-                var bone=getAnimationProcessor().getBone(name);
-                if(bone!=null)bone.setHidden(sleeping,sleeping);
+                var bone=bone(name);
+                if(bone!=null)bone.skipRender(sleeping).skipChildrenRender(sleeping);
             }
             // Cobblemon Goldeen nests its open eye and three eyelid meshes below
             // eye_left/eye_right. Hide the open eye cube and select the full lid.
             for(String name:java.util.List.of("eyelid_full_"+side,"eyelid_half_"+side,
                     "eyelid_three_quarters_"+side)){
-                var lid=getAnimationProcessor().getBone(name);
-                if(lid!=null)lid.setHidden(!sleeping||!name.startsWith("eyelid_full_"),false);
+                var lid=bone(name);
+                if(lid!=null)lid.skipRender(!sleeping||!name.startsWith("eyelid_full_")).skipChildrenRender(false);
             }
             for(String name:java.util.List.of("eyelid_"+side,"closed_eyelid_"+side,
                     side+"_eye_closed", "eye_"+side+"_closed",side+"eyelid")){
-                var bone=getAnimationProcessor().getBone(name);
-                if(bone!=null){bone.setHidden(!sleeping,!sleeping);foundRig=true;}
+                var bone=bone(name);
+                if(bone!=null){bone.skipRender(!sleeping).skipChildrenRender(!sleeping);foundRig=true;}
             }
         }
         // Goldeen's source rig groups both painted eyes on one bone and has no
         // separate eyelid meshes. Flattening that plate produces its closed
         // resting eye line while keeping the source texture untouched.
-        var eyes=getAnimationProcessor().getBone("eyes");
+        var eyes=bone("eyes");
         if(eyes!=null&&(!foundRig||slug.equals("seaking"))){
-            var initial=eyes.getInitialSnapshot();
-            eyes.setScaleY(initial.scaleValueY*(sleeping?0.08F:1.0F));
+            eyes.setScaleY(1F*(sleeping?0.08F:1.0F));
         }
-        var singleEye=getAnimationProcessor().getBone("eye");
-        var closedEye=getAnimationProcessor().getBone("eye_closed");
-        if(singleEye!=null)singleEye.setHidden(sleeping,false);
-        if(closedEye!=null)closedEye.setHidden(!sleeping,!sleeping);
+        var singleEye=bone("eye");
+        var closedEye=bone("eye_closed");
+        if(singleEye!=null)singleEye.skipRender(sleeping).skipChildrenRender(false);
+        if(closedEye!=null)closedEye.skipRender(!sleeping).skipChildrenRender(!sleeping);
     }
 
     /** Freeze only the requested aquatic sleepers' main posture after GeckoLib applies their native clips. */
@@ -175,15 +195,14 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
     }
 
     private void freezeBone(String name) {
-        var bone=getAnimationProcessor().getBone(name);
+        var bone=bone(name);
         if(bone==null)return;
-        var initial=bone.getInitialSnapshot();
-        bone.setPositionX(initial.positionOffsetX);
-        bone.setPositionY(initial.positionOffsetY);
-        bone.setPositionZ(initial.positionOffsetZ);
-        bone.setRotationX(initial.rotationValueX);
-        bone.setRotationY(initial.rotationValueY);
-        bone.setRotationZ(initial.rotationValueZ);
+        bone.setTranslateX(0F);
+        bone.setTranslateY(0F);
+        bone.setTranslateZ(0F);
+        bone.setRotX(0F);
+        bone.setRotY(0F);
+        bone.setRotZ(0F);
     }
 
     /** Shellder and Cloyster have no imported water-swim clip; keep their shell rigs gently moving. */
@@ -193,16 +212,16 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
         if(!slug.equals("shellder")&&!slug.equals("cloyster"))return;
         double phase=(entity.tickCount+entity.getId()*0.37D)*0.14D;
         float sway=(float)Math.sin(phase)*0.035F;
-        var body=getAnimationProcessor().getBone("body");
-        if(body!=null)body.setRotationZ(body.getRotationZ()+sway);
+        var body=bone("body");
+        if(body!=null)body.setRotZ(body.getRotZ()+sway);
         if(slug.equals("shellder")){
-            var shell=getAnimationProcessor().getBone("topshell");
-            if(shell!=null)shell.setRotationZ(shell.getRotationZ()-sway*1.5F);
+            var shell=bone("topshell");
+            if(shell!=null)shell.setRotZ(shell.getRotZ()-sway*1.5F);
         }else{
-            var left=getAnimationProcessor().getBone("leftshell");
-            var right=getAnimationProcessor().getBone("rightshell");
-            if(left!=null)left.setRotationZ(left.getRotationZ()+sway);
-            if(right!=null)right.setRotationZ(right.getRotationZ()-sway);
+            var left=bone("leftshell");
+            var right=bone("rightshell");
+            if(left!=null)left.setRotZ(left.getRotZ()+sway);
+            if(right!=null)right.setRotZ(right.getRotZ()-sway);
         }
     }
 
@@ -214,12 +233,12 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
                 || entity.getDeltaMovement().horizontalDistanceSqr()>0.0025D)return;
         double ticks=entity.tickCount+entity.getId()*0.37D;
         float bodySway=(float)Math.sin(ticks*0.075D)*0.045F;
-        var torso=getAnimationProcessor().getBone("torso");
-        if(torso!=null)torso.setRotationX(torso.getRotationX()+bodySway);
+        var torso=bone("torso");
+        if(torso!=null)torso.setRotX(torso.getRotX()+bodySway);
         float delayed=(float)Math.sin((ticks-br.com.petrickfaria.minemon.entity.GhostLineAnimationRules.HAUNTER_HAND_LAG_TICKS)*0.075D)*0.055F;
         for(String hand:java.util.List.of("hand_left1","hand_right1")) {
-            var bone=getAnimationProcessor().getBone(hand);
-            if(bone!=null)bone.setRotationZ(bone.getRotationZ()+delayed);
+            var bone=bone(hand);
+            if(bone!=null)bone.setRotZ(bone.getRotZ()+delayed);
         }
     }
 
@@ -229,10 +248,10 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
         boolean teethSelected=false;
         for(String name:java.util.List.of("mouth_closed","mouth_ajar","mouth_open","O_mouth",
                 "sad_mouth_closed","sad_mouth_ajar","sad_mouth_open")) {
-            var bone=getAnimationProcessor().getBone(name);
+            var bone=bone(name);
             if(bone==null)continue;
             boolean visible=br.com.petrickfaria.minemon.entity.GhostLineAnimationRules.isGengarTeethMouthBoneVisible(name);
-            bone.setHidden(!visible,false);
+            bone.skipRender(!visible).skipChildrenRender(false);
             if(name.equals("mouth_closed")&&visible)teethSelected=true;
         }
         if(teethSelected)GENGAR_TEETH_MOUTH_FOR_VALIDATION.add(entity.getUUID());
@@ -252,7 +271,7 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
                 &&(entity.isFlyingSpecies()||hoveringRest);
         boolean flying=!floating&&entity.isFlyingSpecies()&&!entity.wantsNaturalLanding();
         if(!floating&&!flying&&!gengarSleep||entity.isSleeping()&&!hoveringRest&&!gengarSleep)return;
-        var body=getAnimationProcessor().getBone("body");
+        var body=bone("body");
         if(body==null)return;
         double time=entity.tickCount+entity.getId()*0.37D;
         float bob, pitch, roll;
@@ -281,14 +300,13 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
             // The meditation clip does not key the body bone. Set the bob from
             // its bind snapshot so repeated render frames and repeated hover
             // cycles cannot accumulate a vertical offset.
-            var initial = body.getInitialSnapshot();
-            body.setPositionY(initial.positionOffsetY + bob);
-            body.setRotationX(initial.rotationValueX + pitch);
-            body.setRotationZ(initial.rotationValueZ + roll);
+            body.setTranslateY(0F + bob);
+            body.setRotX(0F + pitch);
+            body.setRotZ(0F + roll);
         } else {
-            body.setPositionY(body.getPositionY()+bob);
-            body.setRotationX(body.getRotationX()+pitch);
-            body.setRotationZ(body.getRotationZ()+roll);
+            body.setTranslateY(body.getTranslateY()+bob);
+            body.setRotX(body.getRotX()+pitch);
+            body.setRotZ(body.getRotZ()+roll);
         }
     }
 
@@ -296,8 +314,8 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
         if(!entity.getSpeciesSlug().equals("gastly"))return;
         // GeckoLib clamps the source clip's zero tongue scale to a visible sliver.
         // Hide only the unused tongue-open expression; keep the closed mouth and aura untouched.
-        var tongueMouth=getAnimationProcessor().getBone("mouth_tongue_full_open");
-        if(tongueMouth!=null)tongueMouth.setHidden(true,true);
+        var tongueMouth=bone("mouth_tongue_full_open");
+        if(tongueMouth!=null)tongueMouth.skipRender(true).skipChildrenRender(true);
         if(tongueMouth!=null)GASTLY_TONGUE_HIDDEN_FOR_VALIDATION.add(entity.getUUID());
         else GASTLY_TONGUE_HIDDEN_FOR_VALIDATION.remove(entity.getUUID());
     }
@@ -308,11 +326,11 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
                 "haunter",entity.isSleeping(),entity.isBlinkingForRender());
         for(String side:java.util.List.of("left","right")) {
             for(String name:java.util.List.of("full_eye_","half_eye_","pupil_")) {
-                var open=getAnimationProcessor().getBone(name+side);
-                if(open!=null)open.setHidden(closed,false);
+                var open=bone(name+side);
+                if(open!=null)open.skipRender(closed).skipChildrenRender(false);
             }
-            var lid=getAnimationProcessor().getBone("closed_eyelid_"+side);
-            if(lid!=null)lid.setHidden(!closed,false);
+            var lid=bone("closed_eyelid_"+side);
+            if(lid!=null)lid.skipRender(!closed).skipChildrenRender(false);
         }
         if(closed)GHOST_EYES_CLOSED_FOR_VALIDATION.add(entity.getUUID());
         else GHOST_EYES_CLOSED_FOR_VALIDATION.remove(entity.getUUID());
@@ -323,15 +341,15 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
         boolean closed=br.com.petrickfaria.minemon.entity.GhostLineAnimationRules.shouldShowClosedGhostEyes(
                 "gengar",entity.isSleeping(),entity.isBlinkingForRender());
         for(String side:java.util.List.of("left","right")) {
-            var eye=getAnimationProcessor().getBone("eye_"+side);
+            var eye=bone("eye_"+side);
             // Hide only the open-eye cube; the closed-lid descendant must render.
-            if(eye!=null)eye.setHidden(closed,false);
+            if(eye!=null)eye.skipRender(closed).skipChildrenRender(false);
             for(String name:java.util.List.of("pupil_","eyelid_","half_eyelid_","sad_eyelid_","happy_eyelid_")) {
-                var bone=getAnimationProcessor().getBone(name+side);
-                if(bone!=null)bone.setHidden(closed,closed);
+                var bone=bone(name+side);
+                if(bone!=null)bone.skipRender(closed).skipChildrenRender(closed);
             }
-            var closedLid=getAnimationProcessor().getBone("closed_eyelid_"+side);
-            if(closedLid!=null)closedLid.setHidden(!closed,!closed);
+            var closedLid=bone("closed_eyelid_"+side);
+            if(closedLid!=null)closedLid.skipRender(!closed).skipChildrenRender(!closed);
         }
         if(closed)GHOST_EYES_CLOSED_FOR_VALIDATION.add(entity.getUUID());
         else GHOST_EYES_CLOSED_FOR_VALIDATION.remove(entity.getUUID());
@@ -340,8 +358,8 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
     private void applyPidgeWingVisibility(MinemonCreature entity) {
         String slug=entity.getSpeciesSlug();
         if(!slug.equals("pidgeotto")&&!slug.equals("pidgeot")&&!slug.equals("spearow")&&!slug.equals("fearow")&&!slug.equals("articuno")&&!slug.equals("zapdos")&&!slug.equals("moltres"))return;
-        var closed=getAnimationProcessor().getBone("wings_closed");
-        var open=getAnimationProcessor().getBone("wings_open");
+        var closed=bone("wings_closed");
+        var open=bone("wings_open");
         if(closed==null||open==null)return;
 
         // GeckoLib 3.1.40 clamps animated zero scale to 0.01, which still
@@ -349,11 +367,14 @@ public class MinemonModel extends AnimatedGeoModel<MinemonCreature> {
         // the selected wing pair, and suppress the other hierarchy at render
         // time. This preserves all source wing joints and their keyframes.
         boolean openPairSelected=open.getScaleX()>=closed.getScaleX();
-        closed.setHidden(openPairSelected, openPairSelected);
-        open.setHidden(!openPairSelected, !openPairSelected);
+        closed.skipRender(openPairSelected).skipChildrenRender(openPairSelected);
+        open.skipRender(!openPairSelected).skipChildrenRender(!openPairSelected);
     }
 
-    private ResourceLocation location(MinemonCreature entity, String category, String fallback) {
-        return new ResourceLocation(Minemon.MOD_ID, SpeciesAssetIndex.resource(entity.getSpeciesSlug(), category, fallback));
+    private Identifier location(MinemonCreature entity, String category, String fallback) {
+        String path = SpeciesAssetIndex.resource(entity.getSpeciesSlug(), category, fallback);
+        if (category.equals("models")) path = path.substring("geo/".length()).replace(".geo.json", "");
+        if (category.equals("animations")) path = path.substring("animations/".length()).replace(".animation.json", "");
+        return Identifier.fromNamespaceAndPath(Minemon.MOD_ID, path);
     }
 }

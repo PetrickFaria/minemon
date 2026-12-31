@@ -16,16 +16,16 @@ final class NightRestGoal extends Goal {
  @Override public boolean canUse(){
   if(mob.needsFreeReturn())return false;
   boolean resting=mob.isSleeping()||mob.isNightResting();
-  boolean waterRest=SpeciesBehaviorProfiles.waterCapable(mob.getSpeciesSlug())&&mob.isInWaterOrBubble();
+  boolean waterRest=SpeciesBehaviorProfiles.waterCapable(mob.getSpeciesSlug())&&mob.isInWater();
   // Let SleepLanding own MOVE while a land-resting flyer is still airborne.
   // A resting airborne species that never lands remains eligible to hover.
-  return resting&&mob.getTarget()==null&&(waterRest||mob.isOnGround() && !mob.isInWaterOrBubble()||!mob.wantsNaturalLanding());
+  return resting&&mob.getTarget()==null&&(waterRest||mob.onGround() && !mob.isInWater()||!mob.wantsNaturalLanding());
  }
  @Override public boolean canContinueToUse(){return canUse()&&mob.getTarget()==null;}
  @Override public void start(){mob.getNavigation().stop();mob.getMoveControl().setWantedPosition(mob.getX(),mob.getY(),mob.getZ(),0);gyaradosBottomTarget=null;gyaradosBottomSearchDelay=0;gyaradosEntityCheckDelay=0;shellBottomTarget=null;shellBottomSearchDelay=0;}
  @Override public void stop(){mob.getNavigation().stop();gyaradosBottomTarget=null;gyaradosBottomSearchDelay=0;gyaradosEntityCheckDelay=0;shellBottomTarget=null;shellBottomSearchDelay=0;}
  @Override public void tick(){
-  if(mob.isInWaterOrBubble()&&SpeciesBehaviorProfiles.waterCapable(mob.getSpeciesSlug())){
+  if(mob.isInWater()&&SpeciesBehaviorProfiles.waterCapable(mob.getSpeciesSlug())){
    if(mob.isSleeping()&&java.util.Set.of("seadra","tentacool","tentacruel","magikarp","goldeen","seaking").contains(mob.getSpeciesSlug())){
     // Clear the residual swimming pitch while the renderer separately holds
     // each model's body and trunk bones at their authored upright pose.
@@ -46,7 +46,7 @@ final class NightRestGoal extends Goal {
    unsafeLandingSearchDelay=40;
    for(int radius=1;radius<=8;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
     if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
-    var feet=new net.minecraft.core.BlockPos(mob.getX(),mob.naturalSurface(),mob.getZ()).offset(dx,0,dz);
+    var feet=net.minecraft.core.BlockPos.containing(mob.getX(),mob.naturalSurface(),mob.getZ()).offset(dx,0,dz);
     for(int dy=0;dy>=-2;dy--){
      var p=feet.offset(0,dy,0);if(!WaterMovementGoal.safeDry(mob,p))continue;
      var path=mob.getNavigation().createPath(p,0);
@@ -79,12 +79,17 @@ final class NightRestGoal extends Goal {
   if(!WaterMovementGoal.gyaradosRestDestinationClear(mob,target)){
    mob.getNavigation().stop();gyaradosBottomTarget=null;gyaradosBottomSearchDelay=0;return true;
   }
-  // GroundPathNavigation nodes use integer feet coordinates while the safe
-  // bed anchor is 0.30 above the water block; allow that node offset, then
-  // let the rest controller ease to the exact collision-safe anchor.
-  if(dx*dx+dz*dz<2.25D&&Double.isFinite(restY)&&Math.abs(mob.getY()-restY)<1.0D){
-   // Path navigation can finish within a block of its integer water node;
-   // settle at that validated waypoint and floor anchor before sleep begins.
+  // Wide swimmers arrive at a width-offset node, not its block centre.
+  // Navigation accepts a square around that node. A fixed 1.5-block
+  // radius can strand the swimmer indefinitely after a diagonal approach.
+  double nodeOffset=(int)(mob.getBbWidth()+1.0F)*.5D-.5D;
+  double tolerance=mob.getBbWidth()*.5D;
+  boolean reachedNode=mob.getNavigation().isDone()
+      &&target.equals(mob.getNavigation().getTargetPos())
+      &&Math.abs(dx+nodeOffset)<=tolerance&&Math.abs(dz+nodeOffset)<=tolerance
+      &&Math.abs(mob.getY()-target.getY())<1.0D;
+  boolean close=dx*dx+dz*dz<2.25D&&Math.abs(mob.getY()-restY)<1.0D;
+  if(Double.isFinite(restY)&&(close||reachedNode)){
    mob.getNavigation().stop();
    var endpoint=new net.minecraft.world.phys.Vec3(target.getX()+.5D,restY,target.getZ()+.5D);
    if(!WaterMovementGoal.gyaradosRestApproachClear(mob,endpoint)){
@@ -147,14 +152,14 @@ final class NightRestGoal extends Goal {
   }
   double target=WaterMovementGoal.waterRestY(mob);
   if(mob.isSleeping()&&Double.isFinite(target)&&Math.abs(target-mob.getY())<=0.18D
-      &&mob.level.noCollision(mob,mob.getBoundingBox().move(0,target-mob.getY(),0))){
+      &&mob.level().noCollision(mob,mob.getBoundingBox().move(0,target-mob.getY(),0))){
    mob.setPos(mob.getX(),target,mob.getZ());
    mob.setNoGravity(true);mob.fallDistance=0;mob.setDeltaMovement(0,0,0);return;
   }
   double vertical=Double.isFinite(target)
       ?net.minecraft.util.Mth.clamp((target-mob.getY())*0.12D,-0.08D,0.08D):0.0D;
   if(Math.abs(vertical)>1.0E-5D
-      &&!mob.level.noCollision(mob,mob.getBoundingBox().move(0,vertical,0)))vertical=0.0D;
+      &&!mob.level().noCollision(mob,mob.getBoundingBox().move(0,vertical,0)))vertical=0.0D;
   mob.setNoGravity(true);mob.fallDistance=0;mob.setDeltaMovement(0,vertical,0);
  }
 }

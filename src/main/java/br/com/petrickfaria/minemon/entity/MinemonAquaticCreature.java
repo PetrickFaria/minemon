@@ -75,7 +75,7 @@ public final class MinemonAquaticCreature extends MinemonCreature {
     }
 
     private int gyaradosSurfaceWaterCells(net.minecraft.world.phys.AABB box){
-        var center=new net.minecraft.core.BlockPos(
+        var center=net.minecraft.core.BlockPos.containing(
                 net.minecraft.util.Mth.floor((box.minX+box.maxX)*0.5D),
                 this.getBlockY(),
                 net.minecraft.util.Mth.floor((box.minZ+box.maxZ)*0.5D));
@@ -84,7 +84,7 @@ public final class MinemonAquaticCreature extends MinemonCreature {
         int waterY=net.minecraft.util.Mth.floor(surface-1.0E-4D),wet=0;
         for(int x=net.minecraft.util.Mth.floor(box.minX+0.001D);x<=net.minecraft.util.Mth.floor(box.maxX-0.001D);x++)
             for(int z=net.minecraft.util.Mth.floor(box.minZ+0.001D);z<=net.minecraft.util.Mth.floor(box.maxZ-0.001D);z++)
-                if(this.level.getFluidState(new net.minecraft.core.BlockPos(x,waterY,z)).is(net.minecraft.tags.FluidTags.WATER))wet++;
+                if(this.level().getFluidState(net.minecraft.core.BlockPos.containing(x,waterY,z)).is(net.minecraft.tags.FluidTags.WATER))wet++;
         return wet;
     }
 
@@ -92,8 +92,8 @@ public final class MinemonAquaticCreature extends MinemonCreature {
         // LivingEntity otherwise subtracts 0.005 vertical velocity every water
         // tick. Neutral buoyancy lets the swimming controller reach higher
         // nodes; ordinary land gravity is restored immediately on shore.
-        if(!this.level.isClientSide)this.setNoGravity(this.isInWater());
-        if(this.isSleeping()&&this.isInWaterOrBubble()){
+        if(!this.level().isClientSide())this.setNoGravity(this.isInWater());
+        if(this.isSleeping()&&this.isInWater()){
             // Stop movement on BOTH sides before LivingEntity applies water travel. Clearing
             // velocity after tick is too late on the transition into sleep and
             // can leave one residual vertical step in the saved rest pose.
@@ -101,7 +101,7 @@ public final class MinemonAquaticCreature extends MinemonCreature {
             this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             return;
         }
-        if(!this.level.isClientSide&&this.getSpeciesSlug().equals("gyarados")
+        if(!this.level().isClientSide()&&this.getSpeciesSlug().equals("gyarados")
                 &&this.isNaturalSurface()&&!this.isSleeping()&&!this.isNightResting()
                 &&this.isInWater()){
             var motion=this.getDeltaMovement();
@@ -143,7 +143,7 @@ public final class MinemonAquaticCreature extends MinemonCreature {
             double dx=x+.5D-this.getX(),dz=z+.5D-this.getZ();
             double horizontal=dx*dx+dz*dz;
             for(int y=minY;y<=maxY;y++){
-                double top=WaterMovementGoal.surfaceAt(this,new net.minecraft.core.BlockPos(x,y,z));
+                double top=WaterMovementGoal.surfaceAt(this,net.minecraft.core.BlockPos.containing(x,y,z));
                 if(!Double.isFinite(top))continue;
                 double score=horizontal+.25D*Math.abs(top-(bodyCenter+1.0D));
                 if(score<bestScore){bestScore=score;best=top;}
@@ -159,12 +159,12 @@ public final class MinemonAquaticCreature extends MinemonCreature {
         if(this.isSleeping()&&SpeciesBehaviorProfiles.usesSwimmingSleepAnimation(this.getSpeciesSlug())){
             this.setXRot(0.0F);this.xRotO=0.0F;
         }
-        if(this.isSleeping()&&this.isInWaterOrBubble()){
+        if(this.isSleeping()&&this.isInWater()){
             this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             this.setNoGravity(true);this.fallDistance=0;
         }
-        if(this.isDefeated()||this.level.isClientSide)return;
-        if(this.isSleeping()&&this.isInWaterOrBubble()
+        if(this.isDefeated()||this.level().isClientSide())return;
+        if(this.isSleeping()&&this.isInWater()
                 &&SpeciesBehaviorProfiles.usesSwimmingSleepAnimation(this.getSpeciesSlug())){
             // Freeze only server-side translation. GeckoLib still advances the
             // selected swim animation on clients while the sleeper stays put.
@@ -278,7 +278,7 @@ public final class MinemonAquaticCreature extends MinemonCreature {
                     // that node while the body still overlaps dry support.
                     // Advance only a reached descending water node; collision
                     // and ordinary gravity still perform the actual entry.
-                    if(level.getFluidState(new net.minecraft.core.BlockPos(point)).is(net.minecraft.tags.FluidTags.WATER)
+                    if(level.getFluidState(net.minecraft.core.BlockPos.containing(point)).is(net.minecraft.tags.FluidTags.WATER)
                             &&Math.abs(this.mob.getX()-point.x)<.35D&&Math.abs(this.mob.getZ()-point.z)<.35D
                             &&this.mob.getY()>=point.y&&this.mob.getY()-point.y<=1.5D)
                         this.path.advance();
@@ -298,11 +298,11 @@ public final class MinemonAquaticCreature extends MinemonCreature {
                 if (MinemonAquaticCreature.this.isInWater()) {
                     if (!MinemonAquaticCreature.this.isNightResting()&&!MinemonAquaticCreature.this.isSleeping()
                             && MinemonAquaticCreature.this.isNaturalSurface()
-                            && (level.getFluidState(new net.minecraft.core.BlockPos(waypoint)).is(net.minecraft.tags.FluidTags.WATER)
-                                ||level.getFluidState(new net.minecraft.core.BlockPos(waypoint).below()).is(net.minecraft.tags.FluidTags.WATER))
+                            && (level.getFluidState(net.minecraft.core.BlockPos.containing(waypoint)).is(net.minecraft.tags.FluidTags.WATER)
+                                ||level.getFluidState(net.minecraft.core.BlockPos.containing(waypoint).below()).is(net.minecraft.tags.FluidTags.WATER))
                             && !ShoreTraversal.exiting(MinemonAquaticCreature.this)) {
                         double surface=WaterMovementGoal.surfaceAt(MinemonAquaticCreature.this,
-                                new net.minecraft.core.BlockPos(waypoint));
+                                net.minecraft.core.BlockPos.containing(waypoint));
                         // Surface depth is fractional and model-sized. Steering
                         // toward a rounded path Y must not fight the existing
                         // continuous surface-depth correction.

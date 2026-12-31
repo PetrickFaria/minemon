@@ -82,7 +82,7 @@ public final class PokecTransactions {
             ItemStack stack = player.getInventory().getItem(i);
             PokeballItem.StoredPokemon stored = PokeballItem.readStored(stack);
             if (stored == null || stack.getCount() != 1 || !stored.owner().equals(player.getUUID())
-                    || PokemonBallLedger.get((ServerLevel) player.level).isConsumed(stored.token())) continue;
+                    || PokemonBallLedger.get((ServerLevel) player.level()).isConsumed(stored.token())) continue;
             ItemStack staged = player.getInventory().removeItem(i, 1);
             if (staged.isEmpty()) return false;
             menu.setConversionState(player, staged, ItemStack.EMPTY, -1);
@@ -108,7 +108,7 @@ public final class PokecTransactions {
     }
 
     private static boolean confirmConversion(ServerPlayer player, PokecMenu menu) {
-        if (!menu.isConversionConfirming(player.tickCount) || !(player.level instanceof ServerLevel level)
+        if (!menu.isConversionConfirming(player.tickCount) || !(player.level() instanceof ServerLevel level)
                 || !menu.conversionOutput().isEmpty()) return false;
         ItemStack ball = menu.conversionBall();
         if (ball.getCount() != 1) return false;
@@ -126,7 +126,7 @@ public final class PokecTransactions {
         for (var awarded : soulAwards.entrySet()) {
             var soulItem=ModItems.SOULS.get(awarded.getKey().id());
             if(soulItem==null)continue;
-            int stackLimit=soulItem.get().getMaxStackSize();
+            int stackLimit=soulItem.get().getDefaultInstance().getMaxStackSize();
             for(int remaining=awarded.getValue();remaining>0;remaining-=Math.min(remaining,stackLimit))
                 player.getInventory().placeItemBackInInventory(new ItemStack(soulItem.get(),Math.min(remaining,stackLimit)));
         }
@@ -214,7 +214,7 @@ public final class PokecTransactions {
         br.com.petrickfaria.minemon.menu.PokecTerminalSlots.recover(player);
         int coins = PokecPlayerData.stagedCoins(player);
         while (coins > 0) {
-            int count = Math.min(coins, ModItems.POKE_COIN.get().getMaxStackSize());
+            int count = Math.min(coins, ModItems.POKE_COIN.get().getDefaultInstance().getMaxStackSize());
             player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.POKE_COIN.get(), count));
             coins -= count;
         }
@@ -224,7 +224,7 @@ public final class PokecTransactions {
         catch (Exception ignored) { soulType = null; }
         var soulItem = soulType == null ? null : ModItems.SOULS.get(soulType.id());
         while (souls > 0 && soulItem != null) {
-            int count = Math.min(souls, soulItem.get().getMaxStackSize());
+            int count = Math.min(souls, soulItem.get().getDefaultInstance().getMaxStackSize());
             player.getInventory().placeItemBackInInventory(new ItemStack(soulItem.get(), count));
             souls -= count;
         }
@@ -259,7 +259,7 @@ public final class PokecTransactions {
         if (wallet + menu.stagedCoins() < price) return false;
 
         ItemStack purchasedEgg = br.com.petrickfaria.minemon.item.PokecOwnedSpawnEggItem.ownedStack(
-                egg.get().getDefaultInstance(), player.getUUID(), player.getGameProfile().getName());
+                egg.get().getDefaultInstance(), player.getUUID(), player.getGameProfile().name());
         // Deliver first. placeItemBackInInventory safely drops a remainder at the player if every slot is full.
         player.getInventory().placeItemBackInInventory(purchasedEgg);
         if (free) PokecPlayerData.setFreePurchaseUsed(player);
@@ -289,7 +289,7 @@ public final class PokecTransactions {
 
     /** Called only by server evolution code after confirming the owner's UUID. */
     public static void onOwnedEvolution(MinemonCreature source, String evolvedSlug) {
-        if (source == null || !source.isTame() || source.getOwnerUUID() == null || !(source.level instanceof ServerLevel level)) return;
+        if (source == null || !source.isTame() || source.getOwnerUUID() == null || !(source.level() instanceof ServerLevel level)) return;
         PokecSpecies.Entry target = PokecSpecies.get(evolvedSlug);
         if (target == null || !source.getSpeciesSlug().equals(target.evolvesFrom())) return;
         ServerPlayer player = source.getOwner() instanceof ServerPlayer loadedOwner ? loadedOwner

@@ -7,29 +7,29 @@ import br.com.petrickfaria.minemon.registry.ModEntities;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraftforge.gametest.*;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.neoforge.gametest.*;
+import net.neoforged.fml.loading.FMLPaths;
 import java.nio.file.*;
 
 public final class RarityReclassificationChecks {
  public static void all151EntitiesUseCatalogStatsAndSavedProgress(GameTestHelper h){
   for(var s:PokecSpecies.ordered()){
-   var m=ModEntities.SPECIES.get(s.slug()).get().create(h.getLevel());
+   var m=ModEntities.SPECIES.get(s.slug()).get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
    m.setPokemonLevel(5);
    if(!m.getPokemonRarity().equals(s.rarity())
      ||m.getMaxHealth()!=PokemonProgression.healthForRarity(s.rarity(),5)
      ||m.getAttributeValue(Attributes.ATTACK_DAMAGE)!=PokemonProgression.damageForRarity(s.rarity(),5))h.fail("Rarity/stat mismatch: "+s.slug());
-   m.setHealth(3);var saved=m.saveWithoutId(new CompoundTag());
-   var copy=ModEntities.SPECIES.get(s.slug()).get().create(h.getLevel());copy.load(saved);
+   m.setHealth(3);var saved=FixtureData.write(m);
+   var copy=ModEntities.SPECIES.get(s.slug()).get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);FixtureData.read(copy,saved);
    if(copy.getPokemonLevel()!=5||copy.getHealth()!=3||copy.getMaxHealth()!=m.getMaxHealth()
      ||!copy.getPokemonRarity().equals(s.rarity()))h.fail("Reload changed progress: "+s.slug());
   }
  }
  public static void reclassificationKeepsOverflowXpUntilNextAward(GameTestHelper h){
-  var m=ModEntities.SPECIES.get("rattata").get().create(h.getLevel());
-  var owner=java.util.UUID.randomUUID();m.setTame(true);m.setOwnerUUID(owner);m.setPokemonLevel(3);m.setHealth(3);
-  var saved=m.saveWithoutId(new CompoundTag());saved.remove("MinemonPokemonExperienceHalfUnits");saved.putInt("MinemonPokemonExperience",37);
-  m.load(saved);m.load(m.saveWithoutId(new CompoundTag()));
+  var m=ModEntities.SPECIES.get("rattata").get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+  var owner=java.util.UUID.randomUUID();m.setTame(true,true);m.setOwnerUUID(owner);m.setPokemonLevel(3);m.setHealth(3);
+  var saved=FixtureData.write(m);saved.remove("MinemonPokemonExperienceHalfUnits");saved.putInt("MinemonPokemonExperience",37);
+  m.load(saved);m.load(FixtureData.write(m));
   if(m.getPokemonLevel()!=3||m.getPokemonExperience()!=37||m.getHealth()!=3||!owner.equals(m.getOwnerUUID()))h.fail("Existing XP, level, health or owner was lost");
   if(m.awardPokemonExperience(1)!=1||m.getPokemonLevel()!=3||m.getPokemonExperience()!=38||m.getHealth()!=3)h.fail("Legacy XP must remain below the new level-three threshold without duplicated growth or healing");
  }

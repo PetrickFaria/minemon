@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import br.com.petrickfaria.minemon.registry.RocketChallengeManager;
 
 /** Server-authoritative five-slot Rocket soul exchange unlocked by its challenge. */
@@ -39,7 +39,7 @@ public final class RocketTradeMenu extends AbstractContainerMenu {
     private final DataSlot tradesSync = DataSlot.standalone();
 
     public RocketTradeMenu(int id, Inventory inventory, FriendlyByteBuf data) {
-        this(id, inventory, inventory.player.level.getEntity(data.readInt()) instanceof Villager found ? found : null);
+        this(id, inventory, inventory.player.level().getEntity(data.readInt()) instanceof Villager found ? found : null);
     }
 
     public RocketTradeMenu(int id, Inventory inventory, Villager villager) {
@@ -58,7 +58,7 @@ public final class RocketTradeMenu extends AbstractContainerMenu {
             @Override public boolean mayPickup(Player player) { return !getItem().isEmpty() && eligibleCount() >= 10; }
             @Override public void onTake(Player player, ItemStack stack) {
                 super.onTake(player, stack);
-                if (!player.level.isClientSide && player instanceof ServerPlayer && isUnlocked()) {
+                if (!player.level().isClientSide() && player instanceof ServerPlayer && isUnlocked()) {
                     consumeTen();
                         RocketChallengeManager.recordCompletedTrade(villager, (ServerPlayer) player);
                     updateResult();
@@ -72,7 +72,7 @@ public final class RocketTradeMenu extends AbstractContainerMenu {
         addDataSlot(selectedSync);
         addDataSlot(levelSync);
         addDataSlot(tradesSync);
-        if (!inventory.player.level.isClientSide) updateResult();
+        if (!inventory.player.level().isClientSide()) updateResult();
     }
 
     public int offerCount() { return ALPHABETICAL_TYPES.size() + 1; }
@@ -98,7 +98,7 @@ public final class RocketTradeMenu extends AbstractContainerMenu {
     public int tradesRequired() { return RocketChallengeManager.requiredTradesForNextLevel(progressionLevel()); }
 
     @Override public void broadcastChanges() {
-        if (!playerInventory.player.level.isClientSide && villager != null) {
+        if (!playerInventory.player.level().isClientSide() && villager != null) {
             levelSync.set(RocketChallengeManager.getLevel(villager));
             tradesSync.set(RocketChallengeManager.getTradesThisLevel(villager));
         }
@@ -121,7 +121,7 @@ public final class RocketTradeMenu extends AbstractContainerMenu {
 
     @Override public void slotsChanged(Container container) {
         super.slotsChanged(container);
-        if (container == input && !playerInventory.player.level.isClientSide) updateResult();
+        if (container == input && !playerInventory.player.level().isClientSide()) updateResult();
     }
 
     private int eligibleCount() {
@@ -163,10 +163,10 @@ public final class RocketTradeMenu extends AbstractContainerMenu {
 
     @Override public ItemStack quickMoveStack(Player player, int slotIndex) { return ItemStack.EMPTY; }
     @Override public boolean stillValid(Player player) {
-        return isUnlocked() && villager.isAlive() && villager.level == player.level && player.distanceToSqr(villager) <= 64.0D;
+        return isUnlocked() && villager.isAlive() && villager.level() == player.level() && player.distanceToSqr(villager) <= 64.0D;
     }
     @Override public void removed(Player player) {
-        if (!player.level.isClientSide) {
+        if (!player.level().isClientSide()) {
             for (int i = 0; i < 5; i++) {
                 ItemStack stack = input.removeItemNoUpdate(i);
                 if (!stack.isEmpty()) player.getInventory().placeItemBackInInventory(stack);

@@ -1,22 +1,42 @@
 package br.com.petrickfaria.minemon.item;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
+
+import br.com.petrickfaria.minemon.registry.ModItems;
+import br.com.petrickfaria.minemon.registry.ModRecipes;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.*;
-/** Vanilla shaped matching plus an exact, tag-free empty Pokébola constraint. */
+import net.minecraft.world.level.Level;
+
+/** A customized or occupied ball must never be consumed as raw material. */
 public final class EmptyBallUpgradeRecipe extends ShapedRecipe {
- public EmptyBallUpgradeRecipe(ShapedRecipe r){super(r.getId(),r.getGroup(),r.getWidth(),r.getHeight(),r.getIngredients(),r.getResultItem());}
- @Override public boolean matches(CraftingContainer grid,net.minecraft.world.level.Level level){
-  if(!super.matches(grid,level))return false;
-  for(int i=0;i<grid.getContainerSize();i++){
-   var stack=grid.getItem(i);
-   if(stack.is(br.com.petrickfaria.minemon.registry.ModItems.POKEBALL.get()) && (PokeballItem.isOccupied(stack)||stack.hasTag()))return false;
-  }return true;
- }
- @Override public RecipeSerializer<?> getSerializer(){return br.com.petrickfaria.minemon.registry.ModRecipes.EMPTY_BALL_UPGRADE.get();}
- public static final class Serializer implements RecipeSerializer<EmptyBallUpgradeRecipe>{
-  private final ShapedRecipe.Serializer vanilla=new ShapedRecipe.Serializer();
-  @Override public EmptyBallUpgradeRecipe fromJson(ResourceLocation id,com.google.gson.JsonObject json){return new EmptyBallUpgradeRecipe(vanilla.fromJson(id,json));}
-  @Override public EmptyBallUpgradeRecipe fromNetwork(ResourceLocation id,net.minecraft.network.FriendlyByteBuf data){return new EmptyBallUpgradeRecipe(vanilla.fromNetwork(id,data));}
-  @Override public void toNetwork(net.minecraft.network.FriendlyByteBuf data,EmptyBallUpgradeRecipe recipe){vanilla.toNetwork(data,recipe);}
- }
+    private EmptyBallUpgradeRecipe(ShapedRecipe recipe) {
+        super(recipe.group(), recipe.category(), recipe.pattern,
+                recipe.assemble(CraftingInput.EMPTY, HolderLookup.Provider.create(java.util.stream.Stream.empty())),
+                recipe.showNotification());
+    }
+
+    @Override public boolean matches(CraftingInput input, Level level) {
+        if (!super.matches(input, level)) return false;
+        for (var stack : input.items()) {
+            if (stack.is(ModItems.POKEBALL.get()) && (PokeballItem.isOccupied(stack)
+                    || stack.has(DataComponents.CUSTOM_DATA) || !stack.getComponentsPatch().isEmpty())) return false;
+        }
+        return true;
+    }
+
+    @Override public RecipeSerializer<EmptyBallUpgradeRecipe> getSerializer() {
+        return ModRecipes.EMPTY_BALL_UPGRADE.get();
+    }
+
+    public static final class Serializer implements RecipeSerializer<EmptyBallUpgradeRecipe> {
+        @Override public MapCodec<EmptyBallUpgradeRecipe> codec() {
+            return ShapedRecipe.Serializer.CODEC.xmap(EmptyBallUpgradeRecipe::new, recipe -> recipe);
+        }
+        @Override public StreamCodec<RegistryFriendlyByteBuf, EmptyBallUpgradeRecipe> streamCodec() {
+            return ShapedRecipe.Serializer.STREAM_CODEC.map(EmptyBallUpgradeRecipe::new, recipe -> recipe);
+        }
+    }
 }

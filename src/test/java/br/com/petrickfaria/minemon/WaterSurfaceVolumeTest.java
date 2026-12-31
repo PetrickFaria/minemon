@@ -9,12 +9,12 @@ public class WaterSurfaceVolumeTest {
     @Test public void surfaceVisitorProbeExcludesTheAirLayer(){
         int y=WaterMovementGoal.navigableVolumeCenterY(4,1,5).orElseThrow();
         assertEquals(3,y);
-        assertTrue(WaterMovementGoal.isNavigableWaterRegion(new BlockPos(5,y,5),p->p.getY()>=1&&p.getY()<=4));
+        assertTrue(WaterMovementGoal.isNavigableWaterRegion(BlockPos.containing(5,y,5),p->p.getY()>=1&&p.getY()<=4));
     }
     @Test public void bottomProbeExcludesTheSolidFloor(){
         int y=WaterMovementGoal.navigableVolumeCenterY(1,1,5).orElseThrow();
         assertEquals(2,y);
-        assertTrue(WaterMovementGoal.isNavigableWaterRegion(new BlockPos(5,y,5),p->p.getY()>=1&&p.getY()<=4));
+        assertTrue(WaterMovementGoal.isNavigableWaterRegion(BlockPos.containing(5,y,5),p->p.getY()>=1&&p.getY()<=4));
     }
     @Test public void midwaterProbeKeepsItsRequestedDepth(){
         assertEquals(8,WaterMovementGoal.navigableVolumeCenterY(8,1,16).orElseThrow());

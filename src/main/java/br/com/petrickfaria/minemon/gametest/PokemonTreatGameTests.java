@@ -12,7 +12,6 @@ import br.com.petrickfaria.minemon.entity.BreedingEggBlockEntity;
 import com.mojang.authlib.GameProfile;
 import java.util.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -20,32 +19,29 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
-@GameTestHolder(Minemon.MOD_ID)
-@PrefixGameTestTemplate(false)
+
 public final class PokemonTreatGameTests {
     private static final Set<ServerPlayer> TEST_PLAYERS = new HashSet<>();
-    @net.minecraftforge.eventbus.api.SubscribeEvent
-    public static void tickPlayers(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
-        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void tickPlayers(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (event.phase != net.neoforged.neoforge.event.TickEvent.Phase.END) return;
         TEST_PLAYERS.removeIf(net.minecraft.world.entity.Entity::isRemoved);
         for (ServerPlayer player : TEST_PLAYERS) player.doTick();
     }
     private static void check(GameTestHelper h, boolean condition, String message) { if (!condition) h.fail(message); }
     private static void floor(GameTestHelper h) {
         for (int x=0;x<16;x++) for(int z=0;z<16;z++) {
-            h.setBlock(new BlockPos(x,0,z), Blocks.STONE);
-            for(int y=1;y<7;y++) h.setBlock(new BlockPos(x,y,z), Blocks.AIR);
+            h.setBlock(BlockPos.containing(x,0,z), Blocks.STONE);
+            for(int y=1;y<7;y++) h.setBlock(BlockPos.containing(x,y,z), Blocks.AIR);
         }
     }
     private static ServerPlayer player(GameTestHelper h, BlockPos pos, GameType mode) {
         ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), new GameProfile(UUID.randomUUID(), "TreatTester"), null);
         p.connection = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "TreatConnection")).connection;
         p.setGameMode(mode); p.tickCount=100;
-        BlockPos at=h.absolutePos(pos); p.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);
+        BlockPos at=h.absolutePos(pos); p.snapTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);
         h.getLevel().addNewPlayer(p); TEST_PLAYERS.add(p); return p;
     }
     private static MinemonCreature spawn(GameTestHelper h, String slug, BlockPos pos) {
@@ -53,12 +49,11 @@ public final class PokemonTreatGameTests {
     }
     private static void tame(MinemonCreature mob, ServerPlayer owner) { mob.tame(owner); mob.setOrderedToSit(false); }
 
-    @GameTest(template="test_arena", timeoutTicks=100)
     public static void allSeventeenTreatItemsAndModernTypeOverrides(GameTestHelper h) {
         check(h, ModItems.TREATS.size()==18, "Exactly 18 treats must be registered");
         for (PokemonTreatType type : PokemonTreatType.values()) {
             var item=ModItems.TREATS.get(type).get();
-            var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
+            var id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
             check(h, id!=null && id.getNamespace().equals("minemon") && id.getPath().equals(type.itemId()), "Wrong treat registry id for "+type);
             check(h, item.getDefaultInstance().getMaxStackSize()==64, "Treats must stack to 64: "+type);
             check(h, item instanceof PokemonTreatItem, "Treat must carry its type: "+type);
@@ -74,15 +69,14 @@ public final class PokemonTreatGameTests {
         h.succeed();
     }
 
-    @GameTest(template="test_arena", batch="taming_treat", timeoutTicks=100)
     public static void compatibleGrassTreatTamesAndBoneDoesNot(GameTestHelper h) {
         floor(h);
-        var tameArena=new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO),h.absolutePos(new BlockPos(16,12,16))).inflate(16);
+        var tameArena=net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(BlockPos.ZERO),h.absolutePos(BlockPos.containing(16,12,16))).inflate(16);
         h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,tameArena,
             candidate->candidate.getType().getCategory()==net.minecraft.world.entity.MobCategory.MONSTER)
             .forEach(net.minecraft.world.entity.Entity::discard);
-        ServerPlayer owner=player(h,new BlockPos(3,1,3),GameType.SURVIVAL);
-        MinemonCreature bulbasaur=spawn(h,"bulbasaur",new BlockPos(5,1,5));
+        ServerPlayer owner=player(h,BlockPos.containing(3,1,3),GameType.SURVIVAL);
+        MinemonCreature bulbasaur=spawn(h,"bulbasaur",BlockPos.containing(5,1,5));
         try (var ignored=GameTestCommonConfig.isolate()) {
             br.com.petrickfaria.minemon.config.MinemonConfig.TAME_CHANCE_PERCENT.set(100);
             br.com.petrickfaria.minemon.config.MinemonConfig.SPEC.afterReload();
@@ -106,10 +100,9 @@ public final class PokemonTreatGameTests {
         h.succeed();
     }
 
-    @GameTest(template="test_arena", timeoutTicks=100)
     public static void treatHealsOnlyCompatibleOwnedPokemonAndConsumesOne(GameTestHelper h) {
-        floor(h); ServerPlayer owner=player(h,new BlockPos(3,1,3),GameType.SURVIVAL);
-        MinemonCreature charizard=spawn(h,"charizard",new BlockPos(5,1,5)); tame(charizard,owner);
+        floor(h); ServerPlayer owner=player(h,BlockPos.containing(3,1,3),GameType.SURVIVAL);
+        MinemonCreature charizard=spawn(h,"charizard",BlockPos.containing(5,1,5)); tame(charizard,owner);
         charizard.setHealth(10.0F);
         var fire=ModItems.TREATS.get(PokemonTreatType.FIRE).get().getDefaultInstance(); owner.setItemInHand(InteractionHand.MAIN_HAND,fire);
         charizard.mobInteract(owner,InteractionHand.MAIN_HAND);
@@ -121,15 +114,14 @@ public final class PokemonTreatGameTests {
         h.succeed();
     }
 
-    @GameTest(template="test_arena", timeoutTicks=100)
     public static void fullHealthTreatStartsBreedingWithoutConsumingInCreative(GameTestHelper h) {
-        floor(h); ServerPlayer owner=player(h,new BlockPos(3,1,3),GameType.CREATIVE);
-        MinemonCreature first=spawn(h,"charizard",new BlockPos(5,1,5)); tame(first,owner);
+        floor(h); ServerPlayer owner=player(h,BlockPos.containing(3,1,3),GameType.CREATIVE);
+        MinemonCreature first=spawn(h,"charizard",BlockPos.containing(5,1,5)); tame(first,owner);
         var fire=ModItems.TREATS.get(PokemonTreatType.FIRE).get().getDefaultInstance(); owner.setItemInHand(InteractionHand.MAIN_HAND,fire);
         first.mobInteract(owner,InteractionHand.MAIN_HAND);
         check(h, first.isInLove(), "Compatible full-health adult should enter love mode");
         check(h, fire.getCount()==1, "Creative use must not consume the treat");
-        MinemonCreature second=spawn(h,"metapod",new BlockPos(6,1,5)); tame(second,owner);
+        MinemonCreature second=spawn(h,"metapod",BlockPos.containing(6,1,5)); tame(second,owner);
         var bug=ModItems.TREATS.get(PokemonTreatType.BUG).get().getDefaultInstance(); owner.setItemInHand(InteractionHand.MAIN_HAND,bug);
         second.mobInteract(owner,InteractionHand.MAIN_HAND);
         check(h,second.isInLove(),"A different species must accept its own compatible treat");
@@ -138,11 +130,10 @@ public final class PokemonTreatGameTests {
         h.succeed();
     }
 
-    @GameTest(template="test_arena", timeoutTicks=100)
     public static void successfulBreedingCreatesOneOwnedIncubatingEggWithCooldown(GameTestHelper h) {
-        floor(h); ServerPlayer owner=player(h,new BlockPos(3,1,3),GameType.SURVIVAL);
-        MinemonCreature first=spawn(h,"charizard",new BlockPos(5,1,5)); tame(first,owner);
-        MinemonCreature second=spawn(h,"blastoise",new BlockPos(7,1,5)); tame(second,owner);
+        floor(h); ServerPlayer owner=player(h,BlockPos.containing(3,1,3),GameType.SURVIVAL);
+        MinemonCreature first=spawn(h,"charizard",BlockPos.containing(5,1,5)); tame(first,owner);
+        MinemonCreature second=spawn(h,"blastoise",BlockPos.containing(7,1,5)); tame(second,owner);
         first.setInLove(owner); second.setInLove(owner);
         check(h,first.canMate(second),"Different evolution lines owned by the same player should be compatible");
         first.spawnChildFromBreeding(h.getLevel(),second);
@@ -176,20 +167,19 @@ public final class PokemonTreatGameTests {
         });
     }
 
-    @GameTest(template="test_arena", timeoutTicks=100)
     public static void differentOwnersAndMythicalsCannotBreed(GameTestHelper h) {
-        floor(h); ServerPlayer one=player(h,new BlockPos(2,1,2),GameType.SURVIVAL); ServerPlayer two=player(h,new BlockPos(3,1,2),GameType.SURVIVAL);
-        MinemonCreature owned=spawn(h,"pikachu",new BlockPos(5,1,5)); tame(owned,one); owned.setInLove(one);
-        MinemonCreature otherOwner=spawn(h,"charizard",new BlockPos(6,1,5)); tame(otherOwner,two); otherOwner.setInLove(two);
+        floor(h); ServerPlayer one=player(h,BlockPos.containing(2,1,2),GameType.SURVIVAL); ServerPlayer two=player(h,BlockPos.containing(3,1,2),GameType.SURVIVAL);
+        MinemonCreature owned=spawn(h,"pikachu",BlockPos.containing(5,1,5)); tame(owned,one); owned.setInLove(one);
+        MinemonCreature otherOwner=spawn(h,"charizard",BlockPos.containing(6,1,5)); tame(otherOwner,two); otherOwner.setInLove(two);
         check(h, !owned.canMate(otherOwner), "Different species belonging to different owners must not breed");
-        MinemonCreature mewtwo=spawn(h,"mewtwo",new BlockPos(8,1,5)); tame(mewtwo,one); mewtwo.setInLove(one);
-        MinemonCreature mewtwoPartner=spawn(h,"mewtwo",new BlockPos(9,1,5)); tame(mewtwoPartner,one); mewtwoPartner.setInLove(one);
+        MinemonCreature mewtwo=spawn(h,"mewtwo",BlockPos.containing(8,1,5)); tame(mewtwo,one); mewtwo.setInLove(one);
+        MinemonCreature mewtwoPartner=spawn(h,"mewtwo",BlockPos.containing(9,1,5)); tame(mewtwoPartner,one); mewtwoPartner.setInLove(one);
         check(h, !mewtwo.canMate(mewtwoPartner), "Mewtwo must remain excluded from breeding");
-        MinemonCreature mew=spawn(h,"mew",new BlockPos(10,1,5)); tame(mew,one); mew.setInLove(one);
-        MinemonCreature mewPartner=spawn(h,"mew",new BlockPos(11,1,5)); tame(mewPartner,one); mewPartner.setInLove(one);
+        MinemonCreature mew=spawn(h,"mew",BlockPos.containing(10,1,5)); tame(mew,one); mew.setInLove(one);
+        MinemonCreature mewPartner=spawn(h,"mew",BlockPos.containing(11,1,5)); tame(mewPartner,one); mewPartner.setInLove(one);
         check(h,!mew.canMate(mewPartner),"Mew must remain excluded from breeding");
-        MinemonCreature articuno=spawn(h,"articuno",new BlockPos(12,1,5)); tame(articuno,one); articuno.setInLove(one);
-        MinemonCreature articunoPartner=spawn(h,"articuno",new BlockPos(13,1,5)); tame(articunoPartner,one); articunoPartner.setInLove(one);
+        MinemonCreature articuno=spawn(h,"articuno",BlockPos.containing(12,1,5)); tame(articuno,one); articuno.setInLove(one);
+        MinemonCreature articunoPartner=spawn(h,"articuno",BlockPos.containing(13,1,5)); tame(articunoPartner,one); articunoPartner.setInLove(one);
         check(h,!articuno.canMate(articunoPartner),"Legendary birds must remain excluded from breeding");
         h.succeed();
     }

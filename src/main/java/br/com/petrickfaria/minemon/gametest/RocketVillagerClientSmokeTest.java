@@ -9,13 +9,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,8 +36,8 @@ final class RocketVillagerClientSmokeTest {
     private static int diagnosticStage;
     private static UUID localPlayer;
 
-    static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !Boolean.getBoolean("minemon.clientSmokeTest")
+    static void tick(ClientTickEvent.Post event) {
+        if (!Boolean.getBoolean("minemon.clientSmokeTest")
                 || !Boolean.getBoolean("minemon.clientSmokeRocketProfession") || completed) return;
         Minecraft minecraft = Minecraft.getInstance();
         try {
@@ -50,7 +50,7 @@ final class RocketVillagerClientSmokeTest {
                 if (++titleTicks < 20) return;
                 Path levelFile = Path.of("saves/minemon-validation/level.dat");
                 var levelTag = net.minecraft.nbt.NbtIo.readCompressed(levelFile.toFile());
-                levelTag.getCompound("Data").putBoolean("confirmedExperimentalSettings", true);
+                levelTag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings", true);
                 net.minecraft.nbt.NbtIo.writeCompressed(levelTag, levelFile.toFile());
                 Object flows = Minecraft.class.getMethod("createWorldOpenFlows").invoke(minecraft);
                 boolean invoked = false;
@@ -100,7 +100,7 @@ final class RocketVillagerClientSmokeTest {
             }
             var visible = minecraft.level.getEntitiesOfClass(Villager.class,
                     new net.minecraft.world.phys.AABB(minecraft.player.blockPosition()).inflate(12.0D),
-                    villager -> villager.getVillagerData().getProfession() == ModVillagers.ROCKET.get());
+                    villager -> villager.getVillagerData().profession().value() == ModVillagers.ROCKET.get());
             if (visible.size() != TYPES.size())
                 throw new IllegalStateException("Expected seven visible Rocket villagers, got " + visible.size());
             var visibleRocket = minecraft.level.getEntitiesOfClass(br.com.petrickfaria.minemon.entity.MinemonCreature.class,
@@ -156,7 +156,7 @@ final class RocketVillagerClientSmokeTest {
             screenshotRequested = true;
             System.out.println("[ROCKET CLIENT] requesting screenshot callback");
             Screenshot.grab(minecraft.gameDirectory, "rocket-profession-biome-variants.png",
-                    minecraft.getMainRenderTarget(), message -> minecraft.execute(() -> {
+                    minecraft.getMainRenderTarget(),1, message -> minecraft.execute(() -> {
                         try {
                             Files.writeString(Path.of("client-validation-rocket.txt"),
                                     "PASS ROCKET CLIENT: real vanilla Rocket villagers rendered for all seven 1.19.2 biome types; "
@@ -193,10 +193,10 @@ final class RocketVillagerClientSmokeTest {
         BlockPos origin = player.blockPosition();
         int x = origin.getX(), y = origin.getY(), z = origin.getZ();
         level.setDayTime(1000L);
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,false, level.getServer());
         for (int dx = -5; dx <= 5; dx++) for (int dz = 2; dz <= 11; dz++)
-            level.setBlock(new BlockPos(x + dx, y - 1, z + dz), Blocks.STONE.defaultBlockState(), 3);
-        BlockPos workstation = new BlockPos(x, y, z + 3);
+            level.setBlock(BlockPos.containing(x + dx, y - 1, z + dz), Blocks.STONE.defaultBlockState(), 3);
+        BlockPos workstation = BlockPos.containing(x, y, z + 3);
         level.setBlock(workstation, ModBlocks.ROCKET_BLOCK.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH), 3);
         player.teleportTo(x + 0.5D, y, z + 11.0D);
@@ -205,15 +205,15 @@ final class RocketVillagerClientSmokeTest {
         for (int i = 0; i < ROCKET_SPECIES.size(); i++) {
             String slug = ROCKET_SPECIES.get(i);
             var type = br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get(slug);
-            var pokemon = type == null ? null : type.get().create(level);
+            var pokemon = type == null ? null : type.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             if (pokemon == null) throw new IllegalStateException("Could not create Rocket challenge visual for " + slug);
             pokemon.setRocketSpecial(true);
             pokemon.setNoAi(true);
-            pokemon.moveTo(x - 5.0D + i + 0.5D, y, z + 4.0D, 180.0F, 0.0F);
+            pokemon.snapTo(x - 5.0D + i + 0.5D, y, z + 4.0D, 180.0F, 0.0F);
             if (!level.addFreshEntity(pokemon)) throw new IllegalStateException("Could not add Rocket challenge visual " + slug);
         }
         for (int i = 0; i < TYPES.size(); i++) {
-            Villager villager = EntityType.VILLAGER.create(level);
+            Villager villager = EntityType.VILLAGER.create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             if (villager == null) throw new IllegalStateException("Could not create vanilla villager");
             villager.setVillagerData(villager.getVillagerData().setType(TYPES.get(i)).setProfession(VillagerProfession.NONE));
             villager.setVillagerData(villager.getVillagerData().setProfession(ModVillagers.ROCKET.get()));
@@ -222,7 +222,7 @@ final class RocketVillagerClientSmokeTest {
             villager.getPersistentData().putBoolean("MinemonRocketChallengeComplete", true);
             villager.setNoAi(true);
             villager.setInvulnerable(true);
-            villager.moveTo(x - 3 + i + 0.5D, y, z + 6.0D, 0.0F, 0.0F);
+            villager.snapTo(x - 3 + i + 0.5D, y, z + 6.0D, 0.0F, 0.0F);
             if (!level.addFreshEntity(villager)) throw new IllegalStateException("Could not add Rocket villager to the render fixture");
         }
     }

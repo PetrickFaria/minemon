@@ -292,7 +292,7 @@ public final class BehaviorCycle {
         };
     }
 
-    public void save(CompoundTag tag) {
+    public void save(net.minecraft.world.level.storage.ValueOutput tag) {
         tag.putString("NaturalBehaviorPhase", phase.name());
         tag.putInt("NaturalBehaviorTicks", ticks);
         tag.putInt("NaturalAltitudeStage", stage);
@@ -305,14 +305,14 @@ public final class BehaviorCycle {
         tag.putInt("NaturalNextSurfaceAt", nextSurfaceAt);
     }
 
-    public void restore(CompoundTag tag) {
-        restore(tag.getString("NaturalBehaviorPhase"), tag.getInt("NaturalBehaviorTicks"), tag.getInt("NaturalAltitudeStage"));
-        if (tag.contains("NaturalGaitWalking")) gaitWalking = tag.getBoolean("NaturalGaitWalking");
-        if (tag.contains("NaturalGaitTicks")) gaitTicks = Math.max(0, tag.getInt("NaturalGaitTicks"));
-        aquaticTicks = Math.max(0, Math.min(TICKS_PER_MINUTE * 5, tag.getInt("NaturalAquaticTicks")));
-        surfaceTicks = Math.max(0, Math.min(600, tag.getInt("NaturalSurfaceTicks")));
-        surfaceVisits = Math.max(0, Math.min(2, tag.getInt("NaturalSurfaceVisits")));
-        surfaceVisitLimit = Math.max(surfaceVisits, Math.min(2, tag.getInt("NaturalSurfaceVisitLimit")));
-        nextSurfaceAt = tag.contains("NaturalNextSurfaceAt") ? tag.getInt("NaturalNextSurfaceAt") : Integer.MAX_VALUE;
+    public void restore(net.minecraft.world.level.storage.ValueInput tag) {
+        restore(tag.getStringOr("NaturalBehaviorPhase", ""), tag.getIntOr("NaturalBehaviorTicks", 0), tag.getIntOr("NaturalAltitudeStage", 0));
+        if (tag.keySet().contains("NaturalGaitWalking")) gaitWalking = tag.getBooleanOr("NaturalGaitWalking", false);
+        if (tag.keySet().contains("NaturalGaitTicks")) gaitTicks = Math.max(0, tag.getIntOr("NaturalGaitTicks", 0));
+        aquaticTicks = Math.max(0, Math.min(TICKS_PER_MINUTE * 5, tag.getIntOr("NaturalAquaticTicks", 0)));
+        surfaceTicks = Math.max(0, Math.min(600, tag.getIntOr("NaturalSurfaceTicks", 0)));
+        surfaceVisits = Math.max(0, Math.min(2, tag.getIntOr("NaturalSurfaceVisits", 0)));
+        surfaceVisitLimit = Math.max(surfaceVisits, Math.min(2, tag.getIntOr("NaturalSurfaceVisitLimit", 0)));
+        nextSurfaceAt = tag.keySet().contains("NaturalNextSurfaceAt") ? tag.getIntOr("NaturalNextSurfaceAt", 0) : Integer.MAX_VALUE;
     }
 }

@@ -13,48 +13,45 @@ import br.com.petrickfaria.minemon.item.PokeballItem;
 import br.com.petrickfaria.minemon.item.PokemonBallLedger;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.UUID;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid=Minemon.MOD_ID)
-@GameTestHolder(Minemon.MOD_ID)
-@PrefixGameTestTemplate(false)
+@net.neoforged.fml.common.EventBusSubscriber(modid=Minemon.MOD_ID)
+
+
 public final class PokecGameTests {
     private static final java.util.Set<ServerPlayer> TEST_PLAYERS=new java.util.HashSet<>();
-    @net.minecraftforge.eventbus.api.SubscribeEvent public static void tickPlayers(net.minecraftforge.event.TickEvent.ServerTickEvent event){
-        if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;TEST_PLAYERS.removeIf(net.minecraft.world.entity.Entity::isRemoved);for(ServerPlayer p:TEST_PLAYERS)p.doTick();
+    @net.neoforged.bus.api.SubscribeEvent public static void tickPlayers(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event){
+        TEST_PLAYERS.removeIf(net.minecraft.world.entity.Entity::isRemoved);for(ServerPlayer p:TEST_PLAYERS)p.doTick();
     }
     private static void check(boolean condition,String message){if(!condition)throw new AssertionError(message);}
-    private static int playerSoulCount(ServerPlayer player){return player.getInventory().items.stream()
+    private static int playerSoulCount(ServerPlayer player){return player.getInventory().getNonEquipmentItems().stream()
             .filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get())))
             .mapToInt(ItemStack::getCount).sum();}
-    private static void floor(GameTestHelper h){for(int x=0;x<16;x++)for(int z=0;z<16;z++){h.setBlock(new BlockPos(x,0,z),Blocks.STONE);for(int y=1;y<6;y++)h.setBlock(new BlockPos(x,y,z),Blocks.AIR);}}
+    private static void floor(GameTestHelper h){for(int x=0;x<16;x++)for(int z=0;z<16;z++){h.setBlock(BlockPos.containing(x,0,z),Blocks.STONE);for(int y=1;y<6;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.AIR);}}
     private static ServerPlayer player(GameTestHelper h,BlockPos pos){
         ServerPlayer p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),new GameProfile(UUID.randomUUID(),"PokecTester"),null);
         p.connection=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"PokecConnection")).connection;
-        p.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);p.tickCount=100;h.getLevel().addNewPlayer(p);TEST_PLAYERS.add(p);return p;
+        p.snapTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);p.tickCount=100;h.getLevel().addNewPlayer(p);TEST_PLAYERS.add(p);return p;
     }
     private static void terminal(GameTestHelper h,BlockPos p){
         var lower=ModBlocks.POKEC.get().defaultBlockState().setValue(PokecBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
         h.getLevel().setBlock(p,lower,3);h.getLevel().setBlock(p.above(),lower.setValue(PokecBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER),3);
     }
-    @GameTest(template="test_arena",timeoutTicks=200)
+
     public static void terminalHasPairedTwoBlockState(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);
-        BlockPos relative=new BlockPos(5,1,5);
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);
+        BlockPos relative=BlockPos.containing(5,1,5);
         h.assertBlockPresent(ModBlocks.POKEC.get(),relative);h.assertBlockPresent(ModBlocks.POKEC.get(),relative.above());
         h.assertBlockProperty(relative,PokecBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
         h.assertBlockProperty(relative.above(),PokecBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
@@ -71,17 +68,17 @@ public final class PokecGameTests {
                 "Breaking the lower PokéC half must remove its paired upper half");
         terminal(h,p);h.assertBlockPresent(ModBlocks.POKEC.get(),relative);h.assertBlockPresent(ModBlocks.POKEC.get(),relative.above());h.succeed();
     }
-    @GameTest(template="test_arena",timeoutTicks=200)
+
     public static void firstPokecUseOffersOnePersistentStarterEgg(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         var menu=new PokecMenu(7,buyer.getInventory(),p);buyer.containerMenu=menu;PokecPlayerData.setCoins(buyer,0);
         boolean ok=PokecTransactions.perform(buyer,p,"eevee",PokecTransactions.Action.CLAIM_STARTER,0x500L);
         menu.terminal.refresh();
         h.runAfterDelay(2,()->{
             var egg=ModItems.EGGS.get("eevee").get();
             var output=menu.slots.get(37).getItem();
-            boolean outputBound=output.is(egg)&&output.hasTag()
-                    &&output.getTag().hasUUID("MinemonPokecOwner")&&buyer.getUUID().equals(output.getTag().getUUID("MinemonPokecOwner"));
+            boolean outputBound=output.is(egg)&&output.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                    &&output.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().read("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC).isPresent()&&buyer.getUUID().equals(output.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().read("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
             check(ok&&PokecPlayerData.starterChosen(buyer)&&PokecPlayerData.starterEggPending(buyer),"the first PokéC use must grant exactly one starter claim");
             check(PokecPlayerData.isUnlocked(buyer,"eevee")&&!PokecPlayerData.isUnlocked(buyer,"bulbasaur")
                     &&!PokecPlayerData.isUnlocked(buyer,"charmander")&&!PokecPlayerData.isUnlocked(buyer,"squirtle")
@@ -96,19 +93,19 @@ public final class PokecGameTests {
             PokecPlayerData.setCoins(buyer,PokecEconomy.get().coins("eevee"));buyer.tickCount+=4;
             check(PokecTransactions.perform(buyer,p,"eevee",PokecTransactions.Action.PURCHASE,0x503L),"a later purchase should debit PokéCoins");
             check(PokecPlayerData.coins(buyer)==0,"successful paid purchase must debit PokéCoins once");
-            long ownedEggs=buyer.getInventory().items.stream().filter(stack->stack.is(egg)&&stack.hasTag()
-                    &&stack.getTag().hasUUID("MinemonPokecOwner")&&buyer.getUUID().equals(stack.getTag().getUUID("MinemonPokecOwner")))
+            long ownedEggs=buyer.getInventory().getNonEquipmentItems().stream().filter(stack->stack.is(egg)&&stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                    &&stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().read("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC).isPresent()&&buyer.getUUID().equals(stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().read("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC).orElse(null)))
                     .mapToLong(net.minecraft.world.item.ItemStack::getCount).sum();
             check(ownedEggs==1,"a later paid acquisition creates one additional owned egg");
             buyer.discard();h.succeed();
         });
     }
-    @GameTest(template="test_arena",timeoutTicks=120)
+
     public static void starterEggHatchesAsAnOwnedPokemon(GameTestHelper h){
-        floor(h);BlockPos base=h.absolutePos(new BlockPos(5,0,5));
-        ServerPlayer owner=player(h,h.absolutePos(new BlockPos(8,1,5)));
+        floor(h);BlockPos base=h.absolutePos(BlockPos.containing(5,0,5));
+        ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(8,1,5)));
         ItemStack egg=br.com.petrickfaria.minemon.item.PokecOwnedSpawnEggItem.ownedStack(
-                ModItems.EGGS.get("charmander").get().getDefaultInstance(),owner.getUUID(),owner.getGameProfile().getName());
+                ModItems.EGGS.get("charmander").get().getDefaultInstance(),owner.getUUID(),owner.getGameProfile().name());
         owner.setItemInHand(InteractionHand.MAIN_HAND,egg);
         var hit=new BlockHitResult(Vec3.atCenterOf(base),net.minecraft.core.Direction.UP,base,false);
         var result=ModItems.EGGS.get("charmander").get().useOn(new net.minecraft.world.item.context.UseOnContext(owner,InteractionHand.MAIN_HAND,hit));
@@ -120,14 +117,13 @@ public final class PokecGameTests {
         owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=180)
     public static void wildLevelUsesTheAverageOfActiveAndStoredPokemon(GameTestHelper h){
-        floor(h);ServerPlayer owner=player(h,h.absolutePos(new BlockPos(14,1,14)));
-        var low=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),new BlockPos(3,1,3));low.tame(owner);low.setOwnerUUID(owner.getUUID());low.applyManagedBehavior("free");low.setPokemonLevel(1);
-        var firstHigh=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),new BlockPos(5,1,3));firstHigh.tame(owner);firstHigh.setOwnerUUID(owner.getUUID());firstHigh.applyManagedBehavior("free");firstHigh.setPokemonLevel(10);
+        floor(h);ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(14,1,14)));
+        var low=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(3,1,3));low.tame(owner);low.setOwnerUUID(owner.getUUID());low.applyManagedBehavior("free");low.setPokemonLevel(1);
+        var firstHigh=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(5,1,3));firstHigh.tame(owner);firstHigh.setOwnerUUID(owner.getUUID());firstHigh.applyManagedBehavior("free");firstHigh.setPokemonLevel(10);
         check(br.com.petrickfaria.minemon.pokec.WildEncounterManager.averageOwnedPokemonLevel(owner)==5,"levels 1 and 10 must average to 5 after rounding down");
         var otherHigh=new java.util.ArrayList<MinemonCreature>();
-        for(BlockPos pos:java.util.List.of(new BlockPos(7,1,3),new BlockPos(9,1,3),new BlockPos(11,1,3),new BlockPos(13,1,3))){
+        for(BlockPos pos:java.util.List.of(BlockPos.containing(7,1,3),BlockPos.containing(9,1,3),BlockPos.containing(11,1,3),BlockPos.containing(13,1,3))){
             var pokemon=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),pos);pokemon.tame(owner);pokemon.setOwnerUUID(owner.getUUID());pokemon.applyManagedBehavior("free");pokemon.setPokemonLevel(10);otherHigh.add(pokemon);
         }
         check(br.com.petrickfaria.minemon.pokec.WildEncounterManager.averageOwnedPokemonLevel(owner)==8,"one level 1 plus five level 10 Pokémon must average to 8");
@@ -138,9 +134,9 @@ public final class PokecGameTests {
         check(br.com.petrickfaria.minemon.pokec.WildEncounterManager.averageOwnedPokemonLevel(owner)==8,"a stored Pokémon must be counted once even if the ball record is duplicated");
         owner.discard();low.discard();for(var pokemon:otherHigh)if(pokemon.isAlive())pokemon.discard();h.succeed();
     }
-    @GameTest(template="test_arena",timeoutTicks=200)
+
     public static void correctSoulTypeUnlocksBaseSpecies(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         buyer.containerMenu=new PokecMenu(8,buyer.getInventory(),p);int required=PokecEconomy.get().souls("oddish");buyer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(ModItems.SOULS.get("grass").get(),required));
         PokecTransactions.perform(buyer,p,"oddish",PokecTransactions.Action.SELECT,0x5FFL);
         boolean all=true;for(int i=0;i<required;i++)all&=PokecTransactions.perform(buyer,p,"oddish",PokecTransactions.Action.DEPOSIT,0x600L+i);
@@ -148,29 +144,27 @@ public final class PokecGameTests {
         check(buyer.getMainHandItem().isEmpty(),"exactly the required souls should be consumed");buyer.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void stagedPhysicalCoinsChargeExactPriceAndDoNotDuplicate(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         PokecMenu menu=new PokecMenu(9,buyer.getInventory(),p);buyer.containerMenu=menu;PokecPlayerData.unlock(buyer,"oddish");menu.selectSpecies(buyer,"oddish");PokecPlayerData.setCoins(buyer,0);
         int price=PokecEconomy.get().coins("oddish"), total=price+5;int slot=0;
         while(total>0){int count=Math.min(64,total);buyer.getInventory().setItem(slot++,new net.minecraft.world.item.ItemStack(ModItems.POKE_COIN.get(),count));total-=count;}
         PokecTransactions.perform(buyer,p,"oddish",PokecTransactions.Action.SELECT,0x700L);
         check(PokecTransactions.perform(buyer,p,"oddish",PokecTransactions.Action.STAGE_COINS,0x701L),"physical coins should stage from inventory");
         check(menu.stagedCoins()==price,"slot stages only the selected species price");
-        check(buyer.getInventory().items.stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()==5,"coins beyond the price remain with the player");
+        check(buyer.getInventory().getNonEquipmentItems().stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()==5,"coins beyond the price remain with the player");
         check(PokecTransactions.perform(buyer,p,"oddish",PokecTransactions.Action.PURCHASE,0x702L),"staged coins should complete purchase");
         check(menu.stagedCoins()==0,"spent coins must leave escrow exactly once");
-        check(buyer.getInventory().items.stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()==5,"purchase must not consume excess coins");
+        check(buyer.getInventory().getNonEquipmentItems().stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()==5,"purchase must not consume excess coins");
         var egg=ModItems.EGGS.get("oddish").get();
-        long ownedEggs=buyer.getInventory().items.stream().filter(stack->stack.is(egg)&&stack.hasTag()
-                &&stack.getTag().hasUUID("MinemonPokecOwner")&&buyer.getUUID().equals(stack.getTag().getUUID("MinemonPokecOwner")))
+        long ownedEggs=buyer.getInventory().getNonEquipmentItems().stream().filter(stack->stack.is(egg)&&stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                &&stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().read("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC).isPresent()&&buyer.getUUID().equals(stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().read("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC).orElse(null)))
                 .mapToLong(net.minecraft.world.item.ItemStack::getCount).sum();
         check(ownedEggs==1,"one accepted payment delivers one owner-bound spawn egg");buyer.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void stagedSoulsRequirePrimaryTypeAndPersistOnlyOnConfirmation(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         PokecMenu menu=new PokecMenu(10,buyer.getInventory(),p);buyer.containerMenu=menu;int required=PokecEconomy.get().souls("oddish");
         buyer.getInventory().setItem(0,new net.minecraft.world.item.ItemStack(ModItems.SOULS.get("fire").get(),4));
         buyer.getInventory().setItem(1,new net.minecraft.world.item.ItemStack(ModItems.SOULS.get("grass").get(),required+3));
@@ -186,25 +180,23 @@ public final class PokecGameTests {
         check(buyer.getInventory().getItem(0).getCount()==4,"wrong-type souls remain unchanged");buyer.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void stagedCoinsReturnWhenMenuCloses(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         PokecMenu menu=new PokecMenu(11,buyer.getInventory(),p);buyer.containerMenu=menu;PokecPlayerData.unlock(buyer,"oddish");menu.selectSpecies(buyer,"oddish");
         buyer.getInventory().setItem(0,new net.minecraft.world.item.ItemStack(ModItems.POKE_COIN.get(),12));
         PokecTransactions.perform(buyer,p,"oddish",PokecTransactions.Action.SELECT,0x900L);
         check(PokecTransactions.perform(buyer,p,"oddish",PokecTransactions.Action.STAGE_COINS,0x901L),"coins should move into the temporary slot");
         int staged=Math.min(12,PokecEconomy.get().coins("oddish"));
-        check(menu.stagedCoins()==staged&&buyer.getInventory().items.stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()==12-staged,
+        check(menu.stagedCoins()==staged&&buyer.getInventory().getNonEquipmentItems().stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()==12-staged,
                 "only coins needed for the configured price leave inventory temporarily");
         menu.removed(buyer);
         check(menu.stagedCoins()==0,"closing clears the temporary slot");
-        check(buyer.getInventory().items.stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()==12,"uncommitted coins return on close");
+        check(buyer.getInventory().getNonEquipmentItems().stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()==12,"uncommitted coins return on close");
         buyer.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void lockedEvolutionRejectsEveryPokecDeposit(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);ServerPlayer buyer=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         PokecMenu menu=new PokecMenu(12,buyer.getInventory(),p);buyer.containerMenu=menu;
         buyer.getInventory().setItem(0,new net.minecraft.world.item.ItemStack(ModItems.POKE_COIN.get(),16));
         buyer.getInventory().setItem(1,new net.minecraft.world.item.ItemStack(ModItems.SOULS.get("fire").get(),16));
@@ -215,31 +207,30 @@ public final class PokecGameTests {
         check(buyer.getInventory().getItem(0).getCount()==16&&buyer.getInventory().getItem(1).getCount()==16,"blocked inputs remain untouched");
         check(menu.stagedCoins()==0&&menu.stagedSouls()==0,"blocked slots stay empty");buyer.discard();h.succeed();
     }
-    @GameTest(template="test_arena",timeoutTicks=200)
+
     public static void evolutionUnlockIsOwnerAndEdgeBound(GameTestHelper h){
-        floor(h);ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature owned=h.spawn(ModEntities.SPECIES.get("charmander").get(),new BlockPos(5,1,5));owned.tame(owner);
+        floor(h);ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature owned=h.spawn(ModEntities.SPECIES.get("charmander").get(),BlockPos.containing(5,1,5));owned.tame(owner);
         owned.notifyPokecEvolution("charmeleon");check(PokecPlayerData.isUnlocked(owner,"charmeleon"),"owned valid evolution unlocks its target");
         owned.notifyPokecEvolution("charizard");check(!PokecPlayerData.isUnlocked(owner,"charizard"),"must evolve through the declared adjacent stage");owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void pokeballCapturesOnlyOwnersAndRestoresPokemonData(GameTestHelper h){
-        floor(h);ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        ServerPlayer stranger=player(h,h.absolutePos(new BlockPos(9,1,5)));
-        MinemonCreature owned=h.spawn(ModEntities.SPECIES.get("charmander").get(),new BlockPos(5,1,5));
+        floor(h);ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        ServerPlayer stranger=player(h,h.absolutePos(BlockPos.containing(9,1,5)));
+        MinemonCreature owned=h.spawn(ModEntities.SPECIES.get("charmander").get(),BlockPos.containing(5,1,5));
         owned.tame(owner);owned.setPokemonLevel(7);owned.setHealth(5.0F);
         ItemStack occupied=new ItemStack(ModItems.POKEBALL.get());owner.setItemInHand(InteractionHand.MAIN_HAND,occupied);
         var capture=ModItems.POKEBALL.get().interactLivingEntity(occupied,owner,owned,InteractionHand.MAIN_HAND);
         ItemStack storedBall=owner.getMainHandItem();var stored=PokeballItem.readStored(storedBall);
         check(capture.consumesAction()&&stored!=null,"owned tamed Pokémon should be captured in a filled Pokébola");
         check(stored.species().equals("charmander")&&stored.owner().equals(owner.getUUID())&&stored.level()==7,"species, owner, and level must persist in the ball");
-        check(stored.health()==5.0F&&stored.entityData().getFloat("Health")==5.0F,"current health and full entity NBT must persist");
+        check(stored.health()==5.0F&&stored.entityData().getFloatOr("Health", 0F)==5.0F,"current health and full entity NBT must persist");
         check(!owned.isAlive(),"capturing removes exactly the original entity");
 
-        MinemonCreature clickRouted=h.spawn(ModEntities.SPECIES.get("pikachu").get(),new BlockPos(6,1,6));
+        MinemonCreature clickRouted=h.spawn(ModEntities.SPECIES.get("pikachu").get(),BlockPos.containing(6,1,6));
         clickRouted.tame(owner);
-        Zombie activeEnemy=h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,new BlockPos(9,1,6));
+        Zombie activeEnemy=h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,BlockPos.containing(9,1,6));
         clickRouted.setTarget(activeEnemy);
         clickRouted.setDeltaMovement(0.2D,0.0D,0.0D);
         clickRouted.setInLove(owner);
@@ -256,29 +247,28 @@ public final class PokecGameTests {
                         && PokeballItem.isOccupied(owner.getOffhandItem()),
                 "Repeated immediate use cannot duplicate a Pokémon or overwrite its stored token");
 
-        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("squirtle").get(),new BlockPos(6,1,5));
+        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("squirtle").get(),BlockPos.containing(6,1,5));
         ItemStack empty=new ItemStack(ModItems.POKEBALL.get());owner.setItemInHand(InteractionHand.OFF_HAND,empty);
         check(!ModItems.POKEBALL.get().interactLivingEntity(empty,owner,wild,InteractionHand.OFF_HAND).consumesAction(),"wild Pokémon cannot be captured");
-        MinemonCreature foreign=h.spawn(ModEntities.SPECIES.get("pikachu").get(),new BlockPos(10,1,5));foreign.tame(stranger);
+        MinemonCreature foreign=h.spawn(ModEntities.SPECIES.get("pikachu").get(),BlockPos.containing(10,1,5));foreign.tame(stranger);
         check(!ModItems.POKEBALL.get().interactLivingEntity(empty,owner,foreign,InteractionHand.OFF_HAND).consumesAction(),"another owner's Pokémon cannot be captured");
 
-        for(int y=1;y<=4;y++)h.setBlock(new BlockPos(5,y,5),Blocks.WATER);
-        BlockPos floorPos=new BlockPos(5,0,5);
+        for(int y=1;y<=4;y++)h.setBlock(BlockPos.containing(5,y,5),Blocks.WATER);
+        BlockPos floorPos=BlockPos.containing(5,0,5);
         var hit=new BlockHitResult(Vec3.atCenterOf(h.absolutePos(floorPos)),net.minecraft.core.Direction.UP,h.absolutePos(floorPos),false);
         var release=ModItems.POKEBALL.get().useOn(new net.minecraft.world.item.context.UseOnContext(owner,InteractionHand.MAIN_HAND,hit));
         check(release.consumesAction()&&!PokeballItem.isOccupied(owner.getMainHandItem()),"successful release must empty, not destroy, the ball");
-        var restored=h.getLevel().getEntitiesOfClass(MinemonCreature.class,new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(3,1,3)),h.absolutePos(new BlockPos(12,5,8))),e->e.getSpeciesSlug().equals("charmander")&&owner.getUUID().equals(e.getOwnerUUID()));
+        var restored=h.getLevel().getEntitiesOfClass(MinemonCreature.class,net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(BlockPos.containing(3,1,3)),h.absolutePos(BlockPos.containing(12,5,8))),e->e.getSpeciesSlug().equals("charmander")&&owner.getUUID().equals(e.getOwnerUUID()));
         check(restored.size()==1&&restored.get(0).getPokemonLevel()==7&&restored.get(0).getHealth()==5.0F,"release restores one owned Pokémon with captured state");
         check(h.getLevel().getFluidState(restored.get(0).blockPosition()).is(net.minecraft.tags.FluidTags.WATER),"Pokébola must release directly inside submerged space");
-        for(int y=1;y<=4;y++)h.setBlock(new BlockPos(5,y,5),Blocks.AIR);
+        for(int y=1;y<=4;y++)h.setBlock(BlockPos.containing(5,y,5),Blocks.AIR);
         check(!PokeballItem.isOccupied(empty),"empty balls stay empty after rejected capture attempts");
         stranger.discard();owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=100)
     public static void pokeballsStoreSleepingAndDefeatedOwnedPokemonWithoutHealing(GameTestHelper h){
-        floor(h);ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature sleeper=h.spawn(ModEntities.SPECIES.get("pikachu").get(),new BlockPos(5,1,5));
+        floor(h);ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature sleeper=h.spawn(ModEntities.SPECIES.get("pikachu").get(),BlockPos.containing(5,1,5));
         sleeper.tame(owner);sleeper.setOwnerUUID(owner.getUUID());sleeper.setHealth(sleeper.getMaxHealth()-4);
         // The roster restores its saved follow/sit/free mode on registration;
         // choose Sentar so that the test's explicit sleep state is not woken
@@ -290,9 +280,9 @@ public final class PokecGameTests {
         var sleepResult=ModItems.POKEBALL.get().interactLivingEntity(owner.getMainHandItem(),owner,sleeper,InteractionHand.MAIN_HAND);
         check(sleepResult.consumesAction()&&PokeballItem.isOccupied(owner.getMainHandItem()),"An owned sleeping Pokémon should be stored directly");
         var capturedSleep=PokeballItem.readStoredEntity(owner.getMainHandItem());
-        check(capturedSleep!=null&&capturedSleep.entityData().getBoolean("MinemonSleeping"),
+        check(capturedSleep!=null&&capturedSleep.entityData().getBooleanOr("MinemonSleeping", false),
                 "Pokébola capture must record the fixture's active sleep state");
-        check(capturedSleep.entityData().getFloat("Health")==expectedSleepHealth,
+        check(capturedSleep.entityData().getFloatOr("Health", 0F)==expectedSleepHealth,
                 "Pokébola capture must record the fixture's current health");
         // ItemStack NBT is the representation written into player/world saves. Round-trip it
         // before releasing so the actual saved item payload and entity restoration are covered.
@@ -300,44 +290,43 @@ public final class PokecGameTests {
                 ItemStack.of(owner.getMainHandItem().save(new net.minecraft.nbt.CompoundTag())));
         var sleepStored=PokeballItem.readStoredEntity(owner.getMainHandItem());
         check(sleepStored!=null,"Saved occupied Pokébola should remain readable after an NBT reload");
-        var persistedBallData=owner.getMainHandItem().getTag().getCompound("MinemonStoredPokemon");
-        check(sleepStored.entityData().getBoolean("MinemonSleeping"),
+        var persistedBallData=owner.getMainHandItem().getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getCompoundOrEmpty("MinemonStoredPokemon");
+        check(sleepStored.entityData().getBooleanOr("MinemonSleeping", false),
                 "Stored sleep state must survive an NBT reload; item="+persistedBallData+", entity="+sleepStored.entityData());
-        check(sleepStored.entityData().getFloat("Health")==expectedSleepHealth,"Stored current health must survive without healing");
+        check(sleepStored.entityData().getFloatOr("Health", 0F)==expectedSleepHealth,"Stored current health must survive without healing");
         check(sleeper.isRemoved()&&ActivePokemonData.get(h.getLevel()).count(owner.getUUID())==0,
                 "Storage must remove the original and release the active slot");
-        BlockPos releaseFloor=h.absolutePos(new BlockPos(4,0,4));
+        BlockPos releaseFloor=h.absolutePos(BlockPos.containing(4,0,4));
         var releaseHit=new BlockHitResult(Vec3.atCenterOf(releaseFloor),net.minecraft.core.Direction.UP,releaseFloor,false);
         var sleepRelease=ModItems.POKEBALL.get().useOn(new net.minecraft.world.item.context.UseOnContext(owner,InteractionHand.MAIN_HAND,releaseHit));
         var releasedSleeping=h.getLevel().getEntitiesOfClass(MinemonCreature.class,
-                new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(2,1,2)),h.absolutePos(new BlockPos(9,5,9))),
+                net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(BlockPos.containing(2,1,2)),h.absolutePos(BlockPos.containing(9,5,9))),
                 pokemon->pokemon.getSpeciesSlug().equals("pikachu")&&owner.getUUID().equals(pokemon.getOwnerUUID()));
         check(sleepRelease.consumesAction()&&releasedSleeping.size()==1,"Saved sleeping Pokémon should release exactly once");
         check(releasedSleeping.get(0).getHealth()==expectedSleepHealth,"Pokébola release must restore current health without healing");
         check(releasedSleeping.get(0).isSleeping(),"Pokébola release must restore the saved sleeping state");
         releasedSleeping.get(0).discard();ActivePokemonData.unregister(releasedSleeping.get(0));
 
-        MinemonCreature defeated=h.spawn(ModEntities.SPECIES.get("charmander").get(),new BlockPos(6,1,5));
+        MinemonCreature defeated=h.spawn(ModEntities.SPECIES.get("charmander").get(),BlockPos.containing(6,1,5));
         defeated.tame(owner);defeated.setOwnerUUID(owner.getUUID());defeated.setPokemonProgress(4,3);ActivePokemonData.register(defeated);
         defeated.die(net.minecraft.world.damagesource.DamageSource.GENERIC);
         check(defeated.isDefeated()&&defeated.getHealth()==0.0F,"Fixture must be genuinely defeated before storage");
         owner.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ModItems.POKEBALL.get()));
         var downResult=ModItems.POKEBALL.get().interactLivingEntity(owner.getMainHandItem(),owner,defeated,InteractionHand.MAIN_HAND);
         var downStored=PokeballItem.readStoredEntity(owner.getMainHandItem());
-        check(downResult.consumesAction()&&downStored!=null&&downStored.entityData().getBoolean("MinemonDefeated"),
+        check(downResult.consumesAction()&&downStored!=null&&downStored.entityData().getBooleanOr("MinemonDefeated", false),
                 "A defeated Pokémon should be stored with its defeat flag intact");
-        check(downStored.entityData().getFloat("Health")==0.0F&&downStored.entityData().getInt("MinemonPokemonLevel")==4,
+        check(downStored.entityData().getFloatOr("Health", 0F)==0.0F&&downStored.entityData().getIntOr("MinemonPokemonLevel", 0)==4,
                 "Storage must preserve zero health and progression without reviving");
         check(defeated.isRemoved()&&ActivePokemonData.get(h.getLevel()).count(owner.getUUID())==0,
                 "Storing a defeated Pokémon must release its active slot exactly once");
         owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void masterBallStoresAndRestoresSerializableWildMobs(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);
-        ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        var cow=h.spawn(net.minecraft.world.entity.EntityType.COW,new BlockPos(5,1,7));
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);
+        ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        var cow=h.spawn(net.minecraft.world.entity.EntityType.COW,BlockPos.containing(5,1,7));
         cow.setNoAi(true);cow.setHealth(4.0F);cow.setCustomName(net.minecraft.network.chat.Component.literal("Stored Cow"));
         ItemStack masterBall=new ItemStack(ModItems.MASTER_BALL.get());owner.setItemInHand(InteractionHand.MAIN_HAND,masterBall);
         var capture=ModItems.MASTER_BALL.get().interactLivingEntity(masterBall,owner,cow,InteractionHand.MAIN_HAND);
@@ -345,35 +334,34 @@ public final class PokecGameTests {
         var stored=PokeballItem.readStoredEntity(occupied);
         check(capture.consumesAction()&&stored!=null,"Master Ball should store a serializable wild Mob");
         check(!cow.isAlive()&&stored.entityType().equals("minecraft:cow")
-                &&stored.entityData().getFloat("Health")==4.0F,"capturing preserves mob type and full saved health without leaving the source entity");
+                &&stored.entityData().getFloatOr("Health", 0F)==4.0F,"capturing preserves mob type and full saved health without leaving the source entity");
         owner.getInventory().setItem(9,occupied.copy());
         PokecMenu menu=new PokecMenu(21,owner.getInventory(),p);owner.containerMenu=menu;
         check(!PokecTransactions.perform(owner,p,"bulbasaur",PokecTransactions.Action.STAGE_POKEBALL,0xB04L)
                 &&PokeballItem.isOccupied(owner.getMainHandItem()),"PokéC rejects a Master Ball containing a non-Pokémon Mob without consuming it");
         menu.removed(owner);
         owner.getInventory().setItem(9,ItemStack.EMPTY);
-        var hit=new BlockHitResult(Vec3.atCenterOf(h.absolutePos(new BlockPos(5,0,5))),net.minecraft.core.Direction.UP,
-                h.absolutePos(new BlockPos(5,0,5)),false);
+        var hit=new BlockHitResult(Vec3.atCenterOf(h.absolutePos(BlockPos.containing(5,0,5))),net.minecraft.core.Direction.UP,
+                h.absolutePos(BlockPos.containing(5,0,5)),false);
         var release=ModItems.MASTER_BALL.get().useOn(new net.minecraft.world.item.context.UseOnContext(owner,InteractionHand.MAIN_HAND,hit));
         check(release.consumesAction()&&!PokeballItem.isOccupied(owner.getMainHandItem()),"releasing a saved Mob empties and retains the Master Ball");
-        var cows=h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
-                new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(3,1,3)),h.absolutePos(new BlockPos(12,5,8))),
+        var cows=h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.cow.Cow.class,
+                net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(BlockPos.containing(3,1,3)),h.absolutePos(BlockPos.containing(12,5,8))),
                 entity->entity.hasCustomName()&&entity.getCustomName().getString().equals("Stored Cow"));
         check(cows.size()==1&&cows.get(0).getHealth()==4.0F,"Master Ball restores one wild mob with its custom name and health");
         owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void pokecConversionRequiresConfirmationAndConsumesTokenOnce(GameTestHelper h){
-        floor(h);BlockPos p=h.absolutePos(new BlockPos(5,1,5));terminal(h,p);ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature creature=h.spawn(ModEntities.SPECIES.get("charmander").get(),new BlockPos(8,1,5));creature.tame(owner);creature.setPokemonLevel(1);
+        floor(h);BlockPos p=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,p);ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature creature=h.spawn(ModEntities.SPECIES.get("charmander").get(),BlockPos.containing(8,1,5));creature.tame(owner);creature.setPokemonLevel(1);
         ItemStack ball=new ItemStack(ModItems.POKEBALL.get());owner.setItemInHand(InteractionHand.MAIN_HAND,ball);
         check(ModItems.POKEBALL.get().interactLivingEntity(ball,owner,creature,InteractionHand.MAIN_HAND).consumesAction(),"test Pokémon should be captured before conversion");
         ItemStack filledBall=owner.getMainHandItem().copy();owner.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         PokecMenu menu=new PokecMenu(20,owner.getInventory(),p);owner.containerMenu=menu;
         owner.getInventory().setItem(9,new ItemStack(ModItems.POKEBALL.get()));
         check(!PokecTransactions.perform(owner,p,"bulbasaur",PokecTransactions.Action.STAGE_POKEBALL,0xAFFL),"an empty Pokébola cannot be staged as a stored Pokémon");
-        ItemStack foreignBall=filledBall.copy();foreignBall.getOrCreateTag().getCompound("MinemonStoredPokemon").putUUID("Owner",UUID.randomUUID());
+        ItemStack foreignBall=filledBall.copy();foreignBall.getOrCreateTag().getCompoundOrEmpty("MinemonStoredPokemon").store("Owner", net.minecraft.core.UUIDUtil.CODEC,UUID.randomUUID());
         owner.getInventory().setItem(9,foreignBall);
         check(!PokecTransactions.perform(owner,p,"bulbasaur",PokecTransactions.Action.STAGE_POKEBALL,0xAFEL),"PokéC rejects a stored Pokémon owned by another player");
         check(PokeballItem.isOccupied(owner.getInventory().getItem(9)),"a rejected foreign Pokébola remains untouched");
@@ -388,23 +376,22 @@ public final class PokecGameTests {
         int result=menu.conversionResult();
         check(result>=minimum&&result<=maximum,"nature return must use the configured 75–100 percent integer range");
         check(menu.conversionOutput().isEmpty(),"conversion must deliver souls directly without keeping a PokéC result slot");
-        check(owner.getInventory().items.stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToInt(ItemStack::getCount).sum()==result,
+        check(owner.getInventory().getNonEquipmentItems().stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToInt(ItemStack::getCount).sum()==result,
                 "confirmed conversion must place its rolled souls directly in the player's inventory");
         check(!PokeballItem.isOccupied(menu.conversionBall()),"confirmed conversion leaves an empty Pokébola");
         check(PokemonBallLedger.get(h.getLevel()).isConsumed(token),"spent token cannot be converted or released a second time");
         check(!PokecTransactions.perform(owner,p,"bulbasaur",PokecTransactions.Action.CONFIRM_CONVERSION,0xB03L),"a second confirm cannot roll or deliver souls again");
         menu.removed(owner);
-        long returned=owner.getInventory().items.stream().filter(stack->stack.is(ModItems.POKEBALL.get())).mapToLong(ItemStack::getCount).sum();
-        long souls=owner.getInventory().items.stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToLong(ItemStack::getCount).sum();
+        long returned=owner.getInventory().getNonEquipmentItems().stream().filter(stack->stack.is(ModItems.POKEBALL.get())).mapToLong(ItemStack::getCount).sum();
+        long souls=owner.getInventory().getNonEquipmentItems().stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToLong(ItemStack::getCount).sum();
         check(returned==1,"closing PokéC returns the reusable empty Pokébola exactly once");
         check(souls==result,"closing PokéC safely returns only the souls actually rolled");
         owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void pokecPlayerInventoryQuickMoveUsesVanillaRangesWithoutDuplication(GameTestHelper h){
-        floor(h);ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        PokecMenu menu=new PokecMenu(22,owner.getInventory(),h.absolutePos(new BlockPos(5,1,5)));
+        floor(h);ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        PokecMenu menu=new PokecMenu(22,owner.getInventory(),h.absolutePos(BlockPos.containing(5,1,5)));
         owner.containerMenu=menu;
         check(menu.slots.size()==40,"PokéC must expose 36 player slots plus four terminal slots");
         owner.getInventory().setItem(9,new ItemStack(Blocks.DIRT,7));
@@ -413,7 +400,7 @@ public final class PokecGameTests {
         check(owner.getInventory().getItem(9).isEmpty(),"main-inventory source slot should be emptied");
         check(owner.getInventory().getItem(0).is(Blocks.DIRT.asItem())&&owner.getInventory().getItem(0).getCount()==7,
                 "main-inventory stack should move to the hotbar");
-        check(owner.getInventory().items.stream().filter(stack->stack.is(Blocks.DIRT.asItem())).mapToInt(ItemStack::getCount).sum()==7,
+        check(owner.getInventory().getNonEquipmentItems().stream().filter(stack->stack.is(Blocks.DIRT.asItem())).mapToInt(ItemStack::getCount).sum()==7,
                 "shift-click must not duplicate the moved stack");
 
         owner.getInventory().setItem(0,new ItemStack(Blocks.OAK_LOG,4));
@@ -422,15 +409,15 @@ public final class PokecGameTests {
         check(owner.getInventory().getItem(0).isEmpty(),"hotbar source slot should be emptied");
         check(owner.getInventory().getItem(9).is(Blocks.OAK_LOG.asItem())&&owner.getInventory().getItem(9).getCount()==4,
                 "hotbar stack should move into the main inventory");
-        check(owner.getInventory().items.stream().filter(stack->stack.is(Blocks.OAK_LOG.asItem())).mapToInt(ItemStack::getCount).sum()==4,
+        check(owner.getInventory().getNonEquipmentItems().stream().filter(stack->stack.is(Blocks.OAK_LOG.asItem())).mapToInt(ItemStack::getCount).sum()==4,
                 "reverse shift-click must not duplicate the moved stack");
         owner.discard();h.succeed();
     }
     // Preserve legacy combat arena placement by sharing the existing persistence batch.
-    @GameTest(template="test_arena",batch="refinement_stats",timeoutTicks=200)
+
     public static void terminalSlotsSupportVanillaClicksAndPartialSpeciesDeposits(GameTestHelper h){
-        floor(h);BlockPos pos=h.absolutePos(new BlockPos(5,1,5));terminal(h,pos);
-        ServerPlayer p=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos pos=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,pos);
+        ServerPlayer p=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         PokecMenu menu=new PokecMenu(31,p.getInventory(),pos);p.containerMenu=menu;
         p.getInventory().setItem(9,new ItemStack(Blocks.DIRT,12));
         menu.clicked(0,1,net.minecraft.world.inventory.ClickType.PICKUP,p);
@@ -470,10 +457,10 @@ public final class PokecGameTests {
         check(!PokecPlayerData.spawnEnabled(p,"gastly")&&PokecPlayerData.spawnEnabled(p,"abra"),"spawn toggle changes only selected species");
         menu.removed(p);p.discard();h.succeed();
     }
-    @GameTest(template="test_arena",batch="refinement_stats",timeoutTicks=200)
+
     public static void terminalPurchaseResultChargesOnceAndReturnsUnspentPayment(GameTestHelper h){
-        floor(h);BlockPos pos=h.absolutePos(new BlockPos(5,1,5));terminal(h,pos);
-        ServerPlayer p=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos pos=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,pos);
+        ServerPlayer p=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         PokecMenu menu=new PokecMenu(33,p.getInventory(),pos);p.containerMenu=menu;PokecPlayerData.unlock(p,"oddish");menu.selectSpecies(p,"oddish");
         int price=PokecEconomy.get().coins("oddish");
         p.getInventory().setItem(9,new ItemStack(ModItems.POKE_COIN.get(),64));menu.quickMoveStack(p,0);menu.broadcastChanges();
@@ -488,16 +475,16 @@ public final class PokecGameTests {
         check(menu.getCarried().isEmpty(),"empty result cannot be taken again");
         p.getInventory().setItem(9,new ItemStack(ModItems.POKE_COIN.get(),3));menu.quickMoveStack(p,0);menu.removed(p);
         PokecTransactions.recoverEscrow(p);
-        check(p.getInventory().items.stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(ItemStack::getCount).sum()==3,"closing and recovery return unpaid coins only once");
+        check(p.getInventory().getNonEquipmentItems().stream().filter(s->s.is(ModItems.POKE_COIN.get())).mapToInt(ItemStack::getCount).sum()==3,"closing and recovery return unpaid coins only once");
         p.discard();h.succeed();
     }
-    @GameTest(template="test_arena",batch="refinement_stats",timeoutTicks=200)
+
     public static void terminalReleaseKeepsBothBallTypesAndRejectsSpentTokens(GameTestHelper h){
-        floor(h);BlockPos pos=h.absolutePos(new BlockPos(5,1,5));terminal(h,pos);
-        ServerPlayer p=player(h,h.absolutePos(new BlockPos(7,1,5)));
+        floor(h);BlockPos pos=h.absolutePos(BlockPos.containing(5,1,5));terminal(h,pos);
+        ServerPlayer p=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
         PokecMenu menu=new PokecMenu(34,p.getInventory(),pos);p.containerMenu=menu;
         for(var ballItem:java.util.List.of(ModItems.POKEBALL.get(),ModItems.MASTER_BALL.get())){
-            MinemonCreature creature=h.spawn(ModEntities.SPECIES.get("charmander").get(),new BlockPos(8,1,5));creature.tame(p);creature.setPokemonLevel(4);
+            MinemonCreature creature=h.spawn(ModEntities.SPECIES.get("charmander").get(),BlockPos.containing(8,1,5));creature.tame(p);creature.setPokemonLevel(4);
             ItemStack ball=new ItemStack(ballItem);p.setItemInHand(InteractionHand.MAIN_HAND,ball);
             check(ballItem.interactLivingEntity(ball,p,creature,InteractionHand.MAIN_HAND).consumesAction(),"fixture captures owned Pokémon");
             ItemStack filled=p.getMainHandItem().copy();p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
@@ -517,13 +504,12 @@ public final class PokecGameTests {
         menu.removed(p);p.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void companionOnlyAttacksTheWildTargetItsOwnerHits(GameTestHelper h) {
         floor(h);
-        ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature companion=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),new BlockPos(5,1,5));
-        MinemonCreature first=h.spawn(ModEntities.SPECIES.get("charmander").get(),new BlockPos(9,1,5));
-        MinemonCreature second=h.spawn(ModEntities.SPECIES.get("squirtle").get(),new BlockPos(10,1,5));
+        ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature companion=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(5,1,5));
+        MinemonCreature first=h.spawn(ModEntities.SPECIES.get("charmander").get(),BlockPos.containing(9,1,5));
+        MinemonCreature second=h.spawn(ModEntities.SPECIES.get("squirtle").get(),BlockPos.containing(10,1,5));
         companion.tame(owner);companion.setOwnerUUID(owner.getUUID());
         check(!companion.canAttack(first)&&!companion.canAttack(second),"a nearby wild Pokémon is not a target before its owner hits one");
         companion.focusPlayerTarget(first);
@@ -531,32 +517,30 @@ public final class PokecGameTests {
         companion.discard();first.discard();second.discard();owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void defeatedWildCanBeLootedByOneDirectLeftClick(GameTestHelper h) {
         floor(h);
-        ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),new BlockPos(8,1,5));
+        ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(8,1,5));
         var data=wild.getPersistentData();data.putBoolean("MinemonWildEncounter",true);
-        data.putUUID("MinemonEncounterOwner",owner.getUUID());data.putString("MinemonEncounterState","downed");
+        data.store("MinemonEncounterOwner", net.minecraft.core.UUIDUtil.CODEC,owner.getUUID());data.putString("MinemonEncounterState","downed");
         wild.setWildEncounter(true);wild.setWildEncounterOwner(owner.getUUID());wild.setEncounterDowned(true);
-        var hit=new net.minecraftforge.event.entity.living.LivingAttackEvent(wild,net.minecraft.world.damagesource.DamageSource.playerAttack(owner),1.0F);
+        var hit=new net.neoforged.neoforge.event.entity.living.LivingAttackEvent(wild,net.minecraft.world.damagesource.owner.damageSources().playerAttack(owner),1.0F);
         PokecEvents.playerPokemonAttack(hit);
         check(hit.isCanceled()&&wild.isRemoved(),"one direct left-click collects and removes the defeated wild without opening a menu");
-        int collected=owner.getInventory().items.stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToInt(ItemStack::getCount).sum();
+        int collected=owner.getInventory().getNonEquipmentItems().stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToInt(ItemStack::getCount).sum();
         check(collected>0,"loot is delivered into the owner's inventory");
-        var duplicate=new net.minecraftforge.event.entity.living.LivingAttackEvent(wild,net.minecraft.world.damagesource.DamageSource.playerAttack(owner),1.0F);
+        var duplicate=new net.neoforged.neoforge.event.entity.living.LivingAttackEvent(wild,net.minecraft.world.damagesource.owner.damageSources().playerAttack(owner),1.0F);
         PokecEvents.playerPokemonAttack(duplicate);
-        int after=owner.getInventory().items.stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToInt(ItemStack::getCount).sum();
+        int after=owner.getInventory().getNonEquipmentItems().stream().filter(stack->ModItems.SOULS.values().stream().anyMatch(item->stack.is(item.get()))).mapToInt(ItemStack::getCount).sum();
         check(after==collected,"repeated attacks cannot duplicate the reward");
         owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void spawnEggEncounterCreditsLethalBlowToCompanion(GameTestHelper h) {
         floor(h);
-        ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature attacker=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),new BlockPos(5,1,5));
-        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("charmander").get(),new BlockPos(8,1,5));
+        ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature attacker=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(5,1,5));
+        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("charmander").get(),BlockPos.containing(8,1,5));
         attacker.tame(owner);attacker.setOwnerUUID(owner.getUUID());wild.setHealth(1.0F);
         WildEncounterManager.registerSpawnEggEncounter(wild,owner);
         int oldLevel=attacker.getPokemonLevel(),oldXp=attacker.getPokemonExperience();
@@ -564,27 +548,26 @@ public final class PokecGameTests {
         double oldTrainerXp=PokecPlayerData.trainerXp(owner);
         int rewardHalfUnits=br.com.petrickfaria.minemon.entity.PokemonProgression.xpRewardHalfUnitsForWildRarity(
                 wild.getPokemonRarity(),br.com.petrickfaria.minemon.config.MinemonConfig.POKEMON_XP_PER_ZOMBIE.get());
-        check(WildEncounterManager.enterDowned(wild,net.minecraft.world.damagesource.DamageSource.mobAttack(attacker)),"lethal companion hit downs an owned spawn-egg encounter");
-        check(wild.getPersistentData().getBoolean("MinemonCompanionXpHandled"),"spawn-egg lethal blow is recorded by the exactly-once XP handler");
+        check(WildEncounterManager.enterDowned(wild,net.minecraft.world.damagesource.attacker.damageSources().mobAttack(attacker)),"lethal companion hit downs an owned spawn-egg encounter");
+        check(wild.getPersistentData().getBooleanOr("MinemonCompanionXpHandled", false),"spawn-egg lethal blow is recorded by the exactly-once XP handler");
         check(attacker.getPokemonLevel()>oldLevel||attacker.getPokemonExperience()>oldXp,
                 "spawn-egg lethal blow awards rarity-scaled Pokémon XP");
         check(PokecPlayerData.trainerLevel(owner)>oldTrainerLevel||PokecPlayerData.trainerXp(owner)>oldTrainerXp,
                 "trainer receives the additional ten percent share");
         double awardedTrainerXp=PokecPlayerData.trainerXp(owner);
         int awardedLevel=attacker.getPokemonLevel(),awardedXp=attacker.getPokemonExperience();
-        WildEncounterManager.awardCompanionExperience(wild,net.minecraft.world.damagesource.DamageSource.mobAttack(attacker));
+        WildEncounterManager.awardCompanionExperience(wild,net.minecraft.world.damagesource.attacker.damageSources().mobAttack(attacker));
         check(attacker.getPokemonLevel()==awardedLevel&&attacker.getPokemonExperience()==awardedXp,"the same encounter cannot award companion XP twice");
         check(PokecPlayerData.trainerXp(owner)==awardedTrainerXp,"the same encounter cannot award trainer XP twice");
         attacker.discard();wild.discard();owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=200)
     public static void masterBallStoresWildEncounterWithoutDomesticatingIt(GameTestHelper h) {
         floor(h);
-        ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),new BlockPos(8,1,5));
+        ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(8,1,5));
         wild.getPersistentData().putBoolean("MinemonWildEncounter",true);
-        wild.getPersistentData().putUUID("MinemonEncounterOwner",UUID.randomUUID());
+        wild.getPersistentData().store("MinemonEncounterOwner", net.minecraft.core.UUIDUtil.CODEC,UUID.randomUUID());
         wild.getPersistentData().putString("MinemonEncounterState","active");
         wild.setCustomName(net.minecraft.network.chat.Component.literal("Stored Wild Pokémon"));
         wild.setHealth(3.0F);
@@ -593,61 +576,58 @@ public final class PokecGameTests {
         var result=ModItems.MASTER_BALL.get().interactLivingEntity(ball,owner,wild,InteractionHand.MAIN_HAND);
         var stored=PokeballItem.readStoredEntity(owner.getMainHandItem());
         check(result.consumesAction()&&stored!=null,"Master Ball stores a wild encounter without conventional capture rolls");
-        var forgeData=stored.entityData().getCompound("ForgeData");
-        check(forgeData.getBoolean("MinemonWildEncounter")
-                &&forgeData.getString("MinemonEncounterState").equals("active"),
+        var forgeData=stored.entityData().getCompoundOrEmpty("ForgeData");
+        check(forgeData.getBooleanOr("MinemonWildEncounter", false)
+                &&forgeData.getStringOr("MinemonEncounterState", "").equals("active"),
                 "Master Ball preserves wild encounter state in entity NBT");
-        check(stored.entityData().getBoolean("Tame")==false,
+        check(stored.entityData().getBooleanOr("Tame", false)==false,
                 "stored wild encounter remains untamed in the saved entity data");
-        var releaseHit=new BlockHitResult(Vec3.atCenterOf(h.absolutePos(new BlockPos(5,0,5))),
-                net.minecraft.core.Direction.UP,h.absolutePos(new BlockPos(5,0,5)),false);
+        var releaseHit=new BlockHitResult(Vec3.atCenterOf(h.absolutePos(BlockPos.containing(5,0,5))),
+                net.minecraft.core.Direction.UP,h.absolutePos(BlockPos.containing(5,0,5)),false);
         var release=ModItems.MASTER_BALL.get().useOn(new net.minecraft.world.item.context.UseOnContext(
                 owner,InteractionHand.MAIN_HAND,releaseHit));
         var restored=h.getLevel().getEntitiesOfClass(MinemonCreature.class,
-                new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(3,1,3)),h.absolutePos(new BlockPos(12,5,8))),
+                net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(BlockPos.containing(3,1,3)),h.absolutePos(BlockPos.containing(12,5,8))),
                 entity->entity.hasCustomName()&&entity.getCustomName().getString().equals("Stored Wild Pokémon"));
         check(release.consumesAction()&&restored.size()==1
                 &&!restored.get(0).isTame()
-                &&restored.get(0).getPersistentData().getBoolean("MinemonWildEncounter"),
+                &&restored.get(0).getPersistentData().getBooleanOr("MinemonWildEncounter", false),
                 "released Master Ball restores the wild encounter without domesticating it");
         owner.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=120)
     public static void ordinaryMobKillAwardsCompanionAndTrainerExperienceOnce(GameTestHelper h) {
         floor(h);
-        ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature attacker=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),new BlockPos(5,1,5));
-        var zombie=h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,new BlockPos(8,1,5));
+        ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature attacker=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(5,1,5));
+        var zombie=h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,BlockPos.containing(8,1,5));
         attacker.tame(owner);attacker.setOwnerUUID(owner.getUUID());
         int expected=zombie.getExperienceReward();
-        WildEncounterManager.awardCompanionExperience(zombie,net.minecraft.world.damagesource.DamageSource.mobAttack(attacker));
-        check(zombie.getPersistentData().getBoolean("MinemonCompanionXpHandled"),"ordinary mob XP award is marked exactly once");
+        WildEncounterManager.awardCompanionExperience(zombie,net.minecraft.world.damagesource.attacker.damageSources().mobAttack(attacker));
+        check(zombie.getPersistentData().getBooleanOr("MinemonCompanionXpHandled", false),"ordinary mob XP award is marked exactly once");
         check(expected<=0||(attacker.getPokemonLevel()>1||attacker.getPokemonExperience()>0),
                 "companion receives ordinary mob XP");
         double expectedTrainer=Math.max(0,expected)*0.1D;
         check(Math.abs(PokecPlayerData.trainerXp(owner)-expectedTrainer)<1.0E-9D,
                 "trainer receives exactly ten percent of ordinary mob XP");
         double before=PokecPlayerData.trainerXp(owner);
-        WildEncounterManager.awardCompanionExperience(zombie,net.minecraft.world.damagesource.DamageSource.mobAttack(attacker));
+        WildEncounterManager.awardCompanionExperience(zombie,net.minecraft.world.damagesource.attacker.damageSources().mobAttack(attacker));
         check(PokecPlayerData.trainerXp(owner)==before,"duplicate mob death handling does not award trainer XP twice");
         owner.discard();zombie.discard();attacker.discard();h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=120)
     public static void encounterCapsMatchRequestedLimits(GameTestHelper h) {
         check(WildEncounterManager.MAX_ACTIVE==25,"active encounter cap is twenty-five");
         check(WildEncounterManager.MAX_DOWNED==10,"downed encounter cap is ten");
         h.succeed();
     }
 
-    @GameTest(template="test_arena",timeoutTicks=120)
     public static void captureCommitsOnlyAfterTheBallAnimationCompletes(GameTestHelper h) {
         floor(h);
-        ServerPlayer owner=player(h,h.absolutePos(new BlockPos(7,1,5)));
-        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),new BlockPos(8,1,5));
+        ServerPlayer owner=player(h,h.absolutePos(BlockPos.containing(7,1,5)));
+        MinemonCreature wild=h.spawn(ModEntities.SPECIES.get("bulbasaur").get(),BlockPos.containing(8,1,5));
         var data=wild.getPersistentData();data.putBoolean("MinemonWildEncounter",true);
-        data.putUUID("MinemonEncounterOwner",owner.getUUID());data.putString("MinemonEncounterState","downed");
+        data.store("MinemonEncounterOwner", net.minecraft.core.UUIDUtil.CODEC,owner.getUUID());data.putString("MinemonEncounterState","downed");
         wild.setWildEncounter(true);wild.setWildEncounterOwner(owner.getUUID());wild.setEncounterDowned(true);
         WildEncounterManager.markCapturePending(wild);
         check(CaptureBallProjectile.launch((net.minecraft.server.level.ServerLevel)h.getLevel(),owner,wild,true,false,false,InteractionHand.MAIN_HAND),"capture animation projectile should spawn");

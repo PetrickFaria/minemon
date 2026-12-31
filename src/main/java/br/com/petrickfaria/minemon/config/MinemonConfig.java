@@ -1,26 +1,26 @@
 package br.com.petrickfaria.minemon.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class MinemonConfig {
     public static final int DEFAULT_BREEDING_STAGE_BONUS_PERCENT = 5;
     public static final int DEFAULT_BREEDING_RARITY_BONUS_PERCENT = 5;
     public static final int DEFAULT_BREEDING_MIN_CHANCE_PERCENT = 5;
     public static final int DEFAULT_BREEDING_MAX_CHANCE_PERCENT = 95;
-    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-    public static final ForgeConfigSpec.IntValue TAME_CHANCE_PERCENT;
-    public static final ForgeConfigSpec.IntValue POKEMON_MAX_LEVEL;
-    public static final ForgeConfigSpec.IntValue POKEMON_XP_PER_ZOMBIE;
-    public static final ForgeConfigSpec.BooleanValue NATURAL_SPAWNING_ENABLED;
-    public static final ForgeConfigSpec.IntValue TREAT_HEAL_AMOUNT;
-    public static final ForgeConfigSpec.IntValue TREAT_BREEDING_COOLDOWN_TICKS;
-    public static final ForgeConfigSpec.IntValue BREEDING_STAGE_BONUS_PERCENT;
-    public static final ForgeConfigSpec.IntValue BREEDING_RARITY_BONUS_PERCENT;
-    public static final ForgeConfigSpec.IntValue BREEDING_MIN_CHANCE_PERCENT;
-    public static final ForgeConfigSpec.IntValue BREEDING_MAX_CHANCE_PERCENT;
-    public static final ForgeConfigSpec.BooleanValue TREAT_BREEDING_ENABLED;
-    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> TREAT_DISABLED_BREEDING_SPECIES;
-    public static final ForgeConfigSpec SPEC;
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec.IntValue TAME_CHANCE_PERCENT;
+    public static final ModConfigSpec.IntValue POKEMON_MAX_LEVEL;
+    public static final ModConfigSpec.IntValue POKEMON_XP_PER_ZOMBIE;
+    public static final ModConfigSpec.BooleanValue NATURAL_SPAWNING_ENABLED;
+    public static final ModConfigSpec.IntValue TREAT_HEAL_AMOUNT;
+    public static final ModConfigSpec.IntValue TREAT_BREEDING_COOLDOWN_TICKS;
+    public static final ModConfigSpec.IntValue BREEDING_STAGE_BONUS_PERCENT;
+    public static final ModConfigSpec.IntValue BREEDING_RARITY_BONUS_PERCENT;
+    public static final ModConfigSpec.IntValue BREEDING_MIN_CHANCE_PERCENT;
+    public static final ModConfigSpec.IntValue BREEDING_MAX_CHANCE_PERCENT;
+    public static final ModConfigSpec.BooleanValue TREAT_BREEDING_ENABLED;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> TREAT_DISABLED_BREEDING_SPECIES;
+    public static final ModConfigSpec SPEC;
 
     static {
         BUILDER.push("companions");

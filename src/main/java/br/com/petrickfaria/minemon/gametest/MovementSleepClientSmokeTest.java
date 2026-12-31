@@ -11,13 +11,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Real integrated-server/client transitions; a second launch reopens the saved world. */
-final class MovementSleepClientSmokeTest {
+@net.neoforged.fml.common.EventBusSubscriber(modid="minemon_gen1",value=net.neoforged.api.distmarker.Dist.CLIENT)
+public final class MovementSleepClientSmokeTest {
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void run(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        if(Boolean.getBoolean("minemon.clientSmokeFollowup")) tick();
+    }
     private static final boolean REOPEN=Boolean.getBoolean("minemon.followupReopen");
     private static final boolean SHALLOW=Boolean.getBoolean("minemon.followupShallow");
     private static final boolean CLIENT_DELAY=Boolean.getBoolean("minemon.followupClientDelay");
@@ -41,7 +46,7 @@ final class MovementSleepClientSmokeTest {
     private static volatile double maxClientBirdSleepStep;
     private static long lastTick=-1,start,settled=-1;
     private static volatile MinemonCreature fish,wildFish,bird,rock,awakeRock,gyarados,wildGyarados,seatedGyarados;
-    private static net.minecraft.world.entity.monster.Zombie zombie;
+    private static net.minecraft.world.entity.monster.zombie.Zombie zombie;
     private static ArmorStand camera;
     private static Vec3 previousFish,previousBird,previousClientFish,previousClientBird;
     private static double birdDrift,fishDrift;
@@ -58,12 +63,8 @@ final class MovementSleepClientSmokeTest {
         try{
             if(!opening){
                 if(!(mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen)||++ticks<40)return;
-                Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);boolean invoked=false;
-                for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
-                    if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");invoked=true;break;}
-                    if(method.getParameterCount()==1&&method.getParameterTypes()[0]==String.class){method.invoke(flows,"minemon-validation");invoked=true;break;}
-                }
-                check(invoked,"Prepared world could not be opened");opening=true;return;
+                ValidationWorld.open(mc, REOPEN);
+                opening=true;return;
             }
             if(mc.level==null||mc.player==null||mc.getSingleplayerServer()==null)return;
             if(!setup){
@@ -75,14 +76,14 @@ final class MovementSleepClientSmokeTest {
                         combatFlightRendered|=clip!=null&&(clip.contains("air")||clip.contains("attack"));
                     }
                     if(!entity.isSleeping())return;
-                    var left=model.getAnimationProcessor().getBone("eyelid_left");
-                    var right=model.getAnimationProcessor().getBone("eyelid_right");
+                    var left=model.bone("eyelid_left");
+                    var right=model.bone("eyelid_right");
                     if(fish!=null&&entity.getUUID().equals(fish.getUUID())){
-                        var fullLeft=model.getAnimationProcessor().getBone("eyelid_full_left");
-                        var fullRight=model.getAnimationProcessor().getBone("eyelid_full_right");
+                        var fullLeft=model.bone("eyelid_full_left");
+                        var fullRight=model.bone("eyelid_full_right");
                         goldeenEyes|=fullLeft!=null&&fullRight!=null&&!fullLeft.isHidden()&&!fullRight.isHidden();
                     }
-                    if(left!=null&&right!=null&&left.getPositionZ()<-.05F&&right.getPositionZ()<-.05F){
+                    if(left!=null&&right!=null&&left.getTranslateZ()<-.05F&&right.getTranslateZ()<-.05F){
                         if(bird!=null&&entity.getUUID().equals(bird.getUUID()))pidgeyEyes=true;
                         if(gyarados!=null&&entity.getUUID().equals(gyarados.getUUID()))gyaradosEyes=true;
                     }
@@ -103,7 +104,7 @@ final class MovementSleepClientSmokeTest {
                 double distance=subject==gyarados?8:4;
                 double targetY=client.getY()+client.getBbHeight()*.6D;
                 float yaw=38,pitch=12;
-                camera.moveTo(client.getX()+distance*.65, targetY+distance*.2-camera.getEyeHeight(),client.getZ()-distance*.8,yaw,pitch);
+                camera.snapTo(client.getX()+distance*.65, targetY+distance*.2-camera.getEyeHeight(),client.getZ()-distance*.8,yaw,pitch);
                 camera.yRotO=yaw;camera.xRotO=pitch;camera.setYHeadRot(yaw);camera.yHeadRotO=yaw;mc.setCameraEntity(camera);mc.options.hideGui=true;
             }
             var clientFish=mc.level.getEntity(fish.getId());
@@ -137,12 +138,12 @@ final class MovementSleepClientSmokeTest {
             }else previousClientBird=null;
             if(mc.screen==null&&mc.getOverlay()==null&&photo!=null&&!photo.equals(photoDone)&&!photoRequested){
                 photoRequested=true;String name=photo;
-                net.minecraft.client.Screenshot.grab(mc.gameDirectory,name+".png",mc.getMainRenderTarget(),message->{photoDone=name;photoRequested=false;});
+                net.minecraft.client.Screenshot.grab(mc.gameDirectory,name+".png",mc.getMainRenderTarget(),1,message->{photoDone=name;photoRequested=false;});
             }
         }catch(Exception problem){throw new IllegalStateException("Movement/sleep graphical setup failed",problem);}
     }
     private static MinemonCreature create(ServerLevel level,String slug,String tag,double x,double y,double z,ServerPlayer owner,String mode){
-        var entity=ModEntities.SPECIES.get(slug).get().create(level);entity.moveTo(x,y,z,180,0);entity.addTag(tag);
+        var entity=ModEntities.SPECIES.get(slug).get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);entity.snapTo(x,y,z,180,0);entity.addTag(tag);
         if(owner!=null){entity.tame(owner);entity.applyManagedBehavior(mode);}level.addFreshEntity(entity);return entity;
     }
     private static MinemonCreature find(ServerLevel level,String tag){
@@ -163,14 +164,14 @@ final class MovementSleepClientSmokeTest {
                 serverSleepAnchor=fish.position();
                 next(level,8);reopenReady=true;return;
             }
-            level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false,server);
-            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false,server);level.setDayTime(1000);
+            level.getGameRules().set(GameRules.SPAWN_MOBS,false,server);
+            level.getGameRules().set(GameRules.ADVANCE_TIME,false,server);level.setDayTime(1000);
             for(int x=0;x<32;x++)for(int z=0;z<32;z++)for(int y=100;y<=121;y++){
                 boolean wall=x==0||x==31||z==0||z==31;
-                level.setBlock(new BlockPos(x,y,z),(y==100||wall&&y<=119?Blocks.STONE:y<=118?Blocks.WATER:Blocks.AIR).defaultBlockState(),3);
+                level.setBlock(BlockPos.containing(x,y,z),(y==100||wall&&y<=119?Blocks.STONE:y<=118?Blocks.WATER:Blocks.AIR).defaultBlockState(),3);
             }
-            for(int x=40;x<=58;x++)for(int z=0;z<=18;z++)for(int y=100;y<=113;y++)level.setBlock(new BlockPos(x,y,z),(y==100?Blocks.STONE:Blocks.AIR).defaultBlockState(),3);
-            owner.setGameMode(GameType.CREATIVE);owner.getAbilities().flying=true;owner.onUpdateAbilities();owner.teleportTo(level,8.5,120,8.5,0,0);
+            for(int x=40;x<=58;x++)for(int z=0;z<=18;z++)for(int y=100;y<=113;y++)level.setBlock(BlockPos.containing(x,y,z),(y==100?Blocks.STONE:Blocks.AIR).defaultBlockState(),3);
+            owner.setGameMode(GameType.CREATIVE);owner.getAbilities().flying=true;owner.onUpdateAbilities();owner.teleportTo(level,8.5,120,8.5,java.util.Set.of(),0,0,false);
             fish=create(level,"goldeen","followup-free-fish",6.5,SHALLOW?117:104,8.5,owner,"free");
             wildFish=create(level,"goldeen","followup-wild-fish",6.5,SHALLOW?117:104,14.5,null,"");
             bird=create(level,"pidgey","followup-bird",48.5,103,8.5,owner,"sit");
@@ -232,7 +233,7 @@ final class MovementSleepClientSmokeTest {
             check(Math.abs(bird.getY()-101)<.05,"Seated Pidgey did not remain landed at night");
             if(!pidgeyEyes||!photograph("followup-pidgey-night-geodude"))return;
             report("PASS FOLLOWUP PIDGEY NIGHT: stable landed sleep and closed eyes beside awake/sleeping wild Geodude; no unprovoked target.");
-            zombie=EntityType.ZOMBIE.create(level);zombie.setNoAi(true);zombie.moveTo(48.5,101,12.5,0,0);zombie.setHealth(6);level.addFreshEntity(zombie);pidgeyEyes=false;next(level,4);
+            zombie=EntityType.ZOMBIE.create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);zombie.setNoAi(true);zombie.snapTo(48.5,101,12.5,0,0);zombie.setHealth(6);level.addFreshEntity(zombie);pidgeyEyes=false;next(level,4);
         }else if(phase==4){
             check(bird.isOrderedToSit(),"Combat discarded the Pidgey's seated command");
             if(!bird.isSleeping()&&bird.getTarget()==zombie&&bird.getY()>101.7)combatHoverSeen=true;

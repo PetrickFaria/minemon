@@ -9,22 +9,16 @@ import br.com.petrickfaria.minemon.registry.ModVillagers;
 import br.com.petrickfaria.minemon.menu.ModMenus;
 import br.com.petrickfaria.minemon.sound.CustomSoundFolders;
 import br.com.petrickfaria.minemon.network.MinemonNetwork;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import software.bernie.geckolib3.GeckoLib;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.bus.api.IEventBus;
 
 @Mod(Minemon.MOD_ID)
 public final class Minemon {
     public static final String MOD_ID = "minemon_gen1";
 
-    public Minemon() {
-        // Registers GeckoLib's resource reload listener and model cache. Without this,
-        // AnimatedGeoModel can resolve the resource location but finds no parsed geo model.
-        GeckoLib.initialize();
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+    public Minemon(IEventBus bus, net.neoforged.fml.ModContainer container) {
+        ModItems.TABS.register(bus);
         ModEntities.ENTITIES.register(bus);
         ModParticles.PARTICLE_TYPES.register(bus);
         ModBlocks.BLOCKS.register(bus);
@@ -34,8 +28,8 @@ public final class Minemon {
         ModItems.ITEMS.register(bus);
         ModItems.TREAT_ITEMS.register(bus);
         ModMenus.MENUS.register(bus);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, MinemonConfig.SPEC);
-        MinemonNetwork.register();
+        container.registerConfig(ModConfig.Type.COMMON, MinemonConfig.SPEC);
+        bus.addListener(MinemonNetwork::register);
         CustomSoundFolders.createAll();
     }
 }

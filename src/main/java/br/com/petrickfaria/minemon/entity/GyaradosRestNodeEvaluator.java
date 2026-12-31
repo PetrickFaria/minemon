@@ -15,7 +15,7 @@ final class GyaradosRestNodeEvaluator extends AmphibiousNodeEvaluator {
  @Override public void prepare(PathNavigationRegion region,Mob mob){
   super.prepare(region,mob);obstacles=List.of();
   if(mob instanceof MinemonCreature pokemon&&pokemon.getSpeciesSlug().equals("gyarados")&&pokemon.isNightResting())
-   obstacles=mob.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,mob.getBoundingBox().inflate(Math.max(48,mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE))),
+   obstacles=mob.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,mob.getBoundingBox().inflate(Math.max(48,mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE))),
      other->other!=mob&&other.isAlive()&&!other.isSpectator()&&!other.noPhysics).stream().map(other->other.getBoundingBox().inflate(.02D)).toList();
  }
  @Override public void done(){super.done();obstacles=List.of();}

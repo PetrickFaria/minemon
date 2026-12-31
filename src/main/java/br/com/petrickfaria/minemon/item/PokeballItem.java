@@ -12,11 +12,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +29,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.registries.ForgeRegistries;
+
 
 /** Empty Pokéballs store only a domesticated Minemon owned by the interacting player. */
 public final class PokeballItem extends Item {
@@ -53,35 +57,35 @@ public final class PokeballItem extends Item {
 
     public static boolean isOccupied(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() instanceof PokeballItem
-                && stack.hasTag() && stack.getTag().contains(DATA_KEY, CompoundTag.TAG_COMPOUND);
+                && stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(DATA_KEY);
     }
 
     public static StoredPokemon readStored(ItemStack stack) {
         if (!isOccupied(stack)) return null;
-        CompoundTag data = stack.getTag().getCompound(DATA_KEY);
-        CompoundTag entityData = data.getCompound(POKEMON_KEY);
-        if (!data.hasUUID(OWNER_KEY) || !data.hasUUID(TOKEN_KEY) || entityData.isEmpty()) return null;
-        String species = data.getString(SLUG_KEY);
+        CompoundTag data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(DATA_KEY);
+        CompoundTag entityData = data.getCompoundOrEmpty(POKEMON_KEY);
+        if (!data.read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).isPresent() || !data.read(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC).isPresent() || entityData.isEmpty()) return null;
+        String species = data.getStringOr(SLUG_KEY, "");
         if (PokecSpecies.get(species) == null || !ModEntities.SPECIES.containsKey(species)) return null;
-        return new StoredPokemon(species, data.getUUID(OWNER_KEY), data.getString(OWNER_NAME_KEY),
-                data.getUUID(TOKEN_KEY), Math.max(1, data.getInt("Level")),
-                data.getFloat(HEALTH_KEY), data.getFloat(MAX_HEALTH_KEY), entityData.copy());
+        return new StoredPokemon(species, data.read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).orElse(null), data.getStringOr(OWNER_NAME_KEY, ""),
+                data.read(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC).orElse(null), Math.max(1, data.getIntOr("Level", 0)),
+                data.getFloatOr(HEALTH_KEY, 0F), data.getFloatOr(MAX_HEALTH_KEY, 0F), entityData.copy());
     }
 
     public static StoredEntity readStoredEntity(ItemStack stack) {
         if (!isOccupied(stack)) return null;
-        CompoundTag data = stack.getTag().getCompound(DATA_KEY);
-        CompoundTag entityData = data.getCompound(POKEMON_KEY);
-        String entityType = data.getString("EntityType");
-        if (entityType.isBlank() || !data.hasUUID(OWNER_KEY) || !data.hasUUID(TOKEN_KEY) || entityData.isEmpty()) return null;
-        ResourceLocation id = ResourceLocation.tryParse(entityType);
-        if (id == null || ForgeRegistries.ENTITY_TYPES.getValue(id) == null) return null;
+        CompoundTag data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(DATA_KEY);
+        CompoundTag entityData = data.getCompoundOrEmpty(POKEMON_KEY);
+        String entityType = data.getStringOr("EntityType", "");
+        if (entityType.isBlank() || !data.read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).isPresent() || !data.read(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC).isPresent() || entityData.isEmpty()) return null;
+        Identifier id = Identifier.tryParse(entityType);
+        if (id == null || net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(id) == null) return null;
         CompoundTag restoredData = entityData.copy();
         // The ball record is the durable snapshot. Apply its canonical values after
         // copying the entity payload so health/sleep survive item-stack NBT reloads.
-        if (data.contains(HEALTH_KEY)) restoredData.putFloat("Health", data.getFloat(HEALTH_KEY));
-        if (data.contains(SLEEPING_KEY)) restoredData.putBoolean("MinemonSleeping", data.getBoolean(SLEEPING_KEY));
-        return new StoredEntity(entityType, data.getUUID(OWNER_KEY), data.getString(OWNER_NAME_KEY), data.getUUID(TOKEN_KEY), restoredData);
+        if (data.contains(HEALTH_KEY)) restoredData.putFloat("Health", data.getFloatOr(HEALTH_KEY, 0F));
+        if (data.contains(SLEEPING_KEY)) restoredData.putBoolean("MinemonSleeping", data.getBooleanOr(SLEEPING_KEY, false));
+        return new StoredEntity(entityType, data.read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).orElse(null), data.getStringOr(OWNER_NAME_KEY, ""), data.read(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC).orElse(null), restoredData);
     }
 
     public static ItemStack emptyBall() { return new ItemStack(br.com.petrickfaria.minemon.registry.ModItems.POKEBALL.get()); }
@@ -91,8 +95,9 @@ public final class PokeballItem extends Item {
     }
 
     public static void store(ItemStack ball, Mob creature, ServerPlayer owner) {
-        CompoundTag entityData = new CompoundTag();
-        creature.saveWithoutId(entityData);
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, creature.registryAccess());
+        creature.saveWithoutId(output);
+        CompoundTag entityData = output.buildResult();
         // Keep the live state authoritative in the stored payload. In particular,
         // do not let an earlier NBT snapshot restore full health or wake a sleeper.
         entityData.putFloat("Health", creature.getHealth());
@@ -100,7 +105,7 @@ public final class PokeballItem extends Item {
             entityData.putBoolean("MinemonSleeping", pokemon.isSleeping());
             entityData.putBoolean("MinemonDefeated", pokemon.isDefeated());
         }
-        var typeId = ForgeRegistries.ENTITY_TYPES.getKey(creature.getType());
+        var typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(creature.getType());
         if (typeId == null) throw new IllegalStateException("Minemon entity has no registered type");
         entityData.putString("id", typeId.toString());
 
@@ -108,27 +113,27 @@ public final class PokeballItem extends Item {
         data.put(POKEMON_KEY, entityData);
         if (creature instanceof MinemonCreature pokemon) data.putString(SLUG_KEY, pokemon.getSpeciesSlug());
         data.putString("EntityType", typeId.toString());
-        data.putUUID(OWNER_KEY, owner.getUUID());
-        data.putString(OWNER_NAME_KEY, owner.getGameProfile().getName());
-        data.putUUID(TOKEN_KEY, UUID.randomUUID());
+        data.store(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC, owner.getUUID());
+        data.putString(OWNER_NAME_KEY, owner.getGameProfile().name());
+        data.store(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC, UUID.randomUUID());
         data.putInt("Level", creature instanceof MinemonCreature pokemon ? pokemon.getPokemonLevel() : 0);
         data.putFloat(HEALTH_KEY, creature.getHealth());
         data.putFloat(MAX_HEALTH_KEY, creature.getMaxHealth());
         if (creature instanceof MinemonCreature pokemon) data.putBoolean(SLEEPING_KEY, pokemon.isSleeping());
-        ball.getOrCreateTag().put(DATA_KEY, data);
+        CustomData.update(DataComponents.CUSTOM_DATA, ball, tag -> tag.put(DATA_KEY, data));
+        ball.set(DataComponents.MAX_STACK_SIZE, 1);
     }
 
     private static void clearStored(ItemStack stack) {
-        if (!stack.hasTag()) return;
-        stack.getTag().remove(DATA_KEY);
-        if (stack.getTag().isEmpty()) stack.setTag(null);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(DATA_KEY));
+        stack.set(DataComponents.MAX_STACK_SIZE, 64);
     }
 
     @Override public InteractionResult interactLivingEntity(ItemStack stack, Player player,
                                                             LivingEntity target, InteractionHand hand) {
         if (!(target instanceof Mob mob) || isOccupied(stack)) return InteractionResult.PASS;
-        if (player.level.isClientSide) return InteractionResult.sidedSuccess(true);
-        if (!(player instanceof ServerPlayer serverPlayer) || !(player.level instanceof ServerLevel))
+        if (player.level().isClientSide()) return InteractionResult.SUCCESS;
+        if (!(player instanceof ServerPlayer serverPlayer) || !(player.level() instanceof ServerLevel))
             return InteractionResult.FAIL;
         if (!masterBall && mob instanceof MinemonCreature wild
                 && br.com.petrickfaria.minemon.pokec.WildEncounterManager.isEncounter(wild)) {
@@ -139,7 +144,7 @@ public final class PokeballItem extends Item {
             if (outcome == br.com.petrickfaria.minemon.pokec.WildEncounterManager.CaptureResult.INVALID)
                 return InteractionResult.FAIL;
             br.com.petrickfaria.minemon.pokec.WildEncounterManager.markCapturePending(wild);
-            boolean launched=br.com.petrickfaria.minemon.entity.CaptureBallProjectile.launch((ServerLevel) player.level,
+            boolean launched=br.com.petrickfaria.minemon.entity.CaptureBallProjectile.launch((ServerLevel) player.level(),
                     serverPlayer,wild,outcome==br.com.petrickfaria.minemon.pokec.WildEncounterManager.CaptureResult.CAPTURED,
                     outcome==br.com.petrickfaria.minemon.pokec.WildEncounterManager.CaptureResult.EXPIRED,masterBall,hand);
             if(!launched){br.com.petrickfaria.minemon.pokec.WildEncounterManager.abortCaptureAttempt(wild);return InteractionResult.FAIL;}
@@ -169,12 +174,12 @@ public final class PokeballItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack ball = player.getItemInHand(hand);
-        if (!isOccupied(ball)) return InteractionResultHolder.pass(ball);
-        if (level.isClientSide) return InteractionResultHolder.sidedSuccess(ball, true);
+        if (!isOccupied(ball)) return InteractionResult.PASS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel))
-            return InteractionResultHolder.fail(ball);
+            return InteractionResult.FAIL;
         var hit=getPlayerPOVHitResult(level,player,net.minecraft.world.level.ClipContext.Fluid.NONE);
         if(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS)
             hit=getPlayerPOVHitResult(level,player,net.minecraft.world.level.ClipContext.Fluid.ANY);
@@ -182,16 +187,16 @@ public final class PokeballItem extends Item {
         BlockPos origin = hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK
                 ? (level.getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)
                    ? hit.getBlockPos() : hit.getBlockPos().relative(hit.getDirection()))
-                : new BlockPos(target.x, target.y, target.z);
+                : BlockPos.containing(target.x, target.y, target.z);
         return release(ball, serverPlayer, serverLevel, hand, origin)
-                ? InteractionResultHolder.consume(player.getItemInHand(hand))
-                : InteractionResultHolder.fail(ball);
+                ? InteractionResult.CONSUME
+                : InteractionResult.FAIL;
     }
 
     @Override public InteractionResult useOn(UseOnContext context) {
         ItemStack ball = context.getItemInHand();
         if (!isOccupied(ball)) return InteractionResult.PASS;
-        if (context.getLevel().isClientSide) return InteractionResult.sidedSuccess(true);
+        if (context.getLevel().isClientSide()) return InteractionResult.SUCCESS;
         if (!(context.getPlayer() instanceof ServerPlayer player) || !(context.getLevel() instanceof ServerLevel level))
             return InteractionResult.FAIL;
         BlockPos origin = context.getClickedPos().relative(context.getClickedFace());
@@ -205,14 +210,14 @@ public final class PokeballItem extends Item {
         if (stored == null || !stored.owner().equals(player.getUUID())) return false;
         PokemonBallLedger ledger = PokemonBallLedger.get(level);
         if (ledger.isConsumed(stored.token())) return false;
-        ResourceLocation entityId = ResourceLocation.tryParse(stored.entityType());
-        var entityType = entityId == null ? null : ForgeRegistries.ENTITY_TYPES.getValue(entityId);
+        Identifier entityId = Identifier.tryParse(stored.entityType());
+        var entityType = entityId == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(entityId);
         if (entityType == null) return false;
         Entity restoredEntity = null;
         try {
-            restoredEntity = entityType.create(level);
+            restoredEntity = entityType.create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             if (!(restoredEntity instanceof Mob)) return false;
-            restoredEntity.load(stored.entityData().copy());
+            restoredEntity.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), stored.entityData().copy()));
         } catch (RuntimeException invalidData) {
             if (restoredEntity != null) restoredEntity.discard();
             return false;
@@ -230,7 +235,7 @@ public final class PokeballItem extends Item {
         }
         BlockPos safe = findSafePosition(level, restoredEntity, origin);
         if (safe == null) { restoredEntity.discard(); return false; }
-        restoredEntity.moveTo(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D, player.getYRot(), 0.0F);
+        restoredEntity.snapTo(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D, player.getYRot(), 0.0F);
         if (!level.addFreshEntity(restoredEntity)) { restoredEntity.discard(); return false; }
         if (!ledger.consume(stored.token())) {
             restoredEntity.discard();
@@ -276,22 +281,22 @@ public final class PokeballItem extends Item {
         if (stored == null) return Component.translatable(masterBall ? "item.minemon.master_ball" : "item.minemon.pokeball");
         StoredPokemon pokemon = readStored(stack);
         if (pokemon != null) { PokecSpecies.Entry species = PokecSpecies.get(pokemon.species()); return Component.translatable(masterBall ? "item.minemon.master_ball.stored" : "item.minemon.pokeball.stored", species == null ? pokemon.species() : species.name()); }
-        ResourceLocation id = ResourceLocation.tryParse(stored.entityType());
-        return Component.translatable("item.minemon.ball.stored_mob", id == null ? stored.entityType() : ForgeRegistries.ENTITY_TYPES.getValue(id).getDescription().getString());
+        Identifier id = Identifier.tryParse(stored.entityType());
+        return Component.translatable("item.minemon.ball.stored_mob", id == null ? stored.entityType() : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(id).getDescription().getString());
     }
 
-    @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    @Override public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         StoredEntity storedEntity = readStoredEntity(stack);
-        if (storedEntity == null) { tooltip.add(Component.translatable(masterBall ? "tooltip.minemon.master_ball.empty" : "tooltip.minemon.pokeball.empty")); return; }
+        if (storedEntity == null) { tooltip.accept(Component.translatable(masterBall ? "tooltip.minemon.master_ball.empty" : "tooltip.minemon.pokeball.empty")); return; }
         StoredPokemon stored = readStored(stack);
         if (stored != null) {
             PokecSpecies.Entry species = PokecSpecies.get(stored.species());
-            tooltip.add(Component.translatable("tooltip.minemon.pokeball.species", species == null ? stored.species() : species.name()));
-            tooltip.add(Component.translatable("tooltip.minemon.pokeball.level", stored.level()));
-            tooltip.add(Component.translatable("tooltip.minemon.pokeball.health", stored.health(), stored.maxHealth()));
-        } else tooltip.add(Component.translatable("tooltip.minemon.ball.mob", storedEntity.entityType()));
-        tooltip.add(Component.translatable("tooltip.minemon.pokeball.owner", storedEntity.ownerName()));
+            tooltip.accept(Component.translatable("tooltip.minemon.pokeball.species", species == null ? stored.species() : species.name()));
+            tooltip.accept(Component.translatable("tooltip.minemon.pokeball.level", stored.level()));
+            tooltip.accept(Component.translatable("tooltip.minemon.pokeball.health", stored.health(), stored.maxHealth()));
+        } else tooltip.accept(Component.translatable("tooltip.minemon.ball.mob", storedEntity.entityType()));
+        tooltip.accept(Component.translatable("tooltip.minemon.pokeball.owner", storedEntity.ownerName()));
     }
 
     @Override public boolean isFoil(ItemStack stack) { return isOccupied(stack); }

@@ -1,27 +1,27 @@
 modLoader="javafml"
-loaderVersion="[43,)"
+loaderVersion="[4,)"
 license="See ASSET_LICENSES.md; bundled assets are CC BY-NC 3.0"
 [[mods]]
 modId="minemon_gen1"
 version="${version}"
 displayName="Minemon (1ª Geração)"
 authors="PetrickFaria"
-description='''A standalone creature companion framework for Minecraft 1.19.2.'''
+description='''A standalone creature companion framework for Minecraft 1.21.11.'''
 [[dependencies.minemon_gen1]]
-modId="forge"
-mandatory=true
-versionRange="[43.5.0,44)"
+modId="neoforge"
+type="required"
+versionRange="[21.11.48]"
 ordering="NONE"
 side="BOTH"
 [[dependencies.minemon_gen1]]
 modId="minecraft"
-mandatory=true
-versionRange="[1.19.2,1.20)"
+type="required"
+versionRange="[1.21.11]"
 ordering="NONE"
 side="BOTH"
 [[dependencies.minemon_gen1]]
-modId="geckolib3"
-mandatory=true
-versionRange="[3.1.40,4)"
+modId="geckolib"
+type="required"
+versionRange="[5.4.7,6)"
 ordering="AFTER"
 side="BOTH"

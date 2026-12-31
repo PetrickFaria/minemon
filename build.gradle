@@ -2,7 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '5.1.77'
+    id 'net.neoforged.moddev' version '2.0.152'
 }
 
 group = 'br.com.petrickfaria.minemon'
@@ -19,15 +19,50 @@ if (!(resolvedModVersion ==~ /\d+\.\d{2}/)) {
     throw new GradleException("Invalid Minemon version: ${resolvedModVersion}")
 }
 version = resolvedModVersion
-base { archivesName = 'Minemon-1.19.2' }
+base { archivesName = 'minemon' }
 
-configurations {
-    library
-    implementation.extendsFrom library
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Keep in-game fixtures out of the distributable. Run with -Pvalidation for the complete suite.
+if (!project.hasProperty("validation")) {
+    sourceSets.main.java.exclude { f ->
+        def focused = project.hasProperty("clientSmokeFollowup") &&
+            f.name in ["MovementSleepClientSmokeTest.java", "ValidationWorld.java"]
+        !f.directory && !(project.hasProperty("startupCheck") && f.name == "StartupCheck.java") && !focused && (f.path.contains("/gametest/") || f.name == "PokemonCombatGameTests.java")
+    }
 }
-jarJar.enable()
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+neoForge {
+    version = neoforge_version
+    runs {
+        client {
+            client()
+            ['startupCheck','clientSmokeTest','clientSmokeFollowup','followupReopen','followupShallow','followupClientDelay'].each { key ->
+                systemProperty "minemon.$key", project.hasProperty(key).toString()
+            }
+        }
+        server { server() }
+        gameTestServer { type = "gameTestServer" }
+        configureEach {
+            gameDirectory = project.file(project.hasProperty("startupCheck") ? "run-neo/startup" : "run-neo")
+        }
+    }
+    mods {
+        minemon_gen1 { sourceSet sourceSets.main }
+    }
+}
+repositories {
+    mavenCentral()
+    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'; content { includeGroup 'software.bernie.geckolib' } }
+}
+neoForge.addModdingDependenciesTo(sourceSets.test)
+dependencies {
+    implementation 'software.bernie.geckolib:geckolib-neoforge-1.21.11:5.4.7'
+    implementation 'javazoom:jlayer:1.0.1'
+    jarJar('javazoom:jlayer:1.0.1') { version { strictly '[1.0.1,1.0.2)'; prefer '1.0.1' } }
+    testImplementation 'junit:junit:4.13.2'
+}
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs','10000'] }
 
 def runtimeSpecies = (findProperty('runtime_species') ?: 'bulbasaur')
         .toString().split(',').collect { it.trim().toLowerCase(Locale.ROOT) }.findAll { !it.isEmpty() }
@@ -35,8 +70,9 @@ def runtimeManifestFile = file('src/main/resources/data/minemon_gen1/runtime_spe
 def runtimeDefinitions = runtimeManifestFile.exists() ? new groovy.json.JsonSlurper().parse(runtimeManifestFile) : []
 
 processResources {
+    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py'
     inputs.property 'version', project.version
-    filesMatching('META-INF/mods.toml') {
+    filesMatching('META-INF/neoforge.mods.toml') {
         expand 'version': project.version
     }
     includeEmptyDirs = false
@@ -112,80 +148,8 @@ processResources {
             target.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(treatTranslations)) + '\n'
         }
         exec { commandLine 'python3', 'tools/prepare_runtime_assets.py', destinationDir.absolutePath }
+        exec { commandLine 'python3', 'tools/prepare_neoforge_resources.py', destinationDir.absolutePath }
     }
-}
-
-minecraft {
-    mappings channel: 'official', version: minecraft_version
-    runs {
-        configureEach {
-            workingDirectory project.file('run')
-            jvmArgs '-Xmx2G'
-            forceExit false
-            property 'forge.logging.console.level', 'info'
-            lazyToken('minecraft_classpath') {
-                configurations.library.copyRecursive().resolve().collect { it.absolutePath }.join(File.pathSeparator)
-            }
-            mods { minemon_gen1 { source sourceSets.main } }
-        }
-        client {
-            property 'forge.enabledGameTestNamespaces', 'minemon_gen1'
-            property 'minemon.clientSmokeTest', project.hasProperty('clientSmokeTest').toString()
-            property 'minemon.clientSmokeFollowup', project.hasProperty('clientSmokeFollowup').toString()
-            property 'minemon.followupReopen', project.hasProperty('followupReopen').toString()
-            property 'minemon.followupShallow', project.hasProperty('followupShallow').toString()
-            property 'minemon.followupClientDelay', project.hasProperty('followupClientDelay').toString()
-            property 'minemon.clientSmokeGhostLine', project.hasProperty('clientSmokeGhostLine').toString()
-            property 'minemon.clientSmokeGhostLinePersistence', project.hasProperty('clientSmokeGhostLinePersistence').toString()
-            property 'minemon.gastlyReopenIndex', (findProperty('gastlyReopenIndex') ?: '1').toString()
-            property 'minemon.clientSmokePatrol', project.hasProperty('clientSmokePatrol').toString()
-            property 'minemon.clientSmokeSleep', project.hasProperty('clientSmokeSleep').toString()
-            property 'minemon.clientSmokeReopen', project.hasProperty('clientSmokeReopen').toString()
-            property 'minemon.clientSmokeAir', project.hasProperty('clientSmokeAir').toString()
-            property 'minemon.clientSmokeAlakazamPose', project.hasProperty('clientSmokeAlakazamPose').toString()
-            property 'minemon.testFastAlakazamCycle', project.hasProperty('clientSmokeAlakazamPose').toString()
-            property 'minemon.clientSmokeWater', project.hasProperty('clientSmokeWater').toString()
-            property 'minemon.clientSmokeAudio', project.hasProperty('clientSmokeAudio').toString()
-            property 'minemon.clientSmokeRocketProfession', project.hasProperty('clientSmokeRocketProfession').toString()
-            property 'minemon.clientSmokeTreats', project.hasProperty('clientSmokeTreats').toString()
-            property 'minemon.clientSmokePokecBlock', project.hasProperty('clientSmokePokecBlock').toString()
-            property 'minemon.clientSmokeWildCapture', project.hasProperty('clientSmokeWildCapture').toString()
-            property 'minemon.clientSmokeWildCaptureReopen', project.hasProperty('clientSmokeWildCaptureReopen').toString()
-            property 'minemon.captureReopenIndex', (findProperty('captureReopenIndex') ?: '1').toString()
-            property 'minemon.clientSmokePokemonManagement', project.hasProperty('clientSmokePokemonManagement').toString()
-            property 'minemon.clientSmokeSpecies', (findProperty('clientSmokeSpecies') ?: '').toString()
-        }
-        server { args '--nogui' }
-        gameTestServer {
-            def group = (findProperty('followupGameTest') ?: '').toString()
-            property 'forge.enabledGameTestNamespaces', project.hasProperty('combatGameTest') ? 'minemon_damage' : project.hasProperty('followupGameTest') ? (group == 'bottom' ? 'minemon_bottom' : group == 'regression' ? 'minemon_navigation' : group == 'shore' ? 'minemon_shore' : group == 'movement' ? 'minemon_followup' : 'minemon_followup,minemon_shore,minemon_navigation,minemon_bottom') : 'minemon_gen1,minemon_followup,minemon_shore,minemon_navigation,minemon_bottom'
-        }
-    }
-}
-
-repositories {
-    maven { name = 'Forge'; url = 'https://maven.minecraftforge.net/' }
-    mavenCentral()
-    maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
-}
-
-dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    testImplementation 'junit:junit:4.13.2'
-    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.19:3.1.40')
-    library(group: 'javazoom', name: 'jlayer', version: '1.0.1') {
-        jarJar.pin(it, '1.0.1')
-    }
-    jarJar(group: 'javazoom', name: 'jlayer', version: '[1.0.1,1.0.2)') {
-        jarJar.pin(it, '1.0.1')
-    }
-    def osName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
-    def osArch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
-    def lwjglNatives = osName.contains('win') ? 'natives-windows'
-            : osName.contains('mac') ? (osArch.contains('aarch64') ? 'natives-macos-arm64' : 'natives-macos')
-            : (osArch.contains('aarch64') ? 'natives-linux-arm64' : 'natives-linux')
-    testRuntimeOnly "org.lwjgl:lwjgl:3.3.1:${lwjglNatives}"
-    testRuntimeOnly "org.lwjgl:lwjgl-stb:3.3.1:${lwjglNatives}"
 }
 
 tasks.named('processResources') {
@@ -204,13 +168,15 @@ tasks.named('processResources') {
 }
 
 jar {
+    archiveFileName = "minemon-${project.version}-1.21.11-neoforge.jar"
     exclude 'data/minemon_followup/**'
     exclude 'data/minemon_shore/**'
     exclude 'data/minemon_navigation/**'
     exclude 'data/minemon_bottom/**'
     exclude 'data/minemon_damage/**'
     exclude 'br/com/petrickfaria/minemon/gametest/**'
-    exclude 'data/minemon_gen1/structures/test_arena.nbt'
+    exclude "**/PokemonCombatGameTests*.class"
+    exclude 'data/minemon_gen1/structure/test_arena.nbt'
     from('ASSET_LICENSES.md') {
         into 'META-INF'
     }
@@ -228,30 +194,6 @@ jar {
     ]) }
 }
 
-jar.finalizedBy('reobfJar')
-// ForgeGradle produces the executable Jar-in-Jar artifact as a separate task.
-// Include it in assemble so build outputs the JLayer-bearing production JAR.
-tasks.named('jarJar') {
-    exclude 'data/minemon_followup/**'
-    exclude 'data/minemon_shore/**'
-    exclude 'data/minemon_navigation/**'
-    exclude 'data/minemon_bottom/**'
-    exclude 'data/minemon_damage/**'
-    archiveFileName = "minemon-${project.version}.jar"
-    finalizedBy('reobfJarJar')
-    exclude 'br/com/petrickfaria/minemon/gametest/**'
-    exclude 'data/minemon_gen1/structures/test_arena.nbt'
-    from('ASSET_LICENSES.md') {
-        into 'META-INF'
-    }
-    from('licenses/JLAYER-LGPL-2.1.txt') {
-        into 'META-INF'
-        rename { 'LICENSE-JLAYER-LGPL-2.1.txt' }
-    }
-}
-tasks.named('assemble') {
-    dependsOn tasks.named('jarJar')
-}
 
 test {
     dependsOn processResources

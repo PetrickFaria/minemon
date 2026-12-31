@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.RegistryObject;
+import java.util.function.Supplier;
 
 /** Menu anchor and short-lived, server-owned PokéC payment slots. */
 public final class PokecMenu extends AbstractContainerMenu {
@@ -45,7 +45,7 @@ public final class PokecMenu extends AbstractContainerMenu {
         for (int column = 0; column < 9; column++)
             addSlot(new net.minecraft.world.inventory.Slot(inventory, column, 0, 0));
         terminal = new PokecTerminalSlots(this, inventory);
-        if (!inventory.player.level.isClientSide && inventory.player instanceof ServerPlayer serverPlayer) {
+        if (!inventory.player.level().isClientSide() && inventory.player instanceof ServerPlayer serverPlayer) {
             stagedCoins = PokecPlayerData.stagedCoins(serverPlayer);
             stagedSouls = PokecPlayerData.stagedSouls(serverPlayer);
             conversionBall = PokecPlayerData.conversionBall(serverPlayer);
@@ -125,7 +125,7 @@ public final class PokecMenu extends AbstractContainerMenu {
         int coins = stagedCoins;
         stagedCoins = 0;
         while (coins > 0) {
-            int stackSize = Math.min(coins, ModItems.POKE_COIN.get().getMaxStackSize());
+            int stackSize = Math.min(coins, ModItems.POKE_COIN.get().getDefaultInstance().getMaxStackSize());
             player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.POKE_COIN.get(), stackSize));
             coins -= stackSize;
         }
@@ -137,9 +137,9 @@ public final class PokecMenu extends AbstractContainerMenu {
             var species = PokecSpecies.get(selectedSlug);
             type = species == null ? null : SoulType.fromSpeciesType(species.primaryType());
         }
-        RegistryObject<net.minecraft.world.item.Item> soul = type == null ? null : ModItems.SOULS.get(type.id());
+        Supplier<net.minecraft.world.item.Item> soul = type == null ? null : ModItems.SOULS.get(type.id());
         while (souls > 0 && soul != null) {
-            int stackSize = Math.min(souls, soul.get().getMaxStackSize());
+            int stackSize = Math.min(souls, soul.get().getDefaultInstance().getMaxStackSize());
             player.getInventory().placeItemBackInInventory(new ItemStack(soul.get(), stackSize));
             souls -= stackSize;
         }
@@ -186,9 +186,9 @@ public final class PokecMenu extends AbstractContainerMenu {
         terminal.refresh();
         super.broadcastChanges();
     }
-    @Override public boolean stillValid(Player player) { return stillValid(ContainerLevelAccess.create(player.level, pos), player, ModBlocks.POKEC.get()); }
+    @Override public boolean stillValid(Player player) { return stillValid(ContainerLevelAccess.create(player.level(), pos), player, ModBlocks.POKEC.get()); }
     @Override public void removed(Player player) {
-        if (!player.level.isClientSide && player instanceof ServerPlayer serverPlayer) { terminal.close(serverPlayer); returnEscrow(serverPlayer); }
+        if (!player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) { terminal.close(serverPlayer); returnEscrow(serverPlayer); }
         super.removed(player);
     }
 }

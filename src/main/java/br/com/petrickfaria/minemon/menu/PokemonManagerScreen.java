@@ -3,8 +3,8 @@ package br.com.petrickfaria.minemon.menu;
 import br.com.petrickfaria.minemon.pokec.ActivePokemonData;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.GuiComponent;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -32,47 +32,46 @@ public final class PokemonManagerScreen extends Screen {
             addRenderableWidget(modeButton(left + 306, y, pokemon, "free", "Livre"));
         }
         if (entries.size() > VISIBLE_ROWS) {
-            addRenderableWidget(new Button(left+332, top-21, 24, 18, Component.literal("▲"),
+            addRenderableWidget(MinemonGui.button(left+332, top-21, 24, 18, Component.literal("▲"),
                     b -> { firstRow=Math.max(0,firstRow-1); refreshRows(); }));
-            addRenderableWidget(new Button(left+332, top+VISIBLE_ROWS*37-3, 24, 18, Component.literal("▼"),
+            addRenderableWidget(MinemonGui.button(left+332, top+VISIBLE_ROWS*37-3, 24, 18, Component.literal("▼"),
                     b -> { firstRow=Math.min(entries.size()-VISIBLE_ROWS,firstRow+1); refreshRows(); }));
         }
-        addRenderableWidget(new Button(left+136, top+VISIBLE_ROWS*37+3, 88, 20, Component.literal("Fechar"), b -> onClose()));
+        addRenderableWidget(MinemonGui.button(left+136, top+VISIBLE_ROWS*37+3, 88, 20, Component.literal("Fechar"), b -> onClose()));
     }
 
     private void refreshRows() { clearWidgets(); init(); }
 
     private Button modeButton(int x, int y, ActivePokemonData.Entry pokemon, String mode, String label) {
         String text = pokemon.behavior().equals(mode) ? "✓" + label : label;
-        return new Button(x, y, 53, 20, Component.literal(text), button ->
+        return MinemonGui.button(x, y, 53, 20, Component.literal(text), button ->
                 br.com.petrickfaria.minemon.network.MinemonNetwork.setManagedPokemonBehavior(pokemon.id(), mode));
     }
 
-    @Override public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-        renderBackground(pose);
+    @Override public void render(GuiGraphics pose, int mouseX, int mouseY, float partialTick) {
+
         int left=(width-360)/2, top=(height-230)/2;
-        GuiComponent.fill(pose,left,top,left+360,top+230,0xE0101010);
-        GuiComponent.fill(pose,left,top,left+360,top+1,0xFF806040);
-        GuiComponent.fill(pose,left,top+229,left+360,top+230,0xFF806040);
-        GuiComponent.fill(pose,left,top,left+1,top+230,0xFF806040);
-        GuiComponent.fill(pose,left+359,top,left+360,top+230,0xFF806040);
-        font.draw(pose,title,width/2-font.width(title)/2,top+8,0xFFFFFF);
+        pose.fill(left,top,left+360,top+230,0xE0101010);
+        pose.fill(left,top,left+360,top+1,0xFF806040);
+        pose.fill(left,top+229,left+360,top+230,0xFF806040);
+        pose.fill(left,top,left+1,top+230,0xFF806040);
+        pose.fill(left+359,top,left+360,top+230,0xFF806040);
+        MinemonGui.text(pose, font, title,width/2-font.width(title)/2,top+8,0xFFFFFF);
         String emptyMessage="Nenhum Pokémon domesticado registrado";
-        if(entries.isEmpty()) font.draw(pose,emptyMessage,width/2-font.width(emptyMessage)/2,top+78,0xC0C0C0);
+        if(entries.isEmpty()) MinemonGui.text(pose, font, emptyMessage,width/2-font.width(emptyMessage)/2,top+78,0xC0C0C0);
         int visible=Math.min(VISIBLE_ROWS,Math.max(0,entries.size()-firstRow));
         for(int row=0;row<visible;row++){
             var entry=entries.get(firstRow+row);int y=top+25+row*37;
             var egg=br.com.petrickfaria.minemon.registry.ModItems.EGGS.get(entry.species());
-            if(egg!=null)net.minecraft.client.Minecraft.getInstance().getItemRenderer()
-                    .renderAndDecorateItem(egg.get().getDefaultInstance(),left+8,y-1);
-            font.draw(pose,entry.name(),left+30,y,0xFFFFFF);
-            font.draw(pose,entry.species()+"  ·  Nível "+entry.level(),left+30,y+12,0xA0A0A0);
+            if(egg!=null)pose.renderItem(egg.get().getDefaultInstance(),left+8,y-1);
+            MinemonGui.text(pose, font, entry.name(),left+30,y,0xFFFFFF);
+            MinemonGui.text(pose, font, entry.species()+"  ·  Nível "+entry.level(),left+30,y+12,0xA0A0A0);
         }
         super.render(pose,mouseX,mouseY,partialTick);
     }
 
-    @Override public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if(entries.size()<=VISIBLE_ROWS)return super.mouseScrolled(mouseX,mouseY,delta);
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double delta) {
+        if(entries.size()<=VISIBLE_ROWS)return super.mouseScrolled(mouseX,mouseY, horizontal, delta);
         firstRow=Math.max(0,Math.min(entries.size()-VISIBLE_ROWS,firstRow+(delta<0?1:-1)));
         refreshRows();
         return true;

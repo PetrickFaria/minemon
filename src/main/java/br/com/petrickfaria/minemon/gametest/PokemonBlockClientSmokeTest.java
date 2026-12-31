@@ -3,12 +3,12 @@ package br.com.petrickfaria.minemon.gametest;
 import br.com.petrickfaria.minemon.block.PokecBlock;
 import br.com.petrickfaria.minemon.registry.ModBlocks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.ModelIdentifier;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.client.CameraType;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /** Validates the baked PokéC models and photographs the placed block in the real client. */
 final class PokemonBlockClientSmokeTest {
@@ -35,8 +35,8 @@ final class PokemonBlockClientSmokeTest {
     private static volatile net.minecraft.core.BlockPos base;
     private static volatile boolean viewReady;
 
-    static void tick(TickEvent.ClientTickEvent event) {
-        if (done || event.phase != TickEvent.Phase.END) return;
+    static void tick(ClientTickEvent.Post event) {
+        if (done) return;
         Minecraft mc = Minecraft.getInstance();
         if (++ticks == 1) System.out.println("[POKÉC BLOCK CLIENT] screenshot and baked-model validation started");
         if (mc.player == null || mc.level == null) {
@@ -70,7 +70,7 @@ final class PokemonBlockClientSmokeTest {
             server.execute(() -> {
                 var player = server.getPlayerList().getPlayer(playerId);
                 if (player == null) throw new IllegalStateException("PokéC screenshot player is not loaded");
-                var level = (net.minecraft.server.level.ServerLevel) player.level;
+                var level = (net.minecraft.server.level.ServerLevel) player.level();
                 player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 player.setHealth(player.getMaxHealth());
                 player.getInventory().setItem(0,br.com.petrickfaria.minemon.registry.ModItems.POKEC.get().getDefaultInstance());
@@ -112,7 +112,7 @@ final class PokemonBlockClientSmokeTest {
                 String filename="pokec-inventory-sprite.png";
                 if(!captureRequested){
                     captureRequested=true;
-                    net.minecraft.client.Screenshot.grab(mc.gameDirectory,filename,mc.getMainRenderTarget(),message->captureFinished=true);
+                    net.minecraft.client.Screenshot.grab(mc.gameDirectory,filename,mc.getMainRenderTarget(),1,message->captureFinished=true);
                     return;
                 }
                 if(!captureFinished)return;
@@ -140,11 +140,11 @@ final class PokemonBlockClientSmokeTest {
                 throw new IllegalStateException("Registered PokéC inventory item must bake as a flat sprite");
             var quads = itemModel.getQuads(null, null, net.minecraft.util.RandomSource.create(0));
             if (quads.isEmpty() || quads.stream().anyMatch(q -> !q.getSprite().getName()
-                    .equals(new ResourceLocation("minemon", "item/pokec"))))
+                    .equals(Identifier.fromNamespaceAndPath("minemon", "item/pokec"))))
                 throw new IllegalStateException("PokéC inventory quads must use the intended sprite, never missingno");
             for (String facing : new String[]{"north", "east", "south", "west"}) {
                 for (String half : new String[]{"lower", "upper"}) {
-                    var modelId = new ModelResourceLocation(new ResourceLocation("minemon_gen1", "pokec"),
+                    var modelId = new ModelIdentifier(Identifier.fromNamespaceAndPath("minemon_gen1", "pokec"),
                             "facing=" + facing + ",half=" + half);
                     if (mc.getModelManager().getModel(modelId) == mc.getModelManager().getMissingModel())
                         throw new IllegalStateException("Missing PokéC baked model " + modelId);
@@ -153,7 +153,7 @@ final class PokemonBlockClientSmokeTest {
             for (String texture : new String[]{"pokec_dark", "pokec_red", "pokec_white", "pokec_gray", "pokec_side",
                     "pokec_vent", "pokec_glow", "pokec_button", "pokec_pokeball", "pokec_pokeball_red",
                     "pokec_pokeball_white", "pokec_screen"}) {
-                var id = new ResourceLocation("minemon_gen1", "textures/block/" + texture + ".png");
+                var id = Identifier.fromNamespaceAndPath("minemon_gen1", "textures/block/" + texture + ".png");
                 if (mc.getResourceManager().getResource(id).isEmpty()) throw new IllegalStateException("Missing PokéC block texture " + id);
             }
             String filename = "pokec-print-" + VIEWS[view].name() + ".png";
@@ -161,7 +161,7 @@ final class PokemonBlockClientSmokeTest {
             if (!captureRequested) {
                 java.nio.file.Files.deleteIfExists(output);
                 captureRequested = true;
-                net.minecraft.client.Screenshot.grab(mc.gameDirectory, filename, mc.getMainRenderTarget(),
+                net.minecraft.client.Screenshot.grab(mc.gameDirectory, filename, mc.getMainRenderTarget(),1,
                         message -> captureFinished = true);
                 return;
             }

@@ -6,15 +6,16 @@ import br.com.petrickfaria.minemon.block.RocketBlock;
 import br.com.petrickfaria.minemon.block.BreedingEggBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.material.Material;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Supplier;
 
 public final class ModBlocks {
-    public static final DeferredRegister<Block> BLOCKS=DeferredRegister.create(ForgeRegistries.BLOCKS,Minemon.MOD_ID);
-    public static final RegistryObject<Block> POKEC=BLOCKS.register("pokec",()->new PokecBlock(Block.Properties.of(Material.METAL).strength(4.0F,6.0F).sound(SoundType.METAL).lightLevel(state -> state.getValue(PokecBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? 8 : 4).noOcclusion()));
-    public static final RegistryObject<Block> BREEDING_EGG=BLOCKS.register("breeding_egg",BreedingEggBlock::new);
-    public static final RegistryObject<Block> ROCKET_BLOCK=BLOCKS.register("rocket_block",()->new RocketBlock(Block.Properties.of(Material.METAL).strength(4.0F,6.0F).sound(SoundType.METAL)));
+    public static final DeferredRegister<Block> BLOCKS=DeferredRegister.create(net.minecraft.core.registries.BuiltInRegistries.BLOCK,Minemon.MOD_ID);
+    public static final Supplier<Block> POKEC=BLOCKS.register("pokec",id->new PokecBlock(Block.Properties.of().setId(ResourceKey.create(Registries.BLOCK,id)).strength(4.0F,6.0F).sound(SoundType.METAL).lightLevel(state -> state.getValue(PokecBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? 8 : 4).noOcclusion()));
+    public static final Supplier<Block> BREEDING_EGG=BLOCKS.register("breeding_egg",id -> new BreedingEggBlock(Block.Properties.of().setId(ResourceKey.create(Registries.BLOCK,id)).strength(.3F).noOcclusion().sound(SoundType.METAL)));
+    public static final Supplier<Block> ROCKET_BLOCK=BLOCKS.register("rocket_block",id->new RocketBlock(Block.Properties.of().setId(ResourceKey.create(Registries.BLOCK,id)).strength(4.0F,6.0F).sound(SoundType.METAL)));
     private ModBlocks(){}
 }

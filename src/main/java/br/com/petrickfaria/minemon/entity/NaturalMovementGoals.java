@@ -21,9 +21,9 @@ public final class NaturalMovementGoals {
         if (!SpeciesBehaviorProfiles.canFly(mob.getSpeciesSlug()) || !mob.isNightResting()
                 || !SpeciesBehaviorProfiles.landsForNightRest(mob.getSpeciesSlug())) return false;
         double surface=mob.naturalSurface();
-        BlockPos under=new BlockPos(mob.getX(),Mth.floor(surface-1.0E-6D),mob.getZ());
-        boolean overWater=mob.isInWaterOrBubble()||mob.level.hasChunkAt(under)
-                &&mob.level.getFluidState(under).is(FluidTags.WATER);
+        BlockPos under=BlockPos.containing(mob.getX(),Mth.floor(surface-1.0E-6D),mob.getZ());
+        boolean overWater=mob.isInWater()||mob.level().hasChunkAt(under)
+                &&mob.level().getFluidState(under).is(FluidTags.WATER);
         return overWater || mob.isFlyingSpecies() && !hasThreeBlockWaterClearance(mob,mob.getBoundingBox());
     }
 
@@ -33,12 +33,12 @@ public final class NaturalMovementGoals {
         for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
             boolean close=NightShoreLandingRules.waterIsTooClose(box,x,z,3.0D);
             if (!close) continue;
-            BlockPos column = new BlockPos(x, Mth.floor(box.minY), z);
-            boolean loaded=mob.level.hasChunkAt(column);
+            BlockPos column = BlockPos.containing(x, Mth.floor(box.minY), z);
+            boolean loaded=mob.level().hasChunkAt(column);
             if (!loaded) continue;
-            int surface = mob.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,x,z);
-            for (int depth = 1; depth <= 4 && surface - depth >= mob.level.getMinBuildHeight(); depth++)
-                if (mob.level.getFluidState(new BlockPos(x,surface-depth,z)).is(FluidTags.WATER)) return false;
+            int surface = mob.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,x,z);
+            for (int depth = 1; depth <= 4 && surface - depth >= mob.level().getMinY(); depth++)
+                if (mob.level().getFluidState(BlockPos.containing(x,surface-depth,z)).is(FluidTags.WATER)) return false;
         }
         return true;
     }
@@ -50,8 +50,8 @@ public final class NaturalMovementGoals {
         int minZ=Mth.floor(box.minZ-3.0D),maxZ=Mth.floor(box.maxZ+3.0D);
         for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++){
             if(!NightShoreLandingRules.waterIsTooClose(box,x,z,3.0D))continue;
-            BlockPos water=new BlockPos(x,waterY,z);
-            if(mob.level.hasChunkAt(water)&&mob.level.getFluidState(water).is(FluidTags.WATER))return false;
+            BlockPos water=BlockPos.containing(x,waterY,z);
+            if(mob.level().hasChunkAt(water)&&mob.level().getFluidState(water).is(FluidTags.WATER))return false;
         }
         return true;
     }
@@ -60,9 +60,9 @@ public final class NaturalMovementGoals {
     public static double surfaceBelow(Level level, double x, double feetY, double z) {
         int blockX = Mth.floor(x);
         int blockZ = Mth.floor(z);
-        for (int y = Mth.floor(feetY - 0.001D); y >= level.getMinBuildHeight(); y--) {
-            BlockPos pos = new BlockPos(blockX, y, blockZ);
-            if (!level.hasChunkAt(pos)) return level.getMinBuildHeight();
+        for (int y = Mth.floor(feetY - 0.001D); y >= level.getMinY(); y--) {
+            BlockPos pos = BlockPos.containing(blockX, y, blockZ);
+            if (!level.hasChunkAt(pos)) return level.getMinY();
             // Open water is a navigable surface too. Measuring from the seabed
             // would otherwise pull flyers underwater above deep lakes/oceans.
             double top=level.getFluidState(pos).is(FluidTags.WATER)
@@ -81,7 +81,7 @@ public final class NaturalMovementGoals {
             }
             if (top>0.0D) return y+top;
         }
-        return level.getMinBuildHeight();
+        return level.getMinY();
     }
 
     /** Sleep has priority over patrol, following and combat, but descent still uses a real path. */
@@ -110,7 +110,7 @@ public final class NaturalMovementGoals {
 
         @Override public boolean canUse() {
             if (this.mob.needsFreeReturn()) return false;
-            if (!this.mob.wantsNaturalLanding() || (!this.mob.commandLanding()&&!this.mob.isSleeping()&&!this.mob.isNightResting()&&!this.mob.naturalBehaviorActive()) || this.mob.isOnGround() && !this.mob.isInWaterOrBubble() || this.mob.isPassenger()) return false;
+            if (!this.mob.wantsNaturalLanding() || (!this.mob.commandLanding()&&!this.mob.isSleeping()&&!this.mob.isNightResting()&&!this.mob.naturalBehaviorActive()) || this.mob.onGround() && !this.mob.isInWater() || this.mob.isPassenger()) return false;
             if (this.retryDelay > 0) {
                 this.retryDelay--;
                 if (NaturalMovementGoals.nightWaterSetbackRequired(this.mob)) keepFlyingWhileSearching();
@@ -127,7 +127,7 @@ public final class NaturalMovementGoals {
 
         @Override public boolean canContinueToUse() {
             if (this.mob.needsFreeReturn()) return false;
-            return this.mob.wantsNaturalLanding() && (this.mob.commandLanding()||this.mob.isSleeping()||this.mob.isNightResting()||this.mob.naturalBehaviorActive()) && (!this.mob.isOnGround() || this.mob.isInWaterOrBubble())
+            return this.mob.wantsNaturalLanding() && (this.mob.commandLanding()||this.mob.isSleeping()||this.mob.isNightResting()||this.mob.naturalBehaviorActive()) && (!this.mob.onGround() || this.mob.isInWater())
                     && this.pathTicks < 200;
         }
 
@@ -170,7 +170,7 @@ public final class NaturalMovementGoals {
             // Native air paths stop within a width-dependent radius. Complete
             // the final short approach with the same collision-respecting move
             // control before allowing gravity to lower a wide body into water.
-            var feet=new BlockPos(this.mob.getX(),this.mob.naturalSurface(),this.mob.getZ());
+            var feet=BlockPos.containing(this.mob.getX(),this.mob.naturalSurface(),this.mob.getZ());
             if(this.mob.getNavigation().isDone() && this.approachSite!=null
                     && (!WaterMovementGoal.safeLandingBelow(this.mob)
                         || NaturalMovementGoals.nightWaterSetbackRequired(this.mob)))
@@ -181,7 +181,7 @@ public final class NaturalMovementGoals {
                 if(distance<=Math.max(3.0D,this.mob.getBbWidth()*2.5D)){
                     if(distance<=.25D)return;
                     var step=offset.scale(Math.min(.2D,distance)/distance);
-                    if(this.mob.level.noCollision(this.mob,this.mob.getBoundingBox().move(step)))
+                    if(this.mob.level().noCollision(this.mob,this.mob.getBoundingBox().move(step)))
                         this.mob.move(net.minecraft.world.entity.MoverType.SELF,step);
                     else {rejectCachedShoreLanding();this.pathTicks=200;this.mob.getNavigation().stop();}
                     return;
@@ -202,18 +202,18 @@ public final class NaturalMovementGoals {
                 for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
                     double x = origin.getX() + dx + 0.5D, z = origin.getZ() + dz + 0.5D;
-                    double surface = surfaceBelow(this.mob.level, x, searchHeight, z);
-                    BlockPos floor = new BlockPos(x, surface - 0.001D, z);
-                    if (!this.mob.level.hasChunkAt(floor) || !this.mob.level.getFluidState(floor).isEmpty()) continue;
-                    BlockState state = this.mob.level.getBlockState(floor);
+                    double surface = surfaceBelow(this.mob.level(), x, searchHeight, z);
+                    BlockPos floor = BlockPos.containing(x, surface - 0.001D, z);
+                    if (!this.mob.level().hasChunkAt(floor) || !this.mob.level().getFluidState(floor).isEmpty()) continue;
+                    BlockState state = this.mob.level().getBlockState(floor);
                     if (state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
                             || state.is(net.minecraft.world.level.block.Blocks.CACTUS)
                             || state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
                             || state.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE)) continue;
-                    BlockPos feet = new BlockPos(x, Math.ceil(surface), z);
-                    if (!WaterMovementGoal.safeLanding(this.mob,feet) || !this.mob.level.getFluidState(feet).isEmpty()
-                            || !this.mob.level.getBlockState(feet).isAir()
-                            || !this.mob.level.noCollision(this.mob, this.mob.getBoundingBox().move(
+                    BlockPos feet = BlockPos.containing(x, Math.ceil(surface), z);
+                    if (!WaterMovementGoal.safeLanding(this.mob,feet) || !this.mob.level().getFluidState(feet).isEmpty()
+                            || !this.mob.level().getBlockState(feet).isAir()
+                            || !this.mob.level().noCollision(this.mob, this.mob.getBoundingBox().move(
                                     x - this.mob.getX(), surface - this.mob.getY(), z - this.mob.getZ()))) continue;
                     var landingBox = this.mob.getBoundingBox().move(x - this.mob.getX(),
                             surface - this.mob.getY(), z - this.mob.getZ());
@@ -224,11 +224,11 @@ public final class NaturalMovementGoals {
                     // A diagonal path straight to ground can wedge a wide
                     // flying hitbox against the bank while its center is wet.
                     double currentSurface=this.mob.naturalSurface();
-                    BlockPos under=new BlockPos(this.mob.getX(),currentSurface-0.001D,this.mob.getZ());
-                    boolean overFluid=!this.mob.level.getFluidState(under).isEmpty();
+                    BlockPos under=BlockPos.containing(this.mob.getX(),currentSurface-0.001D,this.mob.getZ());
+                    boolean overFluid=!this.mob.level().getFluidState(under).isEmpty();
                     double approachY=Math.max(feet.getY()+2,Math.max(this.mob.getY(),Double.isFinite(waterTop)?waterTop+1:this.mob.getY()));
-                    BlockPos approach=overFluid?new BlockPos(x,Math.ceil(approachY),z):feet;
-                    if(!this.mob.level.noCollision(this.mob,this.mob.getBoundingBox().move(
+                    BlockPos approach=overFluid?BlockPos.containing(x,Math.ceil(approachY),z):feet;
+                    if(!this.mob.level().noCollision(this.mob,this.mob.getBoundingBox().move(
                             x-this.mob.getX(),approach.getY()-this.mob.getY(),z-this.mob.getZ())))continue;
                     Path path = this.mob.getNavigation().createPath(approach, 0);
                     if (path != null && path.canReach()) { this.approachSite=approach; return path; }
@@ -243,7 +243,7 @@ public final class NaturalMovementGoals {
             BlockPos origin = this.mob.blockPosition();
             double waterTop = WaterMovementGoal.restSurfaceAt(this.mob, origin);
             if (this.cachedLandingFeet != null && this.mob.tickCount < this.cachedLandingUntil
-                    && this.mob.level.hasChunkAt(this.cachedLandingFeet)
+                    && this.mob.level().hasChunkAt(this.cachedLandingFeet)
                     && WaterMovementGoal.safeLanding(this.mob, this.cachedLandingFeet)) {
                 Path cached = createShorePath(this.cachedLandingFeet, waterTop);
                 if (cached != null) return cached;
@@ -251,23 +251,23 @@ public final class NaturalMovementGoals {
             this.cachedLandingFeet = null;
             this.rejectedShoreLandings.entrySet().removeIf(entry -> entry.getValue() < this.mob.tickCount);
             int originX = origin.getX(), originZ = origin.getZ(), originY = origin.getY();
-            int lowY = Math.max(this.mob.level.getMinBuildHeight() + 1, originY - SHORE_VERTICAL_RADIUS - 1);
-            int highY = Math.min(this.mob.level.getMaxBuildHeight() - 2, originY + SHORE_VERTICAL_RADIUS - 2);
+            int lowY = Math.max(this.mob.level().getMinY() + 1, originY - SHORE_VERTICAL_RADIUS - 1);
+            int highY = Math.min(this.mob.level().getMaxY()+1 - 2, originY + SHORE_VERTICAL_RADIUS - 2);
             for (int radius = 0; radius <= SHORE_HORIZONTAL_RADIUS; radius++) {
                 for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius || !NightShoreLandingRules.insideSearchVolume(dx, 0, dz)) continue;
                     int x = originX + dx, z = originZ + dz;
-                    if (!this.mob.level.hasChunkAt(new BlockPos(x, originY, z))) continue;
+                    if (!this.mob.level().hasChunkAt(BlockPos.containing(x, originY, z))) continue;
                     for (int y = highY; y >= lowY; y--) {
                         if (!NightShoreLandingRules.insideSearchVolume(dx, y - originY, dz)) continue;
-                        BlockPos support = new BlockPos(x, y, z);
-                        var state = this.mob.level.getBlockState(support);
-                        if (!this.mob.level.getFluidState(support).isEmpty()
+                        BlockPos support = BlockPos.containing(x, y, z);
+                        var state = this.mob.level().getBlockState(support);
+                        if (!this.mob.level().getFluidState(support).isEmpty()
                                 || state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
                                 || state.is(net.minecraft.world.level.block.Blocks.CACTUS)
                                 || state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
                                 || state.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE)) continue;
-                        var shape = state.getCollisionShape(this.mob.level, support);
+                        var shape = state.getCollisionShape(this.mob.level(), support);
                         if (shape.isEmpty()) continue;
                         double top = Double.NEGATIVE_INFINITY;
                         for (var part : shape.toAabbs())
@@ -275,7 +275,7 @@ public final class NaturalMovementGoals {
                                 top = Math.max(top, part.maxY);
                         if (!Double.isFinite(top)) continue;
                         double surface = y + top;
-                        BlockPos feet = new BlockPos(x, Mth.ceil(surface - 1.0E-6D), z);
+                        BlockPos feet = BlockPos.containing(x, Mth.ceil(surface - 1.0E-6D), z);
                         if (!NightShoreLandingRules.insideSearchVolume(dx, feet.getY() - originY, dz)) continue;
                         if (this.rejectedShoreLandings.getOrDefault(feet, 0L) >= this.mob.tickCount) continue;
                         if (!WaterMovementGoal.safeLanding(this.mob, feet)) continue;
@@ -296,10 +296,10 @@ public final class NaturalMovementGoals {
                     || !hasThreeBlockWaterClearanceAtSurface(this.mob,landingBox,waterTop)) return null;
             double approachY = Math.max(feet.getY() + 2.0D,
                     Math.max(this.mob.getY(), Double.isFinite(waterTop) ? waterTop + 1.0D : this.mob.getY()));
-            BlockPos approach = new BlockPos(feet.getX(), Mth.ceil(approachY), feet.getZ());
+            BlockPos approach = BlockPos.containing(feet.getX(), Mth.ceil(approachY), feet.getZ());
             var approachBox = this.mob.getBoundingBox().move(feet.getX() + 0.5D - this.mob.getX(),
                     approach.getY() - this.mob.getY(), feet.getZ() + 0.5D - this.mob.getZ());
-            if (!loadedBox(approachBox) || !this.mob.level.noCollision(this.mob, approachBox)) return null;
+            if (!loadedBox(approachBox) || !this.mob.level().noCollision(this.mob, approachBox)) return null;
             Path path = this.mob.getNavigation().createPath(approach, 0);
             boolean directClear = directLineClear(approachBox);
             if (directClear) this.directShoreRoute = true;
@@ -319,7 +319,7 @@ public final class NaturalMovementGoals {
             int minChunkZ = Mth.floor(box.minZ) >> 4, maxChunkZ = Mth.floor(box.maxZ) >> 4;
             for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++)
                 for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++)
-                    if (!this.mob.level.hasChunkAt(new BlockPos(chunkX << 4, Mth.floor(box.minY), chunkZ << 4))) return false;
+                    if (!this.mob.level().hasChunkAt(BlockPos.containing(chunkX << 4, Mth.floor(box.minY), chunkZ << 4))) return false;
             return true;
         }
 
@@ -350,7 +350,7 @@ public final class NaturalMovementGoals {
             // Flight control slows to a crawl near a landing target. A verified
             // clear corridor can use short collision-checked steps all the way in.
             var step = offset.scale(Math.min(0.2D, distance) / distance);
-            if (this.mob.level.noCollision(this.mob, this.mob.getBoundingBox().move(step))) {
+            if (this.mob.level().noCollision(this.mob, this.mob.getBoundingBox().move(step))) {
                 this.mob.move(net.minecraft.world.entity.MoverType.SELF, step);
             } else {
                 this.directShoreRoute = false;
@@ -374,7 +374,7 @@ public final class NaturalMovementGoals {
             for (int step = 1; step <= steps; step++) {
                 double fraction = step / (double) steps;
                 var probe = start.move(dx * fraction, dy * fraction, dz * fraction);
-                if (!loadedBox(probe) || !this.mob.level.noCollision(this.mob, probe)) return false;
+                if (!loadedBox(probe) || !this.mob.level().noCollision(this.mob, probe)) return false;
             }
             return true;
         }
@@ -389,10 +389,10 @@ public final class NaturalMovementGoals {
                 double angle = Math.toRadians(this.mob.getYRot()) + (this.hoverDirection++ & 7) * (Math.PI / 4.0D);
                 double x = this.mob.getX() - Math.sin(angle) * 5.0D;
                 double z = this.mob.getZ() + Math.cos(angle) * 5.0D;
-                BlockPos target = new BlockPos(x, y, z);
-                if (!this.mob.level.hasChunkAt(target)) continue;
+                BlockPos target = BlockPos.containing(x, y, z);
+                if (!this.mob.level().hasChunkAt(target)) continue;
                 var targetBox = this.mob.getBoundingBox().move(x - this.mob.getX(), y - this.mob.getY(), z - this.mob.getZ());
-                if (!this.mob.level.noCollision(this.mob, targetBox)) continue;
+                if (!this.mob.level().noCollision(this.mob, targetBox)) continue;
                 this.mob.getMoveControl().setWantedPosition(x, y, z, 0.6D);
                 return;
             }
@@ -482,15 +482,15 @@ public final class NaturalMovementGoals {
                     x=x0+this.mob.getRandom().nextInt(25)-12;
                     z=z0+this.mob.getRandom().nextInt(25)-12;
                 }
-                if (!this.mob.level.hasChunkAt(new BlockPos(x, this.mob.blockPosition().getY(), z))) continue;
-                int surfaceY = this.mob.level.getHeight(
+                if (!this.mob.level().hasChunkAt(BlockPos.containing(x, this.mob.blockPosition().getY(), z))) continue;
+                int surfaceY = this.mob.level().getHeight(
                         net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 int low=(int)this.mob.naturalCycle().minimumAltitude(),high=(int)this.mob.naturalCycle().maximumAltitude();
                 int altitude=low+this.mob.getRandom().nextInt(high-low+1);
-                int y = Math.min(this.mob.level.getMaxBuildHeight() - 2, surfaceY + altitude);
-                BlockPos candidate = new BlockPos(x, y, z);
-                if (!this.mob.level.hasChunkAt(candidate)
-                        || !this.mob.level.noCollision(this.mob, this.mob.getBoundingBox().move(
+                int y = Math.min(this.mob.level().getMaxY()+1 - 2, surfaceY + altitude);
+                BlockPos candidate = BlockPos.containing(x, y, z);
+                if (!this.mob.level().hasChunkAt(candidate)
+                        || !this.mob.level().noCollision(this.mob, this.mob.getBoundingBox().move(
                                 x + 0.5D - this.mob.getX(), y - this.mob.getY(), z + 0.5D - this.mob.getZ()))) continue;
                 Path path = this.mob.getNavigation().createPath(candidate, 0);
                 if (path != null && path.canReach()) { this.destination = candidate; this.selectedPath=path; return true; }
@@ -503,7 +503,7 @@ public final class NaturalMovementGoals {
         private final MinemonCreature mob;
         GroundWander(MinemonCreature mob){super(mob,0.8D,1);this.mob=mob;}
         private boolean eligible(){return (!this.mob.isFlyingSpecies()||this.mob.getSpeciesSlug().equals("alakazam")
-                &&this.mob.naturalCycle().phase()==BehaviorCycle.Phase.LAND)&&!this.mob.isInWaterOrBubble()
+                &&this.mob.naturalCycle().phase()==BehaviorCycle.Phase.LAND)&&!this.mob.isInWater()
                 &&this.mob.naturalBehaviorActive()&&this.mob.naturalCycle().walking();}
         @Override public boolean canUse(){return eligible()&&super.canUse();}
         @Override public boolean canContinueToUse(){return eligible()&&super.canContinueToUse();}
@@ -515,21 +515,21 @@ public final class NaturalMovementGoals {
             var candidate=net.minecraft.world.entity.ai.util.LandRandomPos.getPos(this.mob,10,7);
             if(candidate==null)return null;
             if(SpeciesBehaviorProfiles.isVisitor(this.mob.getSpeciesSlug())){
-                var path=this.mob.getNavigation().createPath(new BlockPos(candidate),0);
+                var path=this.mob.getNavigation().createPath(BlockPos.containing(candidate),0);
                 if(path==null||!path.canReach())return null;
                 for(int i=0;i<path.getNodeCount();i++){
                     var node=path.getNode(i);
-                    if(!this.mob.level.getFluidState(new BlockPos(node.x,node.y,node.z)).isEmpty())return null;
+                    if(!this.mob.level().getFluidState(BlockPos.containing(node.x,node.y,node.z)).isEmpty())return null;
                 }
             }
             return candidate;
         }
         @Override public boolean canUse() {
-            return SpeciesBehaviorProfiles.isVisitor(this.mob.getSpeciesSlug())&&!this.mob.isInWaterOrBubble()
+            return SpeciesBehaviorProfiles.isVisitor(this.mob.getSpeciesSlug())&&!this.mob.isInWater()
                     &&this.mob.naturalBehaviorActive()&&this.mob.naturalCycle().walking()&&super.canUse();
         }
         @Override public boolean canContinueToUse() {
-            return SpeciesBehaviorProfiles.isVisitor(this.mob.getSpeciesSlug())&&!this.mob.isInWaterOrBubble()
+            return SpeciesBehaviorProfiles.isVisitor(this.mob.getSpeciesSlug())&&!this.mob.isInWater()
                     &&this.mob.naturalBehaviorActive()&&this.mob.naturalCycle().walking()&&super.canContinueToUse();
         }
     }

@@ -15,6 +15,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 public final class RocketBlock extends HorizontalDirectionalBlock {
     private static final VoxelShape SHAPE = Shapes.block();
 
+    @Override protected com.mojang.serialization.MapCodec<RocketBlock> codec() { return simpleCodec(RocketBlock::new); }
     public RocketBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));

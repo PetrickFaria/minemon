@@ -12,35 +12,37 @@ import java.util.List;
 
 /** Durable owner-to-entity index; unloaded chunks continue to occupy a trainer slot. */
 public final class ActivePokemonData extends SavedData {
+    private static final net.minecraft.world.level.saveddata.SavedDataType<ActivePokemonData> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(ActivePokemonData.STORAGE_KEY, ActivePokemonData::new,
+                    CompoundTag.CODEC.xmap(ActivePokemonData::load, data -> data.save(new CompoundTag())));
     private static final String STORAGE_KEY = "minemon_active_pokemon";
     private final CompoundTag owners = new CompoundTag();
     public record Entry(UUID id, String species, String name, int level, String behavior) { }
 
     public static ActivePokemonData get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(ActivePokemonData::load,
-                ActivePokemonData::new, STORAGE_KEY);
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     static ActivePokemonData load(CompoundTag tag) {
         ActivePokemonData data = new ActivePokemonData();
-        data.owners.merge(tag.getCompound("Owners"));
+        data.owners.merge(tag.getCompoundOrEmpty("Owners"));
         return data;
     }
 
-    public int count(UUID owner) { return owner == null ? 0 : owners.getCompound(owner.toString()).getAllKeys().size(); }
+    public int count(UUID owner) { return owner == null ? 0 : owners.getCompoundOrEmpty(owner.toString()).keySet().size(); }
 
     public boolean hasCapacity(UUID owner, int trainerLevel) {
         return owner != null && count(owner) < Math.max(1, Math.min(TrainerProgression.MAX_LEVEL, trainerLevel));
     }
 
     public static boolean hasCapacity(ServerPlayer owner) {
-        return owner != null && owner.level instanceof ServerLevel level
+        return owner != null && owner.level() instanceof ServerLevel level
                 && get(level).hasCapacity(owner.getUUID(), PokecPlayerData.trainerLevel(owner));
     }
 
     public static void register(net.minecraft.world.entity.Entity entity) {
         if (entity instanceof br.com.petrickfaria.minemon.entity.MinemonCreature pokemon
-                && pokemon.level instanceof ServerLevel level && pokemon.isTame() && pokemon.getOwnerUUID() != null) {
+                && pokemon.level() instanceof ServerLevel level && pokemon.isTame() && pokemon.getOwnerUUID() != null) {
             ActivePokemonData data = get(level);
             data.add(pokemon.getOwnerUUID(), pokemon.getUUID());
             data.snapshot(pokemon);
@@ -58,7 +60,7 @@ public final class ActivePokemonData extends SavedData {
     }
 
     public static void updateSnapshot(br.com.petrickfaria.minemon.entity.MinemonCreature pokemon) {
-        if (pokemon == null || !(pokemon.level instanceof ServerLevel level) || !pokemon.isTame() || pokemon.getOwnerUUID() == null) return;
+        if (pokemon == null || !(pokemon.level() instanceof ServerLevel level) || !pokemon.isTame() || pokemon.getOwnerUUID() == null) return;
         ActivePokemonData data = get(level);
         data.add(pokemon.getOwnerUUID(), pokemon.getUUID());
         CompoundTag record = data.record(pokemon.getOwnerUUID(), pokemon.getUUID());
@@ -74,7 +76,7 @@ public final class ActivePokemonData extends SavedData {
     }
 
     private void applyStoredBehavior(br.com.petrickfaria.minemon.entity.MinemonCreature pokemon) {
-        String behavior = record(pokemon.getOwnerUUID(), pokemon.getUUID()).getString("behavior");
+        String behavior = record(pokemon.getOwnerUUID(), pokemon.getUUID()).getStringOr("behavior", "");
         if (!behavior.isEmpty()) {
             // Duplicate registration must preserve an active sleep state for
             // stay/free modes. A saved explicit follow command takes priority
@@ -87,14 +89,14 @@ public final class ActivePokemonData extends SavedData {
 
     public List<Entry> entries(UUID owner) {
         if (owner == null) return List.of();
-        CompoundTag entities = owners.getCompound(owner.toString());
+        CompoundTag entities = owners.getCompoundOrEmpty(owner.toString());
         List<Entry> result = new ArrayList<>();
-        for (String idText : entities.getAllKeys()) {
+        for (String idText : entities.keySet()) {
             try {
                 UUID id = UUID.fromString(idText);
-                CompoundTag stored = entities.getCompound(idText);
-                result.add(new Entry(id, stored.getString("species"), stored.getString("name"),
-                        Math.max(1, stored.getInt("level")), stored.getString("behavior").isEmpty() ? "follow" : stored.getString("behavior")));
+                CompoundTag stored = entities.getCompoundOrEmpty(idText);
+                result.add(new Entry(id, stored.getStringOr("species", ""), stored.getStringOr("name", ""),
+                        Math.max(1, stored.getIntOr("level", 0)), stored.getStringOr("behavior", "").isEmpty() ? "follow" : stored.getStringOr("behavior", "")));
             } catch (IllegalArgumentException ignored) { }
         }
         result.sort(Comparator.comparing(Entry::species).thenComparing(Entry::name));
@@ -103,9 +105,9 @@ public final class ActivePokemonData extends SavedData {
 
     public boolean setBehavior(UUID owner, UUID pokemon, String behavior) {
         if (owner == null || pokemon == null || !List.of("follow", "sit", "free").contains(behavior)) return false;
-        CompoundTag ownerData = owners.getCompound(owner.toString());
+        CompoundTag ownerData = owners.getCompoundOrEmpty(owner.toString());
         if (!ownerData.contains(pokemon.toString())) return false;
-        CompoundTag record = ownerData.getCompound(pokemon.toString());
+        CompoundTag record = ownerData.getCompoundOrEmpty(pokemon.toString());
         record.putString("behavior", behavior);
         ownerData.put(pokemon.toString(), record);
         owners.put(owner.toString(), ownerData);
@@ -114,19 +116,19 @@ public final class ActivePokemonData extends SavedData {
     }
 
     public boolean owns(UUID owner, UUID pokemon) {
-        return owner != null && pokemon != null && owners.getCompound(owner.toString()).contains(pokemon.toString());
+        return owner != null && pokemon != null && owners.getCompoundOrEmpty(owner.toString()).contains(pokemon.toString());
     }
 
     private CompoundTag record(UUID owner, UUID pokemon) {
-        CompoundTag all = owners.getCompound(owner.toString());
-        CompoundTag value = all.getCompound(pokemon.toString()).copy();
+        CompoundTag all = owners.getCompoundOrEmpty(owner.toString());
+        CompoundTag value = all.getCompoundOrEmpty(pokemon.toString()).copy();
         // Migrate old boolean-only entries without changing their UUID identity.
-        if (value.isEmpty() && all.getBoolean(pokemon.toString())) value.putBoolean("registered", true);
+        if (value.isEmpty() && all.getBooleanOr(pokemon.toString(), false)) value.putBoolean("registered", true);
         return value;
     }
 
     private void putRecord(UUID owner, UUID pokemon, CompoundTag value) {
-        CompoundTag all = owners.getCompound(owner.toString());
+        CompoundTag all = owners.getCompoundOrEmpty(owner.toString());
         all.put(pokemon.toString(), value);
         owners.put(owner.toString(), all);
         setDirty();
@@ -134,13 +136,13 @@ public final class ActivePokemonData extends SavedData {
 
     public static void unregister(net.minecraft.world.entity.Entity entity) {
         if (entity instanceof br.com.petrickfaria.minemon.entity.MinemonCreature pokemon
-                && pokemon.level instanceof ServerLevel level && pokemon.getOwnerUUID() != null)
+                && pokemon.level() instanceof ServerLevel level && pokemon.getOwnerUUID() != null)
             get(level).remove(pokemon.getOwnerUUID(), pokemon.getUUID());
     }
 
     public void add(UUID owner, UUID pokemon) {
         if (owner == null || pokemon == null) return;
-        CompoundTag entities = owners.getCompound(owner.toString());
+        CompoundTag entities = owners.getCompoundOrEmpty(owner.toString());
         if (entities.contains(pokemon.toString())) return;
         entities.putBoolean(pokemon.toString(), true);
         owners.put(owner.toString(), entities);
@@ -149,7 +151,7 @@ public final class ActivePokemonData extends SavedData {
 
     public void remove(UUID owner, UUID pokemon) {
         if (owner == null || pokemon == null) return;
-        CompoundTag entities = owners.getCompound(owner.toString());
+        CompoundTag entities = owners.getCompoundOrEmpty(owner.toString());
         if (!entities.contains(pokemon.toString())) return;
         entities.remove(pokemon.toString());
         if (entities.isEmpty()) owners.remove(owner.toString());
@@ -157,5 +159,5 @@ public final class ActivePokemonData extends SavedData {
         setDirty();
     }
 
-    @Override public CompoundTag save(CompoundTag tag) { tag.put("Owners", owners.copy()); return tag; }
+    public CompoundTag save(CompoundTag tag) { tag.put("Owners", owners.copy()); return tag; }
 }

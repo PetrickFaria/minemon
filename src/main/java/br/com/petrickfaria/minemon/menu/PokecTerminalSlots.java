@@ -22,8 +22,8 @@ public final class PokecTerminalSlots {
     public PokecTerminalSlots(PokecMenu menu, Inventory inventory) {
         this.menu=menu;this.inventory=inventory;
         if(inventory.player instanceof ServerPlayer player){
-            CompoundTag saved=player.getPersistentData().getCompound("MinemonPokecSlots");
-            for(int i:new int[]{0,2,3})if(saved.contains("slot"+i))items.setItem(i,ItemStack.of(saved.getCompound("slot"+i)));
+            CompoundTag saved=player.getPersistentData().getCompoundOrEmpty("MinemonPokecSlots");
+            for(int i:new int[]{0,2,3})if(saved.contains("slot"+i))items.setItem(i,saved.read("slot"+i,ItemStack.CODEC,player.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE)).orElse(ItemStack.EMPTY));
         }
         for(int i=0;i<4;i++)menu.addTerminalSlot(createSlot(i,0,0));
         items.addListener(c->save());
@@ -40,7 +40,7 @@ public final class PokecTerminalSlots {
             case 1 -> new Slot(items,1,x,y){
                 @Override public boolean isActive(){return (state.get(2)&2)!=0;}
                 @Override public boolean mayPlace(ItemStack stack){return false;}
-                @Override public boolean mayPickup(Player player){return player.level.isClientSide||canBuy();}
+                @Override public boolean mayPickup(Player player){return player.level().isClientSide()||canBuy();}
                 @Override public void onTake(Player player,ItemStack stack){if(player instanceof ServerPlayer server)pay(server);super.onTake(player,stack);}
             };
             case 2 -> new Slot(items,2,x,y){
@@ -100,7 +100,7 @@ public final class PokecTerminalSlots {
         state.set(4,(int)Math.min(32767,SpawnChanceProgression.incrementCount(server().getPersistentData(),menu.selectedSlug())));
         changing=true;
         try{
-            ItemStack result=canBuy()?PokecOwnedSpawnEggItem.ownedStack(ModItems.EGGS.get(menu.selectedSlug()).get().getDefaultInstance(),server().getUUID(),server().getGameProfile().getName()):ItemStack.EMPTY;
+            ItemStack result=canBuy()?PokecOwnedSpawnEggItem.ownedStack(ModItems.EGGS.get(menu.selectedSlug()).get().getDefaultInstance(),server().getUUID(),server().getGameProfile().name()):ItemStack.EMPTY;
             if(!ItemStack.matches(result,items.getItem(1)))items.setItem(1,result);
         }finally{changing=false;}
     }
@@ -120,7 +120,7 @@ public final class PokecTerminalSlots {
         var preview=PokemonSoulConversion.preview(stored.species(),stored.level());
         if(preview==null||preview.soulType()==null)return false;
         if(PokecSpecies.get(stored.species())==null)return false;
-        var ledger=PokemonBallLedger.get((ServerLevel)player.level);
+        var ledger=PokemonBallLedger.get((ServerLevel)player.level());
         if(ledger.isConsumed(stored.token()))return false;
         int count=PokemonSoulConversion.roll(preview,player.getRandom()::nextDouble);
         var soulAwards=PokemonSoulConversion.rollSoulTypes(stored.species(),count,player.getRandom()::nextDouble);
@@ -128,7 +128,7 @@ public final class PokecTerminalSlots {
         if(!ledger.consume(stored.token()))return false;
         for(var awarded:soulAwards.entrySet()){
             var soul=ModItems.SOULS.get(awarded.getKey().id());
-            int stackLimit=soul.get().getMaxStackSize();
+            int stackLimit=soul.get().getDefaultInstance().getMaxStackSize();
             for(int remaining=awarded.getValue();remaining>0;remaining-=Math.min(remaining,stackLimit))
                 player.getInventory().placeItemBackInInventory(new ItemStack(soul.get(),Math.min(remaining,stackLimit)));
         }
@@ -148,12 +148,12 @@ public final class PokecTerminalSlots {
     private void save(){
         if(server()==null||changing)return;
         CompoundTag saved=new CompoundTag();
-        for(int i:new int[]{0,2,3})if(!items.getItem(i).isEmpty())saved.put("slot"+i,items.getItem(i).save(new CompoundTag()));
+        for(int i:new int[]{0,2,3})if(!items.getItem(i).isEmpty())saved.store("slot"+i,ItemStack.CODEC,server().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),items.getItem(i));
         server().getPersistentData().put("MinemonPokecSlots",saved);
     }
     public static void recover(ServerPlayer player){
-        CompoundTag saved=player.getPersistentData().getCompound("MinemonPokecSlots");
+        CompoundTag saved=player.getPersistentData().getCompoundOrEmpty("MinemonPokecSlots");
         player.getPersistentData().remove("MinemonPokecSlots");
-        for(int i:new int[]{0,2,3})if(saved.contains("slot"+i))player.getInventory().placeItemBackInInventory(ItemStack.of(saved.getCompound("slot"+i)));
+        for(int i:new int[]{0,2,3})if(saved.contains("slot"+i))player.getInventory().placeItemBackInInventory(saved.read("slot"+i,ItemStack.CODEC,player.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE)).orElse(ItemStack.EMPTY));
     }
 }

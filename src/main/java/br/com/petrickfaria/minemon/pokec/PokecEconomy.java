@@ -1,6 +1,6 @@
 package br.com.petrickfaria.minemon.pokec;
 
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -99,7 +99,7 @@ public final class PokecEconomy {
                 if(rawSouls!=null)speciesSouls.put(species.slug(),validInt(rawSouls,unlockSouls.get(rarity),0,1000000));
             }
             int initial=validInt(values.get("yield.stage.initial"),1,0,1000), intermediate=validInt(values.get("yield.stage.intermediate"),2,0,1000), terminal=validInt(values.get("yield.stage.final"),3,0,1000);
-            int[] levels={validInt(values.get("yield.level.1-2"),1,0,1000),validInt(values.get("yield.level.3-4"),2,0,1000),validInt(values.get("yield.level.5-6"),3,0,1000),validInt(values.get("yield.level.7-8"),4,0,1000),validInt(values.get("yield.level.9-10"),5,0,1000)};
+            int[] levels={validInt(values.get("yield.level().1-2"),1,0,1000),validInt(values.get("yield.level().3-4"),2,0,1000),validInt(values.get("yield.level().5-6"),3,0,1000),validInt(values.get("yield.level().7-8"),4,0,1000),validInt(values.get("yield.level().9-10"),5,0,1000)};
             int deathMin=validPercent(values.get("yield.death.minimumPercent"),50),deathMax=validPercent(values.get("yield.death.maximumPercent"),100);
             int releaseMin=validPercent(values.get("yield.release.minimumPercent"),75),releaseMax=validPercent(values.get("yield.release.maximumPercent"),100);
             if(deathMin>deathMax){deathMin=50;deathMax=100;} if(releaseMin>releaseMax){releaseMin=75;releaseMax=100;}
@@ -117,7 +117,7 @@ public final class PokecEconomy {
         lines.add("# Permanent species unlock costs and PokéCoin purchase prices by rarity.");
         for(String r:List.of("common","uncommon","rare","legendary","mythic")){lines.add("rarity."+r+".souls = "+DEFAULT_UNLOCK_SOULS.get(r));lines.add("rarity."+r+".coins = "+DEFAULT_COINS.get(r));lines.add("yield.rarity."+r+".souls = "+DEFAULT_RARITY_SOULS.get(r));}
         lines.add("");lines.add("# Soul base components; result defaults to 3–13.");lines.add("yield.stage.initial = 1");lines.add("yield.stage.intermediate = 2");lines.add("yield.stage.final = 3");
-        lines.add("yield.level.1-2 = 1");lines.add("yield.level.3-4 = 2");lines.add("yield.level.5-6 = 3");lines.add("yield.level.7-8 = 4");lines.add("yield.level.9-10 = 5");
+        lines.add("yield.level().1-2 = 1");lines.add("yield.level().3-4 = 2");lines.add("yield.level().5-6 = 3");lines.add("yield.level().7-8 = 4");lines.add("yield.level().9-10 = 5");
         lines.add("yield.death.minimumPercent = 50");lines.add("yield.death.maximumPercent = 100");lines.add("yield.release.minimumPercent = 75");lines.add("yield.release.maximumPercent = 100");
         lines.add("");lines.add("# Species rarities mirror the authoritative bundled catalog.");
         for(var s:PokecSpecies.ordered())lines.add("species."+s.slug()+".rarity = \""+s.rarity()+"\"");

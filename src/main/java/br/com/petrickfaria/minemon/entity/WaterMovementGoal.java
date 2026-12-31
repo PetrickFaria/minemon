@@ -24,7 +24,7 @@ public final class WaterMovementGoal extends Goal {
  private static final int[][] SWIM_DIRECTIONS={{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}};
  private static List<BlockPos> offsets(){
   List<BlockPos> out=new ArrayList<>();
-  for(int x=-SEARCH_RADIUS;x<=SEARCH_RADIUS;x++)for(int z=-SEARCH_RADIUS;z<=SEARCH_RADIUS;z++)if(x*x+z*z<=SEARCH_RADIUS*SEARCH_RADIUS)out.add(new BlockPos(x,0,z));
+  for(int x=-SEARCH_RADIUS;x<=SEARCH_RADIUS;x++)for(int z=-SEARCH_RADIUS;z<=SEARCH_RADIUS;z++)if(x*x+z*z<=SEARCH_RADIUS*SEARCH_RADIUS)out.add(BlockPos.containing(x,0,z));
   out.sort(Comparator.comparingDouble(p->p.distSqr(BlockPos.ZERO)));return List.copyOf(out);
  }
  public WaterMovementGoal(MinemonCreature mob){this.mob=mob;delay=5+mob.getRandom().nextInt(15);setFlags(EnumSet.of(Flag.MOVE));}
@@ -69,7 +69,7 @@ public final class WaterMovementGoal extends Goal {
   if(destination==null||lastPosition==null)return;
   if(mob.position().distanceToSqr(lastPosition)<0.0001D||mob.horizontalCollision)stalled++;else stalled=0;
   lastPosition=mob.position();
-  if(needsExit()&&!mob.isInWater()&&mob.isOnGround())mob.getNavigation().stop();
+  if(needsExit()&&!mob.isInWater()&&mob.onGround())mob.getNavigation().stop();
   // Check the next half-block early, before a wall becomes a repeated destination.
   if(mob.isInWater()&&!needsExit()){
    var path=mob.getNavigation().getPath();
@@ -81,7 +81,7 @@ public final class WaterMovementGoal extends Goal {
    Vec3 delta=waypoint.subtract(mob.position());
    // Never probe past a nearby node into a wall on its opposite side.
    Vec3 toward=delta.normalize().scale(Math.min(0.5D,delta.length()));
-   if(!mob.level.noCollision(mob,mob.getBoundingBox().move(toward))){
+   if(!mob.level().noCollision(mob,mob.getBoundingBox().move(toward))){
     stalled=60;mob.getNavigation().stop();
    }
   }
@@ -106,10 +106,10 @@ public final class WaterMovementGoal extends Goal {
    if(!scanDepth){
     BlockPos column=origin.offset(offset.getX(),0,offset.getZ());
     if(++scanIndex>=OFFSETS.size()){scanIndex=0;scanDepth=true;}
-    if(!mob.level.hasChunkAt(column))continue;
-    int top=mob.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column.getX(),column.getZ());
+    if(!mob.level().hasChunkAt(column))continue;
+    int top=mob.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column.getX(),column.getZ());
     // Prioritize open water/shore columns over the exhaustive underground pass.
-    p=new BlockPos(column.getX(),dry?top:top-2,column.getZ());
+    p=BlockPos.containing(column.getX(),dry?top:top-2,column.getZ());
    }else{
     int dy=scanYIndex==0?0:((scanYIndex+1)/2)*(scanYIndex%2==1?-1:1);
     if(++scanYIndex>SEARCH_RADIUS*2){
@@ -118,7 +118,7 @@ public final class WaterMovementGoal extends Goal {
     }
     p=origin.offset(offset.getX(),dy,offset.getZ());
    }
-   if(!withinSearchRadius(mob.blockPosition(),p)||!mob.level.hasChunkAt(p)||blocked.containsKey(p))continue;
+   if(!withinSearchRadius(mob.blockPosition(),p)||!mob.level().hasChunkAt(p)||blocked.containsKey(p))continue;
    if(dry?!safeDry(mob,p):!waterFits(mob,p,SpeciesBehaviorProfiles.profile(mob.getSpeciesSlug())!=SpeciesBehaviorProfiles.Profile.AQUATIC_SURFACE)
        ||requiresNavigableVolume(mob.getSpeciesSlug())&&!waterRegion(mob,p))continue;
    paths++;
@@ -130,7 +130,7 @@ public final class WaterMovementGoal extends Goal {
     // Suppress only this small wet patch, temporarily; openings can be retried.
     for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
      var neighbor=p.offset(dx,0,dz);
-     if(mob.level.hasChunkAt(neighbor)&&mob.level.getFluidState(neighbor).is(FluidTags.WATER))
+     if(mob.level().hasChunkAt(neighbor)&&mob.level().getFluidState(neighbor).is(FluidTags.WATER))
       blocked.put(neighbor.immutable(),mob.tickCount+200);
     }
    }
@@ -166,20 +166,20 @@ public final class WaterMovementGoal extends Goal {
    else {int[] direction=SWIM_DIRECTIONS[(n-24)%8];int distance=2+2*((n-24)/8);dx=direction[0]*distance;dz=direction[1]*distance;}
    if(dx*dx+dz*dz<4)continue;
    int x=mob.blockPosition().getX()+dx,z=mob.blockPosition().getZ()+dz;
-   BlockPos column=new BlockPos(x,mob.getY(),z);
+   BlockPos column=BlockPos.containing(x,mob.getY(),z);
    double top=surfaceAt(mob,column);
    if(!Double.isFinite(top))continue;
    double bottomY=bottomPreferred&&!surface?preferredBottomY(mob,column,top):Double.NaN;
    double y=Double.isFinite(bottomY)?bottomY:surface?surfaceSwimY(mob,top)
        :n>=24?top-Math.max(2.0D,mob.getBbHeight()+0.3D)
        :Math.min(top-mob.getBbHeight()-0.3D,mob.getY()+mob.getRandom().nextInt(5)-2);
-   BlockPos p=new BlockPos(x,bottomPreferred&&Double.isFinite(bottomY)?Math.ceil(y):y,z);
+   BlockPos p=BlockPos.containing(x,bottomPreferred&&Double.isFinite(bottomY)?Math.ceil(y):y,z);
    if(blocked.containsKey(p)||!waterFits(mob,p,!surface)
        ||requiresNavigableVolume(mob.getSpeciesSlug())&&!waterRegion(mob,p))continue;
    boolean clear=true;
    for(int step=1;step<=4;step++){
     Vec3 point=mob.position().lerp(Vec3.atCenterOf(p),step/4.0D);
-    if(!mob.level.noCollision(mob,mob.getBoundingBox().move(point.subtract(mob.position())))){clear=false;break;}
+    if(!mob.level().noCollision(mob,mob.getBoundingBox().move(point.subtract(mob.position())))){clear=false;break;}
    }
    if(!clear)continue;
    var path=mob.getNavigation().createPath(p,0);
@@ -220,9 +220,9 @@ public final class WaterMovementGoal extends Goal {
   int maxZ=net.minecraft.util.Mth.floor(body.maxZ+WALL_PREFERENCE_DISTANCE+1.0D);
   var obstacles=new ArrayList<net.minecraft.world.phys.AABB>();
   for(int x=minX;x<=maxX;x++)for(int y=minY;y<=maxY;y++)for(int z=minZ;z<=maxZ;z++){
-   BlockPos pos=new BlockPos(x,y,z);
+   BlockPos pos=BlockPos.containing(x,y,z);
    var boxes=shapeCache.computeIfAbsent(pos.immutable(),key->{
-    var shape=mob.level.getBlockState(key).getCollisionShape(mob.level,key);
+    var shape=mob.level().getBlockState(key).getCollisionShape(mob.level(),key);
     if(shape.isEmpty())return List.of();
     var worldBoxes=new ArrayList<net.minecraft.world.phys.AABB>();
     for(var local:shape.toAabbs())worldBoxes.add(local.move(key.getX(),key.getY(),key.getZ()));
@@ -260,7 +260,7 @@ public final class WaterMovementGoal extends Goal {
     double x=Double.isFinite(previousX)?previousX+(endX-previousX)*t:endX;
     double navY=Double.isFinite(previousY)?previousY+(endY-previousY)*t:endY;
     double z=Double.isFinite(previousZ)?previousZ+(endZ-previousZ)*t:endZ;
-    BlockPos column=new BlockPos(net.minecraft.util.Mth.floor(x),net.minecraft.util.Mth.floor(navY),net.minecraft.util.Mth.floor(z));
+    BlockPos column=BlockPos.containing(net.minecraft.util.Mth.floor(x),net.minecraft.util.Mth.floor(navY),net.minecraft.util.Mth.floor(z));
     double top=surfaceAt(mob,column);
     if(!Double.isFinite(top)||!waterRegion(mob,column))return false;
     if(!Double.isFinite(routeTop))routeTop=top;
@@ -268,7 +268,7 @@ public final class WaterMovementGoal extends Goal {
    double feetY=surfaceSwimY(mob,top);
     if(Math.abs(navY-feetY)>1.0D)return false;
     var box=mob.getBoundingBox().move(x-mob.getX(),feetY-mob.getY(),z-mob.getZ());
-    if(!mob.level.noCollision(mob,box))return false;
+    if(!mob.level().noCollision(mob,box))return false;
     if(mob.getSpeciesSlug().equals("gyarados")){
      // The daytime target is intentionally two blocks below the former
      // model-sized surface anchor. Keep that physical depth in the route
@@ -277,12 +277,12 @@ public final class WaterMovementGoal extends Goal {
      int waterY=net.minecraft.util.Mth.floor(top-1.0E-4D);
      for(int bx=net.minecraft.util.Mth.floor(box.minX+.001D);bx<=net.minecraft.util.Mth.floor(box.maxX-.001D);bx++)
       for(int bz=net.minecraft.util.Mth.floor(box.minZ+.001D);bz<=net.minecraft.util.Mth.floor(box.maxZ-.001D);bz++)
-       if(!mob.level.getFluidState(new BlockPos(bx,waterY,bz)).is(FluidTags.WATER))return false;
+       if(!mob.level().getFluidState(BlockPos.containing(bx,waterY,bz)).is(FluidTags.WATER))return false;
     }else{
      int bodyY=net.minecraft.util.Mth.floor(feetY+mob.getBbHeight()*.5D);
      for(int bx=net.minecraft.util.Mth.floor(box.minX+.001D);bx<=net.minecraft.util.Mth.floor(box.maxX-.001D);bx++)
       for(int bz=net.minecraft.util.Mth.floor(box.minZ+.001D);bz<=net.minecraft.util.Mth.floor(box.maxZ-.001D);bz++)
-       if(!mob.level.getFluidState(new BlockPos(bx,bodyY,bz)).is(FluidTags.WATER))return false;
+       if(!mob.level().getFluidState(BlockPos.containing(bx,bodyY,bz)).is(FluidTags.WATER))return false;
     }
    }
    previousX=endX;previousY=endY;previousZ=endZ;
@@ -298,12 +298,12 @@ public final class WaterMovementGoal extends Goal {
    int[] direction=SWIM_DIRECTIONS[d];
    int dx=direction[0]*radius,dz=direction[1]*radius;
    int x=mob.blockPosition().getX()+dx,z=mob.blockPosition().getZ()+dz;
-   BlockPos column=new BlockPos(x,mob.getY(),z);
+   BlockPos column=BlockPos.containing(x,mob.getY(),z);
    double top=surfaceAt(mob,column);
    if(!Double.isFinite(top))continue;
    double y=preferredBottomY(mob,column,top);
    if(!Double.isFinite(y))continue;
-   BlockPos p=new BlockPos(x,Math.ceil(y),z);
+   BlockPos p=BlockPos.containing(x,Math.ceil(y),z);
    if(blocked.containsKey(p)||!waterFits(mob,p,true)
        ||requiresNavigableVolume(mob.getSpeciesSlug())&&!waterRegion(mob,p))continue;
    // Shell-line sleepers can route around an obstacle. This straight-line
@@ -315,7 +315,7 @@ public final class WaterMovementGoal extends Goal {
     boolean clear=true;
     for(int step=1;step<=4;step++){
      Vec3 point=mob.position().lerp(Vec3.atCenterOf(p),step/4.0D);
-     if(!mob.level.noCollision(mob,mob.getBoundingBox().move(point.subtract(mob.position())))){clear=false;break;}
+     if(!mob.level().noCollision(mob,mob.getBoundingBox().move(point.subtract(mob.position())))){clear=false;break;}
     }
     if(!clear)continue;
    }
@@ -338,15 +338,15 @@ public final class WaterMovementGoal extends Goal {
   if(!Double.isFinite(supportTop))return Double.NaN;
   double target=supportTop+0.015D;
   var box=mob.getBoundingBox().move(column.getX()+0.5D-mob.getX(),target-mob.getY(),column.getZ()+0.5D-mob.getZ());
-  if(!mob.level.noCollision(mob,box))return Double.NaN;
+  if(!mob.level().noCollision(mob,box))return Double.NaN;
   for(int x=(int)Math.floor(box.minX+0.001D);x<=Math.floor(box.maxX-0.001D);x++)
    for(int z=(int)Math.floor(box.minZ+0.001D);z<=Math.floor(box.maxZ-0.001D);z++)
-    if(!mob.level.getFluidState(new BlockPos(x,floorWater,z)).is(FluidTags.WATER))return Double.NaN;
+    if(!mob.level().getFluidState(BlockPos.containing(x,floorWater,z)).is(FluidTags.WATER))return Double.NaN;
   return target;
  }
  private static double waterFloorTopY(MinemonCreature mob,BlockPos column,int floorWater){
-  BlockPos floor=new BlockPos(column.getX(),floorWater-1,column.getZ());
-  var shape=mob.level.getBlockState(floor).getCollisionShape(mob.level,floor);
+  BlockPos floor=BlockPos.containing(column.getX(),floorWater-1,column.getZ());
+  var shape=mob.level().getBlockState(floor).getCollisionShape(mob.level(),floor);
   return shape.isEmpty()?Double.NaN:floor.getY()+shape.bounds().maxY;
  }
  public static double waterRestY(MinemonCreature mob){
@@ -410,7 +410,7 @@ public final class WaterMovementGoal extends Goal {
  static boolean gyaradosRestPositionClear(MinemonCreature mob,Vec3 position){
   if(!checksOccupiedGyaradosRest(mob))return true;
   var box=mob.getBoundingBox().move(position.subtract(mob.position()));
-  return mob.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,box.inflate(.02D),other->restObstacle(mob,other)).isEmpty();
+  return mob.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,box.inflate(.02D),other->restObstacle(mob,other)).isEmpty();
  }
  static boolean gyaradosRestPathClear(MinemonCreature mob,net.minecraft.world.level.pathfinder.Path path,BlockPos target){
   if(!checksOccupiedGyaradosRest(mob))return true;
@@ -433,7 +433,7 @@ public final class WaterMovementGoal extends Goal {
  private static boolean unoccupiedRestRoute(MinemonCreature mob,List<Vec3> points){
   var original=mob.getBoundingBox();var bounds=original;
   for(var point:points)bounds=bounds.minmax(original.move(point.subtract(mob.position())));
-  var obstacles=mob.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,bounds.inflate(.02D),other->restObstacle(mob,other));
+  var obstacles=mob.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,bounds.inflate(.02D),other->restObstacle(mob,other));
   if(obstacles.isEmpty())return true;
   Vec3 previous=mob.position();
   for(var point:points){
@@ -453,43 +453,43 @@ public final class WaterMovementGoal extends Goal {
  }
  static boolean safeWaterRestAt(MinemonCreature mob,double y){
   var box=mob.getBoundingBox().move(0.0D,y-mob.getY(),0.0D);
-  if(!mob.level.noCollision(mob,box))return false;
+  if(!mob.level().noCollision(mob,box))return false;
   double surface=restSurfaceAt(mob,mob.blockPosition());
   if(!Double.isFinite(surface))return false;
   int targetWater=(int)Math.floor(y),surfaceWater=(int)Math.floor(surface-1.0E-4D);
   for(int x=(int)Math.floor(box.minX+0.001D);x<=Math.floor(box.maxX-0.001D);x++)
    for(int z=(int)Math.floor(box.minZ+0.001D);z<=Math.floor(box.maxZ-0.001D);z++)
-    if(!mob.level.getFluidState(new BlockPos(x,targetWater,z)).is(FluidTags.WATER)
-        ||!mob.level.getFluidState(new BlockPos(x,surfaceWater,z)).is(FluidTags.WATER))return false;
+    if(!mob.level().getFluidState(BlockPos.containing(x,targetWater,z)).is(FluidTags.WATER)
+        ||!mob.level().getFluidState(BlockPos.containing(x,surfaceWater,z)).is(FluidTags.WATER))return false;
   return true;
  }
  private static boolean safeWaterFloor(MinemonCreature mob,BlockPos column,int floorWater){
-  int min=mob.level.getMinBuildHeight();if(floorWater<=min)return false;
-  BlockPos floor=new BlockPos(column.getX(),floorWater-1,column.getZ());
-  var state=mob.level.getBlockState(floor);
-  return !state.getCollisionShape(mob.level,floor).isEmpty()
+  int min=mob.level().getMinY();if(floorWater<=min)return false;
+  BlockPos floor=BlockPos.containing(column.getX(),floorWater-1,column.getZ());
+  var state=mob.level().getBlockState(floor);
+  return !state.getCollisionShape(mob.level(),floor).isEmpty()
       &&!state.is(Blocks.MAGMA_BLOCK)&&!state.is(Blocks.CACTUS)
       &&!state.is(Blocks.CAMPFIRE)&&!state.is(Blocks.SOUL_CAMPFIRE);
  }
  private static int bottomWaterBlock(MinemonCreature mob,BlockPos column,double surface){
   int y=(int)Math.floor(surface)-1;
-  int lowest=mob.level.getMinBuildHeight();
-  while(y>=lowest&&mob.level.getFluidState(new BlockPos(column.getX(),y,column.getZ())).is(FluidTags.WATER))y--;
+  int lowest=mob.level().getMinY();
+  while(y>=lowest&&mob.level().getFluidState(BlockPos.containing(column.getX(),y,column.getZ())).is(FluidTags.WATER))y--;
   return y+1;
  }
  static boolean safeDry(MinemonCreature mob,BlockPos feet){
-  var floor=mob.level.getBlockState(feet.below());
-  return mob.level.getFluidState(feet).isEmpty()&&mob.level.getFluidState(feet.below()).isEmpty()
-      &&!floor.getCollisionShape(mob.level,feet.below()).isEmpty()
+  var floor=mob.level().getBlockState(feet.below());
+  return mob.level().getFluidState(feet).isEmpty()&&mob.level().getFluidState(feet.below()).isEmpty()
+      &&!floor.getCollisionShape(mob.level(),feet.below()).isEmpty()
       &&!floor.is(Blocks.MAGMA_BLOCK)&&!floor.is(Blocks.CACTUS)&&!floor.is(Blocks.CAMPFIRE)&&!floor.is(Blocks.SOUL_CAMPFIRE)
-      &&mob.level.noCollision(mob,mob.getBoundingBox().move(feet.getX()+0.5D-mob.getX(),feet.getY()-mob.getY(),feet.getZ()+0.5D-mob.getZ()));
+      &&mob.level().noCollision(mob,mob.getBoundingBox().move(feet.getX()+0.5D-mob.getX(),feet.getY()-mob.getY(),feet.getZ()+0.5D-mob.getZ()));
  }
  static boolean safeDryRestingSupport(MinemonCreature mob,BlockPos feet){
-  var floor=mob.level.getBlockState(feet.below());
-  return mob.level.getFluidState(feet).isEmpty()&&mob.level.getFluidState(feet.below()).isEmpty()
-      &&!floor.getCollisionShape(mob.level,feet.below()).isEmpty()
+  var floor=mob.level().getBlockState(feet.below());
+  return mob.level().getFluidState(feet).isEmpty()&&mob.level().getFluidState(feet.below()).isEmpty()
+      &&!floor.getCollisionShape(mob.level(),feet.below()).isEmpty()
       &&!floor.is(Blocks.MAGMA_BLOCK)&&!floor.is(Blocks.CACTUS)&&!floor.is(Blocks.CAMPFIRE)&&!floor.is(Blocks.SOUL_CAMPFIRE)
-      &&mob.level.noCollision(mob.getBoundingBox());
+      &&mob.level().noCollision(mob.getBoundingBox());
  }
  static boolean safeLanding(MinemonCreature mob,BlockPos feet){
   if(!safeDry(mob,feet))return false;
@@ -497,29 +497,29 @@ public final class WaterMovementGoal extends Goal {
   return dryLandingBox(mob,box);
  }
  static boolean safeLandingBelow(MinemonCreature mob){
-  var feet=new BlockPos(mob.getX(),mob.naturalSurface(),mob.getZ());
+  var feet=BlockPos.containing(mob.getX(),mob.naturalSurface(),mob.getZ());
   return safeDry(mob,feet)&&dryLandingBox(mob,mob.getBoundingBox().move(0,feet.getY()-mob.getY(),0));
  }
  private static boolean dryLandingBox(MinemonCreature mob,net.minecraft.world.phys.AABB box){
-  if(!mob.level.noCollision(mob,box))return false;
+  if(!mob.level().noCollision(mob,box))return false;
   for(int x=(int)Math.floor(box.minX+.001);x<=Math.floor(box.maxX-.001);x++)
    for(int y=(int)Math.floor(box.minY+.001);y<=Math.floor(box.maxY-.001);y++)
     for(int z=(int)Math.floor(box.minZ+.001);z<=Math.floor(box.maxZ-.001);z++)
-     if(!mob.level.getFluidState(new BlockPos(x,y,z)).isEmpty())return false;
+     if(!mob.level().getFluidState(BlockPos.containing(x,y,z)).isEmpty())return false;
   return true;
  }
  static boolean waterFits(MinemonCreature mob,BlockPos p,boolean deep){
-  if(!mob.level.getFluidState(p).is(FluidTags.WATER))return false;
+  if(!mob.level().getFluidState(p).is(FluidTags.WATER))return false;
   double top=surfaceAt(mob,p);if(!Double.isFinite(top))return false;
   double y=deep?p.getY():surfaceSwimY(mob,top);
   var box=mob.getBoundingBox().move(p.getX()+0.5D-mob.getX(),y-mob.getY(),p.getZ()+0.5D-mob.getZ());
-  if(!mob.level.noCollision(mob,box))return false;
+  if(!mob.level().noCollision(mob,box))return false;
   if(deep&&y+mob.getBbHeight()+0.15D>=top)return false;
-  if(mob.level.getBlockState(new BlockPos(p.getX(),y-0.1D,p.getZ())).is(Blocks.MAGMA_BLOCK))return false;
+  if(mob.level().getBlockState(BlockPos.containing(p.getX(),y-0.1D,p.getZ())).is(Blocks.MAGMA_BLOCK))return false;
   for(int x=(int)Math.floor(box.minX+0.001D);x<=Math.floor(box.maxX-0.001D);x++)
    for(int z=(int)Math.floor(box.minZ+0.001D);z<=Math.floor(box.maxZ-0.001D);z++){
-    if(!mob.level.getFluidState(new BlockPos(x,y+0.1D,z)).is(FluidTags.WATER))return false;
-    if(deep&&!mob.level.getFluidState(new BlockPos(x,y+mob.getBbHeight()-0.05D,z)).is(FluidTags.WATER))return false;
+    if(!mob.level().getFluidState(BlockPos.containing(x,y+0.1D,z)).is(FluidTags.WATER))return false;
+    if(deep&&!mob.level().getFluidState(BlockPos.containing(x,y+mob.getBbHeight()-0.05D,z)).is(FluidTags.WATER))return false;
    }
   return true;
  }
@@ -550,30 +550,30 @@ public final class WaterMovementGoal extends Goal {
   var selected=navigableVolumeCenterY(center.getY(),bottomWaterBlock(mob,center,top),(int)Math.ceil(top));
   if(selected.isEmpty())return false;
   int verticalCenter=selected.getAsInt();
-  BlockPos volume=new BlockPos(center.getX(),verticalCenter,center.getZ());
-  return isNavigableWaterRegion(volume,cell->mob.level.hasChunkAt(cell)
-      &&mob.level.getFluidState(cell).is(FluidTags.WATER)
-      &&mob.level.getBlockState(cell).getCollisionShape(mob.level,cell).isEmpty());
+  BlockPos volume=BlockPos.containing(center.getX(),verticalCenter,center.getZ());
+  return isNavigableWaterRegion(volume,cell->mob.level().hasChunkAt(cell)
+      &&mob.level().getFluidState(cell).is(FluidTags.WATER)
+      &&mob.level().getBlockState(cell).getCollisionShape(mob.level(),cell).isEmpty());
  }
  public static java.util.OptionalInt navigableVolumeCenterY(int requestedY,int firstWaterY,int surfaceCeilingY){
   int lowest=firstWaterY+1,highest=surfaceCeilingY-2;
   return highest<lowest?java.util.OptionalInt.empty():java.util.OptionalInt.of(net.minecraft.util.Mth.clamp(requestedY,lowest,highest));
  }
  public static boolean canDive(MinemonCreature mob,BlockPos p){
-  if(!mob.level.getFluidState(p).is(FluidTags.WATER))return false;
+  if(!mob.level().getFluidState(p).is(FluidTags.WATER))return false;
   double top=surfaceAt(mob,p);
   int depth=(int)Math.ceil(mob.getBbHeight()+0.4D);
-  return waterFits(mob,new BlockPos(p.getX(),top-depth,p.getZ()),true);
+  return waterFits(mob,BlockPos.containing(p.getX(),top-depth,p.getZ()),true);
  }
  public static double surfaceAt(MinemonCreature mob,BlockPos p){return surfaceAt(mob,p,32);}
- public static double restSurfaceAt(MinemonCreature mob,BlockPos p){return surfaceAt(mob,p,mob.level.getHeight());}
+ public static double restSurfaceAt(MinemonCreature mob,BlockPos p){return surfaceAt(mob,p,mob.level().getHeight());}
  private static double surfaceAt(MinemonCreature mob,BlockPos p,int maximumSteps){
-  if(!mob.level.hasChunkAt(p))return Double.NaN;
+  if(!mob.level().hasChunkAt(p))return Double.NaN;
   BlockPos q=p;
   // Surface followers may be fractionally above water after interpolation.
-  if(!mob.level.getFluidState(q).is(FluidTags.WATER))q=q.below();
-  if(!mob.level.getFluidState(q).is(FluidTags.WATER))return Double.NaN;
-  for(int n=0;n<maximumSteps&&q.getY()<mob.level.getMaxBuildHeight()-1&&mob.level.getFluidState(q.above()).is(FluidTags.WATER);n++)q=q.above();
-  return q.getY()+mob.level.getFluidState(q).getHeight(mob.level,q);
+  if(!mob.level().getFluidState(q).is(FluidTags.WATER))q=q.below();
+  if(!mob.level().getFluidState(q).is(FluidTags.WATER))return Double.NaN;
+  for(int n=0;n<maximumSteps&&q.getY()<mob.level().getMaxY()+1-1&&mob.level().getFluidState(q.above()).is(FluidTags.WATER);n++)q=q.above();
+  return q.getY()+mob.level().getFluidState(q).getHeight(mob.level(),q);
  }
 }

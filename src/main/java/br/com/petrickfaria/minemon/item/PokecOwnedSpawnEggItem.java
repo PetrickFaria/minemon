@@ -12,31 +12,34 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
 import br.com.petrickfaria.minemon.pokec.WildEncounterManager;
 
 /** Spawn egg used by PokéC; the owner tag is only present on purchased eggs. */
-public final class PokecOwnedSpawnEggItem extends ForgeSpawnEggItem {
+public final class PokecOwnedSpawnEggItem extends SpawnEggItem {
     public PokecOwnedSpawnEggItem(Supplier<? extends EntityType<? extends Mob>> type, int baseColor, int spotColor, Properties properties) {
-        super(type, baseColor, spotColor, properties);
+        super(properties.spawnEgg(type.get()));
     }
 
     public static ItemStack ownedStack(ItemStack template, UUID owner, String ownerName) {
         ItemStack stack = template.copy();
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.putUUID("MinemonPokecOwner", owner);
-        tag.putString("MinemonPokecOwnerName", ownerName);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            tag.store("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC, owner);
+            tag.putString("MinemonPokecOwnerName", ownerName);
+        });
         return stack;
     }
 
     @Override public InteractionResult useOn(UseOnContext context) {
         if (!(context.getLevel() instanceof ServerLevel level)
                 || !(context.getPlayer() instanceof ServerPlayer player)) return super.useOn(context);
-        CompoundTag eggTag=context.getItemInHand().getTag();
-        UUID eggOwner=eggTag!=null&&eggTag.hasUUID("MinemonPokecOwner")?eggTag.getUUID("MinemonPokecOwner"):null;
+        CompoundTag eggTag=context.getItemInHand().getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+        UUID eggOwner=eggTag!=null&&eggTag.read("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC).isPresent()?eggTag.read("MinemonPokecOwner", net.minecraft.core.UUIDUtil.CODEC).orElse(null):null;
         if(eggOwner!=null&&!eggOwner.equals(player.getUUID()))return InteractionResult.FAIL;
-        EntityType<?> type = getType(context.getItemInHand().getTag());
+        EntityType<?> type = getType(context.getItemInHand());
         AABB area = new AABB(context.getClickedPos()).inflate(4.0D);
         Set<UUID> existing = level.getEntitiesOfClass(MinemonCreature.class, area,
                 pokemon -> pokemon.getType() == type).stream().map(MinemonCreature::getUUID)

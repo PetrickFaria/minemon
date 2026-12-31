@@ -1,21 +1,20 @@
 package br.com.petrickfaria.minemon.menu;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector4f;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
 
 /** Measures only vertices actually submitted by the species' animated idle pose. */
 public final class PreviewMeshBounds {
     private static final VertexConsumer SINK=new VertexConsumer(){
-        public VertexConsumer vertex(double x,double y,double z){return this;}
-        public VertexConsumer color(int r,int g,int b,int a){return this;}
-        public VertexConsumer uv(float u,float v){return this;}
-        public VertexConsumer overlayCoords(int u,int v){return this;}
-        public VertexConsumer uv2(int u,int v){return this;}
-        public VertexConsumer normal(float x,float y,float z){return this;}
-        public void endVertex(){}
-        public void defaultColor(int r,int g,int b,int a){}
-        public void unsetDefaultColor(){}
+        public VertexConsumer addVertex(float x,float y,float z){return this;}
+        public VertexConsumer setColor(int r,int g,int b,int a){return this;}
+        public VertexConsumer setUv(float u,float v){return this;}
+        public VertexConsumer setUv1(int u,int v){return this;}
+        public VertexConsumer setUv2(int u,int v){return this;}
+        public VertexConsumer setNormal(float x,float y,float z){return this;}
+        public VertexConsumer setColor(int color){return this;}
+        public VertexConsumer setLineWidth(float width){return this;}
     };
     public static VertexConsumer sink(){return SINK;}
     private static PreviewMeshBounds active;
@@ -24,10 +23,10 @@ public final class PreviewMeshBounds {
     private double minX=Double.POSITIVE_INFINITY,minY=minX,minZ=minX;
     private double maxX=Double.NEGATIVE_INFINITY,maxY=maxX,maxZ=maxX;
     public PreviewMeshBounds(Matrix4f transform){
-        var o=new Vector4f(0,0,0,1);o.transform(transform);
-        var a=new Vector4f(1,0,0,1);a.transform(transform);
-        var b=new Vector4f(0,1,0,1);b.transform(transform);
-        var c=new Vector4f(0,0,1,1);c.transform(transform);
+        var o=new Vector4f(0,0,0,1);transform.transform(o);
+        var a=new Vector4f(1,0,0,1);transform.transform(a);
+        var b=new Vector4f(0,1,0,1);transform.transform(b);
+        var c=new Vector4f(0,0,1,1);transform.transform(c);
         origin[0]=o.x();origin[1]=o.y();origin[2]=o.z();
         double ax=a.x()-o.x(),ay=a.y()-o.y(),az=a.z()-o.z();
         double bx=b.x()-o.x(),by=b.y()-o.y(),bz=b.z()-o.z();
@@ -49,7 +48,7 @@ public final class PreviewMeshBounds {
         return new VertexConsumer(){
             private final float[][] quad=new float[4][3];
             private int vertices;
-            public VertexConsumer vertex(double x,double y,double z){
+            public VertexConsumer addVertex(float x,float y,float z){
                 double vx=x-sample.origin[0],vy=y-sample.origin[1],vz=z-sample.origin[2];
                 var m=sample.inverse;
                 quad[vertices++]=new float[]{(float)(m[0]*vx+m[1]*vy+m[2]*vz),
@@ -68,16 +67,15 @@ public final class PreviewMeshBounds {
                         sample.minZ=Math.min(sample.minZ,v[2]);sample.maxZ=Math.max(sample.maxZ,v[2]);
                     }
                 }
-                target.vertex(x,y,z);return this;
+                target.addVertex(x,y,z);return this;
             }
-            public VertexConsumer color(int r,int g,int b,int a){target.color(r,g,b,a);return this;}
-            public VertexConsumer uv(float u,float v){target.uv(u,v);return this;}
-            public VertexConsumer overlayCoords(int u,int v){target.overlayCoords(u,v);return this;}
-            public VertexConsumer uv2(int u,int v){target.uv2(u,v);return this;}
-            public VertexConsumer normal(float x,float y,float z){target.normal(x,y,z);return this;}
-            public void endVertex(){target.endVertex();}
-            public void defaultColor(int r,int g,int b,int a){target.defaultColor(r,g,b,a);}
-            public void unsetDefaultColor(){target.unsetDefaultColor();}
+            public VertexConsumer setColor(int r,int g,int b,int a){target.setColor(r,g,b,a);return this;}
+            public VertexConsumer setUv(float u,float v){target.setUv(u,v);return this;}
+            public VertexConsumer setUv1(int u,int v){target.setUv1(u,v);return this;}
+            public VertexConsumer setUv2(int u,int v){target.setUv2(u,v);return this;}
+            public VertexConsumer setNormal(float x,float y,float z){target.setNormal(x,y,z);return this;}
+            public VertexConsumer setColor(int color){target.setColor(color);return this;}
+        public VertexConsumer setLineWidth(float width){target.setLineWidth(width);return this;}
         };
     }
     PreviewBounds.Fit fit(){

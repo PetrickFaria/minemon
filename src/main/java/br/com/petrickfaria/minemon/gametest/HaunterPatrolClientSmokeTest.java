@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import java.nio.file.*;
 import java.util.UUID;
 
@@ -25,13 +25,13 @@ final class HaunterPatrolClientSmokeTest {
  private static float lastYaw,stationaryTurn,maxStationaryTurn;
  private static double maxDistance;
  private static int stationaryTicks,maxStationaryTicks;
- static void tick(TickEvent.ClientTickEvent event){
+ static void tick(ClientTickEvent.Post event){
   var mc=Minecraft.getInstance();
   try{
    if(!opened&&mc.screen instanceof TitleScreen){
     opened=true;Files.writeString(Path.of("client-validation-patrol.txt"),"Haunter production navigation: 600 client ticks, no scripted velocity or yaw\n");
     var file=Path.of("saves/minemon-validation/level.dat").toFile();var tag=net.minecraft.nbt.NbtIo.readCompressed(file);
-    tag.getCompound("Data").putBoolean("confirmedExperimentalSettings",true);net.minecraft.nbt.NbtIo.writeCompressed(tag,file);
+    tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);net.minecraft.nbt.NbtIo.writeCompressed(tag,file);
     Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);
     for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")){
      if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");break;}
@@ -44,17 +44,17 @@ final class HaunterPatrolClientSmokeTest {
    if(!setup){
     setup=true;mc.getSingleplayerServer().execute(()->{
      var level=mc.getSingleplayerServer().overworld();level.setDayTime(1000);
-     level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false,level.getServer());
+     level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME,false,level.getServer());
      for(int x=-30;x<=30;x++)for(int z=-22;z<=38;z++){
-      level.setBlockAndUpdate(new BlockPos(x,100,z),Blocks.STONE.defaultBlockState());
-      for(int y=101;y<=112;y++)level.setBlockAndUpdate(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState());
+      level.setBlockAndUpdate(BlockPos.containing(x,100,z),Blocks.STONE.defaultBlockState());
+      for(int y=101;y<=112;y++)level.setBlockAndUpdate(BlockPos.containing(x,y,z),Blocks.AIR.defaultBlockState());
      }
      for(int z=-5;z<=22;z++)if(z<6||z>10)for(int y=101;y<=108;y++)
-      level.setBlockAndUpdate(new BlockPos(12,y,z),Blocks.STONE.defaultBlockState());
-     var mob=ModEntities.SPECIES.get("haunter").get().create(level);mob.moveTo(0,103,8,-90,0);
-     var saved=new CompoundTag();mob.addAdditionalSaveData(saved);saved.putInt("NaturalBehaviorStartDelay",0);mob.readAdditionalSaveData(saved);
+      level.setBlockAndUpdate(BlockPos.containing(12,y,z),Blocks.STONE.defaultBlockState());
+     var mob=ModEntities.SPECIES.get("haunter").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);mob.snapTo(0,103,8,-90,0);
+     var saved=new CompoundTag();FixtureData.save(mob,saved);saved.putInt("NaturalBehaviorStartDelay",0);FixtureData.load(mob,saved);
      level.addFreshEntity(mob);entity=mob.getUUID();
-     var player=level.getServer().getPlayerList().getPlayers().get(0);player.setGameMode(GameType.SPECTATOR);player.teleportTo(level,0,103,3,0,0);
+     var player=level.getServer().getPlayerList().getPlayers().get(0);player.setGameMode(GameType.SPECTATOR);player.teleportTo(level,0,103,3,java.util.Set.of(),0,0,false);
     });return;
    }
    MinemonCreature current=null;
@@ -72,7 +72,7 @@ final class HaunterPatrolClientSmokeTest {
    last=position;lastYaw=current.getYRot();
    if(ticks%20==0){
     Files.writeString(Path.of("client-validation-patrol.txt"),"tick="+ticks+" pos="+position+" yaw="+lastYaw+" nav="+current.getNavigation().getTargetPos()+" stationary="+stationaryTicks+"\n",StandardOpenOption.APPEND);
-    Screenshot.grab(mc.gameDirectory,String.format(java.util.Locale.ROOT,"haunter-patrol-%03d.png",ticks/20),mc.getMainRenderTarget(),message->{});
+    Screenshot.grab(mc.gameDirectory,String.format(java.util.Locale.ROOT,"haunter-patrol-%03d.png",ticks/20),mc.getMainRenderTarget(),1,message->{});
    }
    // Follow with the spectator camera only. No mob direction, path, velocity,
    // goals, collision or animation input is overridden in this scenario.
@@ -80,7 +80,7 @@ final class HaunterPatrolClientSmokeTest {
     double px=current.getX(),py=current.getY(),pz=current.getZ();
     mc.getSingleplayerServer().execute(()->{
      var player=mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
-     player.teleportTo(mc.getSingleplayerServer().overworld(),px,py,pz-5,0,0);
+     player.teleportTo(mc.getSingleplayerServer().overworld(),px,py,pz-5,java.util.Set.of(),0,0,false);
     });
    }
    double dx=current.getX()-mc.player.getX(),dz=current.getZ()-mc.player.getZ();

@@ -1,0 +1,10 @@
+PASS FOLLOWUP DAY: seated Pidgey hovers one block above support beside unprovoked wild Geodude.
+PASS FOLLOWUP GOLDEEN: wild/free underwater sleep, nearby elevated owner, closed rendered lids; stable client step=0.0 arrival step=0.032599452838844335 anchor error=9.062499606601564E-5 stable client/server samples=142/120 shallow=false delayed=false
+[FOLLOWUP REST TRACE] phase=2 elapsed=100 free=gyarados pos=(12.579408838353809, 108.7927128970546, 8.532065793494885) sleeping=false resting=true following=false target=null nav=BlockPos{x=12, y=102, z=8} navDone=false wild=gyarados pos=(22.592038956140044, 108.88485072759232, 22.5163409199171) sleeping=false resting=true following=false target=null nav=BlockPos{x=22, y=102, z=22} navDone=false seated=gyarados pos=(22.579408838353796, 108.7927128970546, 8.532065793494885) sleeping=false resting=true following=false target=null nav=BlockPos{x=22, y=102, z=8} navDone=false
+[FOLLOWUP REST TRACE] phase=2 elapsed=200 free=gyarados pos=(12.629918060711322, 101.21938539366774, 8.6351227933603) sleeping=false resting=true following=false target=null nav=BlockPos{x=12, y=102, z=8} navDone=true wild=gyarados pos=(22.66739528120251, 101.27834406670928, 22.674101413364504) sleeping=false resting=true following=false target=null nav=BlockPos{x=22, y=102, z=22} navDone=true seated=gyarados pos=(22.6299180607113, 101.21938539366774, 8.635122793360294) sleeping=false resting=true following=false target=null nav=BlockPos{x=22, y=102, z=8} navDone=true
+PASS FOLLOWUP GYARADOS: wild/free/seated native sleep at safe submerged support; closed rendered lids.
+PASS FOLLOWUP PIDGEY NIGHT: stable landed sleep and closed eyes beside awake/sleeping wild Geodude; no unprovoked target.
+PASS FOLLOWUP PIDGEY COMBAT: actual ranged damage defeated the hostile zombie while keeping the sit command.
+PASS FOLLOWUP PIDGEY RECOVERY: stable landed sleep and closed eyes resumed after the zombie died.
+PASS FOLLOWUP DAWN: Goldeen and Gyarados resume natural swimming; seated Pidgey resumes its one-block hover.
+PASS FOLLOWUP SAVE: natural night states restored; saving the real world for a separate process reopen.

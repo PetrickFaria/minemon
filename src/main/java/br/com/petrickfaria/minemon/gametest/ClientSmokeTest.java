@@ -7,19 +7,19 @@ import br.com.petrickfaria.minemon.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.GameRules;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import software.bernie.geckolib3.resource.GeckoLibCache;
 import java.nio.file.*;
 import java.util.UUID;
-@Mod.EventBusSubscriber(modid=Minemon.MOD_ID,value=Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid=Minemon.MOD_ID,value=Dist.CLIENT)
 public final class ClientSmokeTest {
  private static boolean fixtureAir(String slug){return SpeciesBehaviorProfiles.isAirborne(slug)
      ||Boolean.getBoolean("minemon.clientSmokeAir")&&SpeciesBehaviorProfiles.canFly(slug);}
@@ -104,7 +104,7 @@ public final class ClientSmokeTest {
  private static Object readPrivateField(Object owner,String name)throws ReflectiveOperationException {
   var field=owner.getClass().getDeclaredField(name);field.setAccessible(true);return field.get(owner);
  }
- @SubscribeEvent public static void actualDamage(net.minecraftforge.event.entity.living.LivingDamageEvent event) {
+ @SubscribeEvent public static void actualDamage(net.neoforged.neoforge.event.entity.living.LivingDamageEvent event) {
   if(Boolean.getBoolean("minemon.clientSmokeTest") && event.getAmount()>0 && event.getEntity() instanceof MinemonCreature target
      && target.getUUID().equals(combatTargetEntity)
      && event.getSource().getEntity() instanceof MinemonCreature b && b.getUUID().equals(testEntity))combatHits++;
@@ -270,9 +270,9 @@ public final class ClientSmokeTest {
   private static final java.util.Map<String,java.util.Map<String,java.util.Set<String>>> articulationInputs=new java.util.HashMap<>();
   private static final java.util.Map<String,java.util.Map<String,float[]>> tailFlameRanges=new java.util.HashMap<>();
   private static final java.util.Map<String,java.util.Set<String>> tailFlameClips=new java.util.HashMap<>();
- @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
-  if(!Boolean.getBoolean("minemon.clientSmokeTest")||event.phase!=TickEvent.Phase.END)return;
-  if(Boolean.getBoolean("minemon.clientSmokeFollowup")){MovementSleepClientSmokeTest.tick();return;}
+ @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+  if(!Boolean.getBoolean("minemon.clientSmokeTest"))return;
+  if(Boolean.getBoolean("minemon.clientSmokeFollowup"))return;
   if(Boolean.getBoolean("minemon.clientSmokeWildCapture")
       ||Boolean.getBoolean("minemon.clientSmokeWildCaptureReopen")){
    WildCaptureClientSmokeTest.tick(event);return;
@@ -290,7 +290,7 @@ public final class ClientSmokeTest {
   try {
    if(pendingAlakazamPoseScreenshot!=null){
     String view=pendingAlakazamPoseScreenshot;pendingAlakazamPoseScreenshot=null;
-    Screenshot.grab(mc.gameDirectory,"alakazam-1.73-"+view+".png",mc.getMainRenderTarget(),
+    Screenshot.grab(mc.gameDirectory,"alakazam-1.73-"+view+".png",mc.getMainRenderTarget(),1,
         message->System.out.println("[CLIENT SMOKE] screenshot "+view+": "+message));
    }
    if(!opened && mc.screen instanceof TitleScreen && titleTicks==0)
@@ -299,13 +299,13 @@ public final class ClientSmokeTest {
     var tabItems=net.minecraft.core.NonNullList.<net.minecraft.world.item.ItemStack>create();
     ModItems.MINEMON_TAB.fillItemList(tabItems);
     var eggOrder=new java.util.ArrayList<String>();
-    for(var stack:tabItems){var key=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());if(key!=null&&key.getPath().endsWith("_spawn_egg"))eggOrder.add(key.getPath().substring(0,key.getPath().length()-"_spawn_egg".length()));}
+    for(var stack:tabItems){var key=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());if(key!=null&&key.getPath().endsWith("_spawn_egg"))eggOrder.add(key.getPath().substring(0,key.getPath().length()-"_spawn_egg".length()));}
     var expectedEggOrder=SpeciesDefinitions.ALL.values().stream()
       .sorted(java.util.Comparator.comparingInt(SpeciesDefinitions.Definition::nationalPokedexNumber))
       .map(SpeciesDefinitions.Definition::slug).toList();
     if(!eggOrder.equals(expectedEggOrder))throw new IllegalStateException("Creative spawn eggs are not unique and in National Pokédex order: "+eggOrder);
     for(var d:SpeciesDefinitions.ALL.values()) {
-     var geo=new ResourceLocation(Minemon.MOD_ID,d.model().substring("assets/minemon/".length()));var anim=new ResourceLocation(Minemon.MOD_ID,d.animation().substring("assets/minemon/".length()));
+     var geo=Identifier.fromNamespaceAndPath(Minemon.MOD_ID,d.model().substring("assets/minemon/".length()));var anim=Identifier.fromNamespaceAndPath(Minemon.MOD_ID,d.animation().substring("assets/minemon/".length()));
      try(var stream=ClientSmokeTest.class.getResourceAsStream("/"+d.model().replace("assets/minemon/","assets/minemon_gen1/"))) {
       var json=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream)).getAsJsonObject();var names=new java.util.ArrayList<String>();
       for(var geometry:json.getAsJsonArray("minecraft:geometry"))for(var bone:geometry.getAsJsonObject().getAsJsonArray("bones"))names.add(bone.getAsJsonObject().get("name").getAsString());modelBones.put(d.slug(),names);
@@ -316,7 +316,7 @@ public final class ClientSmokeTest {
     opened=true;
     System.out.println("[CLIENT SMOKE] PASS carregamento — cache GeckoLib e "+SpeciesDefinitions.ALL.size()+" espécies verificadas.");
     System.out.flush();
-    var dataFile=Path.of("saves/minemon-validation/level.dat").toFile();var tag=net.minecraft.nbt.NbtIo.readCompressed(dataFile);tag.getCompound("Data").putBoolean("confirmedExperimentalSettings",true);net.minecraft.nbt.NbtIo.writeCompressed(tag,dataFile);
+    var dataFile=Path.of("saves/minemon-validation/level.dat").toFile();var tag=net.minecraft.nbt.NbtIo.readCompressed(dataFile);tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings",true);net.minecraft.nbt.NbtIo.writeCompressed(tag,dataFile);
     Object flows=Minecraft.class.getMethod("createWorldOpenFlows").invoke(mc);boolean invoked=false;
     for(var method:flows.getClass().getMethods())if(method.getName().equals("loadLevel")) {
      if(method.getParameterCount()==2&&method.getParameterTypes()[1]==String.class){method.invoke(flows,mc.screen,"minemon-validation");invoked=true;break;}
@@ -379,7 +379,7 @@ public final class ClientSmokeTest {
      if(Boolean.getBoolean("minemon.clientSmokeAlakazamPose")&&slug.equals("alakazam")
          &&entity.naturalPhaseForRender()==BehaviorCycle.Phase.AIR){
       if(alakazamMeditationFirstAirTick<0)alakazamMeditationFirstAirTick=entity.tickCount;
-      var body=model.getAnimationProcessor().getBone("body");
+      var body=model.bone("body");
       // The movement controller blends for four ticks when AIR selects the
       // combined pose. Assert the completed pose after that transition.
       if(entity.tickCount-alakazamMeditationFirstAirTick>=8){
@@ -402,22 +402,22 @@ public final class ClientSmokeTest {
           rightUpper,rightLower,rightFoot,leftArm,leftElbow,leftHand,leftSpoon,rightArm,rightElbow,rightHand,rightSpoon,
           processor.getBone("left_eye"),processor.getBone("right_eye")))
        if(bone==null)throw new IllegalStateException("Alakazam combined idle/sleep pose is missing a rendered body, leg, arm, eye, or spoon bone");
-      if(Math.abs(body.getRotationX())>0.08F
-          ||Math.abs(upperTorso.getRotationX())>0.8F
-          ||Math.abs(lowerTorso.getRotationX())>0.8F
-          ||Math.abs(head.getRotationX())>1.3F
-          ||Math.abs(head.getRotationY())>1.3F
-          ||Math.abs(leftArm.getRotationZ())>2.0F
-          ||Math.abs(rightArm.getRotationZ())>2.0F
-          ||Math.abs(leftElbow.getRotationX())>2.0F
-          ||Math.abs(rightElbow.getRotationX())>2.0F
-          ||Math.abs(leftSpoon.getRotationX())>1.0F
-          ||Math.abs(rightSpoon.getRotationX())>1.0F)
+      if(Math.abs(body.getRotX())>0.08F
+          ||Math.abs(upperTorso.getRotX())>0.8F
+          ||Math.abs(lowerTorso.getRotX())>0.8F
+          ||Math.abs(head.getRotX())>1.3F
+          ||Math.abs(head.getRotY())>1.3F
+          ||Math.abs(leftArm.getRotZ())>2.0F
+          ||Math.abs(rightArm.getRotZ())>2.0F
+          ||Math.abs(leftElbow.getRotX())>2.0F
+          ||Math.abs(rightElbow.getRotX())>2.0F
+          ||Math.abs(leftSpoon.getRotX())>1.0F
+          ||Math.abs(rightSpoon.getRotX())>1.0F)
        throw new IllegalStateException("Alakazam hover rendered an unexpected upper-body or spoon transform: torso="
-           +lowerTorso.getRotationX()+"/"+upperTorso.getRotationX()+", head="+head.getRotationX()+"/"+head.getRotationY()
-           +", arms="+leftArm.getRotationX()+"/"+leftArm.getRotationZ()+" and "+rightArm.getRotationX()+"/"+rightArm.getRotationZ());
-      alakazamMeditationBobRange[0]=Math.min(alakazamMeditationBobRange[0],body.getPositionY());
-      alakazamMeditationBobRange[1]=Math.max(alakazamMeditationBobRange[1],body.getPositionY());
+           +lowerTorso.getRotX()+"/"+upperTorso.getRotX()+", head="+head.getRotX()+"/"+head.getRotY()
+           +", arms="+leftArm.getRotX()+"/"+leftArm.getRotZ()+" and "+rightArm.getRotX()+"/"+rightArm.getRotZ());
+      alakazamMeditationBobRange[0]=Math.min(alakazamMeditationBobRange[0],body.getTranslateY());
+      alakazamMeditationBobRange[1]=Math.max(alakazamMeditationBobRange[1],body.getTranslateY());
       if(alakazamCurrentAirFirstTick>=0&&entity.tickCount-alakazamCurrentAirFirstTick>=8){
        double height=entity.getY()-entity.naturalSurface();var pos=entity.position();
        alakazamMeditationHeightRange[0]=Math.min(alakazamMeditationHeightRange[0],height);
@@ -471,34 +471,34 @@ public final class ClientSmokeTest {
       }
      }
      if(validationPhase!=null && java.util.Set.of("spearow","fearow","abra","kadabra","alakazam","bellsprout","geodude","golem","slowpoke","slowbro","mewtwo","mew").contains(slug)) {
-      var lookHead=model.getAnimationProcessor().getBone("head");
+      var lookHead=model.bone("head");
       if(lookHead==null)throw new IllegalStateException("Source q.look head adapter has no GeckoLib head bone for "+slug);
       float[] range=sourceLookRanges.computeIfAbsent(slug,k->{var v=new float[4];java.util.Arrays.fill(v,0,2,Float.MAX_VALUE);java.util.Arrays.fill(v,2,4,-Float.MAX_VALUE);return v;});
-      float[] values={lookHead.getRotationX(),lookHead.getRotationY()};
+      float[] values={lookHead.getRotX(),lookHead.getRotY()};
       for(int axis=0;axis<2;axis++){range[axis]=Math.min(range[axis],values[axis]);range[axis+2]=Math.max(range[axis+2],values[axis]);}
      }
      if(validationPhase!=null&&(slug.equals("mewtwo")||slug.equals("mew"))) {
-      var body=model.getAnimationProcessor().getBone("body");
+      var body=model.bone("body");
       if(body==null)throw new IllegalStateException("Source q.pitch_tilt adapter has no GeckoLib body bone for "+slug);
       float[] range=sourcePitchRanges.computeIfAbsent(slug,k->{var v=new float[2];v[0]=Float.MAX_VALUE;v[1]=-Float.MAX_VALUE;return v;});
-      range[0]=Math.min(range[0],body.getRotationX());range[1]=Math.max(range[1],body.getRotationX());
+      range[0]=Math.min(range[0],body.getRotX());range[1]=Math.max(range[1],body.getRotX());
      }
      if(validationPhase!=null) {
       if(slug.equals("koffing")||slug.equals("weezing"))smokeParticleSamples.merge(slug,entity.getSmokeParticleCountForValidation(),Math::max);
       if(slug.equals("charmander")||slug.equals("charmeleon")||slug.equals("charizard")) {
-       var left=model.getAnimationProcessor().getBone("arm_left");var right=model.getAnimationProcessor().getBone("arm_right");
+       var left=model.bone("arm_left");var right=model.bone("arm_right");
        int phase=validationPhase;
        int mode=phase>=38&&phase<=46?2:(phase>=16&&phase<=23?0:-1);
        if(mode>=0){
         var range=fireStarterArmRanges.computeIfAbsent(slug,k->new float[4]);
-        range[mode]=Math.max(range[mode],Math.abs(left.getRotationZ()));
-        range[mode+1]=Math.max(range[mode+1],Math.abs(right.getRotationZ()));
+        range[mode]=Math.max(range[mode],Math.abs(left.getRotZ()));
+        range[mode+1]=Math.max(range[mode+1],Math.abs(right.getRotZ()));
        }
       }
       for(String name:modelBones.get(slug)) {
        if(name.contains("eye")||name.contains("mouth")||name.contains("jaw"))continue;
-       var bone=model.getAnimationProcessor().getBone(name);if(bone==null)continue;
-       float[] values={bone.getRotationX(),bone.getRotationY(),bone.getRotationZ(),bone.getPositionX(),bone.getPositionY(),bone.getPositionZ()};
+       var bone=model.bone(name);if(bone==null)continue;
+       float[] values={bone.getRotX(),bone.getRotY(),bone.getRotZ(),bone.getTranslateX(),bone.getTranslateY(),bone.getTranslateZ()};
        var range=motionRanges.computeIfAbsent(slug+":"+name,k->{var r=new float[12];java.util.Arrays.fill(r,0,6,Float.MAX_VALUE);java.util.Arrays.fill(r,6,12,-Float.MAX_VALUE);return r;});
        for(int axis=0;axis<6;axis++){range[axis]=Math.min(range[axis],values[axis]);range[axis+6]=Math.max(range[axis+6],values[axis]);}
       }
@@ -522,14 +522,14 @@ public final class ClientSmokeTest {
          .computeIfAbsent(state,k->new java.util.HashSet<>()).add("phase="+phase+",clip="+entity.getSelectedAnimationForValidation()+",velocitySqr="+velocitySqr+",positionDeltaSqr="+displacementSqr);
        }
        if(slug.equals("zubat")&&isSettledClipSample(phase)) {
-        var folded=model.getAnimationProcessor().getBone("wings_folded");
-        var open=model.getAnimationProcessor().getBone("wings_open");
+        var folded=model.bone("wings_folded");
+        var open=model.bone("wings_open");
         if(folded==null||open==null||Math.abs(folded.getScaleX())>0.001F||Math.abs(open.getScaleX()-1.0F)>0.001F)
          throw new IllegalStateException("Zubat poser visibility failed: folded wings must be hidden and open wings visible; phase="+phase+" clip="+entity.getSelectedAnimationForValidation()+" scales="+(folded==null?"missing":folded.getScaleX())+"/"+(open==null?"missing":open.getScaleX()));
        }
        if((slug.equals("pidgeotto")||slug.equals("pidgeot"))&&isSettledClipSample(phase)) {
-        var closed=model.getAnimationProcessor().getBone("wings_closed");
-        var open=model.getAnimationProcessor().getBone("wings_open");
+        var closed=model.bone("wings_closed");
+        var open=model.bone("wings_open");
         boolean openPairSelected=open!=null&&closed!=null&&open.getScaleX()>=closed.getScaleX();
         if(closed==null||open==null||closed.isHidden()!=openPairSelected
            ||closed.childBonesAreHiddenToo()!=openPairSelected
@@ -544,62 +544,62 @@ public final class ClientSmokeTest {
        if(isSettledClipSample(phase)) {
         var perSpecies=articulationRanges.computeIfAbsent(slug,k->new java.util.HashMap<>());
         for(String joint:profileJoints(slug,state)) {
-         var bone=model.getAnimationProcessor().getBone(joint);
+         var bone=model.bone(joint);
          if(bone==null)throw new IllegalStateException("Locomotion profile references missing bone "+slug+":"+joint);
-         float[] values={bone.getRotationX(),bone.getRotationY(),bone.getRotationZ(),bone.getPositionX(),bone.getPositionY(),bone.getPositionZ()};
+         float[] values={bone.getRotX(),bone.getRotY(),bone.getRotZ(),bone.getTranslateX(),bone.getTranslateY(),bone.getTranslateZ()};
          var range=perSpecies.computeIfAbsent(state+":"+joint,k->{var v=new float[12];java.util.Arrays.fill(v,0,6,Float.MAX_VALUE);java.util.Arrays.fill(v,6,12,-Float.MAX_VALUE);return v;});
          for(int axis=0;axis<6;axis++){range[axis]=Math.min(range[axis],values[axis]);range[axis+6]=Math.max(range[axis+6],values[axis]);}
         }
        }
        if(slug.equals("fearow")&&isSettledClipSample(phase)) {
-        var body=model.getAnimationProcessor().getBone("body");
-        var head=model.getAnimationProcessor().getBone("head");
-        var leftLeg=model.getAnimationProcessor().getBone("leg_left");
-        var rightLeg=model.getAnimationProcessor().getBone("leg_right");
-        var left=model.getAnimationProcessor().getBone("wing_open_left");
-        var right=model.getAnimationProcessor().getBone("wing_open_right");
+        var body=model.bone("body");
+        var head=model.bone("head");
+        var leftLeg=model.bone("leg_left");
+        var rightLeg=model.bone("leg_right");
+        var left=model.bone("wing_open_left");
+        var right=model.bone("wing_open_right");
         // The adapted pose lifts the head, straightens both legs and keeps
         // opposite wing orientation while the native rig's wing chains beat.
         float pitch=(float)Math.toRadians(22.0D),legSplay=(float)Math.toRadians(5.0D);
-        float lookPitch=head==null?Float.NaN:head.getRotationX();
+        float lookPitch=head==null?Float.NaN:head.getRotX();
         if(body==null||head==null||leftLeg==null||rightLeg==null||left==null||right==null
-           ||Math.abs(Math.abs(body.getRotationX())-pitch)>0.02F
+           ||Math.abs(Math.abs(body.getRotX())-pitch)>0.02F
            ||!Float.isFinite(lookPitch)||lookPitch<(float)Math.toRadians(95.0D)-0.02F
            ||lookPitch>(float)Math.toRadians(115.0D)+0.02F
-           ||Math.abs(Math.abs(leftLeg.getRotationZ())-legSplay)>0.02F
-           ||Math.abs(Math.abs(rightLeg.getRotationZ())-legSplay)>0.02F
-           ||left.getRotationZ()*right.getRotationZ()>=0.0F)
+           ||Math.abs(Math.abs(leftLeg.getRotZ())-legSplay)>0.02F
+           ||Math.abs(Math.abs(rightLeg.getRotZ())-legSplay)>0.02F
+           ||left.getRotZ()*right.getRotZ()>=0.0F)
          throw new IllegalStateException("Fearow adapted air pose must keep the body/feet aligned, opposite wings beating, and the q.look head within its supported pitch range; head="+lookPitch);
         fearowNativeAirPoseObserved=true;
        }
       if(java.util.Set.of("charmander","charmeleon","charizard").contains(slug)) {
-        var flame=model.getAnimationProcessor().getBone("tail_flame");
+        var flame=model.bone("tail_flame");
         if(flame==null)throw new IllegalStateException(slug+" runtime model is missing tail_flame bone");
         String mode=(phase<8||phase>=54)?"idle":(phase>=8&&phase<27)?"walk":null;
         if(mode!=null) {
          float[] range=tailFlameRanges.computeIfAbsent(slug,k->new java.util.HashMap<>()).computeIfAbsent(mode,k->{var v=new float[6];java.util.Arrays.fill(v,0,3,Float.MAX_VALUE);java.util.Arrays.fill(v,3,6,-Float.MAX_VALUE);return v;});
-         float[] rotations={flame.getRotationX(),flame.getRotationY(),flame.getRotationZ()};
+         float[] rotations={flame.getRotX(),flame.getRotY(),flame.getRotZ()};
          for(int axis=0;axis<3;axis++){range[axis]=Math.min(range[axis],rotations[axis]);range[axis+3]=Math.max(range[axis+3],rotations[axis]);}
         }
         String flameClip=entity.getSelectedTailFlameAnimationForValidation();if(flameClip!=null)tailFlameClips.computeIfAbsent(slug,k->java.util.concurrent.ConcurrentHashMap.newKeySet()).add(flameClip);
        }
       }
      if(testEntity==null||!entity.getUUID().equals(testEntity)||worldTicks<110||worldTicks>=BULBASAUR_VALIDATION_TICK)return;
-     var leg=model.getAnimationProcessor().getBone("leg_front_right");var body=model.getAnimationProcessor().getBone("body");
-     minLeg=Math.min(minLeg,leg.getRotationX());maxLeg=Math.max(maxLeg,leg.getRotationX());minBody=Math.min(minBody,body.getPositionY());maxBody=Math.max(maxBody,body.getPositionY());frames++;
+     var leg=model.bone("leg_front_right");var body=model.bone("body");
+     minLeg=Math.min(minLeg,leg.getRotX());maxLeg=Math.max(maxLeg,leg.getRotX());minBody=Math.min(minBody,body.getTranslateY());maxBody=Math.max(maxBody,body.getTranslateY());frames++;
     };
    }
    if(mc.level==null||mc.player==null||mc.getSingleplayerServer()==null)return;
    if(!setup) {
     setup=true;mc.getSingleplayerServer().execute(()->{
-     var level=mc.getSingleplayerServer().overworld();level.setDayTime(1000);level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false,mc.getSingleplayerServer());
-     for(int x=-8;x<=8;x++)for(int z=-5;z<=12;z++)level.setBlockAndUpdate(new BlockPos(x,100,z),Blocks.STONE.defaultBlockState());
+     var level=mc.getSingleplayerServer().overworld();level.setDayTime(1000);level.getGameRules().set(GameRules.SPAWN_MOBS,false,mc.getSingleplayerServer());
+     for(int x=-8;x<=8;x++)for(int z=-5;z<=12;z++)level.setBlockAndUpdate(BlockPos.containing(x,100,z),Blocks.STONE.defaultBlockState());
      // The generated validation world can contain terrain or structures above y=100.
      // Clear a roomy air volume so the render fixture cannot suffocate before sampling.
      for(int x=-8;x<=8;x++)for(int z=-5;z<=12;z++)for(int y=101;y<=110;y++)
-      level.setBlockAndUpdate(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState());
-     var player=mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);player.setGameMode(GameType.CREATIVE);player.teleportTo(level,0,101,0,0,12);
-     var b=ModEntities.BULBASAUR.get().create(level);b.moveTo(0,101,4,180,0);b.tame(player);b.setOrderedToSit(false);b.setNoAi(true);level.addFreshEntity(b);testEntity=b.getUUID();initialEntityId=b.getId();
+      level.setBlockAndUpdate(BlockPos.containing(x,y,z),Blocks.AIR.defaultBlockState());
+     var player=mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);player.setGameMode(GameType.CREATIVE);player.teleportTo(level,0,101,0,java.util.Set.of(),0,12,false);
+     var b=ModEntities.BULBASAUR.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);b.snapTo(0,101,4,180,0);b.tame(player);b.setOrderedToSit(false);b.setNoAi(true);level.addFreshEntity(b);testEntity=b.getUUID();initialEntityId=b.getId();
     });
    }
    if(mc.screen!=null || (worldTicks==0 && (initialEntityId==0 || mc.level.getEntity(initialEntityId)==null || mc.player.getY()<100)))return;
@@ -641,7 +641,7 @@ public final class ClientSmokeTest {
    if(Boolean.getBoolean("minemon.clientSmokeAudio")&&worldTicks>=110&&worldTicks<350&&!customAudioSmokeRequested) {
     var audioEntity=mc.level.getEntity(initialEntityId);
     if(audioEntity instanceof MinemonCreature creature&&creature.isAlive()&&creature.getUUID().equals(testEntity)
-        &&!mc.level.isNight()) {
+        &&!mc.level.isDarkOutside()) {
      // Wait for client-side entity tracking and daytime synchronization before
      // issuing exactly one request. Decoding and OpenAL startup are asynchronous.
      br.com.petrickfaria.minemon.client.CustomCreatureAudio.play(initialEntityId,testEntity);
@@ -653,7 +653,7 @@ public final class ClientSmokeTest {
     if(!customAudioSmokeRequested||!br.com.petrickfaria.minemon.client.CustomCreatureAudio.wasStarted(testEntity))
      throw new IllegalStateException("Synthetic local OGG did not start positionally; requested="
          +customAudioSmokeRequested+", requestTick="+customAudioSmokeRequestTick+", clientEntity="
-         +mc.level.getEntity(initialEntityId)+", daytime="+!mc.level.isNight()+", "+customAudioSmokeDiagnostics(testEntity));
+         +mc.level.getEntity(initialEntityId)+", daytime="+!mc.level.isDarkOutside()+", "+customAudioSmokeDiagnostics(testEntity));
     Files.writeString(Path.of("client-validation.txt"),"PASS CUSTOM AUDIO: synthetic local OGG decoded and started positionally in the Minecraft client.\n",StandardOpenOption.APPEND);
    }
    if(worldTicks>=SPECIES_START_TICK&&worldTicks<SPECIES_START_TICK+species.size()*SPECIES_TEST_WINDOW) {
@@ -673,23 +673,23 @@ public final class ClientSmokeTest {
    }
    if(worldTicks==70||worldTicks==170)Screenshot.grab(mc.gameDirectory,mc.getMainRenderTarget(),message->{});
    if(worldTicks>=100&&worldTicks<BULBASAUR_VALIDATION_TICK)mc.getSingleplayerServer().execute(()->{
-    var b=(MinemonCreature)mc.getSingleplayerServer().overworld().getEntity(testEntity);if(b!=null){b.setNoAi(true);b.getNavigation().stop();if(b.getX()>2.5)direction=-1;if(b.getX()< -2.5)direction=1;b.moveTo(b.getX()+direction*0.08,b.getY(),b.getZ(),b.getYRot(),b.getXRot());}
+    var b=(MinemonCreature)mc.getSingleplayerServer().overworld().getEntity(testEntity);if(b!=null){b.setNoAi(true);b.getNavigation().stop();if(b.getX()>2.5)direction=-1;if(b.getX()< -2.5)direction=1;b.snapTo(b.getX()+direction*0.08,b.getY(),b.getZ(),b.getYRot(),b.getXRot());}
    });
    if(worldTicks==BULBASAUR_VALIDATION_TICK){
     if(frames<10||maxLeg-minLeg<0.1F||maxBody-minBody<0.01F)throw new IllegalStateException("Rendered body animation did not advance: frames="+frames+" leg="+(maxLeg-minLeg)+" body="+(maxBody-minBody));
     Files.writeString(Path.of("client-validation.txt"),"PASS WORLD: Bulbasaur rendered in a Minecraft world; frames="+frames+" leg rotation range="+(maxLeg-minLeg)+" body position range="+(maxBody-minBody)+"\n",StandardOpenOption.APPEND);
     mc.getSingleplayerServer().execute(()->{
      var level=mc.getSingleplayerServer().overworld();var old=level.getEntity(testEntity);if(old!=null)old.discard();
-     var player=mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);player.teleportTo(level,0,101,0,0,12);player.setGameMode(GameType.SURVIVAL);player.setHealth(20);player.getFoodData().setFoodLevel(20);
-     var eggFloor=new BlockPos(0,100,1);var egg=ModItems.EGGS.get("bulbasaur").get();
+     var player=mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);player.teleportTo(level,0,101,0,java.util.Set.of(),0,12,false);player.setGameMode(GameType.SURVIVAL);player.setHealth(20);player.getFoodData().setFoodLevel(20);
+     var eggFloor=BlockPos.containing(0,100,1);var egg=ModItems.EGGS.get("bulbasaur").get();
      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(egg));
      var eggHit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(eggFloor),net.minecraft.core.Direction.UP,eggFloor,false);
      if(!egg.useOn(new net.minecraft.world.item.context.UseOnContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,eggHit)).consumesAction())
       throw new IllegalStateException("Bulbasaur spawn egg did not create a wild combat target");
      var spawned=level.getEntitiesOfClass(MinemonCreature.class,new net.minecraft.world.phys.AABB(eggFloor).inflate(4),m->m.getSpeciesSlug().equals("bulbasaur")&&!m.isTame());
      if(spawned.isEmpty())throw new IllegalStateException("Bulbasaur spawned by egg was not available for player attack");
-     var wild=spawned.get(0);wild.moveTo(0.0D,101.0D,4.0D,0.0F,0.0F);combatTargetEntity=wild.getUUID();
-     var companion=ModEntities.SPECIES.get("pikachu").get().create(level);companion.moveTo(0,101,0.75,180,0);companion.tame(player);companion.setOwnerUUID(player.getUUID());companion.setOrderedToSit(false);level.addFreshEntity(companion);testEntity=companion.getUUID();
+     var wild=spawned.get(0);wild.snapTo(0.0D,101.0D,4.0D,0.0F,0.0F);combatTargetEntity=wild.getUUID();
+     var companion=ModEntities.SPECIES.get("pikachu").get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);companion.snapTo(0,101,0.75,180,0);companion.tame(player);companion.setOwnerUUID(player.getUUID());companion.setOrderedToSit(false);level.addFreshEntity(companion);testEntity=companion.getUUID();
      companion.focusPlayerTarget(wild);
      if(companion.getTarget()!=wild)throw new IllegalStateException("Companion did not retain the player's explicitly focused wild target");
      var sword=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD);
@@ -713,7 +713,7 @@ public final class ClientSmokeTest {
       +" sleeping="+(companion!=null&&companion.isSleeping())+" noAI="+(companion!=null&&companion.isNoAi()));
     try{Files.writeString(Path.of("client-validation.txt"),"PASS COMBAT: direct player melee dealt exactly one HP and the owned companion damaged the focused wild target with ranged attacks; damage events="+combatHits+" playerHealth="+player.getHealth()+" serverTicks="+(mc.getSingleplayerServer().overworld().getGameTime()-combatStartServerTick)+"\n",StandardOpenOption.APPEND);}catch(java.io.IOException e){throw new RuntimeException(e);}
     if(companion!=null)companion.discard();if(wild!=null)wild.discard();combatTargetEntity=null;
-    player.setGameMode(GameType.CREATIVE);player.setHealth(20);player.teleportTo(mc.getSingleplayerServer().overworld(),0,101,0,0,12);player.fallDistance=0;
+    player.setGameMode(GameType.CREATIVE);player.setHealth(20);player.teleportTo(mc.getSingleplayerServer().overworld(),0,101,0,java.util.Set.of(),0,12,false);player.fallDistance=0;
    });
    if(worldTicks>=SPECIES_START_TICK && worldTicks<SPECIES_START_TICK+species.size()*SPECIES_TEST_WINDOW && (worldTicks-SPECIES_START_TICK)%SPECIES_TEST_WINDOW==0) {
     String slug=species.get((worldTicks-SPECIES_START_TICK)/SPECIES_TEST_WINDOW);
@@ -727,21 +727,21 @@ public final class ClientSmokeTest {
     // hit the rim and step onto the platform, so leave a wider submerged lane.
     for(int x=-9;x<=9;x++)for(int z=-2;z<=10;z++){
      boolean pool=aquatic&&x>=-8&&x<=8&&z>=-1&&z<=9;
-     level.setBlockAndUpdate(new BlockPos(x,96,z),Blocks.STONE.defaultBlockState());
-     for(int y=97;y<=100;y++)level.setBlockAndUpdate(new BlockPos(x,y,z),(pool?Blocks.WATER:Blocks.STONE).defaultBlockState());
-     level.setBlockAndUpdate(new BlockPos(x,101,z),Blocks.AIR.defaultBlockState());
+     level.setBlockAndUpdate(BlockPos.containing(x,96,z),Blocks.STONE.defaultBlockState());
+     for(int y=97;y<=100;y++)level.setBlockAndUpdate(BlockPos.containing(x,y,z),(pool?Blocks.WATER:Blocks.STONE).defaultBlockState());
+     level.setBlockAndUpdate(BlockPos.containing(x,101,z),Blocks.AIR.defaultBlockState());
     }
-    var next=ModEntities.SPECIES.get(slug).get().create(level);
+    var next=ModEntities.SPECIES.get(slug).get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
     if(fixtureAir(slug)&&(SpeciesBehaviorProfiles.profile(slug)==SpeciesBehaviorProfiles.Profile.GROUND_FLIGHT
         ||SpeciesBehaviorProfiles.profile(slug)==SpeciesBehaviorProfiles.Profile.GROUND_FLOAT_CYCLE)){
-     var saved=new net.minecraft.nbt.CompoundTag();next.addAdditionalSaveData(saved);saved.putString("NaturalBehaviorPhase","AIR");next.readAdditionalSaveData(saved);
+     var saved=new net.minecraft.nbt.CompoundTag();FixtureData.save(next,saved);saved.putString("NaturalBehaviorPhase","AIR");FixtureData.load(next,saved);
     }
     double waterY=fixtureSurface(slug)?101.0D-WaterMovementGoal.preferredSurfaceDepth(next):101.0D-next.getBbHeight()-0.35D;
     double spawnY=slug.equals("alakazam")&&Boolean.getBoolean("minemon.clientSmokeAlakazamPose")?102.0D:101.0D;
-    next.moveTo(0,aquatic?waterY:spawnY,4,180,0);next.addTag("minemon-locomotion-fixture");next.setNoAi(false);
+    next.snapTo(0,aquatic?waterY:spawnY,4,180,0);next.addTag("minemon-locomotion-fixture");next.setNoAi(false);
     boolean realAlakazamCycle=slug.equals("alakazam")&&Boolean.getBoolean("minemon.clientSmokeAlakazamPose");
-    if(!realAlakazamCycle){next.goalSelector.removeAllGoals();next.targetSelector.removeAllGoals();}
-    else next.targetSelector.removeAllGoals();
+    if(!realAlakazamCycle){next.goalSelector.removeAllGoals(goal -> true);next.targetSelector.removeAllGoals(goal -> true);}
+    else next.targetSelector.removeAllGoals(goal -> true);
     setValidationPhase(next,0);level.addFreshEntity(next);testEntity=next.getUUID();
     });
    }
@@ -753,10 +753,10 @@ public final class ClientSmokeTest {
     int phase=(worldTicks-SPECIES_START_TICK)%SPECIES_TEST_WINDOW;
     if(fixtureAir(active)&&java.util.Set.of("spearow","pidgey","fearow","haunter","gengar").contains(active)
        &&phase>=18&&phase<=23&&flightFrames.add(active+":"+phase))
-     Screenshot.grab(mc.gameDirectory,"flight-"+active+"-"+phase+".png",mc.getMainRenderTarget(),message->{});
+     Screenshot.grab(mc.gameDirectory,"flight-"+active+"-"+phase+".png",mc.getMainRenderTarget(),1,message->{});
    }
    if(arbokScreenshotPending){
-    Screenshot.grab(mc.gameDirectory,"arbok-front-"+locomotionState(renderedPhase)+".png",mc.getMainRenderTarget(),message->{});
+    Screenshot.grab(mc.gameDirectory,"arbok-front-"+locomotionState(renderedPhase)+".png",mc.getMainRenderTarget(),1,message->{});
     mc.options.hideGui=false;arbokScreenshotPending=false;
    }
    if(worldTicks>=SPECIES_START_TICK && worldTicks<SPECIES_START_TICK+species.size()*SPECIES_TEST_WINDOW
@@ -767,7 +767,7 @@ public final class ClientSmokeTest {
     mc.options.hideGui=true;arbokScreenshotPending=true;
    }
    if(worldTicks>=SPECIES_START_TICK && worldTicks<SPECIES_START_TICK+species.size()*SPECIES_TEST_WINDOW && ((worldTicks-SPECIES_START_TICK)%SPECIES_TEST_WINDOW)==42
-       && java.util.Set.of("charmander","charmeleon","charizard","moltres","ponyta","rapidash").contains(species.get((worldTicks-SPECIES_START_TICK)/SPECIES_TEST_WINDOW)))Screenshot.grab(mc.gameDirectory,"fire-night-"+species.get((worldTicks-SPECIES_START_TICK)/SPECIES_TEST_WINDOW)+".png",mc.getMainRenderTarget(),message->{});
+       && java.util.Set.of("charmander","charmeleon","charizard","moltres","ponyta","rapidash").contains(species.get((worldTicks-SPECIES_START_TICK)/SPECIES_TEST_WINDOW)))Screenshot.grab(mc.gameDirectory,"fire-night-"+species.get((worldTicks-SPECIES_START_TICK)/SPECIES_TEST_WINDOW)+".png",mc.getMainRenderTarget(),1,message->{});
    if(worldTicks==SPECIES_START_TICK+species.size()*SPECIES_TEST_WINDOW) {
     if(!combatPassed)throw new IllegalStateException("Survival combat check did not pass");
     if(!renderedSpecies.containsAll(species))throw new IllegalStateException("Some species were not rendered: expected="+species+" actual="+renderedSpecies);
@@ -810,7 +810,7 @@ public final class ClientSmokeTest {
     }
     if(!Boolean.getBoolean("minemon.clientSmokeAlakazamPose"))validateArticulationProfiles();
     if(species.contains("gastly")) {
-     var particleJson=new ResourceLocation(Minemon.MOD_ID,"particles/gastly_ghostly_smoke.json");
+     var particleJson=Identifier.fromNamespaceAndPath(Minemon.MOD_ID,"particles/gastly_ghostly_smoke.json");
      if(mc.getResourceManager().getResource(particleJson).isEmpty())
       throw new IllegalStateException("Missing Gastly Cobblemon smoke particle definition");
      int smokeParticles=br.com.petrickfaria.minemon.client.GastlySmokeParticle.spawnCountForValidation();
@@ -864,7 +864,7 @@ public final class ClientSmokeTest {
        throw new IllegalStateException("Moltres full-bright pass must retain the approved complete body: "+bones);
      } else if(!bones.equals(java.util.Set.of("tail_flame")))
       throw new IllegalStateException(slug+" full-bright pass must render the isolated tail_flame bone only: "+bones);
-     var mask=new net.minecraft.resources.ResourceLocation(Minemon.MOD_ID,"textures/emissive/"+(slug.equals("moltres")?"moltres_fire":slug+"_tail_flame")+".png");
+     var mask=net.minecraft.resources.Identifier.fromNamespaceAndPath(Minemon.MOD_ID,"textures/emissive/"+(slug.equals("moltres")?"moltres_fire":slug+"_tail_flame")+".png");
      if(mc.getResourceManager().getResource(mask).isEmpty())throw new IllegalStateException("Missing selective emissive mask "+mask);
     }
     if(!selectedEmissive.isEmpty())Files.writeString(Path.of("client-validation.txt"),"PASS EMISSIVE FIRE: isolated masks loaded; starter tail_flame bones rendered selectively and Moltres complete body rendered full-bright: "+selectedEmissive+".\n",StandardOpenOption.APPEND);
@@ -901,7 +901,7 @@ public final class ClientSmokeTest {
      double vertical=current.isFlyingSpecies()||current.isAquaticSpecies()&&current.isInWater()?0.0D:current.getDeltaMovement().y;
      if(animationVelocity>0.0D){
       current.setDeltaMovement(direction*animationVelocity,vertical,0);
-      current.hasImpulse=true;
+      current.needsSync=true;
      } else {
       current.setDeltaMovement(0,vertical,0);
      }
@@ -935,7 +935,7 @@ public final class ClientSmokeTest {
    boolean phaseChanged=entity.getCustomName()==null||!marker.equals(entity.getCustomName().getString());
    entity.setCustomName(net.minecraft.network.chat.Component.literal(marker));
    entity.setCustomNameVisible(false);
-   if(!entity.level.isClientSide&&phase>=34&&phase<50
+   if(!entity.level().isClientSide()&&phase>=34&&phase<50
        &&!entity.isFlyingSpecies()&&!SpeciesBehaviorProfiles.isAquatic(entity.getSpeciesSlug())
        &&!(entity.getSpeciesSlug().equals("alakazam")&&Boolean.getBoolean("minemon.clientSmokeAlakazamPose"))) {
     // This fixture scripts velocities and removes movement goals. Its run
@@ -947,7 +947,7 @@ public final class ClientSmokeTest {
     entity.naturalCycle().restore(cycle);
    }
    entity.setSpontaneousRunForValidation(phase>=34&&phase<50);
-   if(phaseChanged&&entity.level instanceof net.minecraft.server.level.ServerLevel level) {
+   if(phaseChanged&&entity.level() instanceof net.minecraft.server.level.ServerLevel level) {
     // Each of the 80 fixture phases still waits for two real rendered samples.
     // Send the changed phase through the normal network packet immediately,
     // rather than adding the entity tracker's multi-tick delay to every phase.

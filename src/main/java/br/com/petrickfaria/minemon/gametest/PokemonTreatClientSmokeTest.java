@@ -4,10 +4,10 @@ import br.com.petrickfaria.minemon.registry.ModItems;
 import br.com.petrickfaria.minemon.menu.PokecMenu;
 import br.com.petrickfaria.minemon.menu.PokecScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.ModelIdentifier;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /** Loads all treat and PokéCoin models in a real Minecraft client and verifies the creative tab. */
 public final class PokemonTreatClientSmokeTest {
@@ -33,8 +33,8 @@ public final class PokemonTreatClientSmokeTest {
     private static volatile int pokeballFixtureEntityId = -1;
     private static volatile boolean pokeballCaptureVerified;
     private static int worldWaitTicks;
-    public static void tick(TickEvent.ClientTickEvent event) {
-        if (done || event.phase != TickEvent.Phase.END || !Boolean.getBoolean("minemon.clientSmokeTest")
+    public static void tick(ClientTickEvent.Post event) {
+        if (done || !Boolean.getBoolean("minemon.clientSmokeTest")
                 || !Boolean.getBoolean("minemon.clientSmokeTreats")) return;
         Minecraft minecraft=Minecraft.getInstance();
         if (++clientTicks == 1) {
@@ -66,10 +66,10 @@ public final class PokemonTreatClientSmokeTest {
                         if (owner == null || level == null) return;
                         level.setDayTime(6000L);
                         var type = br.com.petrickfaria.minemon.registry.ModEntities.SPECIES.get("pikachu");
-                        var creature = type == null ? null : type.get().create(level);
+                        var creature = type == null ? null : type.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
                         if (creature == null) return;
                         creature.tame(owner);
-                        creature.moveTo(owner.getX() + 2.0D, owner.getY(), owner.getZ(), owner.getYRot(), 0.0F);
+                        creature.snapTo(owner.getX() + 2.0D, owner.getY(), owner.getZ(), owner.getYRot(), 0.0F);
                         creature.setOrderedToSit(true);
                         creature.setNoAi(true);
                         if (level.addFreshEntity(creature)) {
@@ -167,7 +167,7 @@ public final class PokemonTreatClientSmokeTest {
                 screen.verifyVisiblePreviewForSmokeTest(slug);
                 if(previewSwitchIndex>=PREVIEW_SELECTIONS)validatedCatalog.add(slug);
                 if(previewSwitchIndex>=PREVIEW_SELECTIONS||(PREVIEW_SCREENSHOTS.contains(slug)&&previewSwitchIndex<PREVIEW_SPECIES.size()))
-                    net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,"pokec-preview-"+slug+".png",minecraft.getMainRenderTarget(),message->{});
+                    net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,"pokec-preview-"+slug+".png",minecraft.getMainRenderTarget(),1,message->{});
                 previewSwitchIndex++;previewStableFrames=0;clientTicks=0;
                 if(previewSwitchIndex>=PREVIEW_SELECTIONS+CATALOG_PREVIEWS.size()){
                     if(validatedCatalog.size()!=151)throw new IllegalStateException("Only "+validatedCatalog.size()+" catalog previews were validated");
@@ -179,7 +179,7 @@ public final class PokemonTreatClientSmokeTest {
                 if (!(minecraft.screen instanceof PokecScreen screen) || !screen.selectedSpeciesForSmokeTest("bulbasaur")
                         || !screen.previewExistsForSmokeTest("bulbasaur"))
                     throw new IllegalStateException("Unlocked Bulbasaur preview was not instantiated after selection");
-                net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,"pokec-unlocked.png",minecraft.getMainRenderTarget(),message->{});
+                net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,"pokec-unlocked.png",minecraft.getMainRenderTarget(),1,message->{});
                 if(!"animation.bulbasaur.ground_idle".equals(screen.previewAnimationForSmokeTest("bulbasaur")))
                     throw new IllegalStateException("Bulbasaur preview did not select its own idle clip");
                 float[] orientation=screen.previewOrientationForSmokeTest();
@@ -210,7 +210,7 @@ public final class PokemonTreatClientSmokeTest {
                     throw new IllegalStateException("Unlocked Mew preview was not created");
                 if (!screen.speciesUnlockedForSmokeTest("mew") && screen.previewExistsForSmokeTest("mew"))
                     throw new IllegalStateException("Locked Mew preview must not be instantiated");
-                net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,"pokec-locked.png",minecraft.getMainRenderTarget(),message->{});
+                net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,"pokec-locked.png",minecraft.getMainRenderTarget(),1,message->{});
                 if (!screen.clickSpeciesForSmokeTest("bulbasaur"))
                     throw new IllegalStateException("PokéC list could not return to Bulbasaur through its click handler");
                 pokecUnlockedPreviewPhase = true;
@@ -236,7 +236,7 @@ public final class PokemonTreatClientSmokeTest {
                 clientTicks = 0;
                 return;
             }
-            try(var vanilla=minecraft.getResourceManager().getResource(new net.minecraft.resources.ResourceLocation("minecraft","textures/item/bone.png")).orElseThrow().open()) {
+            try(var vanilla=minecraft.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft","textures/item/bone.png")).orElseThrow().open()) {
                 var reference=javax.imageio.ImageIO.read(java.nio.file.Path.of("../tools/reference/minecraft-1.19.2-bone.png").toFile());
                 var original=javax.imageio.ImageIO.read(vanilla);
                 for(int y=0;y<16;y++)for(int x=0;x<16;x++)if(reference.getRGB(x,y)!=original.getRGB(x,y))throw new IllegalStateException("Treat reference is not the exact vanilla 1.19.2 bone");
@@ -266,8 +266,8 @@ public final class PokemonTreatClientSmokeTest {
             if (soulCount != 18) throw new IllegalStateException("Creative tab must expose all 18 elemental souls, found " + soulCount);
             for (var entry : ModItems.SOULS.entrySet()) {
                 var item = entry.getValue().get();
-                var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
-                if (id == null || minecraft.getModelManager().getModel(new ModelResourceLocation(id, "inventory")) == minecraft.getModelManager().getMissingModel())
+                var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+                if (id == null || minecraft.getModelManager().getModel(new ModelIdentifier(id, "inventory")) == minecraft.getModelManager().getMissingModel())
                     throw new IllegalStateException("Missing elemental soul inventory model: " + entry.getKey());
                 try (var texture = PokemonTreatClientSmokeTest.class.getResourceAsStream("/assets/minemon_gen1/textures/item/" + entry.getKey() + "_soul.png")) {
                     var image = texture == null ? null : javax.imageio.ImageIO.read(texture);
@@ -280,9 +280,9 @@ public final class PokemonTreatClientSmokeTest {
             if (treatCount != 18) throw new IllegalStateException("Creative tab exposes "+treatCount+" treats instead of 18");
             for (var entry : ModItems.TREATS.entrySet()) {
                 var item=entry.getValue().get();
-                var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
+                var id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
                 if (id==null) throw new IllegalStateException("Treat has no registered ID: "+entry.getKey());
-                var modelId=new ModelResourceLocation(id,"inventory");
+                var modelId=new ModelIdentifier(id,"inventory");
                 var model=minecraft.getModelManager().getModel(modelId);
                 if (model==minecraft.getModelManager().getMissingModel()) throw new IllegalStateException("Missing baked treat model: "+modelId);
                 var key="item.minemon."+entry.getKey().itemId();
@@ -294,13 +294,13 @@ public final class PokemonTreatClientSmokeTest {
                     throw new IllegalStateException("Grass Treat needs a transparent 16x16 pixel texture");
             }
             var coin=ModItems.POKE_COIN.get();
-            var coinId=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(coin);
+            var coinId=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(coin);
             if (coinId==null || !coinId.toString().equals("minemon:poke_coin"))
                 throw new IllegalStateException("PokéCoin has wrong registry ID: "+coinId);
             if (coin.getMaxStackSize()!=64) throw new IllegalStateException("PokéCoin must stack to 64");
             if (tab.stream().filter(stack->stack.getItem()==coin).count()!=1)
                 throw new IllegalStateException("PokéCoin must appear exactly once in the Minemon creative tab");
-            var coinModelId=new ModelResourceLocation(coinId,"inventory");
+            var coinModelId=new ModelIdentifier(coinId,"inventory");
             if (minecraft.getModelManager().getModel(coinModelId)==minecraft.getModelManager().getMissingModel())
                 throw new IllegalStateException("Missing baked PokéCoin model: "+coinModelId);
             var coinName="item.minemon.poke_coin";
@@ -312,14 +312,14 @@ public final class PokemonTreatClientSmokeTest {
                     throw new IllegalStateException("PokéCoin texture must preserve the supplied 64x64 transparent PNG");
             }
             var ball=ModItems.POKEBALL.get();
-            var ballId=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(ball);
+            var ballId=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ball);
             if(ballId==null||!ballId.toString().equals("minemon:pokeball"))throw new IllegalStateException("Pokébola has wrong registry ID: "+ballId);
             if(ball.getMaxStackSize()!=64)throw new IllegalStateException("Empty Pokébolas must stack to 64");
             var occupiedBall=new net.minecraft.world.item.ItemStack(ball);
             var occupiedTag=new net.minecraft.nbt.CompoundTag();occupiedTag.put("MinemonStoredPokemon",new net.minecraft.nbt.CompoundTag());occupiedBall.setTag(occupiedTag);
             if(ball.getMaxStackSize(occupiedBall)!=1)throw new IllegalStateException("Occupied Pokébolas must be unstackable");
             if(tab.stream().filter(stack->stack.getItem()==ball).count()!=1)throw new IllegalStateException("Pokébola must appear exactly once in the Minemon creative tab");
-            var ballModelId=new ModelResourceLocation(ballId,"inventory");
+            var ballModelId=new ModelIdentifier(ballId,"inventory");
             if(minecraft.getModelManager().getModel(ballModelId)==minecraft.getModelManager().getMissingModel())throw new IllegalStateException("Missing baked Pokébola model: "+ballModelId);
             var ballName="item.minemon.pokeball";
             if(net.minecraft.client.resources.language.I18n.get(ballName).equals(ballName))throw new IllegalStateException("Missing Pokébola translation: "+ballName);
@@ -330,10 +330,10 @@ public final class PokemonTreatClientSmokeTest {
                 if(((upper>>16)&255)<150||((lower>>16)&255)<150||((lower>>8)&255)<150||((center>>16)&255)<180||((center>>8)&255)<180||((center)&255)<180)throw new IllegalStateException("Pokébola texture is missing its red/white halves or white center button");
             }
             var masterBall=ModItems.MASTER_BALL.get();
-            var masterBallId=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(masterBall);
+            var masterBallId=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(masterBall);
             if(masterBallId==null||!masterBallId.toString().equals("minemon:master_ball"))throw new IllegalStateException("Master Ball has wrong registry ID: "+masterBallId);
             if(tab.stream().filter(stack->stack.getItem()==masterBall).count()!=1)throw new IllegalStateException("Master Ball must appear exactly once in the Minemon creative tab");
-            var masterBallModelId=new ModelResourceLocation(masterBallId,"inventory");
+            var masterBallModelId=new ModelIdentifier(masterBallId,"inventory");
             if(minecraft.getModelManager().getModel(masterBallModelId)==minecraft.getModelManager().getMissingModel())throw new IllegalStateException("Missing baked Master Ball model: "+masterBallModelId);
             var masterBallName="item.minemon.master_ball";
             if(net.minecraft.client.resources.language.I18n.get(masterBallName).equals(masterBallName))throw new IllegalStateException("Missing Master Ball translation: "+masterBallName);
@@ -344,7 +344,7 @@ public final class PokemonTreatClientSmokeTest {
             if (minecraft.player == null || minecraft.level == null) {
                 var dataFile = java.nio.file.Path.of("saves/minemon-validation/level.dat").toFile();
                 var tag = net.minecraft.nbt.NbtIo.readCompressed(dataFile);
-                tag.getCompound("Data").putBoolean("confirmedExperimentalSettings", true);
+                tag.getCompoundOrEmpty("Data").putBoolean("confirmedExperimentalSettings", true);
                 net.minecraft.nbt.NbtIo.writeCompressed(tag, dataFile);
                 Object flows = Minecraft.class.getMethod("createWorldOpenFlows").invoke(minecraft);
                 boolean invoked = false;
@@ -381,7 +381,7 @@ public final class PokemonTreatClientSmokeTest {
             // aborting the render assertions before they finish.
             player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             player.setHealth(player.getMaxHealth());
-            var level=(net.minecraft.server.level.ServerLevel)player.level;
+            var level=(net.minecraft.server.level.ServerLevel)player.level();
             var validationArea=new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(96.0D);
             level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,validationArea)
                     .forEach(net.minecraft.world.entity.Entity::discard);
