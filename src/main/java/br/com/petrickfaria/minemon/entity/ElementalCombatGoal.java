@@ -125,7 +125,11 @@ final class ElementalCombatGoal extends Goal {
         // diagonal escape on the same side of the threat. Never choose a
         // point behind the attacker or begin a retreat by closing the gap.
         double[] angles = retreat ? new double[]{0, .65, -.65, 1.05, -1.05, 1.25, -1.25}
-                : new double[]{0.75D, -0.75D, 1.3D, -1.3D, Math.PI};
+                // With unobstructed sight, close only the missing range. A
+                // diagonal approach can drive the shooter into bystanders.
+                : pokemon.getSensing().hasLineOfSight(target) && pokemon.distanceToSqr(target) > pokemon.attackRange() * pokemon.attackRange()
+                    ? new double[]{0, .75, -.75, 1.3, -1.3, Math.PI}
+                    : new double[]{.75, -.75, 1.3, -1.3, Math.PI};
         double nearestSafeRadius = retreat ? safeDistance : desired;
         var straight = new java.util.LinkedHashSet<BlockPos>();
         var alternatives = new java.util.LinkedHashSet<BlockPos>();

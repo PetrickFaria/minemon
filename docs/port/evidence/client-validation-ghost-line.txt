@@ -1,0 +1,5 @@
+PASS GHOST LINE CLIENT: real Minecraft render captured Gastly aura/core from front, side, rear, top, and bottom camera views and at 10, 25, and 50 blocks; isolated target and distant spawn-egg Gastly provider fixture; horizontal movement and vertical float; native smoke bound to Gastly; visible Haunter and Gengar closed-eye blinks, Gengar lowered-arm gait, fixed teeth mouth, and less-sunk bobbing sleep.
+PASS GAS-02: 24 camera combinations (yaw 0/45/90/135/180/225/270/315°, pitch -30/0/+30°) retained visible opaque core pixels at 5 blocks.
+Gastly native particles=1, source-distance samples=1, maximum source distance=0.5, tracked ticks=1, maximum body distance=0.7749256623070077.
+Haunter blink events=3, last interval=201 ticks; Gengar blink events=4, last interval=136 ticks.
+Haunter hand phase lag=50 ticks (2.5 seconds); Gengar ground walk clip=animation.gengar.minemon_night_sleep; measured sleep bob range=-0.6997984..0.69979143.

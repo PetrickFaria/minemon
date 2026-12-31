@@ -1,0 +1,1 @@
+PASS GASTLY PERSISTENCE REOPEN 1: saved Gastly entity restored and its aura is visible in the real client framebuffer.

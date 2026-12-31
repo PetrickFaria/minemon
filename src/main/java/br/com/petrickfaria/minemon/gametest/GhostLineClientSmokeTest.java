@@ -16,7 +16,11 @@ import java.nio.file.*;
 import java.util.*;
 
 /** Real-client visual and timing smoke test for the Gastly evolution line. */
-final class GhostLineClientSmokeTest {
+@net.neoforged.fml.common.EventBusSubscriber(modid="minemon_gen1",value=net.neoforged.api.distmarker.Dist.CLIENT)
+public final class GhostLineClientSmokeTest {
+ private static int renderedFrames,viewChanged;
+ @net.neoforged.bus.api.SubscribeEvent
+ public static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event){renderedFrames++;}
  private static boolean opened,setup,sleepStarted,blinkChecked,validationComplete;
  private static volatile boolean setupComplete;
  private static int fixtureWaitTicks;
@@ -246,8 +250,8 @@ final class GhostLineClientSmokeTest {
     if(cameraMatrixDelay==0){
      int yaw=CAMERA_YAWS[cameraMatrixIndex/CAMERA_PITCHES.length];
      int pitch=CAMERA_PITCHES[cameraMatrixIndex%CAMERA_PITCHES.length];
-     faceAtCameraAngles(mc,gastly,5.0D,yaw,pitch);cameraMatrixDelay=4;
-    }else if(--cameraMatrixDelay==0){
+     faceAtCameraAngles(mc,gastly,5.0D,yaw,pitch);cameraMatrixDelay=4;viewChanged=renderedFrames;
+    }else if(renderedFrames-viewChanged>=2 && --cameraMatrixDelay==0){
      int yaw=CAMERA_YAWS[cameraMatrixIndex/CAMERA_PITCHES.length];
      int pitch=CAMERA_PITCHES[cameraMatrixIndex%CAMERA_PITCHES.length];
      verifyVisibleCore(mc,"GAS-02 yaw="+yaw+" pitch="+pitch);
@@ -493,6 +497,7 @@ final class GhostLineClientSmokeTest {
    }
    // Oblique views can reduce the black facial core to only a few pixels.
    // Require actual visible pixels after validating that the camera targets Gastly.
+   if(darkCore==0)try{frame.writeToFile(Path.of("failed-core.png"));}catch(java.io.IOException error){throw new java.io.UncheckedIOException(error);}
    if(darkCore==0)throw new IllegalStateException("Gastly core is obscured in the actual "+view+" framebuffer: dark core pixels="+darkCore);
    System.out.println("[GHOST LINE] visible core "+view+": "+darkCore+" dark pixels; camera alignment="+alignment);
    verifiedPixels+=darkCore;
@@ -505,7 +510,10 @@ final class GhostLineClientSmokeTest {
       net.minecraft.world.entity.EntitySpawnReason spawnType){
   var mob=ModEntities.SPECIES.get(slug).get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
   mob.finalizeSpawn(level,level.getCurrentDifficultyAt(BlockPos.containing((int)x,101,(int)z)),spawnType,null);
-  mob.snapTo(x,101,z,180,0);mob.setNoAi(true);
+  // Keep the -30 degree camera above the floor, with a clear line
+  // of sight to the floating body from all 24 positions.
+  mob.snapTo(x,slug.equals("gastly")?105:101,z,180,0);mob.setNoAi(true);
+  if(slug.equals("gastly"))mob.setNoGravity(true);
   level.addFreshEntity(mob);return mob;
  }
  private static String readClip(MinemonCreature mob){

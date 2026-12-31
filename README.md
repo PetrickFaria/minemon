@@ -1,21 +1,20 @@
 # Minemon
 
-Minecraft Java 1.19.2 · Forge 43.5.0 · Java 17 · GeckoLib 3.1.40 · mod ID `minemon_gen1`.
+Minemon 2.18 · Minecraft Java 1.21.11 · NeoForge 21.11.48 · Java 21 · GeckoLib 5.4.7 · mod ID `minemon_gen1`.
 
 This is the independent first-generation edition of Minemon. The source preserves the existing 1,025-entry catalog and extracted artwork; only registered species are runtime entities. The National Pokédex order is kept in `data/minemon_gen1/pokedex.json`. Only species explicitly listed in `data/minemon_gen1/runtime_species.json` and `gradle.properties` are registered or packaged. Catalog entries are not playable entity registrations. No Cobblemon classes or runtime dependency are included.
 
 ## Build and validation
 
-Use the checked-in Gradle 7.5.1 Wrapper and ForgeGradle 5.1.77:
+Install Java 21 and Python 3 with Pillow. Use the Gradle 8.14.3 wrapper in this branch.
 
 ```bash
-python3 tools/verify_project.py
-./gradlew clean test build
+./gradlew jar test
 ./gradlew runGameTestServer
-python3 tools/verify_runtime.py build/libs/Minemon-1.19.2-2.0.0-gen1.jar
+xvfb-run -a ./gradlew runClient -PstartupCheck
 ```
 
-The workflow runs JUnit against GeckoLib's actual Molang parser, Minecraft server GameTests, and an Xvfb Minecraft client. The client test checks the title screen, GeckoLib's loaded models/animations, and actual rendered locomotion for each registered species. Diagnostic artifacts contain test results, client/server logs and screenshots. Validation code and test structures are excluded from the distributable JAR.
+Install `build/libs/minemon-2.18-1.21.11-neoforge.jar` and GeckoLib 5.4.7 for NeoForge 1.21.11 on the client and server. JLayer ships inside the distribution. Client and server fixtures are excluded from the JAR. Use a fresh world or a separate copy for migration tests. See [evidence and reproduction instructions](docs/port/README.md).
 
 ## Generation namespace
 
@@ -31,7 +30,7 @@ The registered ID is `minemon_gen1`. Runtime models, textures, animations, egg m
 
 ## Animation compatibility
 
-Original animation files remain untouched in source. During resource processing, runtime copies normalize the Bedrock `q.anim_time` alias to GeckoLib 3's `query.anim_time`. GeckoLib's native continuous timing is retained for expression-only loops. Model, texture and animation paths are chosen explicitly per species. A secondary blink controller is kept separate from body locomotion and stops during movement/attacks. Physical attack clips are triggered after a successful melee hit. When an approved source clip is absent, runtime processing adds a conservative species-specific run variation from that model's walk clip, plus sit, sleep, or short physical pose clips using only bones present in that species' geometry.
+Original animation files remain untouched in source. During resource processing, runtime copies normalize the Bedrock `q.anim_time` alias to GeckoLib's `query.anim_time`. GeckoLib's native continuous timing is retained for expression-only loops. Model, texture and animation paths are chosen explicitly per species. A secondary blink controller is kept separate from body locomotion and stops during movement/attacks. Physical attack clips are triggered after a successful melee hit. When an approved source clip is absent, runtime processing adds a conservative species-specific run variation from that model's walk clip, plus sit, sleep, or short physical pose clips using only bones present in that species' geometry.
 
 The current runtime roster is listed in `data/minemon_gen1/runtime_species.json`. Its six common state mappings are idle, walk, run, sit, sleep and attack. Original clips are preferred; generated runtime copies are reported as compatibility adaptations and leave the source artwork unchanged.
 

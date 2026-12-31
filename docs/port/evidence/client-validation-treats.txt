@@ -1,0 +1,4 @@
+[TREAT CLIENT] PASS: grass treat resources, PokéC locked/unlocked preview rules, and live Pokébola entity interaction captured an owned creature
+PASS POKÉC PREVIEW: 24 repeated selections plus all 151 species rendered in settled idle with framebuffer size and centering checks; consistent 23° three-quarter yaw and 10° downward tilt.
+PASS POKÉC SCROLLBAR: conventional wheel, track click, drag outside the track in both directions, boundary clamping, release, and selection preservation.
+PokéCoin and Pokébola models, translations, textures, and creative entries loaded

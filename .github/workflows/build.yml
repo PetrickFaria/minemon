@@ -8,7 +8,7 @@ on:
       suite:
         description: Additional checks after producing the development artifact
         type: choice
-        options: [unit, followup, server, catalog, scenarios, comparison, reference, verify, all]
+        options: [unit, followup, server, catalog, scenarios, comparison, reference, verify, distribution, all]
         default: unit
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
           path: development/*.jar
           if-no-files-found: error
       - name: Unit tests
-        if: github.event_name == 'push' || inputs.suite == 'unit' || inputs.suite == 'all' || inputs.suite == 'verify'
+        if: github.event_name == 'push' || inputs.suite == 'distribution' || inputs.suite == 'unit' || inputs.suite == 'all' || inputs.suite == 'verify'
         run: ./gradlew --max-workers=3 test
       - name: Integrated server and second-process reopen
         if: always() && (inputs.suite == 'followup' || inputs.suite == 'all' || inputs.suite == 'verify')
@@ -66,7 +66,7 @@ jobs:
             run-neo/logs
             build/reports/tests
   server:
-    if: inputs.suite == 'server' || inputs.suite == 'verify' || inputs.suite == 'all' || inputs.suite == 'comparison'
+    if: inputs.suite == 'distribution' || inputs.suite == 'server' || inputs.suite == 'verify' || inputs.suite == 'all' || inputs.suite == 'comparison'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -195,3 +195,40 @@ jobs:
             run-neo/*.txt
             run-neo/screenshots
             run-neo/crash-reports
+
+  distribution:
+    if: inputs.suite == 'distribution'
+    needs: [development, server]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Minemon-1.21.11-NeoForge-DEV-incomplete-validation
+          path: candidate
+      - name: Verify the tested binary and package without rebuilding
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir distribution
+          python3 - <<'PYTHON'
+          import pathlib, tomllib, zipfile
+          jar, = pathlib.Path("candidate").glob("*.jar")
+          with zipfile.ZipFile(jar) as z:
+              assert z.testzip() is None
+              meta = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
+              mod, = meta["mods"]
+              assert mod["modId"]=="minemon_gen1" and mod["version"]=="2.18"
+              versions={d["modId"]: d["versionRange"] for d in meta["dependencies"][mod["modId"]]}
+              assert versions=={"minecraft":"[1.21.11]","neoforge":"[21.11.48]","geckolib":"[5.4.7,6)"}
+              assert not any("/gametest/" in f or f.endswith("test_arena.nbt") for f in z.namelist())
+              assert any(f.endswith("jlayer-1.0.1.jar") for f in z.namelist())
+          jar.rename("distribution/minemon-2.18-1.21.11-neoforge.jar")
+          PYTHON
+          cd distribution
+          sha256sum *.jar | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.18-1.21.11-neoforge
+          path: distribution/
+          if-no-files-found: error
