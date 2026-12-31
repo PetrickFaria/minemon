@@ -57,7 +57,9 @@ public final class BreedingEggBlockEntity extends BlockEntity {
         var registryType = ModEntities.SPECIES.get(species);
         if (registryType == null || owner == null) return;
         var roster = br.com.petrickfaria.minemon.pokec.ActivePokemonData.get(level);
-        var trainer = level.getServer().getPlayerList().getPlayer(owner);
+        var remoteTrainer = level.getServer().getPlayerList().getPlayer(owner);
+        var trainer = level.getPlayerByUUID(owner) instanceof net.minecraft.server.level.ServerPlayer localTrainer
+                ? localTrainer : remoteTrainer;
         int capacity = trainer == null ? 1 : br.com.petrickfaria.minemon.pokec.PokecPlayerData.trainerLevel(trainer);
         if (!roster.canActivate(owner, null) || !roster.hasCapacity(owner, capacity)) {
             // The finished egg remains intact until both slots are available.

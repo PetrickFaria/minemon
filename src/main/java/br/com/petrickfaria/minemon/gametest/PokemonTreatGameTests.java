@@ -157,8 +157,19 @@ public final class PokemonTreatGameTests {
                 &&h.getLevel().getBlockState(eggPosition.below()).isFaceSturdy(h.getLevel(),eggPosition.below(),net.minecraft.core.Direction.UP),
                 "Physical egg must be centered on a dry, supported floor position");
         egg.initialize(babySpecies,owner.getUUID(),2);
+        var hatchArea = first.getBoundingBox().inflate(8);
         h.runAfterDelay(4,()->{
-            List<MinemonCreature> hatched=h.getLevel().getEntitiesOfClass(MinemonCreature.class,first.getBoundingBox().inflate(8),
+            check(h,h.getLevel().getBlockEntity(eggPosition)==egg,"Egg must wait while an active slot is occupied");
+            br.com.petrickfaria.minemon.pokec.PokecPlayerData.addTrainerXp(owner, 10000);
+            for (var parent : java.util.List.of(first, second)) {
+                var ball = new net.minecraft.world.item.ItemStack(ModItems.POKEBALL.get());
+                owner.setItemInHand(InteractionHand.MAIN_HAND, ball);
+                check(h, ball.getItem().interactLivingEntity(ball, owner, parent, InteractionHand.MAIN_HAND).consumesAction(),
+                        "Recall the parents before hatching");
+            }
+        });
+        h.runAfterDelay(30,()->{
+            List<MinemonCreature> hatched=h.getLevel().getEntitiesOfClass(MinemonCreature.class,hatchArea,
                     pokemon->pokemon.getSpeciesSlug().equals(babySpecies));
             check(h,!h.getLevel().getBlockState(eggPosition).is(ModBlocks.BREEDING_EGG.get()),"Egg block must disappear after incubation");
             check(h,hatched.size()==1&&!hatched.get(0).isBaby()&&owner.getUUID().equals(hatched.get(0).getOwnerUUID()),

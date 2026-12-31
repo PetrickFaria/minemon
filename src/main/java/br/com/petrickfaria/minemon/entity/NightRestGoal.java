@@ -8,6 +8,7 @@ import net.minecraft.util.Mth;
 final class NightRestGoal extends Goal {
  private final MinemonCreature mob;
  private int unsafeLandingSearchDelay;
+ private net.minecraft.core.BlockPos dryRestingFloor;
  private net.minecraft.core.BlockPos gyaradosBottomTarget;
  private int gyaradosBottomSearchDelay,gyaradosEntityCheckDelay;
  private net.minecraft.core.BlockPos shellBottomTarget;
@@ -19,11 +20,12 @@ final class NightRestGoal extends Goal {
   boolean waterRest=SpeciesBehaviorProfiles.waterCapable(mob.getSpeciesSlug())&&mob.isInWater();
   // Let SleepLanding own MOVE while a land-resting flyer is still airborne.
   // A resting airborne species that never lands remains eligible to hover.
-  return resting&&mob.getTarget()==null&&(waterRest||mob.onGround() && !mob.isInWater()||!mob.wantsNaturalLanding());
+  return resting&&mob.getTarget()==null&&(waterRest||mob.onGround() && !mob.isInWater()||!mob.wantsNaturalLanding()
+          ||dryRestingFloor!=null||needsDryLedgeStep());
  }
  @Override public boolean canContinueToUse(){return canUse()&&mob.getTarget()==null;}
- @Override public void start(){mob.getNavigation().stop();mob.getMoveControl().setWantedPosition(mob.getX(),mob.getY(),mob.getZ(),0);gyaradosBottomTarget=null;gyaradosBottomSearchDelay=0;gyaradosEntityCheckDelay=0;shellBottomTarget=null;shellBottomSearchDelay=0;}
- @Override public void stop(){mob.getNavigation().stop();gyaradosBottomTarget=null;gyaradosBottomSearchDelay=0;gyaradosEntityCheckDelay=0;shellBottomTarget=null;shellBottomSearchDelay=0;}
+ @Override public void start(){dryRestingFloor=null;mob.getNavigation().stop();mob.getMoveControl().setWantedPosition(mob.getX(),mob.getY(),mob.getZ(),0);gyaradosBottomTarget=null;gyaradosBottomSearchDelay=0;gyaradosEntityCheckDelay=0;shellBottomTarget=null;shellBottomSearchDelay=0;}
+ @Override public void stop(){dryRestingFloor=null;mob.getNavigation().stop();gyaradosBottomTarget=null;gyaradosBottomSearchDelay=0;gyaradosEntityCheckDelay=0;shellBottomTarget=null;shellBottomSearchDelay=0;}
  @Override public void tick(){
   if(mob.isInWater()&&SpeciesBehaviorProfiles.waterCapable(mob.getSpeciesSlug())){
    if(mob.isSleeping()&&java.util.Set.of("seadra","tentacool","tentacruel","magikarp","goldeen","seaking").contains(mob.getSpeciesSlug())){
@@ -39,24 +41,11 @@ final class NightRestGoal extends Goal {
    }
    holdWaterRest();return;
   }
+  if (dryRestingFloor != null && !mob.isSleeping() && stepOffDryLedge()) return;
   if(!SpeciesBehaviorProfiles.hoversDuringNightRest(mob.getSpeciesSlug())&&!mob.isSleeping()
       &&!WaterMovementGoal.safeDry(mob,mob.blockPosition())){
    if(!mob.getNavigation().isDone())return;
-   // A wide mob can balance on the lip of a block outside its center
-   // column. A path to the nearest flat cell may already count as done.
-   // Walk off that lip only across clear space onto a floor one step down.
-   if(mob.onGround() && mob.getBbWidth()>1
-       && mob.level().isEmptyBlock(mob.blockPosition().below())){
-    var below=mob.blockPosition().below();
-    for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL){
-     var feet=below.relative(direction);
-     if(!WaterMovementGoal.safeLanding(mob,feet))continue;
-     double x=feet.getX()+.5,z=feet.getZ()+.5;
-     if(!mob.level().noCollision(mob,mob.getBoundingBox().expandTowards(x-mob.getX(),0,z-mob.getZ())))continue;
-     mob.getMoveControl().setWantedPosition(x,mob.getY(),z,.7);
-     return;
-    }
-   }
+   if (unsafeLandingSearchDelay <= 0 && stepOffDryLedge()) return;
    if(unsafeLandingSearchDelay>0){unsafeLandingSearchDelay--;return;}
    unsafeLandingSearchDelay=40;
    var landings=new java.util.LinkedHashSet<net.minecraft.core.BlockPos>();
@@ -83,6 +72,54 @@ final class NightRestGoal extends Goal {
   mob.setDeltaMovement(0,vertical,0);
   if(hover){mob.setNoGravity(true);mob.fallDistance=0;}
  }
+ private boolean needsDryLedgeStep() {
+  if (mob.getBbWidth() <= 1 || mob.isInWater() || mob.isSleeping()
+      || SpeciesBehaviorProfiles.hoversDuringNightRest(mob.getSpeciesSlug())
+      || !mob.level().isEmptyBlock(mob.blockPosition().below())) return false;
+  return mob.onGround() || mob.level().getBlockCollisions(mob,
+      mob.getBoundingBox().move(0, -.025, 0)).iterator().hasNext();
+ }
+
+ /** Walk or glide off the edge and finish the descent through collision resolution. */
+ private boolean stepOffDryLedge() {
+  if (dryRestingFloor == null && !needsDryLedgeStep()) return false;
+  if (dryRestingFloor == null || !clearStepTo(dryRestingFloor)) {
+   dryRestingFloor = null;
+   var start = mob.blockPosition().below();
+   int radius = (int)Math.ceil(mob.getBbWidth()) + 1;
+   search:
+   for (int distance = 1; distance <= radius; distance++) {
+    for (var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+     var candidate = start.relative(direction, distance);
+     if (clearStepTo(candidate)) {
+      dryRestingFloor = candidate;
+      break search;
+     }
+    }
+   }
+  }
+  if (dryRestingFloor == null) return false;
+  var step = new net.minecraft.world.phys.Vec3(dryRestingFloor.getX()+.5-mob.getX(), 0,
+      dryRestingFloor.getZ()+.5-mob.getZ());
+  double drop=mob.getY()-dryRestingFloor.getY();
+  if (drop < .002 && step.lengthSqr() < .01) {
+   dryRestingFloor=null;
+   return false;
+  }
+  var horizontal=step.lengthSqr() < .0001?net.minecraft.world.phys.Vec3.ZERO:
+      step.normalize().scale(Math.min(.08, step.length()));
+  mob.move(net.minecraft.world.entity.MoverType.SELF,
+      horizontal.add(0, -Math.min(.06, Math.max(0,drop)), 0));
+  mob.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+  return true;
+ }
+
+ private boolean clearStepTo(net.minecraft.core.BlockPos feet) {
+  if (!mob.level().hasChunkAt(feet) || !WaterMovementGoal.safeLanding(mob, feet)) return false;
+  double dx = feet.getX()+.5-mob.getX(), dz = feet.getZ()+.5-mob.getZ();
+  return mob.level().noCollision(mob, mob.getBoundingBox().expandTowards(dx, 0, dz));
+ }
+
  /** Owns Gyarados' nighttime route until it reaches a safe submerged floor point. */
  private boolean guideGyaradosToBottom(){
   if(gyaradosBottomTarget==null){

@@ -182,6 +182,11 @@ final class WildCaptureClientSmokeTest {
         MinemonCreature wild = wildType == null ? null : wildType.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (attacker == null || wild == null) throw new IllegalStateException("Caterpie entity type unavailable");
         attacker.snapTo(owner.getX() - 1, floor.getY() + 1, owner.getZ(), owner.getYRot(), 0);
+        // The active companion occupies the first captured slot under the trainer rule.
+        if (br.com.petrickfaria.minemon.pokec.PokecPlayerData.trainerLevel(owner) == 1) {
+            br.com.petrickfaria.minemon.pokec.PokecPlayerData.addTrainerXp(owner,
+                    br.com.petrickfaria.minemon.pokec.TrainerProgression.xpToNext(1));
+        }
         attacker.tame(owner); attacker.setOrderedToSit(true); attacker.setNoAi(true);
         if (!level.addFreshEntity(attacker)) throw new IllegalStateException("Could not add owned battle Pokémon");
         wild.snapTo(owner.getX() + 2, floor.getY() + 1, owner.getZ(), owner.getYRot(), 0);
