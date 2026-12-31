@@ -14,14 +14,14 @@ REGIONS = {'JOHTO': 2, 'HOENN': 3, 'SINNOH': 4, 'UNOVA': 5, 'KALOS': 6, 'PALDEA'
 PROFILES = {
     'FLOAT_CYCLE': set('castform baltoy claydol duskull dusclops dusknoir chingling rotom shuppet banette '
                        'shedinja misdreavus mismagius solosis duosion reuniclus litwick lampent chandelure '
-                       'beldum metang metagross phantump jirachi celebi darkrai'.split()),
+                       'beldum metang metagross phantump jirachi celebi darkrai deoxys'.split()),
     'AQUATIC_CYCLE': set('carvanha sharpedo wailmer wailord barboach whiscash feebas milotic '
                          'clamperl relicanth finneon lumineon basculin tirtouga kyogre'.split()),
     'WATER_VISITOR': set('mudkip marshtomp swampert lotad lombre ludicolo corphish crawdaunt '
                          'spheal sealeo walrein piplup prinplup empoleon carracosta suicune'.split()),
     'FLYER': set('beautifly dustox woobat swoobat rayquaza latias latios vespiquen yveltal tornadus thundurus landorus'.split()),
     'GROUND_FLIGHT': set('taillow swellow vibrava flygon tropius swablu altaria salamence '
-                         'starly staravia staraptor combee gliscor giratina reshiram zekrom kyurem'.split()),
+                         'starly staravia staraptor combee gliscor giratina reshiram zekrom kyurem genesect'.split()),
     'GROUND': set('dialga palkia groudon keldeo'.split()),
 }
 NOCTURNAL = set('sableye duskull dusclops dusknoir shuppet banette spiritomb mismagius '
@@ -38,12 +38,16 @@ PACKS = {
                            frozenset(('jirachi', 'meloetta'))),
     'darkrai': ('https://github.com/0vergrown/Cobblemon-Darkrai/tree/ec4291d1596ff2a57bae02b72a7c85a663921d99',
                 'Overgrown', 'CC0 1.0', 'cc0-darkrai.txt', frozenset(('darkrai',))),
+    'legendsmyths': ('https://modrinth.com/datapack/legends-myths/version/gznkKXv0',
+                    'Legends & Myths by Multifruit and contributors', 'CC BY-NC 4.0', 'cc-by-nc-4.0.txt',
+                    frozenset(('deoxys', 'genesect'))),
 }
 PACK_DIMENSIONS = {
     'dialga': (1.0, 2.7, 3.6), 'palkia': (1.0, 2.4, 3.2), 'giratina': (0.72, 5.0, 7.0),
     'groudon': (0.76, 5.5, 6.0), 'kyogre': (0.63, 10.0, 2.1), 'keldeo': (1.0, 1.0, 1.5),
     'kyurem': (1.0, 2.6, 3.0), 'reshiram': (0.81, 3.5, 5.0), 'zekrom': (0.81, 4.0, 5.0),
     'jirachi': (1.0, 0.65, 0.70), 'meloetta': (1.0, 0.65, 1.05), 'darkrai': (1.0, 1.05, 1.90),
+    'deoxys': (1.0, 0.9, 1.72), 'genesect': (1.0, 0.97, 1.58),
     **{slug: (1.1, 1.5, 2.5) for slug in ('landorus', 'thundurus', 'tornadus')},
 }
 PRE_EVOLUTION_OVERRIDES = {
@@ -131,7 +135,7 @@ def pack_files(entry, visuals, packs):
     for pack, members in packs.items():
         if slug not in members:
             continue
-        if pack == 'pokemans':
+        if pack in ('pokemans', 'legendsmyths'):
             resources = {
                 key: [f'{pack}/{p}' for p in members[slug] if p.endswith(suffix)]
                 for key, suffix in [('models', '.geo.json'), ('animations', '.animation.json'),

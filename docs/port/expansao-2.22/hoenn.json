@@ -2834,6 +2834,42 @@
       "region": "HOENN",
       "visual_source": "https://modrinth.com/datapack/legendary-encounters(cobblemon)/version/XKUiTYjA",
       "attribution": "Legendary Encounters by rjsonic and contributors"
+    },
+    {
+      "number": 386,
+      "slug": "deoxys",
+      "profile": "FLOAT_CYCLE",
+      "clips": {
+        "ground_idle": "animation.deoxys.ground_idle",
+        "blink": "animation.deoxys.blink",
+        "faint": "animation.deoxys.faint",
+        "air_idle": "animation.deoxys.air_idle",
+        "air_fly": "animation.deoxys.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "legendsmyths/assets/cobblemon/bedrock/models/deoxys/deoxys.geo.json",
+        "animation": "legendsmyths/assets/cobblemon/bedrock/animations/deoxys/deoxys.animation.json",
+        "resolver": "legendsmyths/assets/cobblemon/bedrock/species/0_deoxys_base.json",
+        "species": "data/cobblemon/species/generation3/deoxys.json",
+        "texture": "legendsmyths/assets/cobblemon/textures/pokemon/deoxys/deoxys_normal.png",
+        "shiny_texture": "legendsmyths/assets/cobblemon/textures/pokemon/deoxys/deoxys_normal_shiny.png"
+      },
+      "member_sha256": {
+        "model": "464e410b3b7bc0b7d5168a4161546a3c6c8de7f8228cd50bb2532ce13c3a2e8f",
+        "animation": "0fd2c0d414c080b350c4083927711db76ae185605285612e8487b190dbceb187",
+        "resolver": "d76982337a4c19210e45e14a2509e4259b0eeb5a96cba1aa7904d9a423e4005c",
+        "species": "ac0a6868692ce55bfb0453b24796f913b35f7cb0ffd8ca9a473810912c9c98ca",
+        "texture": "e1370dba53b6f5f5dbd2d1f44e9fb48806c2e1d2162f9f0c50c33e2bafe6e97b",
+        "shiny_texture": "0e20190ddfced5149675a439ba746a8557767b4cc20c85028991cf217c954f5e"
+      },
+      "license_scope": "CC BY-NC 4.0",
+      "region": "HOENN",
+      "visual_source": "https://modrinth.com/datapack/legends-myths/version/gznkKXv0",
+      "attribution": "Legends & Myths by Multifruit and contributors"
     }
   ],
   "missing": [
@@ -2841,12 +2877,6 @@
       "number": 351,
       "slug": "castform",
       "name": "Castform",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 386,
-      "slug": "deoxys",
-      "name": "Deoxys",
       "reason": "no matching licensed base rig, texture, and animation"
     }
   ]

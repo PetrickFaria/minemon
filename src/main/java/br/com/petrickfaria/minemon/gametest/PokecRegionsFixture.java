@@ -51,6 +51,32 @@ public final class PokecRegionsFixture {
     }
 
     static void recall(ServerPlayer owner, String slug, boolean shiny) {
+        var filled = filledBall(owner, slug, shiny);
+        if (owner.getInventory().add(filled)) return;
+        var storage = owner.getEnderChestInventory();
+        for (int slot = 0; slot < storage.getContainerSize(); slot++) {
+            if (storage.getItem(slot).isEmpty()) {
+                storage.setItem(slot, filled);
+                return;
+            }
+        }
+        throw new IllegalStateException("Fixture needs an empty storage slot");
+    }
+
+    static void storeCatalog(ServerPlayer owner) {
+        var level = owner.level();
+        var origin = owner.blockPosition().relative(Direction.NORTH, 4);
+        var definitions = br.com.petrickfaria.minemon.entity.SpeciesDefinitions.ALL.values().stream().toList();
+        for (int index = 0; index < definitions.size(); index++) {
+            var pos = origin.east(index / 27);
+            if (index % 27 == 0) level.setBlockAndUpdate(pos, Blocks.BARREL.defaultBlockState());
+            var barrel = (net.minecraft.world.level.block.entity.BarrelBlockEntity) level.getBlockEntity(pos);
+            var definition = definitions.get(index);
+            barrel.setItem(index % 27, filledBall(owner, definition.slug(), definition.shinyTexture() != null));
+        }
+    }
+
+    private static ItemStack filledBall(ServerPlayer owner, String slug, boolean shiny) {
         var level = owner.level();
         var pokemon = ModEntities.SPECIES.get(slug).get().create(level, EntitySpawnReason.TRIGGERED);
         if (pokemon == null) throw new IllegalStateException("Could not create " + slug);
@@ -68,14 +94,6 @@ public final class PokecRegionsFixture {
         }
         var filled = owner.getMainHandItem();
         owner.setItemInHand(InteractionHand.MAIN_HAND, previous);
-        if (owner.getInventory().add(filled)) return;
-        var storage = owner.getEnderChestInventory();
-        for (int slot = 0; slot < storage.getContainerSize(); slot++) {
-            if (storage.getItem(slot).isEmpty()) {
-                storage.setItem(slot, filled);
-                return;
-            }
-        }
-        throw new IllegalStateException("Fixture needs an empty storage slot");
+        return filled;
     }
 }

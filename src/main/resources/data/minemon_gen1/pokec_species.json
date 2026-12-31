@@ -3179,6 +3179,16 @@
     "evolvesFrom": null
   },
   {
+    "number": 386,
+    "slug": "deoxys",
+    "name": "Deoxys",
+    "types": [
+      "psychic"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
     "number": 387,
     "slug": "turtwig",
     "name": "Turtwig",
@@ -4211,6 +4221,17 @@
     "types": [
       "normal",
       "psychic"
+    ],
+    "rarity": "mythic",
+    "evolvesFrom": null
+  },
+  {
+    "number": 649,
+    "slug": "genesect",
+    "name": "Genesect",
+    "types": [
+      "bug",
+      "steel"
     ],
     "rarity": "mythic",
     "evolvesFrom": null

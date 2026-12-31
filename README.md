@@ -2,7 +2,7 @@
 
 Minemon 2.22 · Minecraft Java 1.21.11 · NeoForge 21.11.48 · Java 21 · GeckoLib 5.4.7 · mod ID `minemon_gen1`.
 
-The Minemon 2.22 development build registers 411 species across Kanto, Johto, Hoenn, Sinnoh, Unova, Kalos and Paldea. In the PokéC, the **Capturados** view filters individual Pokémon by the National Pokédex number of their species. The playable roster follows National Pokédex numbering, including the planned gaps, in `data/minemon_gen1/runtime_species.json`. The full 1,025-entry reference catalog remains in the source tree. The mod runs with NeoForge and GeckoLib. See the [2.21 report](docs/port/minemon-2.21.md) and [asset licenses](ASSET_LICENSES.md).
+The Minemon 2.22 development build registers 413 species across Kanto, Johto, Hoenn, Sinnoh, Unova, Kalos and Paldea. In the PokéC, the **Capturados** view filters individual Pokémon by the National Pokédex number of their species. The playable roster follows National Pokédex numbering, including the planned gaps, in `data/minemon_gen1/runtime_species.json`. The full 1,025-entry reference catalog remains in the source tree. The mod runs with NeoForge and GeckoLib. See the [2.22 report](docs/port/minemon-2.22.md), [2.21 report](docs/port/minemon-2.21.md) and [asset licenses](ASSET_LICENSES.md).
 
 ## Build and validation
 

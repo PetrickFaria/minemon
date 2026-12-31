@@ -34,7 +34,7 @@ neoForge {
              'clientSmokeAudio','clientSmokeAlakazamPose','clientSmokePatrol','clientSmokeGhostLine',
              'clientSmokeGhostLinePersistence','clientSmokeWildCapture','clientSmokeWildCaptureReopen','clientSmokeStates',
              'clientSmokePokemonManagement','clientSmokeRegions','clientSmokeRegionsReopen','clientSmokeRegionsMultiplayer',
-             'clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
+             'clientSmokeRegionsCatalog','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
                 systemProperty "minemon.$key", project.hasProperty(key).toString()
             }
             systemProperty 'minemon.referenceDir', project.file('tools/reference').absolutePath

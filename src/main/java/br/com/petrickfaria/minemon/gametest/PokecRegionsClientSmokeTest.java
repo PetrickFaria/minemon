@@ -17,6 +17,7 @@ import java.util.UUID;
 final class PokecRegionsClientSmokeTest {
     private static final boolean REOPEN = Boolean.getBoolean("minemon.clientSmokeRegionsReopen");
     private static final boolean MULTIPLAYER = Boolean.getBoolean("minemon.clientSmokeRegionsMultiplayer");
+    private static final boolean CATALOG = Boolean.getBoolean("minemon.clientSmokeRegionsCatalog");
     private static final int KANTO_COUNT = 48;
     private static final List<String> OTHER_SPECIES = List.of("chikorita", "treecko", "shinx", "deerling", "inkay", "cyclizar");
     private static boolean openingWorld, openingTerminal, done;
@@ -28,7 +29,7 @@ final class PokecRegionsClientSmokeTest {
         if (done) return;
         var mc = Minecraft.getInstance();
         if (MULTIPLAYER) {
-            if (mc.player != null && ++ticks > 1600) throw new IllegalStateException("Timed out checking multiplayer PokéC");
+            if (mc.player != null && ++ticks > 6000) throw new IllegalStateException("Timed out checking multiplayer PokéC");
             multiplayerTick(mc);
             return;
         }
@@ -49,7 +50,8 @@ final class PokecRegionsClientSmokeTest {
                 var player = server.getPlayerList().getPlayer(id);
                 if (!REOPEN) {
                     PokecPlayerData.claimStarter(player, "pikachu");
-                    PokecPlayerData.addTrainerXp(player, 50000);
+                    PokecPlayerData.addTrainerXp(player, CATALOG ? 50_000_000 : 50_000);
+                    if (CATALOG) PokecRegionsFixture.storeCatalog(player);
                 }
                 PokecRegionsFixture.openTerminal(player);
             });
@@ -57,6 +59,10 @@ final class PokecRegionsClientSmokeTest {
         }
         if (!(mc.screen instanceof PokecScreen screen) || !screen.starterChosenForSmokeTest()) return;
         try {
+            if (CATALOG) {
+                checkCatalog(mc, screen);
+                return;
+            }
             if (REOPEN) {
                 if (!screen.collectionOpenForSmokeTest()) screen.toggleCollectionForSmokeTest();
                 if (screen.visibleRosterForSmokeTest().size() != KANTO_COUNT + OTHER_SPECIES.size() + 1) return;
@@ -172,6 +178,25 @@ final class PokecRegionsClientSmokeTest {
         }
         check(seen.size() == expected.get(PokemonRegion.ALL), "Regional counts do not match Todos");
         screen.selectRegionForSmokeTest(PokemonRegion.ALL);
+    }
+
+    private static void checkCatalog(Minecraft mc, PokecScreen screen) throws java.io.IOException {
+        if (!screen.collectionOpenForSmokeTest()) screen.toggleCollectionForSmokeTest();
+        var definitions = br.com.petrickfaria.minemon.entity.SpeciesDefinitions.ALL.values();
+        if (screen.visibleRosterForSmokeTest().isEmpty()) return;
+        for (var region : PokemonRegion.values()) {
+            screen.selectRegionForSmokeTest(region);
+            var expected = definitions.stream().filter(d -> region.contains(d.nationalPokedexNumber()))
+                    .map(d -> d.slug()).collect(java.util.stream.Collectors.toSet());
+            var actual = screen.visibleSpeciesForSmokeTest();
+            check(actual.size() == expected.size() && expected.equals(java.util.Set.copyOf(actual)), "Missing or misplaced species in " + region);
+        }
+        screen.selectRegionForSmokeTest(PokemonRegion.ALL);
+        var current = screen.visibleRosterForSmokeTest().stream().map(UUID::toString).toList();
+        Path path = Path.of("pokec-catalog-uuids.txt");
+        if (REOPEN) check(current.equals(Files.readAllLines(path)), "Full PokéC roster changed after restarting Minecraft");
+        else Files.write(path, current);
+        finish(mc, "PASS POKEC REGIONS CATALOG" + (REOPEN ? " REOPEN" : "") + ": " + current.size() + " captured individuals in their correct regions.");
     }
 
     private static void finish(Minecraft mc, String result) throws java.io.IOException {

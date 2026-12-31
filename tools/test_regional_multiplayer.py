@@ -32,6 +32,9 @@ def main():
     gradle = ["./gradlew", "--max-workers=3"]
     if args.offline:
         gradle.append("--offline")
+    with (evidence / "build.log").open("w") as output:
+        subprocess.run(gradle + ["classes", "downloadAssets"], check=True, stdout=output, stderr=subprocess.STDOUT)
+    gradle += ["-x", "compileJava", "-x", "processResources", "-x", "downloadAssets"]
 
     processes = []
     def launch(name, cmd):
@@ -65,6 +68,7 @@ def main():
             log, client = launch(name, ["xvfb-run", "-a", *gradle, "runClient", "-PclientSmokeTest",
                                         "-PclientSmokeRegions", f"-PregionalSmokePlayer={name}"])
             clients.append((name, log, client))
+            wait_for(server_log, client, f"{name} joined the game", 240)
         for name, log, client in clients:
             wait_for(log, client, f"PASS POKEC REGIONS MULTIPLAYER: {name}", 300)
             print(next(line for line in log.read_text().splitlines() if "PASS POKEC REGIONS MULTIPLAYER" in line))

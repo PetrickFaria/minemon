@@ -863,5 +863,9 @@
   "entity.minemon_gen1.darkrai": "Darkrai",
   "item.minemon_gen1.darkrai_spawn_egg": "Ovo de invocação de Darkrai",
   "entity.minemon_gen1.meloetta": "Meloetta",
-  "item.minemon_gen1.meloetta_spawn_egg": "Ovo de invocação de Meloetta"
+  "item.minemon_gen1.meloetta_spawn_egg": "Ovo de invocação de Meloetta",
+  "entity.minemon_gen1.deoxys": "Deoxys",
+  "item.minemon_gen1.deoxys_spawn_egg": "Ovo de invocação de Deoxys",
+  "entity.minemon_gen1.genesect": "Genesect",
+  "item.minemon_gen1.genesect_spawn_egg": "Ovo de invocação de Genesect"
 }

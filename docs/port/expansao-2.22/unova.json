@@ -1855,6 +1855,44 @@
       "region": "UNOVA",
       "visual_source": "https://modrinth.com/datapack/legendary-encounters(cobblemon)/version/XKUiTYjA",
       "attribution": "Legendary Encounters by rjsonic and contributors"
+    },
+    {
+      "number": 649,
+      "slug": "genesect",
+      "profile": "GROUND_FLIGHT",
+      "clips": {
+        "ground_idle": "animation.genesect.ground_idle",
+        "blink": "animation.genesect.blink",
+        "faint": "animation.genesect.faint",
+        "ground_walk": "animation.genesect.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "animation.genesect.air_idle",
+        "air_fly": "animation.genesect.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "settled posture on head",
+        "physical_attack": "animation.genesect.physical",
+        "recoil": "root recoil and recovery"
+      },
+      "archive_members": {
+        "model": "legendsmyths/assets/cobblemon/bedrock/models/genesect/genesect.geo.json",
+        "animation": "legendsmyths/assets/cobblemon/bedrock/animations/genesect/genesect.animation.json",
+        "resolver": "legendsmyths/assets/cobblemon/bedrock/species/0_genesect_base.json",
+        "species": "data/cobblemon/species/generation5/genesect.json",
+        "texture": "legendsmyths/assets/cobblemon/textures/pokemon/genesect/genesect_sd.png",
+        "shiny_texture": "legendsmyths/assets/cobblemon/textures/pokemon/genesect/genesect_sd_shiny.png"
+      },
+      "member_sha256": {
+        "model": "c499f3f6e658cdb4137599b275884e0d437e947e62c8144519449c4090ddc9dd",
+        "animation": "16c6dce9604ee2ffdeb78fcf18f1ad61569a4696da924882135b2b333a74a8e2",
+        "resolver": "92b398a2025263a894bc2941c0f16d3fc86542e10a7a3ae5277b797dc29f5a83",
+        "species": "0f55c7dede4b245c73dbf47073787f75d9614dc4d24053113d1a144c44b4e7c3",
+        "texture": "d9023bbde1425cf49192efe8944743625b44e5f770aa11bd1157c602ca971b9f",
+        "shiny_texture": "e1ad3bf645dd9863ec16e85dad953c985c3856a4f6084786928589087530c5c2"
+      },
+      "license_scope": "CC BY-NC 4.0",
+      "region": "UNOVA",
+      "visual_source": "https://modrinth.com/datapack/legends-myths/version/gznkKXv0",
+      "attribution": "Legends & Myths by Multifruit and contributors"
     }
   ],
   "missing": [
@@ -1874,12 +1912,6 @@
       "number": 640,
       "slug": "virizion",
       "name": "Virizion",
-      "reason": "no matching licensed base rig, texture, and animation"
-    },
-    {
-      "number": 649,
-      "slug": "genesect",
-      "name": "Genesect",
       "reason": "no matching licensed base rig, texture, and animation"
     }
   ]

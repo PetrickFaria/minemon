@@ -226,7 +226,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(inputs.suite == 'distribution' && '["Sleep","PokemonManagement","Treats","Regions","MultiplayerRegions"]' || inputs.suite == 'verify' && '["Sleep","AlakazamPose","Regions","MultiplayerRegions"]' || '["Sleep","PokemonManagement","Treats","GhostLine","RocketProfession","AlakazamPose","FirstGroup","Regions","MultiplayerRegions"]') }}
+        scenario: ${{ fromJSON(inputs.suite == 'distribution' && '["Sleep","PokemonManagement","Treats","Regions","CatalogRegions","MultiplayerRegions"]' || inputs.suite == 'verify' && '["Sleep","AlakazamPose","Regions","CatalogRegions","MultiplayerRegions"]' || '["Sleep","PokemonManagement","Treats","GhostLine","RocketProfession","AlakazamPose","FirstGroup","Regions","CatalogRegions","MultiplayerRegions"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 24
     steps:
@@ -254,6 +254,7 @@ jobs:
             Sleep) run_client -PclientSmokeSleep && run_client -PclientSmokeReopen -PclientSmokeSleep ;;
             GhostLine) run_client -PclientSmokeGhostLine && run_client -PclientSmokeGhostLinePersistence ;;
             Regions) run_client -PclientSmokeRegions && run_client -PclientSmokeRegions -PclientSmokeRegionsReopen ;;
+            CatalogRegions) run_client -PclientSmokeRegions -PclientSmokeRegionsCatalog && run_client -PclientSmokeRegions -PclientSmokeRegionsCatalog -PclientSmokeRegionsReopen ;;
             MultiplayerRegions) python3 tools/test_regional_multiplayer.py | tee client.log ;;
             *) run_client "-PclientSmoke$CASE" ;;
           esac

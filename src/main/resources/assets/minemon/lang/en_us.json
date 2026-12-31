@@ -874,5 +874,9 @@
   "entity.minemon_gen1.darkrai": "Darkrai",
   "item.minemon_gen1.darkrai_spawn_egg": "Darkrai Spawn Egg",
   "entity.minemon_gen1.meloetta": "Meloetta",
-  "item.minemon_gen1.meloetta_spawn_egg": "Meloetta Spawn Egg"
+  "item.minemon_gen1.meloetta_spawn_egg": "Meloetta Spawn Egg",
+  "entity.minemon_gen1.deoxys": "Deoxys",
+  "item.minemon_gen1.deoxys_spawn_egg": "Deoxys Spawn Egg",
+  "entity.minemon_gen1.genesect": "Genesect",
+  "item.minemon_gen1.genesect_spawn_egg": "Genesect Spawn Egg"
 }

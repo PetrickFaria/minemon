@@ -73,3 +73,8 @@ credited to iMystxc. Jirachi and Meloetta use [Legendary Encounters v1.3](https:
 credited to rjsonic and its contributors. Both projects publish under MIT and
 their notices are bundled. Darkrai comes from [Overgrown's Cobblemon: Darkrai](https://github.com/0vergrown/Cobblemon-Darkrai/tree/ec4291d1596ff2a57bae02b72a7c85a663921d99)
 under CC0 1.0. Each species audit records the exact visual inputs and adaptations.
+
+The base Deoxys and Genesect rigs, texture pairs and animation tracks come
+from the [Legends & Myths 1.7 resource pack](https://modrinth.com/datapack/legends-myths/version/gznkKXv0)
+by Multifruit and the Legends & Myths contributors. Their artwork is included
+under CC BY-NC 4.0 with compatibility adaptations to the animation tracks.
