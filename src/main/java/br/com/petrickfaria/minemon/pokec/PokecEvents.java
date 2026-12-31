@@ -128,10 +128,10 @@ public final class PokecEvents {
     }
     @SubscribeEvent public static void untrackRemovedPokemon(EntityLeaveLevelEvent event) {
         if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        // Vanilla empties the item before removing it on pickup or merge.
-        // A still-occupied stack on destructive removal confirms item loss.
+        // Explicit kill is final. Generic discard can signal transfer by a mod.
+        // Fire, explosions, inventory clear and natural expiry have their own hooks.
         if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity drop
-                && drop.getRemovalReason() != null && drop.getRemovalReason().shouldDestroy()) {
+                && drop.getRemovalReason() == net.minecraft.world.entity.Entity.RemovalReason.KILLED) {
             br.com.petrickfaria.minemon.item.PokeballItem.destroyStored(drop.getItem(), level);
             return;
         }

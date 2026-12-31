@@ -696,9 +696,14 @@ public final class CompanionTests {
   var ownedStack=br.com.petrickfaria.minemon.item.PokecOwnedSpawnEggItem.ownedStack(new net.minecraft.world.item.ItemStack(ownedTemplate),p.getUUID(),p.getGameProfile().name());
   p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ownedStack);
   var ownedHit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floorPos),net.minecraft.core.Direction.UP,floorPos,false);
-  check(h,ownedTemplate.useOn(new net.minecraft.world.item.context.UseOnContext(p,net.minecraft.world.InteractionHand.MAIN_HAND,ownedHit)).consumesAction(),"Owner-tagged eggs should still spawn without slot gating");
+  check(h,ownedTemplate.useOn(new net.minecraft.world.item.context.UseOnContext(p,net.minecraft.world.InteractionHand.MAIN_HAND,ownedHit)).consumesAction(),"Owner-tagged eggs spawn with a free active slot");
   var createdOwned=h.getLevel().getEntitiesOfClass(MinemonCreature.class,new net.minecraft.world.phys.AABB(floorPos).inflate(5),e->e.getSpeciesSlug().equals("charmander"));
-  check(h,!createdOwned.isEmpty()&&createdOwned.stream().allMatch(pokemon->pokemon.isTame()&&p.getUUID().equals(pokemon.getOwnerUUID())),"Purchased spawn eggs must hatch already domesticated and owner-bound without requiring active slots");
+  check(h,!createdOwned.isEmpty()&&createdOwned.stream().allMatch(pokemon->pokemon.isTame()&&p.getUUID().equals(pokemon.getOwnerUUID())),"Purchased spawn eggs must hatch already domesticated and owner-bound");
+  br.com.petrickfaria.minemon.pokec.PokecPlayerData.addTrainerXp(p,10000);
+  var nextOwned=br.com.petrickfaria.minemon.item.PokecOwnedSpawnEggItem.ownedStack(new net.minecraft.world.item.ItemStack(ownedTemplate),p.getUUID(),p.getGameProfile().name());
+  p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,nextOwned);
+  check(h,!ownedTemplate.useOn(new net.minecraft.world.item.context.UseOnContext(p,net.minecraft.world.InteractionHand.MAIN_HAND,ownedHit)).consumesAction()
+          && nextOwned.getCount()==1,"A second owned egg waits for the existing active Pokémon to be recalled");
   createdOwned.forEach(net.minecraft.world.entity.Entity::discard);
   p.discard();h.succeed();
  }

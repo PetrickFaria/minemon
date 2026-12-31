@@ -94,7 +94,7 @@ public final class ActivePokemonData extends SavedData {
 
     private void applyStoredBehavior(br.com.petrickfaria.minemon.entity.MinemonCreature pokemon) {
         String behavior = record(pokemon.getOwnerUUID(), pokemon.getUUID()).getStringOr("behavior", "");
-        if (!behavior.isEmpty() && !behavior.equals(behaviorOf(pokemon))) {
+        if (!behavior.isEmpty()) {
             // Duplicate registration must preserve an active sleep state for
             // stay/free modes. A saved explicit follow command takes priority
             // over that sleep state and must wake the companion after reload.

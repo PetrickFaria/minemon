@@ -387,6 +387,7 @@ public final class PokecGameTests {
         check(level.addFreshEntity(released), "Reload the original companion");
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POKEBALL.get()));
         check(storeFromHand(owner, released).consumesAction(), "Recall must free the active slot");
+        var freshlyRecalled = owner.getMainHandItem();
         owner.setItemInHand(InteractionHand.MAIN_HAND, partnerBall);
         check(releaseFromHand(h, owner, new BlockPos(9, 0, 5)).consumesAction()
                 && level.getEntity(partnerId) != null, "Now release the other companion");
@@ -398,8 +399,27 @@ public final class PokecGameTests {
         check(roster.capturedCount(owner.getUUID()) == 3, "Dropping an occupied ball must preserve capacity");
         drop.hurtServer(level, level.damageSources().lava(), 10);
         check(roster.capturedCount(owner.getUUID()) == 2, "Confirmed lava destruction must free capacity");
-        owner.discard();
-        h.succeed();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, freshlyRecalled);
+        var emptyCrafting = new net.minecraft.world.SimpleContainer(4);
+        check(owner.getInventory().clearOrCountMatchingItems(PokeballItem::isOccupied,0,emptyCrafting) == 1
+                && roster.capturedCount(owner.getUUID()) == 2, "Clear's count-only mode must keep records");
+        check(owner.getInventory().clearOrCountMatchingItems(PokeballItem::isOccupied,1,emptyCrafting) == 1
+                && roster.capturedCount(owner.getUUID()) == 1, "Explicit inventory destruction frees just the removed record");
+        var finalPokemon = (MinemonCreature) level.getEntity(partnerId);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POKEBALL.get()));
+        check(storeFromHand(owner, finalPokemon).consumesAction(), "Store the remaining Pokémon for an expiry test");
+        ItemStack expiring = owner.getMainHandItem();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        var despawning = new net.minecraft.world.entity.item.ItemEntity(level, owner.getX(), owner.getY()+1, owner.getZ(), expiring);
+        despawning.lifespan = 1;
+        despawning.setNeverPickUp();
+        check(level.addFreshEntity(despawning), "Spawn the occupied item");
+        h.runAfterDelay(5, () -> {
+            check(despawning.isRemoved() && roster.capturedCount(owner.getUUID()) == 0,
+                    "Natural item expiry must end the stored Pokémon record");
+            owner.discard();
+            h.succeed();
+        });
     }
 
     public static void kraftCityModEntity(GameTestHelper h) {
@@ -413,7 +433,7 @@ public final class PokecGameTests {
         original.snapTo(spawn.getX() + .5, spawn.getY(), spawn.getZ() + .5, 0, 0);
         original.setNoAi(true);
         original.setCustomName(net.minecraft.network.chat.Component.literal("KraftCity soldier fixture"));
-        original.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        original.setHealth(7.0F);
         original.getPersistentData().putInt("ValidationLevel", 5);
         check(level.addFreshEntity(original), "Spawn entity with KraftCity registry id");
         var identity = original.getUUID();
@@ -423,11 +443,11 @@ public final class PokecGameTests {
         check(releaseFromHand(h, owner, new BlockPos(8, 0, 7)).consumesAction(), "Release the KraftCity-specific entity");
         var restored = level.getEntity(identity);
         check(restored instanceof net.minecraft.world.entity.Mob mob && mob.getType() == type && mob.isNoAi()
-                && mob.getMainHandItem().is(net.minecraft.world.item.Items.IRON_SWORD)
+                && mob.getHealth() == 7.0F
                 && mob.getPersistentData().getIntOr("ValidationLevel", 0) == 5,
-                "Foreign type, UUID, equipment and persistent data must match");
+                "Foreign type, UUID, health and persistent data must match");
         owner.discard();
-        System.out.println("PASS KRAFTCITY ENTITY: soldier_zombie type, UUID, equipment and persistent tag");
+        System.out.println("PASS KRAFTCITY ENTITY: soldier_zombie type, UUID, health and persistent tag");
         h.succeed();
     }
 

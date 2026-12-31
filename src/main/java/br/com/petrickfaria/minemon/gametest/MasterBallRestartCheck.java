@@ -26,17 +26,32 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 @EventBusSubscriber(modid="minemon_gen1")
 public final class MasterBallRestartCheck {
+    private static String[] pending;
+    private static long verifyAfter;
+
     private MasterBallRestartCheck() {}
 
     @SubscribeEvent
     public static void reopen(ServerStartedEvent event) throws Exception {
         if (!Boolean.getBoolean("minemon.verifyMasterBallRestart")) return;
         ServerLevel level = event.getServer().overworld();
-        String[] fields = Files.readString(Path.of("master-ball-restart.txt")).strip().split(" ");
-        BlockPos chest = parsePosition(fields,0);
-        BlockPos post = parsePosition(fields,6);
-        level.getChunk(chest);
-        level.getChunk(post);
+        pending = Files.readString(Path.of("master-ball-restart.txt")).strip().split(" ");
+        BlockPos chest = parsePosition(pending, 0);
+        for (int dx : new int[]{-8, 0, 8}) for (int dz : new int[]{-8, 0, 8}) {
+            var chunk = new net.minecraft.world.level.ChunkPos(chest.offset(dx, 0, dz));
+            level.setChunkForced(chunk.x, chunk.z, true);
+        }
+        verifyAfter = level.getGameTime() + 40;
+    }
+
+    @SubscribeEvent
+    public static void verify(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) throws Exception {
+        if (pending == null || event.getServer().overworld().getGameTime() < verifyAfter) return;
+        String[] fields = pending;
+        pending = null;
+        ServerLevel level = event.getServer().overworld();
+        BlockPos chest = parsePosition(fields, 0);
+        BlockPos post = parsePosition(fields, 6);
         UUID owner = UUID.fromString(fields[3]), identity = UUID.fromString(fields[4]);
         var container = (Container) level.getBlockEntity(chest);
         ItemStack occupied = container.getItem(0);
@@ -65,8 +80,10 @@ public final class MasterBallRestartCheck {
         BlockPos ground = chest.below().north(2);
         var click = new BlockHitResult(Vec3.atCenterOf(ground), Direction.UP, ground, false);
         var result = occupied.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, click));
-        require(result.consumesAction() && level.getEntity(identity) instanceof Villager villager
-                && villager.getInventory().getItem(0).getCount() == 7, "Release after restart must restore worker and inventory");
+        require(result.consumesAction(), "Release after restart must succeed, result=" + result);
+        require(level.getEntity(identity) instanceof Villager villager
+                && villager.getInventory().getItem(0).getCount() == 7,
+                "Release after restart must restore worker and inventory, entity=" + level.getEntity(identity));
         System.out.println("PASS MASTER BALL RESTART: chest, durable token, absent worker, same post/level 5, release with same UUID");
         event.getServer().halt(false);
     }

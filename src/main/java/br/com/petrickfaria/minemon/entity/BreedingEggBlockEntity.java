@@ -56,6 +56,15 @@ public final class BreedingEggBlockEntity extends BlockEntity {
     private void tryHatch(ServerLevel level, BlockPos pos) {
         var registryType = ModEntities.SPECIES.get(species);
         if (registryType == null || owner == null) return;
+        var roster = br.com.petrickfaria.minemon.pokec.ActivePokemonData.get(level);
+        var trainer = level.getServer().getPlayerList().getPlayer(owner);
+        int capacity = trainer == null ? 1 : br.com.petrickfaria.minemon.pokec.PokecPlayerData.trainerLevel(trainer);
+        if (!roster.canActivate(owner, null) || !roster.hasCapacity(owner, capacity)) {
+            // The finished egg remains intact until both slots are available.
+            remainingTicks = 20;
+            setChanged();
+            return;
+        }
         MinemonCreature pokemon = registryType.get().create(level,net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (pokemon == null) return;
         BlockPos safe = safePosition(level, pokemon, pos);
