@@ -31,5 +31,6 @@ jobs:
 
           O arquivo vem da execução de desenvolvimento do GitHub Actions, que passou na inicialização do cliente e nos testes unitários. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53166585352)
           MD
-          gh release create minemon-dev-2.25-lote1 development/minemon-2.25-1.21.11-neoforge-dev.jar \
-            --target 0e8306723aba1e5778452c487d2d4c66a3c9b9bb --title 'Minemon 2.25 DEV · lote 1' --notes-file notes.md --prerelease --latest=false
+          gh release create minemon-dev-2.25-lote1 \
+            --target 0e8306723aba1e5778452c487d2d4c66a3c9b9bb --title 'Minemon 2.25 DEV · lote 1' --notes-file notes.md --prerelease
+          gh release upload minemon-dev-2.25-lote1 development/minemon-2.25-1.21.11-neoforge-dev.jar
