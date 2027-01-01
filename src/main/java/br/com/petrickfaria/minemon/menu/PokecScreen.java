@@ -235,6 +235,10 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     public List<UUID> visibleRosterForSmokeTest() { return collectionRows().stream().map(CapturedPokemon::id).toList(); }
     public UUID selectedCaptureForSmokeTest() { var selected = selectedCapture(); return selected == null ? null : selected.id(); }
     public String selectedTextureFormForSmokeTest() { var selected = selectedCapture(); return selected == null ? "" : selected.textureForm(); }
+    public boolean selectedCaptureActiveForSmokeTest() {
+        var selected = selectedCapture();
+        return selected != null && !selected.stored();
+    }
     public boolean clickFormForSmokeTest() {
         return mouseClicked(leftPos + 343 * uiScale, topPos + 172 * uiScale, 0);
     }

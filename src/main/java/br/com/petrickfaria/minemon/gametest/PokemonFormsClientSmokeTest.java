@@ -72,11 +72,12 @@ final class PokemonFormsClientSmokeTest {
         check(screen.catalogSizeForSmokeTest() == 433, "Forms changed the species count");
 
         if (REOPEN) {
-            if (phase == 0 && select(screen, PokemonRegion.SINNOH, shayminId) && ready(screen, "sky", "shaymin-sky")) {
+            if (phase == 0 && select(screen, PokemonRegion.SINNOH, shayminId)
+                    && !screen.selectedCaptureActiveForSmokeTest() && ready(screen, "sky", "shaymin-sky")) {
                 check(screen.clickFormForSmokeTest(), "Stored form control is missing");
                 phase = 1;
             }
-            if (phase == 1 && select(screen, PokemonRegion.KALOS, zygardeId)
+            if (phase == 1 && select(screen, PokemonRegion.KALOS, zygardeId) && screen.selectedCaptureActiveForSmokeTest()
                     && ready(screen, "complete", "zygarde-complete") && renderedInWorld.contains("zygarde-complete")) {
                 finish(mc, "PASS POKEMON FORMS REOPEN: stored Sky Shaymin and active Complete Zygarde, with the same UUIDs.");
             }
@@ -85,7 +86,7 @@ final class PokemonFormsClientSmokeTest {
 
         switch (phase) {
             case 0 -> {
-                if (select(screen, PokemonRegion.SINNOH, shayminId)) {
+                if (select(screen, PokemonRegion.SINNOH, shayminId) && screen.selectedCaptureActiveForSmokeTest()) {
                     check(screen.selectedTextureFormForSmokeTest().isEmpty(), "Shaymin must begin in Land Forme");
                     check(screen.clickFormForSmokeTest(), "Could not select Shaymin's alternate form");
                     phase = 1;
@@ -99,7 +100,8 @@ final class PokemonFormsClientSmokeTest {
                 }
             }
             case 2 -> {
-                if (select(screen, PokemonRegion.KALOS, zygardeId)) {
+                // The server can release it before the captured roster delivers the active row.
+                if (select(screen, PokemonRegion.KALOS, zygardeId) && screen.selectedCaptureActiveForSmokeTest()) {
                     check(screen.selectedTextureFormForSmokeTest().isEmpty(), "Zygarde must begin in 50% Forme");
                     check(screen.clickFormForSmokeTest(), "Could not select Zygarde 10%");
                     phase = 3;
@@ -152,7 +154,8 @@ final class PokemonFormsClientSmokeTest {
                 }
             }
             case 8 -> {
-                if (select(screen, PokemonRegion.SINNOH, shayminId) && ready(screen, "sky", "shaymin-sky")) {
+                if (select(screen, PokemonRegion.SINNOH, shayminId)
+                        && !screen.selectedCaptureActiveForSmokeTest() && ready(screen, "sky", "shaymin-sky")) {
                     finish(mc, "PASS POKEMON FORMS: three rendered forms, flight, owner guard, safe resizing, "
                             + "one active slot and the original Shaymin form in its Pokéball.");
                 }
