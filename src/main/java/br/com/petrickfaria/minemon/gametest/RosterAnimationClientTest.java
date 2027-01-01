@@ -194,8 +194,15 @@ final class RosterAnimationClientTest {
                 x += gap;
             }
             double distance = Math.max(3.5, width * .92 + size * 1.6);
-            // Teleport the player's feet above the floor, never into its blocks.
-            owner.teleportTo(level, 0, y + Math.max(.30, size*.30), z - distance, Set.of(), 0, 10, false);
+            double cameraY = y + Math.max(.30, size*.30);
+            double cameraZ = z - distance;
+            // A new camera position can fall outside the arena floor, especially
+            // for large rigs. Support it before the client receives the teleport.
+            var platform = BlockPos.containing(0, Math.floor(cameraY)-1, cameraZ);
+            for (var pos : BlockPos.betweenClosed(platform.offset(-1,0,-1), platform.offset(1,0,1))) {
+                if (level.getBlockState(pos).isAir()) level.setBlockAndUpdate(pos, Blocks.BARRIER.defaultBlockState());
+            }
+            owner.teleportTo(level, 0, cameraY, cameraZ, Set.of(), 0, 10, false);
             owner.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(0, y+size*.47, z));
             tracked = List.copyOf(mobs);
             serverGroup = next;
