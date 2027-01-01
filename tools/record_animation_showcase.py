@@ -12,6 +12,7 @@ import signal
 import statistics
 import subprocess
 import sys
+import time
 
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -41,8 +42,9 @@ def prepare(work, scenes, width, height):
     work.mkdir(parents=True, exist_ok=True)
     (work / 'options.txt').write_text(
         f'onboardAccessibility:false\nfullscreen:true\noverrideWidth:{width}\noverrideHeight:{height}\n'
-        'renderDistance:3\nsimulationDistance:5\nenableVsync:false\nmaxFps:100\nentityShadows:false\n'
-        'cloudStatus:false\nao:false\nbiomeBlendRadius:0\nfov:0.44\ngamma:1.0\n', encoding='utf-8')
+        'renderDistance:3\nsimulationDistance:5\nenableVsync:false\nmaxFps:95\ninactivityFpsLimit:"minimized"\n'
+        'entityShadows:false\ncloudStatus:"off"\nao:false\nbiomeBlendRadius:0\n'
+        'fov:0.44\ngamma:1.0\n', encoding='utf-8')
     with (work / 'plan.tsv').open('w', encoding='utf-8', newline='') as out:
         table = csv.DictWriter(out, fieldnames=scenes[0].keys(), delimiter='\t', lineterminator='\n')
         table.writeheader()
@@ -54,23 +56,35 @@ def record(work, width, height, environment, client_command):
         'ffmpeg', '-nostdin', '-y', '-loglevel', 'info', '-filter_complex_threads', '1',
         '-thread_queue_size', '32', '-draw_mouse', '0', '-f', 'x11grab',
         '-framerate', '60', '-video_size', f'{width}x{height}', '-i', environment['DISPLAY'],
-        '-filter_complex', '[0:v]split[video][clock];[clock]scale=128:72:flags=area,format=gray[metric]',
+        '-filter_complex', '[0:v]split[video][clock];[clock]crop=256:144,format=gray[metric]',
         '-map', '[video]', '-an', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast',
-        '-crf', '16', '-threads', '2', '-g', '60', '-fps_mode', 'passthrough', 'screen.mkv',
+        '-crf', '16', '-threads', '2', '-g', '60', '-enc_time_base', '1:1000', '-fps_mode', 'passthrough', 'screen.mkv',
         '-map', '[metric]', '-an', '-c:v', 'rawvideo', '-threads', '1', '-fps_mode', 'passthrough',
         '-f', 'framehash', '-hash', 'md5', 'screen.framehash',
     ]
     with (work / 'capture.log').open('w') as capture_log, (work / 'client.log').open('w') as minecraft_log:
-        capture = subprocess.Popen(ffmpeg, cwd=work, stdout=capture_log, stderr=subprocess.STDOUT)
+        client = subprocess.Popen(client_command, cwd=REPOSITORY, env=environment, stdout=minecraft_log,
+                                  stderr=subprocess.STDOUT)
+        capture = None
         try:
-            client = subprocess.run(client_command, cwd=REPOSITORY, env=environment, stdout=minecraft_log,
-                                    stderr=subprocess.STDOUT, timeout=1150)
-            if client.returncode:
+            deadline = time.monotonic() + 1200
+            while client.poll() is None and time.monotonic() < deadline:
+                with (work / 'client.log').open(errors='replace') as output:
+                    if 'Preparing spawn area' in output.read():
+                        capture = subprocess.Popen(ffmpeg, cwd=work, stdout=capture_log, stderr=subprocess.STDOUT)
+                        break
+                time.sleep(.20)
+            if capture is None:
+                raise RuntimeError(f'Minecraft did not open the arena. See {work / "client.log"}')
+            if client.wait(timeout=max(1, deadline-time.monotonic())):
                 raise RuntimeError(f'Minecraft exited with {client.returncode}. See {work / "client.log"}')
         finally:
-            if capture.poll() is None:
+            if client.poll() is None:
+                client.terminate()
+                client.wait(timeout=20)
+            if capture is not None and capture.poll() is None:
                 capture.send_signal(signal.SIGINT)
-            capture.wait(timeout=35)
+                capture.wait(timeout=35)
     if 'PASS SHOWCASE CAPTURE' not in (work / 'client.log').read_text(errors='replace'):
         raise RuntimeError('Minecraft exited before the planned scenes were recorded')
 
@@ -131,8 +145,12 @@ def probe(video):
 
 def export(work, destination, name, measurements):
     destination.mkdir(parents=True, exist_ok=True)
-    rate_ceiling = statistics.median(min(row['render_fps'], row['distinct_fps']) for row in measurements)
-    rate = next((n for n in (60, 50, 48, 40, 30, 25, 24, 20, 15, 12) if rate_ceiling >= n - .55), 10)
+    sustained_rates = [min(row['render_fps'], row['distinct_fps']) for row in measurements]
+    rate_ceiling = statistics.median(sustained_rates)
+    rates = (60, 50, 48, 40, 30, 25, 24, 20, 15, 12)
+    if min(sustained_rates) < 59 or any(row['max_gap_ms'] > 36 for row in measurements):
+        rates = rates[1:]
+    rate = next((n for n in rates if rate_ceiling >= n - .55), 10)
     font = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
     with (work / 'encode.log').open('w') as log:
         for scene in measurements:
@@ -194,6 +212,8 @@ def main():
         relative_work = Path(os.path.relpath(work, REPOSITORY / 'run-neo'))
         command = ['./gradlew', '--max-workers=3', 'runClient', '-PclientSmokeTest',
                    f'-PfixtureDir={relative_work}', f'-PanimationShowcasePlan={work / "plan.tsv"}']
+        if environment.get('MINEMON_CAPTURE_OFFLINE') == '1':
+            command.insert(1, '--offline')
         record(work, args.width, args.height, environment, command)
     rows = measure(work, scenes)
     name = 'minemon-animations-' + (args.part or 'piloto')

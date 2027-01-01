@@ -61,7 +61,7 @@ jobs:
       - name: Record and verify real frames in Minecraft
         env:
           PART: ${{ matrix.part }}
-          RESOLUTION: ${{ inputs.resolution || '1920x1080' }}
+          RESOLUTION: ${{ inputs.resolution || '1280x720' }}
         run: |
           set -euo pipefail
           selection=(--part "$PART")
