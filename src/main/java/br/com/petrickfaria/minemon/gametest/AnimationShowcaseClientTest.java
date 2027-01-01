@@ -172,6 +172,13 @@ final class AnimationShowcaseClientTest {
         double halfHeight = (row.get(4).getAsDouble() - row.get(1).getAsDouble()) * .5;
         double radius = Math.hypot(radiusX, radiusZ) * definition.scale();
         double distance = Math.max(1.25, Math.max(radius * 1.95, halfHeight * definition.scale() * 3.2));
+        // In these idle poses the model bounds extend well beyond the visible body.
+        // Use the closer positions verified in the dedicated Hoenn recording.
+        distance = switch (slug) {
+            case "seviper" -> 5.8;
+            case "whiscash" -> 5.4;
+            default -> distance;
+        };
         double center = Math.max(ModelMetrics.bodyCenterY(slug) * definition.scale(), definition.height() * .35);
         center += ModelMetrics.floatOffset(slug, definition.scale());
         return new Framing(distance, center);

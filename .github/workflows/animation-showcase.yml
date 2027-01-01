@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: matrix
         env:
-          PARTS: ${{ inputs.parts || 'all' }}
+          PARTS: ${{ inputs.parts || 'hoenn-detalhes' }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import csv, json, os
@@ -40,7 +40,7 @@ jobs:
           supported = sorted({r['region'] + '-' + r['part'] for r in rows})
           requested = os.environ['PARTS']
           parts = supported if requested == 'all' else [part.strip() for part in requested.split(',')]
-          assert all(part in supported or part == 'pilot' for part in parts), parts
+          assert all(part in supported or part in ('pilot', 'hoenn-detalhes') for part in parts), parts
           print('parts=' + json.dumps(parts, separators=(',', ':')))
           PY
 
@@ -72,6 +72,7 @@ jobs:
           set -euo pipefail
           selection=(--part "$PART")
           if [ "$PART" = pilot ]; then selection=(--selection 98,396); fi
+          if [ "$PART" = hoenn-detalhes ]; then selection=(--part "$PART" --selection 336,340); fi
           sampling=()
           if [ "$METHOD" = native ]; then sampling=(--native-tick-rate 3); fi
           xvfb-run -a -s "-screen 0 ${RESOLUTION}x24 -ac" python3 tools/record_animation_showcase.py \
@@ -94,7 +95,7 @@ jobs:
             run-neo/showcase/showcase-frames.tsv
 
   jar:
-    if: github.event_name == 'push' || inputs.parts == 'all'
+    if: inputs.parts == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
