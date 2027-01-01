@@ -1,0 +1,35 @@
+name: Publish Minemon development JAR
+on:
+  push:
+    branches: [publish/minemon-2.25-dev-lote1]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 53166585352
+          github-token: ${{ github.token }}
+          name: Minemon-1.21.11-NeoForge-DEV-incomplete-validation
+          path: development
+      - name: Attach the existing Actions binary as a direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh run view 53166585352 --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = 'success SOURCE_COMMIT'
+          cat > notes.md <<'MD'
+          Build de desenvolvimento do primeiro lote de animações do Minemon 2.25 para Minecraft Java 1.21.11 e NeoForge 21.11.48. Requer GeckoLib 5.4.7.
+
+          O lote revisa 33 clipes de 11 espécies. A revisão visual do catálogo segue em andamento.
+
+          O arquivo vem da execução de desenvolvimento do GitHub Actions, que passou na inicialização do cliente e nos testes unitários. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53166585352)
+          MD
+          gh release create minemon-dev-2.25-lote1 development/minemon-2.25-1.21.11-neoforge-dev.jar \
+            --target SOURCE_COMMIT --title 'Minemon 2.25 DEV · lote 1' --notes-file notes.md --prerelease --latest=false
