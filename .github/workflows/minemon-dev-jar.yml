@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(gh run view 53166585352 --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = 'success SOURCE_COMMIT'
+          test "$(gh run view 53166585352 --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = 'success 0e8306723aba1e5778452c487d2d4c66a3c9b9bb'
           cat > notes.md <<'MD'
           Build de desenvolvimento do primeiro lote de animações do Minemon 2.25 para Minecraft Java 1.21.11 e NeoForge 21.11.48. Requer GeckoLib 5.4.7.
 
@@ -32,4 +32,4 @@ jobs:
           O arquivo vem da execução de desenvolvimento do GitHub Actions, que passou na inicialização do cliente e nos testes unitários. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53166585352)
           MD
           gh release create minemon-dev-2.25-lote1 development/minemon-2.25-1.21.11-neoforge-dev.jar \
-            --target SOURCE_COMMIT --title 'Minemon 2.25 DEV · lote 1' --notes-file notes.md --prerelease --latest=false
+            --target 0e8306723aba1e5778452c487d2d4c66a3c9b9bb --title 'Minemon 2.25 DEV · lote 1' --notes-file notes.md --prerelease --latest=false
