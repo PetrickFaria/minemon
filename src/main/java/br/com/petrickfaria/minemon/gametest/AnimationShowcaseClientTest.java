@@ -172,15 +172,18 @@ final class AnimationShowcaseClientTest {
         double halfHeight = (row.get(4).getAsDouble() - row.get(1).getAsDouble()) * .5;
         double radius = Math.hypot(radiusX, radiusZ) * definition.scale();
         double distance = Math.max(1.25, Math.max(radius * 1.95, halfHeight * definition.scale() * 3.2));
-        // In these idle poses the model bounds extend well beyond the visible body.
-        // Use the closer positions verified in the dedicated Hoenn recording.
+        // Bind bounds can include unused bones or miss the reach of animated wings and tails.
         distance = switch (slug) {
+            case "ninetales" -> 6.3;
+            case "golbat" -> 4.75;
+            case "scyther" -> 4.25;
             case "seviper" -> 5.8;
             case "whiscash" -> 5.4;
             default -> distance;
         };
         double center = Math.max(ModelMetrics.bodyCenterY(slug) * definition.scale(), definition.height() * .35);
         center += ModelMetrics.floatOffset(slug, definition.scale());
+        if (slug.equals("golbat")) center = .65;
         return new Framing(distance, center);
     }
 
@@ -245,7 +248,11 @@ final class AnimationShowcaseClientTest {
         };
         double z = scene.medium() == Medium.WATER ? WATER_Z : 0;
         var center = new Vec3(0, y, z);
-        mob.snapTo(0, y, z, 148, 0);
+        float yaw = Set.of("ninetales", "golbat", "seviper", "whiscash").contains(scene.slug()) ? -32 : 148;
+        mob.snapTo(0, y, z, yaw, 0);
+        if (scene.slug().equals("golbat")) {
+            level.setBlock(BlockPos.containing(-2, FLOOR + 2, 1), Blocks.LIGHT.defaultBlockState(), 2);
+        }
         mob.setNoGravity(scene.medium() != Medium.GROUND);
         level.addFreshEntity(mob);
         double radius = scene.state().speed > 0 ? Math.min(1.6, Math.max(.70, size * .42)) : 0;
