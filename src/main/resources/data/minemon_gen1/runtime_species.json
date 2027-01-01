@@ -6014,6 +6014,14 @@
     "movement_fallback": "idle",
     "supplementalClips": {
       "recoil": "animation.seel.minemon_kanto_recoil"
+    },
+    "authoredLocomotion": {
+      "ground_idle": "animation.seel.minemon_review_ground_idle",
+      "ground_walk": "animation.seel.minemon_review_ground_walk",
+      "visual_ground_run": "animation.seel.minemon_review_visual_ground_run",
+      "water_idle": "animation.seel.minemon_review_water_idle",
+      "water_swim": "animation.seel.minemon_review_water_swim",
+      "water_fast": "animation.seel.minemon_review_water_fast"
     }
   },
   {
@@ -6284,6 +6292,11 @@
     "movement_fallback": "idle",
     "supplementalClips": {
       "recoil": "animation.muk.minemon_kanto_recoil"
+    },
+    "authoredLocomotion": {
+      "ground_idle": "animation.muk.minemon_review_ground_idle",
+      "ground_walk": "animation.muk.minemon_review_ground_walk",
+      "visual_ground_run": "animation.muk.minemon_review_visual_ground_run"
     }
   },
   {
@@ -7415,6 +7428,11 @@
     "supplementalClips": {
       "physical_attack": "animation.cubone.minemon_kanto_physical_attack",
       "recoil": "animation.cubone.minemon_kanto_recoil"
+    },
+    "authoredLocomotion": {
+      "ground_idle": "animation.cubone.minemon_review_ground_idle",
+      "ground_walk": "animation.cubone.minemon_review_ground_walk",
+      "visual_ground_run": "animation.cubone.minemon_review_visual_ground_run"
     }
   },
   {
@@ -7474,6 +7492,11 @@
     "supplementalClips": {
       "physical_attack": "animation.marowak.minemon_kanto_physical_attack",
       "recoil": "animation.marowak.minemon_kanto_recoil"
+    },
+    "authoredLocomotion": {
+      "ground_idle": "animation.marowak.minemon_review_ground_idle",
+      "ground_walk": "animation.marowak.minemon_review_ground_walk",
+      "visual_ground_run": "animation.marowak.minemon_review_visual_ground_run"
     }
   },
   {
@@ -8114,6 +8137,11 @@
     "supplementalClips": {
       "physical_attack": "animation.tangela.minemon_kanto_physical_attack",
       "recoil": "animation.tangela.minemon_kanto_recoil"
+    },
+    "authoredLocomotion": {
+      "ground_idle": "animation.tangela.minemon_review_ground_idle",
+      "ground_walk": "animation.tangela.minemon_review_ground_walk",
+      "visual_ground_run": "animation.tangela.minemon_review_visual_ground_run"
     }
   },
   {
@@ -8940,6 +8968,11 @@
     "supplementalClips": {
       "physical_attack": "animation.jynx.minemon_kanto_physical_attack",
       "recoil": "animation.jynx.minemon_kanto_recoil"
+    },
+    "authoredLocomotion": {
+      "ground_idle": "animation.jynx.minemon_review_ground_idle",
+      "ground_walk": "animation.jynx.minemon_review_ground_walk",
+      "visual_ground_run": "animation.jynx.minemon_review_visual_ground_run"
     }
   },
   {
@@ -9079,6 +9112,11 @@
     "supplementalClips": {
       "physical_attack": "animation.magmar.minemon_kanto_physical_attack",
       "recoil": "animation.magmar.minemon_kanto_recoil"
+    },
+    "authoredLocomotion": {
+      "ground_idle": "animation.magmar.minemon_review_ground_idle",
+      "ground_walk": "animation.magmar.minemon_review_ground_walk",
+      "visual_ground_run": "animation.magmar.minemon_review_visual_ground_run"
     }
   },
   {

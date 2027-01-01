@@ -1826,6 +1826,10 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
                 String run=SpeciesAssetIndex.clip(definition,"ground_run","run");
                 if((groundedPose ? legendaryFastForRender || animationHorizontalSpeedSquared() > .026
                         : this.isSpontaneouslyRunning() || this.isFollowingRun()) && run!=null) clip=run;
+                // React to an already fast travel state. The visual fallback is
+                // deliberately separate from the ground_run used by wild AI.
+                String visualRun = definition.clips().get("visual_ground_run");
+                if (visualRun != null && usesFastTravelClip()) clip = visualRun;
             }
         } else {
             String airIdle = airbornePose ? SpeciesAssetIndex.clip(definition, "air_idle", "air_idle") : null;

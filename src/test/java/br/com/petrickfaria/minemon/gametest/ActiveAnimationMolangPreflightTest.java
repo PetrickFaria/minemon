@@ -44,6 +44,7 @@ public class ActiveAnimationMolangPreflightTest {
             if(definition.walk()!=null)selected.add(definition.walk());
             String run=SpeciesBehaviorProfiles.isAirborne(definition.slug())?null:definition.clips().get("ground_run");
             if(run!=null)selected.add(run);
+            addSelected(selected,definition,"visual_ground_run");
             if(SpeciesBehaviorProfiles.canFly(definition.slug())) {
                 addSelected(selected,definition,"air_idle","air_fly","air_glide");
             }

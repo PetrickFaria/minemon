@@ -9,6 +9,7 @@ from preview_bounds import mesh_bounds
 from kanto_animations import prepare_kanto_animations
 from flight_refinements import refine_flight
 from ground_water_refinements import refine_ground_water
+from locomotion_refinements import prepare_reviewed_locomotion
 from legendary_animations import prepare_legendary_animations, separate_zapdos_feather_faces
 manifest=root/'data/minemon_gen1/runtime_species.json'
 definitions={}
@@ -667,6 +668,7 @@ for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
    prepare_legendary_animations(data,geometry,definition)
    refine_flight(data,geometry,definition)
    refine_ground_water(data,geometry,definition)
+   prepare_reviewed_locomotion(data,geometry,definition)
   prepare_tail_flame(root,definition)
   prepare_moltres_emissive_mask(root,definition)
  # GeckoLib 3.1.40 dereferences this field while parsing every clip, including

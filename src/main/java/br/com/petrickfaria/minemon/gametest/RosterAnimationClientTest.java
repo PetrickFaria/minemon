@@ -38,7 +38,7 @@ import java.util.UUID;
 final class RosterAnimationClientTest {
     private enum Medium { GROUND, AIR, WATER }
     private enum Phase {
-        IDLE(28, 0), TRAVEL(26, .095), FAST(26, .32), ATTACK(26, 0), SLEEP(28, 0), WAKE(22, 0);
+        IDLE(40, 0), TRAVEL(26, .095), FAST(26, .32), ATTACK(26, 0), SLEEP(36, 0), WAKE(22, 0);
         final int duration;
         final double speed;
         Phase(int duration, double speed) { this.duration = duration; this.speed = speed; }
@@ -80,8 +80,14 @@ final class RosterAnimationClientTest {
                 d.modelForms().forEach((form, appearance) -> addIfApplicable(subjects, d, appearance, form, medium));
             }
             subjects.sort(Comparator.comparingDouble(s -> Math.max(s.definition().width(), s.definition().height())));
-            for (int start = 0; start < subjects.size(); start += GROUP_SIZE) {
-                result.add(List.copyOf(subjects.subList(start, Math.min(subjects.size(), start+GROUP_SIZE))));
+            // Daytime rest is a real behaviour for nocturnal species. Use
+            // separate groups so a travel scene runs in each animal's active hours.
+            for (boolean nocturnal : new boolean[]{false, true}) {
+                var active = subjects.stream()
+                        .filter(subject -> SpeciesBehaviorProfiles.isNocturnal(subject.slug()) == nocturnal).toList();
+                for (int start = 0; start < active.size(); start += GROUP_SIZE) {
+                    result.add(List.copyOf(active.subList(start, Math.min(active.size(), start+GROUP_SIZE))));
+                }
             }
         }
         if (result.isEmpty()) throw new IllegalArgumentException("Animation audit selected no species or forms");
@@ -165,7 +171,7 @@ final class RosterAnimationClientTest {
                     level.setBlock(pos, (wall ? Blocks.GLASS : Blocks.WATER).defaultBlockState(), 2);
                 }
             }
-            level.setDayTime(6000);
+            level.setDayTime(SpeciesBehaviorProfiles.isNocturnal(batch.getFirst().slug()) ? 18000 : 6000);
             var medium = batch.getFirst().medium();
             double size = batch.stream().mapToDouble(s -> Math.max(s.definition().width(), s.definition().height())).max().orElse(1);
             double gap = Math.max(.61, size * 1.25);

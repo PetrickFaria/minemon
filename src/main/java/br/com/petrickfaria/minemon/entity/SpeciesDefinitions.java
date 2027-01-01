@@ -40,6 +40,9 @@ public final class SpeciesDefinitions {
     CompatibleLocomotion.apply(slug,clips);
     if (o.has("supplementalClips"))
      o.getAsJsonObject("supplementalClips").entrySet().forEach(e->clips.putIfAbsent(e.getKey(),e.getValue().getAsString()));
+    JsonObject authoredLocomotion = o.getAsJsonObject("authoredLocomotion");
+    if (authoredLocomotion != null)
+     authoredLocomotion.entrySet().forEach(e -> clips.put(e.getKey(), e.getValue().getAsString()));
     clips.put("awake_rest","animation."+slug+".minemon_awake_rest");
     if(slug.equals("vaporeon")) clips.put("awake_rest_water","animation.vaporeon.minemon_awake_rest_water");
     clips.put("night_sleep","animation."+slug+".minemon_night_sleep");
@@ -67,7 +70,9 @@ public final class SpeciesDefinitions {
         ||profile==SpeciesBehaviorProfiles.Profile.GROUND_FLOAT_CYCLE||profile==SpeciesBehaviorProfiles.Profile.WATER_VISITOR;
     String idle=ground?clips.getOrDefault("ground_idle",str(o,"idle")):str(o,"idle");
     String walk=ground?clips.getOrDefault("ground_walk",str(o,"walk")):str(o,"walk");
-    String fallback=CompatibleLocomotion.groundGait(slug)?null:o.has("movement_fallback")&&!o.get("movement_fallback").isJsonNull()?o.get("movement_fallback").getAsString():null;
+    boolean hasGroundGait = CompatibleLocomotion.groundGait(slug)
+        || authoredLocomotion != null && authoredLocomotion.has("ground_walk");
+    String fallback=hasGroundGait?null:o.has("movement_fallback")&&!o.get("movement_fallback").isJsonNull()?o.get("movement_fallback").getAsString():null;
     float width=o.get("width").getAsFloat()*factor,height=o.get("height").getAsFloat()*factor;
     if(slug.equals("jynx")||slug.equals("magmar")){width=1.05F;height=2.25F;}
     else if(slug.equals("victreebel")){width=1.10F*0.85F*0.90F;height=1.70F*0.85F*0.90F;}

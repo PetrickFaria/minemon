@@ -114,3 +114,11 @@ Poliwrath, Wooper and Quagsire, and the terrestrial poses of Regice. The
 processed clips retain the source poses and use the existing Cobblemon rigs
 and textures. The source assets, contributor attributions and accompanying
 license notices are retained in the non-commercial distribution.
+
+### Minemon 2.26 animation review
+
+Minemon adds articulated movement on the retained rigs for Seel, Muk,
+Cubone, Marowak, Tangela, Jynx, and Magmar. It also adds joint motion to the
+existing flight clips of Arceus and Rayquaza and the swimming clips of Phione
+and Manaphy. The original models, textures and animation sources remain
+with their existing attributions and license notices.
