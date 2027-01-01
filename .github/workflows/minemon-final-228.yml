@@ -73,11 +73,12 @@ jobs:
             grep -F 'All 179 required tests passed' evidence.log
           else
             mkdir -p run-neo
-            printf 'onboardAccessibility:false
-renderDistance:4
-enableVsync:false
-maxFps:40
-' > run-neo/options.txt
+            cat > run-neo/options.txt <<'OPTIONS'
+          onboardAccessibility:false
+          renderDistance:4
+          enableVsync:false
+          maxFps:40
+          OPTIONS
             timeout 22m xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest -PclientSmokeTreats 2>&1 | tee evidence.log
             grep -F '[TREAT CLIENT] PASS:' run-neo/client-validation-treats.txt
           fi
