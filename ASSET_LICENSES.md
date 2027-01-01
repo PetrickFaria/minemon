@@ -122,3 +122,9 @@ Cubone, Marowak, Tangela, Jynx, and Magmar. It also adds joint motion to the
 existing flight clips of Arceus and Rayquaza and the swimming clips of Phione
 and Manaphy. The original models, textures and animation sources remain
 with their existing attributions and license notices.
+
+### Minemon 2.27 animation review
+
+Minemon layers subtle joint motion on existing idle, aquatic idle and
+sleep poses. The authored tracks use the retained skeletons and source
+poses. The original assets and their notices remain bundled.

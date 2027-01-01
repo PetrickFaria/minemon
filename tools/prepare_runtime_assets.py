@@ -10,6 +10,7 @@ from kanto_animations import prepare_kanto_animations
 from flight_refinements import refine_flight
 from ground_water_refinements import refine_ground_water
 from locomotion_refinements import prepare_reviewed_locomotion
+from rest_refinements import apply_rest_refinements
 from legendary_animations import prepare_legendary_animations, separate_zapdos_feather_faces
 manifest=root/'data/minemon_gen1/runtime_species.json'
 definitions={}
@@ -664,6 +665,7 @@ for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
    native_air_pose_adaptations(data,geometry,definition)
    prepare_kanto_animations(data,geometry,definition)
    night_sleep_clip(data,geometry,definition)
+   apply_rest_refinements(data,geometry,definition)
    awake_rest_clips(data,geometry,definition)
    prepare_legendary_animations(data,geometry,definition)
    refine_flight(data,geometry,definition)
