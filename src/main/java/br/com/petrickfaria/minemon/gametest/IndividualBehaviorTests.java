@@ -303,7 +303,9 @@ public final class IndividualBehaviorTests {
     h.setBlock(BlockPos.containing(x,y,5),Blocks.STONE);
    }
    for(int z=0;z<=4;z++){
-    h.setBlock(BlockPos.containing(x,24,z),Blocks.STONE);
+    // Open water is found through the heightmap before the depth scan.
+    // Keep the roof over the dry lane and leave the pond open to the sky.
+    h.setBlock(BlockPos.containing(x,24,z),x>=96&&x<=100?Blocks.AIR:Blocks.STONE);
     if(x==-1||x==106){
      for(int y=13;y<=23;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.STONE);
      continue;
@@ -329,6 +331,9 @@ public final class IndividualBehaviorTests {
     check(h,h.getLevel().getBlockState(floor.above()).isAir(),"Long-range fixture has an unexpected obstacle at "+floor.above());
    }
    var target=h.absolutePos(BlockPos.containing(98,17,2));
+   var level=h.getLevel();
+   int surfaceY=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,target.getX(),target.getZ());
+   check(h,surfaceY==target.getY()+2,"The distant pond must be open to the surface scan at "+target);
    var path=fish.getNavigation().createPath(target,0);
    com.mojang.logging.LogUtils.getLogger().info("LONG WATER PATH target="+target+" loaded="+h.getLevel().hasChunkAt(target)
        +" region="+WaterMovementGoal.isNavigableWaterRegion(target,p->h.getLevel().getFluidState(p).is(net.minecraft.tags.FluidTags.WATER))
