@@ -1,0 +1,179 @@
+name: Verify and publish Minemon 2.28
+on:
+  push:
+    branches: [publish/minemon-2.28-final]
+permissions:
+  actions: read
+  contents: read
+env:
+  GH_REPO: ${{ github.repository }}
+  REFERENCE_RUN: '53171381422'
+  REFERENCE_DEV: '53171375478'
+  REFERENCE_SHA: '3e0c134d7425aa8d640efda5f1eb63bc8b9c12ba'
+  RELEASE_RUN: '53172576868'
+  RELEASE_SHA: '8fd32cf871210f47d6946fa03e2f4cc25a1f7305'
+  ALSOFT_DRIVERS: 'null'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+jobs:
+  verify-retained-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require the successful unchanged tests from the distribution run
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$REFERENCE_RUN" --json headSha --jq .headSha)" = "$REFERENCE_SHA"
+          gh run watch "$REFERENCE_RUN" --interval 20
+          gh api --paginate --slurp "repos/$GH_REPO/actions/runs/$REFERENCE_RUN/jobs?per_page=100" > jobs.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          jobs = [job for page in json.loads(Path("jobs.json").read_text()) for job in page["jobs"]]
+          expected_exact = {"development", "catalog-plan", "legendary-animation"}
+          expected_scenarios = {"Sleep", "PokemonManagement", "Regions", "CatalogRegions", "MultiplayerRegions", "Forms"}
+          expected_exact.update(f"scenarios ({scenario})" for scenario in expected_scenarios)
+          required = [job for job in jobs if job["name"] in expected_exact]
+          assert {job["name"] for job in required} == expected_exact
+          for prefix, expected in (("catalog (",20),("animation-roster (",8),("johto-modes (",2)):
+              matching = [job for job in jobs if job["name"].startswith(prefix)]
+              assert len(matching)==expected, (prefix, len(matching))
+              required.extend(matching)
+          failed = [(job["name"],job["conclusion"]) for job in required if job["conclusion"]!="success"]
+          assert not failed, failed
+          print(f"{len(required)} retained jobs passed")
+          PY
+
+  rerun-corrected-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [server, treats]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run the corrected fixture at the release commit
+        shell: bash
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          if [ "$SCENARIO" = server ]; then
+            ./gradlew --max-workers=3 runGameTestServer -Pvalidation 2>&1 | tee evidence.log
+            grep -F 'All 179 required tests passed' evidence.log
+          else
+            mkdir -p run-neo
+            printf 'onboardAccessibility:false
+renderDistance:4
+enableVsync:false
+maxFps:40
+' > run-neo/options.txt
+            timeout 22m xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest -PclientSmokeTreats 2>&1 | tee evidence.log
+            grep -F '[TREAT CLIENT] PASS:' run-neo/client-validation-treats.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corrected-fixture-${{ matrix.scenario }}
+          path: |
+            evidence.log
+            run-neo/client-validation*.txt
+            run-neo/screenshots
+            run-neo/logs
+            run-neo/crash-reports
+
+  distribution:
+    needs: [verify-retained-tests, rerun-corrected-tests]
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify the development run
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run watch "$RELEASE_RUN" --interval 20 --exit-status
+          test "$(gh run view "$RELEASE_RUN" --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = "success $RELEASE_SHA"
+          test "$(gh run view "$REFERENCE_DEV" --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = "success $REFERENCE_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.REFERENCE_DEV }}
+          github-token: ${{ github.token }}
+          name: Minemon-1.21.11-NeoForge-DEV-incomplete-validation
+          path: previous
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.RELEASE_RUN }}
+          github-token: ${{ github.token }}
+          name: Minemon-1.21.11-NeoForge-DEV-incomplete-validation
+          path: current
+      - name: Verify production equivalence and package the exact build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir distribution
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import tomllib
+          from zipfile import ZipFile
+
+          original = Path("previous/minemon-2.28-1.21.11-neoforge-dev.jar")
+          current = Path("current/minemon-2.28-1.21.11-neoforge-dev.jar")
+          with ZipFile(original) as a, ZipFile(current) as b:
+              assert b.testzip() is None
+              names={name for name in a.namelist() if not name.endswith("/")}
+              assert names=={name for name in b.namelist() if not name.endswith("/")}
+              assert not any("/gametest/" in name or name.endswith("test_arena.nbt") for name in names)
+              for name in names:
+                  before=a.read(name)
+                  after=b.read(name)
+                  if before!=after:
+                      assert name.endswith(".json") and json.loads(before)==json.loads(after), name
+              meta=tomllib.loads(b.read("META-INF/neoforge.mods.toml").decode())
+              mod,=meta["mods"]
+              assert mod["modId"]=="minemon_gen1" and mod["version"]=="2.28"
+              assert {d["modId"]: d["versionRange"] for d in meta["dependencies"][mod["modId"]]}=={
+                  "minecraft":"[1.21.11]","neoforge":"[21.11.48]","geckolib":"[5.4.7,6)"
+              }
+              roster=json.loads(b.read("data/minemon_gen1/runtime_species.json"))
+              assert len(roster)==433 and len({row["nationalPokedexNumber"] for row in roster})==433
+              assert {form["slug"] for row in roster for form in row.get("model_forms",{}).values()}=={
+                  "shaymin-sky","zygarde-10","zygarde-complete"
+              }
+          current.rename("distribution/minemon-2.28-1.21.11-neoforge.jar")
+          PY
+          cd distribution
+          sha256sum *.jar | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.28-1.21.11-neoforge
+          path: distribution/
+          if-no-files-found: error
+      - name: Publish the verified JAR as a direct download
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'MD'
+          Minemon 2.28 para Minecraft Java 1.21.11 e NeoForge 21.11.48. Requer GeckoLib 5.4.7.
+
+          O catálogo tem 433 espécies e três formas alternativas. A revisão adiciona ou refina 249 clipes do pacote em 120 espécies em relação à 2.24.
+
+          Os resultados da matriz de catálogo e da auditoria visual vêm da rodada de distribuição. Os testes corrigidos de navegação e do PokéC foram executados na revisão de lançamento. O GitHub Actions confirmou a equivalência do conteúdo distribuível e publicou o JAR com seu SHA-256. [Matriz de distribuição](https://github.com/PetrickFaria/minemon/actions/runs/53171381422)
+          MD
+          gh release create minemon-v2.28 --target "$RELEASE_SHA" --title 'Minemon 2.28' --notes-file notes.md
+          gh release upload minemon-v2.28 distribution/minemon-2.28-1.21.11-neoforge.jar distribution/SHA256SUMS
