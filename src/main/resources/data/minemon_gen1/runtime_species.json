@@ -10932,17 +10932,19 @@
     "attack": 7.5,
     "speed": 0.3,
     "clips": {
-      "air_fly": "animation.zapdos.minemon_air_fly",
-      "air_idle": "animation.zapdos.minemon_air_idle",
+      "air_fly": "animation.zapdos.minemon_legendary_air_fly",
+      "air_idle": "animation.zapdos.minemon_legendary_air_idle",
       "blink": "animation.zapdos.blink",
-      "ground_idle": "animation.zapdos.ground_idle",
+      "ground_idle": "animation.zapdos.minemon_legendary_ground_idle",
       "hold_item": "animation.zapdos.hold_item",
       "hurt": "animation.zapdos.hurt",
-      "pose": "animation.zapdos.pose"
+      "pose": "animation.zapdos.pose",
+      "air_fast": "animation.zapdos.minemon_legendary_air_fast",
+      "physical_attack": "animation.zapdos.minemon_legendary_physical_attack"
     },
     "idle": "animation.zapdos.air_idle",
     "walk": "animation.zapdos.air_fly",
-    "attackTicks": 12,
+    "attackTicks": 22,
     "excluded_clips": [],
     "stripped_bones": {},
     "sounds": [
@@ -10979,9 +10981,7 @@
     },
     "source_static_idle": true,
     "supplementalClips": {
-      "physical_attack": "animation.zapdos.minemon_kanto_physical_attack",
-      "recoil": "animation.zapdos.minemon_kanto_recoil",
-      "air_fast": "animation.zapdos.minemon_kanto_air_fast"
+      "recoil": "animation.zapdos.minemon_kanto_recoil"
     }
   },
   {
@@ -11449,20 +11449,24 @@
     "attack": 9.166666666666666,
     "speed": 0.33,
     "clips": {
-      "air_fly": "animation.mewtwo.air_fly",
-      "air_idle": "animation.mewtwo.air_idle",
+      "air_fly": "animation.mewtwo.minemon_legendary_air_fly",
+      "air_idle": "animation.mewtwo.minemon_legendary_air_idle",
       "blink": "animation.mewtwo.blink",
-      "ground_idle": "animation.mewtwo.ground_idle",
-      "ground_walk": "animation.mewtwo.ground_walk",
+      "ground_idle": "animation.mewtwo.minemon_legendary_ground_idle",
+      "ground_walk": "animation.mewtwo.minemon_legendary_ground_walk",
       "hurt": "animation.mewtwo.hurt",
       "pose": "animation.mewtwo.pose",
       "surprised": "animation.mewtwo.surprised",
       "tubed": "animation.mewtwo.tubed",
-      "unamused": "animation.mewtwo.unamused"
+      "unamused": "animation.mewtwo.unamused",
+      "air_fast": "animation.mewtwo.minemon_legendary_air_fast",
+      "physical_attack": "animation.mewtwo.minemon_legendary_physical_attack",
+      "ground_run": "animation.mewtwo.minemon_legendary_ground_run",
+      "attack_ground": "animation.mewtwo.minemon_legendary_attack_ground"
     },
     "idle": "animation.mewtwo.air_idle",
     "walk": "animation.mewtwo.air_fly",
-    "attackTicks": 12,
+    "attackTicks": 22,
     "excluded_clips": [],
     "stripped_bones": {},
     "sounds": [
@@ -11502,9 +11506,7 @@
     },
     "source_static_idle": true,
     "supplementalClips": {
-      "physical_attack": "animation.mewtwo.minemon_kanto_physical_attack",
-      "recoil": "animation.mewtwo.minemon_kanto_recoil",
-      "air_fast": "animation.mewtwo.minemon_kanto_air_fast"
+      "recoil": "animation.mewtwo.minemon_kanto_recoil"
     }
   },
   {

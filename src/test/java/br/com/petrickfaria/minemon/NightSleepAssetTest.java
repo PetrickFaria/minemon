@@ -161,16 +161,27 @@ public class NightSleepAssetTest {
    boolean closedRigVisibleByDefault=slug.equals("spearow")&&ground.has("wings_open")
        &&ground.getAsJsonObject("wings_open").get("scale").getAsDouble()==0.0;
    assertTrue(slug+" retains a static folded ground wing pose",explicitFoldedWings||closedRigVisibleByDefault);
-   for(String bone:ground.keySet())if(bone.startsWith("wing_")||bone.equals("wings_open")||bone.equals("wings_closed"))
-    assertEquals(slug+" holds ground wing pose while asleep: "+bone,ground.get(bone),sleep.get(bone));
-   assertFalse(slug+" sleep cannot contain a flap oscillator",sleep.toString().contains("math.sin"));
+   for(String bone:ground.keySet())if(bone.startsWith("wing_")||bone.equals("wings_open")||bone.equals("wings_closed")) {
+    if(slug.equals("zapdos")&&bone.startsWith("wing_closed_")) {
+     assertTrue("Zapdos leaves a small motion in the folded wings",sleep.get(bone).toString().contains("math.sin"));
+    } else {
+     assertEquals(slug+" holds ground wing pose while asleep: "+bone,ground.get(bone),sleep.get(bone));
+    }
+   }
+   if(slug.equals("zapdos")) {
+    assertEquals(0.0,sleep.getAsJsonObject("wings_open").get("scale").getAsDouble(),0.0);
+    assertFalse("Zapdos cannot flap its open wings in sleep",sleep.has("wing_open_left"));
+   } else {
+    assertFalse(slug+" sleep cannot contain a flap oscillator",sleep.toString().contains("math.sin"));
+   }
   }
  }
  @Test public void legendaryFlightSelectsAnimatedOriginalRigAndSpearowShowsOpenWings() throws Exception {
   for(String slug:java.util.List.of("articuno","zapdos","moltres")){
    var d=SpeciesDefinitions.get(slug);var source=animations(d);
-   assertEquals("animation."+slug+".minemon_air_fly",d.clips().get("air_fly"));
-   assertEquals("animation."+slug+".minemon_air_idle",d.clips().get("air_idle"));
+   String prefix="animation."+slug+(slug.equals("zapdos")?".minemon_legendary_":".minemon_");
+   assertEquals(prefix+"air_fly",d.clips().get("air_fly"));
+   assertEquals(prefix+"air_idle",d.clips().get("air_idle"));
    for(String side:java.util.List.of("left","right")){
     var clip=source.getAsJsonObject(d.clips().get("air_fly"));
     var wings=clip.getAsJsonObject("bones");

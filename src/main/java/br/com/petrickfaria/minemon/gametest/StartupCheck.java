@@ -55,7 +55,8 @@ public final class StartupCheck {
             throw new IllegalStateException("Missing shiny texture for " + d.slug());
         var baked = GeckoLibResources.getBakedAnimations().cache().get(file);
         for (var binding : d.clips().entrySet()) {
-            if (d.nationalPokedexNumber() <= 151 && !binding.getValue().contains(".minemon_kanto_")) continue;
+            if (d.nationalPokedexNumber() <= 151 && !binding.getValue().contains(".minemon_kanto_")
+                    && !binding.getValue().contains(".minemon_legendary_")) continue;
             if (baked == null || baked.getAnimation(binding.getValue()) == null)
                 throw new IllegalStateException("Missing " + binding.getKey() + " clip for " + d.slug());
         }

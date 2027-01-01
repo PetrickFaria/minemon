@@ -99,6 +99,7 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
         boolean alakazamFloating=slug.equals("alakazam")
             &&entity.naturalPhaseForRender()==br.com.petrickfaria.minemon.entity.BehaviorCycle.Phase.AIR;
         boolean bodyPitch=slug.equals("mewtwo")||slug.equals("mew");
+        boolean expressiveMewtwo=slug.equals("mewtwo")&&entity.appearance().clips().containsKey("attack_ground");
         if((!headLook&&!bodyPitch)||!getModelResource(entity).getPath().contains("_cobblemon_1_8_2/"))return;
         // Source posers declare q.look on a real head bone. Mew uses the native
         // asymmetric yaw/pitch limits from q.look(head, 1, 1, 20, -90, 60, -37).
@@ -111,19 +112,22 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
             float maxYaw=slug.equals("mew")?20.0F:(slug.equals("geodude")?15.0F:60.0F);
             if(slug.equals("fearow"))
                 head.setRotX(head.getRotX()+net.minecraft.util.Mth.clamp((-input.xRot),-10.0F,10.0F)*(float)Math.PI/180.0F);
-            else if(alakazamFloating)
+            else if(alakazamFloating || expressiveMewtwo)
                 // Keep the ground-walk head track over the sleeping torso pose;
                 // the old q.look assignment replaced that track with a neutral
                 // angle and made the head pitch down with the folded torso.
                 head.setRotX(head.getRotX()+net.minecraft.util.Mth.clamp((-input.xRot),minPitch,maxPitch)*(float)Math.PI/180.0F);
             else head.setRotX((basePitch+net.minecraft.util.Mth.clamp((-input.xRot),minPitch,maxPitch))*(float)Math.PI/180.0F);
-            if(alakazamFloating)
+            if(alakazamFloating || expressiveMewtwo)
                 head.setRotY(head.getRotY()+net.minecraft.util.Mth.clamp((-input.yRot),minYaw,maxYaw)*(float)Math.PI/180.0F);
             else head.setRotY(net.minecraft.util.Mth.clamp((-input.yRot),minYaw,maxYaw)*(float)Math.PI/180.0F);
         }
         if(bodyPitch) {
             var body=bone("body");
-            if(body!=null)body.setRotX(body.getRotX()+(-input.xRot)*(float)Math.PI/180.0F);
+            if(body!=null) {
+                float pitch = expressiveMewtwo ? net.minecraft.util.Mth.clamp(-input.xRot,-15F,15F) : -input.xRot;
+                body.setRotX(body.getRotX()+pitch*(float)Math.PI/180.0F);
+            }
         }
     }
 

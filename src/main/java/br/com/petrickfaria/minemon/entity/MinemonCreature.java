@@ -1716,6 +1716,10 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     }
 
     private boolean pokecIdleReady;
+    private boolean legendaryMovingForRender;
+    private boolean legendaryFastForRender;
+    private boolean legendaryGroundAttack;
+    private String legendaryClipForRender;
     public boolean isPokecPreview(){return pokecPreview;}
     public boolean isPokecIdleReady(){return pokecPreview&&pokecIdleReady;}
     private PlayState animationPredicate(AnimationTest<MinemonCreature> event) {
@@ -1724,12 +1728,26 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         String clip;
         boolean loop = true;
         var definition=appearance();
+        boolean legendary = definition.clips().getOrDefault("physical_attack", "").contains(".minemon_legendary_");
+        boolean groundedPose = legendary && this.onGround() && !this.isInWater();
+        boolean airbornePose = this.isFlyingSpecies() && !groundedPose;
+        if (legendary) {
+            double speed = animationHorizontalSpeedSquared();
+            legendaryMovingForRender = speed > (legendaryMovingForRender ? .00053 : .00185);
+            legendaryFastForRender = this.isFollowingRun() || this.isSpontaneouslyRunning()
+                    || speed > (legendaryFastForRender ? .053 : .079);
+        }
         String attack=SpeciesAssetIndex.clip(definition,"physical_attack","physical");
+        if (legendary && this.attackAnimationTicks > 0 && this.attackSequence != this.playedAttackSequence) {
+            legendaryGroundAttack = groundedPose;
+            this.playedAttackSequence = this.attackSequence;
+        }
+        if (legendary && legendaryGroundAttack) attack=definition.clips().getOrDefault("attack_ground",attack);
         if(attack==null) attack=SpeciesAssetIndex.clip(definition,"attack","attack");
         if (this.pokecPreview) {
             // Keep the selector on this species' own idle clip even though its
             // detached preview entity does not participate in normal world AI.
-            clip=definition.idle();
+            clip=legendary ? definition.clips().getOrDefault("ground_idle",definition.idle()) : definition.idle();
             // The preview smoke test verifies the selected idle clip directly.
             // GeckoLib can report Stopped between render updates even while
             // that loop is selected, so controller state is not a reliable
@@ -1740,12 +1758,16 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         } else if (this.isDeadOrDying()) {
             clip = SpeciesAssetIndex.clip(definition, "faint", "ground_idle");
             loop = false;
-        } else if (this.attackAnimationTicks>0 && attack!=null) {
-            clip=attack;loop=false;
-            if(this.playedAttackSequence!=this.attackSequence){controller.reset();this.playedAttackSequence=this.attackSequence;}
-        } else if (this.hurtTime > 0 && !this.isSleeping() && definition.clips().containsKey("recoil")) {
+        } else if (this.hurtTime > 0 && !this.isSleeping() && definition.clips().containsKey("recoil")
+                && (legendary || this.attackAnimationTicks <= 0 || attack == null)) {
+            // A hit interrupts these longer visual recoveries. The shot has already
+            // left the entity, and the server's attack cooldown is independent.
+            if (legendary) this.attackAnimationTicks = 0;
             clip = definition.clips().get("recoil");
             loop = false;
+        } else if (this.attackAnimationTicks>0 && attack!=null) {
+            clip=attack;loop=false;
+            if(!legendary && this.playedAttackSequence!=this.attackSequence){controller.reset();this.playedAttackSequence=this.attackSequence;}
         } else if (this.isSleeping() && SpeciesBehaviorProfiles.usesSwimmingSleepAnimation(slug)
                 && this.isInWater()) {
             // These species have native sleep clips in the imported rigs. Keep
@@ -1793,19 +1815,28 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             String key=GeodudeLocomotion.clipKey(this.isMoving(event),
                     this.isSpontaneouslyRunning() || this.isFollowingRun());
             clip=SpeciesAssetIndex.clip(definition,key,key);
-        } else if (this.isMoving(event)) {
-            if (this.isFlyingSpecies()) {
-                String fly = usesFastTravelClip() ? definition.clips().get("air_fast") : null;
+        } else if (legendary ? legendaryMovingForRender : this.isMoving(event)) {
+            if (airbornePose) {
+                String fly = (legendary ? legendaryFastForRender : usesFastTravelClip()) ? definition.clips().get("air_fast") : null;
                 if (fly == null) fly = firstClip(definition, "air_fly", "air_glide", "air_idle");
                 clip = fly != null ? fly : definition.walk();
             } else {
-                clip = definition.walk();
+                clip = groundedPose ? definition.clips().getOrDefault("ground_walk",
+                        definition.clips().getOrDefault("ground_idle",definition.idle())) : definition.walk();
                 String run=SpeciesAssetIndex.clip(definition,"ground_run","run");
-                if((this.isSpontaneouslyRunning() || this.isFollowingRun()) && run!=null) clip=run;
+                if((groundedPose ? legendaryFastForRender || animationHorizontalSpeedSquared() > .026
+                        : this.isSpontaneouslyRunning() || this.isFollowingRun()) && run!=null) clip=run;
             }
         } else {
-            String airIdle = this.isFlyingSpecies() ? SpeciesAssetIndex.clip(definition, "air_idle", "air_idle") : null;
-            clip = airIdle != null ? airIdle : definition.idle();
+            String airIdle = airbornePose ? SpeciesAssetIndex.clip(definition, "air_idle", "air_idle") : null;
+            clip = airIdle != null ? airIdle : groundedPose
+                    ? definition.clips().getOrDefault("ground_idle",definition.idle()) : definition.idle();
+        }
+        if (legendary && !java.util.Objects.equals(legendaryClipForRender, clip)) {
+            boolean sleepBlend = this.isSleeping() || legendaryClipForRender != null
+                    && legendaryClipForRender.endsWith(".minemon_night_sleep");
+            controller.setTransitionTicks(pokecPreview ? 0 : !loop ? 2 : sleepBlend ? 7 : 5);
+            legendaryClipForRender = clip;
         }
         if (clip != null) controller.setAnimation(loop ? RawAnimation.begin().thenLoop(clip) : RawAnimation.begin().thenPlay(clip));
         if (Boolean.getBoolean("minemon.clientSmokeTest")) this.selectedAnimationForValidation = clip;
@@ -1978,10 +2009,13 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     }
 
     private boolean usesFastTravelClip() {
+        return this.isFollowingRun() || this.isSpontaneouslyRunning() || animationHorizontalSpeedSquared() > 0.073D;
+    }
+
+    private double animationHorizontalSpeedSquared() {
         double dx = getX() - xo;
         double dz = getZ() - zo;
-        return this.isFollowingRun() || this.isSpontaneouslyRunning()
-                || Math.max(this.getDeltaMovement().horizontalDistanceSqr(), dx*dx + dz*dz) > 0.073D;
+        return Math.max(this.getDeltaMovement().horizontalDistanceSqr(), dx*dx + dz*dz);
     }
 
     private boolean isMoving(AnimationTest<?> event) {

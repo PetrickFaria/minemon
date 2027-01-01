@@ -96,3 +96,12 @@ renderer, packs the existing textures into atlases and converts the numeric
 XML animation tracks. The controllers supply movement and combat clips that
 are absent in the source. The audit records SHA-256 digests of the original
 mesh, textures, animation configuration, Pokécube species record and license.
+
+### Zapdos and Mewtwo in Minemon 2.24
+
+Minemon adds original movement and attack tracks on the retained Cobblemon
+Fabric 1.8.2 rigs for Zapdos and Mewtwo. Their geometry, UVs, textures and
+source animation files remain unchanged. The existing Cobblemon Assets
+contributors attribution and CC BY-NC 3.0 notices accompany this non-commercial
+distribution. The Ceruledge artwork and animation remain part of the existing
+Cobblemon 1.8.4 selection.

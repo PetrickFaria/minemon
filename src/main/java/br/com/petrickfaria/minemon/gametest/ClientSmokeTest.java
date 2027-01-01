@@ -287,6 +287,7 @@ public final class ClientSmokeTest {
   if(Boolean.getBoolean("minemon.clientSmokeGhostLine")){GhostLineClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokePokemonManagement")){PokemonManagementClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokeTreats")){PokemonTreatClientSmokeTest.tick(event);return;}
+  if(Boolean.getBoolean("minemon.clientSmokeLegendary")){LegendaryAnimationClientTest.tick();return;}
   if(Boolean.getBoolean("minemon.clientSmokeForms")){PokemonFormsClientSmokeTest.tick();return;}
   if(Boolean.getBoolean("minemon.clientSmokeRegions")){PokecRegionsClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokePokecBlock")){PokemonBlockClientSmokeTest.tick(event);return;}
@@ -899,6 +900,10 @@ public final class ClientSmokeTest {
    }
   }catch(Exception e){throw new IllegalStateException("Minemon client validation failed",e);}
  }
+
+ @SubscribeEvent public static void captureLegendaryFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+  if (Boolean.getBoolean("minemon.clientSmokeLegendary")) LegendaryAnimationClientTest.captureFrame();
+ }
   private static void applyValidationInput(Minecraft mc,int phase) {
     mc.getSingleplayerServer().execute(()->{
     var current=(MinemonCreature)mc.getSingleplayerServer().overworld().getEntity(testEntity);
@@ -1081,14 +1086,14 @@ public final class ClientSmokeTest {
    // Gengar's native ground_idle is a fixed pose; its body/tail float is
    // verified independently in the real airborne smoke.
    if(slug.equals("gengar")&&!fixtureAir(slug))return true;
-   return !java.util.Set.of("fearow","articuno","zapdos","moltres").contains(slug)&&ADDITIONAL_PROFILES.getOrDefault(slug,java.util.Map.of()).containsKey("idle_static");
+   return !java.util.Set.of("fearow","articuno","zapdos","moltres","mewtwo").contains(slug)&&ADDITIONAL_PROFILES.getOrDefault(slug,java.util.Map.of()).containsKey("idle_static");
   }
   private static boolean sourcePoseTransition(String slug) {
    // A water visitor can use native, fixed water_idle/water_swim poses rather
    // than cyclic gait joints. Compare its separately profiled water poses.
    // Gengar's generated body/tail float remains covered by its airborne smoke.
    String profile=fixtureWater(slug)?"water_pose_transition":"pose_transition";
-   return !java.util.Set.of("gengar","fearow","articuno","zapdos","moltres").contains(slug)
+   return !java.util.Set.of("gengar","fearow","articuno","zapdos","moltres","mewtwo").contains(slug)
        &&ADDITIONAL_PROFILES.getOrDefault(slug,java.util.Map.of()).containsKey(profile);
   }
   private static int validateSourcePoseTransition(String slug,String idleState,String movementState) {

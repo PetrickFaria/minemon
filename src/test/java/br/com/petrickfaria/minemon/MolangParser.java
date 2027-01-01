@@ -11,6 +11,7 @@ import software.bernie.geckolib.loading.json.raw.*;
 import software.bernie.geckolib.loading.definition.geometry.GeometryDescription;
 import software.bernie.geckolib.cache.animation.Animation;
 import software.bernie.geckolib.loading.math.MathParser;
+import software.bernie.geckolib.loading.math.value.Variable;
 import software.bernie.geckolib.loading.object.BakedAnimations;
 import software.bernie.geckolib.renderer.base.GeoRenderState;
 
@@ -27,14 +28,16 @@ public final class MolangParser {
         .registerTypeAdapter(UVFaces.class, UVFaces.deserializer())
         .create();
     private double time;
+    private final Reference2DoubleOpenHashMap<Variable> queries = new Reference2DoubleOpenHashMap<>();
+
     public void setValue(String key, double value) {
-        if (!key.equals("query.anim_time")) throw new IllegalArgumentException(key);
-        time=value;
+        if (key.equals("query.anim_time")) time = value;
+        else queries.put(MathParser.getVariableFor(key), value);
     }
     public Supplier<Double> parseExpression(String text) {
         var value = MathParser.compileMolang(text);
         return () -> value.get(new ControllerState(new AnimationPoint(null,null,null,time,null),
-                null,0,0,false,null,new GeoRenderState.Impl(),new Reference2DoubleOpenHashMap<>()));
+                null,0,0,false,null,new GeoRenderState.Impl(),queries));
     }
     static Animation bake(Map.Entry<String,JsonElement> entry, MolangParser parser) {
         var clips = new JsonObject();

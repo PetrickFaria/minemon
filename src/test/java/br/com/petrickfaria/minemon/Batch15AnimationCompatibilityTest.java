@@ -38,6 +38,11 @@ public class Batch15AnimationCompatibilityTest {
             for(var clip:def.getAsJsonObject("clips").entrySet()) {
                 String value=clip.getValue().getAsString();
                 if(value.contains(".minemon_")) {
+                    if (List.of("zapdos", "mewtwo").contains(slug)
+                            && value.equals("animation."+slug+".minemon_legendary_"+clip.getKey())) {
+                        assertTrue("Missing authored clip "+value,animations(slug).has(value));
+                        continue;
+                    }
                     String expected="animation."+slug+".minemon_"+(clip.getKey().equals("air_fly")?"air_fly":clip.getKey().equals("air_idle")?"air_idle":"");
                     assertTrue("Only the three legendary birds may use derived air clips: "+slug+"/"+clip.getKey(),
                         List.of("articuno","zapdos","moltres").contains(slug)
@@ -53,7 +58,7 @@ public class Batch15AnimationCompatibilityTest {
         for(int i=146;i<=148;i++) assertEquals("ground",definitions.get(i).getAsJsonObject().get("mode").getAsString());
         assertEquals("flying",definitions.get(149).getAsJsonObject().get("mode").getAsString());
         for(String slug:List.of("aerodactyl","dratini","dragonair")) assertTrue(slug,definitions.get(SPECIES.indexOf(slug)+140).getAsJsonObject().getAsJsonObject("clips").has("ground_run"));
-        for(String slug:List.of("kabutops","snorlax","articuno","zapdos","moltres","dragonite","mewtwo")) assertFalse(slug,definitions.get(SPECIES.indexOf(slug)+140).getAsJsonObject().getAsJsonObject("clips").has("ground_run"));
+        for(String slug:List.of("kabutops","snorlax","articuno","zapdos","moltres","dragonite")) assertFalse(slug,definitions.get(SPECIES.indexOf(slug)+140).getAsJsonObject().getAsJsonObject("clips").has("ground_run"));
         for(String slug:List.of("articuno","zapdos","moltres","mewtwo")) {
             var clips=definitions.get(SPECIES.indexOf(slug)+140).getAsJsonObject().getAsJsonObject("clips");
             assertTrue(slug+" native flight idle",clips.has("air_idle")); assertTrue(slug+" native flight",clips.has("air_fly"));
@@ -182,10 +187,12 @@ public class Batch15AnimationCompatibilityTest {
         assertEquals("flying",definition.get("mode").getAsString());
         assertEquals("animation.mewtwo.air_idle",definition.get("idle").getAsString());
         assertEquals("animation.mewtwo.air_fly",definition.get("walk").getAsString());
-        assertFalse("Mewtwo has no native ground run",definition.getAsJsonObject("clips").has("ground_run"));
+        assertEquals("Mewtwo's authored run uses the retained contact pose",
+                "animation.mewtwo.minemon_legendary_ground_run",
+                definition.getAsJsonObject("clips").get("ground_run").getAsString());
 
         var profiles=json("data/minemon_gen1/animation_validation_profiles.json").getAsJsonObject().getAsJsonObject("mewtwo");
-        assertEquals("Mewtwo visible idle pose is static",profiles.getAsJsonArray("idle").toString(),profiles.getAsJsonArray("idle_static").toString());
+        assertEquals("Mewtwo's source idle pose is static",profiles.getAsJsonArray("idle").toString(),profiles.getAsJsonArray("idle_static").toString());
         var transition=List.of("arm_left","arm_right","tail","tail9");
         var actual=new java.util.ArrayList<String>();
         for(JsonElement joint:profiles.getAsJsonArray("pose_transition"))actual.add(joint.getAsString());

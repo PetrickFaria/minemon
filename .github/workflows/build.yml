@@ -8,7 +8,7 @@ on:
       suite:
         description: Additional checks after producing the development artifact
         type: choice
-        options: [unit, followup, server, catalog, scenarios, comparison, reference, verify, distribution, all]
+        options: [unit, followup, server, catalog, scenarios, comparison, reference, verify, distribution, legendary, all]
         default: unit
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
           path: development/*.jar
           if-no-files-found: error
       - name: Unit tests
-        if: github.event_name == 'push' || inputs.suite == 'distribution' || inputs.suite == 'unit' || inputs.suite == 'all' || inputs.suite == 'verify'
+        if: github.event_name == 'push' || inputs.suite == 'distribution' || inputs.suite == 'legendary' || inputs.suite == 'unit' || inputs.suite == 'all' || inputs.suite == 'verify'
         run: ./gradlew --max-workers=3 test
       - name: Integrated server and second-process reopen
         if: always() && (inputs.suite == 'distribution' || inputs.suite == 'followup' || inputs.suite == 'all' || inputs.suite == 'verify')
@@ -67,7 +67,7 @@ jobs:
             run-neo/logs
             build/reports/tests
   server:
-    if: inputs.suite == 'distribution' || inputs.suite == 'server' || inputs.suite == 'verify' || inputs.suite == 'all' || inputs.suite == 'comparison'
+    if: inputs.suite == 'distribution' || inputs.suite == 'legendary' || inputs.suite == 'server' || inputs.suite == 'verify' || inputs.suite == 'all' || inputs.suite == 'comparison'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -84,7 +84,7 @@ jobs:
           name: server-report
           path: run-neo/logs
   catalog-plan:
-    if: inputs.suite == 'distribution' || inputs.suite == 'catalog' || inputs.suite == 'all'
+    if: inputs.suite == 'distribution' || inputs.suite == 'legendary' || inputs.suite == 'catalog' || inputs.suite == 'all'
     runs-on: ubuntu-latest
     outputs:
       batches: ${{ steps.roster.outputs.batches }}
@@ -275,9 +275,48 @@ jobs:
             run-neo/crash-reports
             run-neo/pokec-regions-tcp-*/*.log
 
+  legendary-animation:
+    if: inputs.suite == 'legendary' || inputs.suite == 'distribution' || inputs.suite == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Film the legendary motion and check nearby rigs
+        shell: bash
+        run: |
+          set -eo pipefail
+          for scenario in legendary legendary-regressions; do
+            mkdir -p "run-neo/$scenario"
+            printf 'onboardAccessibility:false\nrenderDistance:3\nsimulationDistance:5\nenableVsync:false\nmaxFps:40\n' > "run-neo/$scenario/options.txt"
+          done
+          timeout 9m xvfb-run -a ./gradlew --max-workers=3 runClient -PfixtureDir=legendary -PclientSmokeTest -PclientSmokeLegendary 2>&1 | tee legendary.log
+          grep -F 'PASS LEGENDARY ANIMATION' run-neo/legendary/client-validation-legendary.txt
+          timeout 10m xvfb-run -a ./gradlew --max-workers=3 runClient -PfixtureDir=legendary-regressions -PclientSmokeTest -PclientSmokeStates -PclientSmokeSpecies=articuno,zapdos,moltres,mewtwo,mew,ceruledge 2>&1 | tee legendary-regressions.log
+          grep -F 'PASS LOCOMOTION' run-neo/legendary-regressions/client-validation.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legendary-animation-evidence
+          path: |
+            legendary*.log
+            run-neo/legendary*/client-validation*.txt
+            run-neo/legendary*/screenshots
+            run-neo/legendary*/crash-reports
+
   distribution:
-    if: inputs.suite == 'distribution' && needs.catalog-plan.outputs.full-roster == 'true'
-    needs: [development, server, catalog-plan, catalog, johto-modes, scenarios]
+    if: >-
+      ${{ !cancelled() && needs.catalog-plan.outputs.full-roster == 'true'
+          && needs.development.result == 'success' && needs.server.result == 'success'
+          && needs.legendary-animation.result == 'success'
+          && (inputs.suite == 'legendary' || (inputs.suite == 'distribution'
+              && needs.catalog.result == 'success' && needs.johto-modes.result == 'success'
+              && needs.scenarios.result == 'success')) }}
+    needs: [development, server, catalog-plan, catalog, johto-modes, scenarios, legendary-animation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

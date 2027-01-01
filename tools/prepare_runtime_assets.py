@@ -7,6 +7,7 @@ count=0
 preview_bounds={}
 from preview_bounds import mesh_bounds
 from kanto_animations import prepare_kanto_animations
+from legendary_animations import prepare_legendary_animations, separate_zapdos_feather_faces
 manifest=root/'data/minemon_gen1/runtime_species.json'
 definitions={}
 if manifest.exists():
@@ -175,7 +176,7 @@ def native_air_pose_adaptations(data,geo,d):
  """Use each retained bird rig's source pose and animate its actual wing joints."""
  import copy
  slug=d['slug'];animations=data['animations']
- supported=('spearow','fearow','articuno','zapdos','moltres')
+ supported=('spearow','fearow','articuno','moltres')
  if slug not in supported:return
  names={b['name'] for g in geo.get('minecraft:geometry',[]) for b in g.get('bones',[])}
  for kind,freq,amplitude in (('air_idle',0.9,14),('air_fly',1.4,30)):
@@ -229,7 +230,7 @@ def native_air_pose_adaptations(data,geo,d):
     rotation=list(channels.setdefault(root,{}).get('rotation',[0,0,0]))
     base=rotation[2];rotation[2]=f'({base})+{sign*amplitude}*math.sin(query.anim_time*360*{freq})'
     channels[root]['rotation']=rotation
-  elif slug in ('articuno','zapdos','moltres'):
+  elif slug in ('articuno','moltres'):
    # The imported clips contain static poses for their real articulated wing
    # chains. Preserve every source body/head/leg key and add a staggered beat
    # to each existing open-wing joint so the whole wing moves, not one hinge.
@@ -248,7 +249,7 @@ def native_air_pose_adaptations(data,geo,d):
      rotation[2]=f'({original})+{sign*amplitude*scale:.3f}*math.sin(query.anim_time*360*{freq}+{phase})'
      channel['rotation']=rotation
   animations[f'animation.{slug}.minemon_{kind}']=clip
-  if slug in ('articuno','zapdos','moltres'):
+  if slug in ('articuno','moltres'):
    # The source clips are static Bedrock poses; runtime must select these
    # articulated GeckoLib adaptations instead of the frozen originals.
    d.setdefault('clips',{})[kind]=f'animation.{slug}.minemon_{kind}'
@@ -260,11 +261,13 @@ def night_sleep_clip(data,geo,d):
  airborne=slug in ('butterfree','beedrill','pidgey','pidgeotto','pidgeot','spearow','fearow','zubat','golbat','venomoth','magnemite','magneton','gastly','haunter','gengar','koffing','weezing','aerodactyl','articuno','zapdos','moltres','mewtwo','mew')
  source=clips.get('air_sleep') if airborne else None
  source=source or clips.get('sleep')
+ if slug in ('zapdos', 'mewtwo'):
+  source='animation.'+slug+('.ground_idle' if slug=='zapdos' else '.air_idle')
  if source and source.endswith('.minemon_sleep'):source=None
  if slug=='poliwag':source='animation.poliwag.sleep_placeholder'
  # These five species are grounded for night rest. Their flight idle clips
  # include wing motion, so sleep must be based on the real folded ground pose.
- if slug in ('spearow','fearow','articuno','zapdos','moltres'):
+ if slug in ('spearow','fearow','articuno','moltres'):
   source=clips.get('ground_idle')
  if source not in animations:source=clips.get('air_idle') if airborne else clips.get('ground_idle')
  source=source or d['idle']
@@ -650,12 +653,16 @@ for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
   if model.exists():
    geometry=json.loads(model.read_text())
    preview_bounds[definition["slug"]]=mesh_bounds(geometry)
+   if definition["slug"]=="zapdos":
+    separate_zapdos_feather_faces(geometry)
+    model.write_text(json.dumps(geometry,ensure_ascii=False,indent=2)+'\n')
    build_runtime_clips(data,geometry,definition)
    compatible_locomotion(data,geometry,definition)
    native_air_pose_adaptations(data,geometry,definition)
    prepare_kanto_animations(data,geometry,definition)
    night_sleep_clip(data,geometry,definition)
    awake_rest_clips(data,geometry,definition)
+   prepare_legendary_animations(data,geometry,definition)
   prepare_tail_flame(root,definition)
   prepare_moltres_emissive_mask(root,definition)
  # GeckoLib 3.1.40 dereferences this field while parsing every clip, including

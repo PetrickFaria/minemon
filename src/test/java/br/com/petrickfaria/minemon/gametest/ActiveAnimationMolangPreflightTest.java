@@ -10,6 +10,7 @@ import org.junit.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -25,6 +26,8 @@ public class ActiveAnimationMolangPreflightTest {
         // Match GeckoLibCache: initialize and reuse the same parser context for active clips.
         MolangParser parser=new MolangParser();
         parser.setValue("query.anim_time",0.0);
+        parser.setValue("query.life_time",0.0);
+        for (int delay : List.of(0,2,4)) parser.setValue("query.minemon_yaw_change_"+delay,0.0);
         int checkedSpecies=0;
         for(var definition:SpeciesDefinitions.ALL.values()) {
             if(definition.nationalPokedexNumber()<1||definition.nationalPokedexNumber()>151)continue;
@@ -43,6 +46,10 @@ public class ActiveAnimationMolangPreflightTest {
             if(run!=null)selected.add(run);
             if(SpeciesBehaviorProfiles.canFly(definition.slug())) {
                 addSelected(selected,definition,"air_idle","air_fly","air_glide");
+            }
+            if(Set.of("zapdos","mewtwo").contains(definition.slug())) {
+                addSelected(selected,definition,"air_fast","ground_idle","ground_walk","ground_run",
+                        "physical_attack","attack_ground","night_sleep","awake_rest");
             }
             if(SpeciesBehaviorProfiles.waterCapable(definition.slug())) {
                 addSelected(selected,definition,"water_idle","water_swim","water_surface_idle","water_surface_swim",
@@ -78,6 +85,7 @@ public class ActiveAnimationMolangPreflightTest {
             var parsed=parser.parseExpression(expression);
             for(int tick=0;tick<=20;tick++) {
                 parser.setValue("query.anim_time",tick/20.0);
+                parser.setValue("query.life_time",tick/20.0);
                 assertTrue(source+" non-finite expression: "+expression,Double.isFinite(parsed.get()));
             }
             return 1;
