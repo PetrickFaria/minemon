@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: matrix
         env:
-          PARTS: ${{ inputs.parts || 'pilot' }}
+          PARTS: ${{ inputs.parts || 'all' }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import csv, json, os
@@ -73,7 +73,7 @@ jobs:
           selection=(--part "$PART")
           if [ "$PART" = pilot ]; then selection=(--selection 98,396); fi
           sampling=()
-          if [ "$METHOD" = native ]; then sampling=(--native-tick-rate 5); fi
+          if [ "$METHOD" = native ]; then sampling=(--native-tick-rate 3); fi
           xvfb-run -a -s "-screen 0 ${RESOLUTION}x24 -ac" python3 tools/record_animation_showcase.py \
             "${selection[@]}" "${sampling[@]}" --width "${RESOLUTION%x*}" --height "${RESOLUTION#*x}" \
             --work run-neo/showcase --output video
@@ -94,7 +94,7 @@ jobs:
             run-neo/showcase/showcase-frames.tsv
 
   jar:
-    if: inputs.parts == 'all'
+    if: github.event_name == 'push' || inputs.parts == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
