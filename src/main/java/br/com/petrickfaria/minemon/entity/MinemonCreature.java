@@ -1717,6 +1717,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
 
     private boolean pokecIdleReady;
     private boolean legendaryMovingForRender;
+    private boolean authoredGaitMovingForRender;
     private boolean legendaryFastForRender;
     private boolean legendaryGroundAttack;
     private String legendaryClipForRender;
@@ -1731,6 +1732,12 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         boolean legendary = definition.clips().getOrDefault("physical_attack", "").contains(".minemon_legendary_");
         boolean groundedPose = legendary && this.onGround() && !this.isInWater();
         boolean airbornePose = this.isFlyingSpecies() && !groundedPose;
+        String visualRun = definition.clips().get("visual_ground_run");
+        if (visualRun != null) {
+            double exitOrEntrySpeed = authoredGaitMovingForRender ? .00053 : .00185;
+            authoredGaitMovingForRender = animationHorizontalSpeedSquared() > exitOrEntrySpeed;
+        }
+        boolean moving = visualRun == null ? this.isMoving(event) : authoredGaitMovingForRender;
         if (legendary) {
             double speed = animationHorizontalSpeedSquared();
             legendaryMovingForRender = speed > (legendaryMovingForRender ? .00053 : .00185);
@@ -1808,14 +1815,14 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
                     : firstClip(definition,"water_idle","water_surface_idle","surface_water_idle","surfacewater_idle");
             String fast = definition.clips().get("water_fast");
             if (fast != null && usesFastTravelClip()) swim = fast;
-            clip = this.isMoving(event) ? (swim!=null?swim:definition.walk()) : (waterIdle != null ? waterIdle : definition.idle());
+            clip = moving ? (swim!=null?swim:definition.walk()) : (waterIdle != null ? waterIdle : definition.idle());
         } else if (slug.equals("geodude") && this.isFlyingSpecies()) {
             // Both source ground gaits rotate the torso through 360 degrees.
             // The source idle is the hovering pose, also during ordinary travel.
             String key=GeodudeLocomotion.clipKey(this.isMoving(event),
                     this.isSpontaneouslyRunning() || this.isFollowingRun());
             clip=SpeciesAssetIndex.clip(definition,key,key);
-        } else if (legendary ? legendaryMovingForRender : this.isMoving(event)) {
+        } else if (legendary ? legendaryMovingForRender : moving) {
             if (airbornePose) {
                 String fly = (legendary ? legendaryFastForRender : usesFastTravelClip()) ? definition.clips().get("air_fast") : null;
                 if (fly == null) fly = firstClip(definition, "air_fly", "air_glide", "air_idle");
@@ -1828,7 +1835,6 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
                         : this.isSpontaneouslyRunning() || this.isFollowingRun()) && run!=null) clip=run;
                 // React to an already fast travel state. The visual fallback is
                 // deliberately separate from the ground_run used by wild AI.
-                String visualRun = definition.clips().get("visual_ground_run");
                 if (visualRun != null && usesFastTravelClip()) clip = visualRun;
             }
         } else {

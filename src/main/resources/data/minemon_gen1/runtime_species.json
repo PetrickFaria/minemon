@@ -4058,6 +4058,11 @@
     "supplementalClips": {
       "recoil": "animation.poliwag.minemon_kanto_recoil",
       "ground_run": "animation.poliwag.minemon_kanto_ground_run"
+    },
+    "authoredLocomotion": {
+      "water_idle": "animation.poliwag.minemon_review_water_idle",
+      "water_swim": "animation.poliwag.minemon_review_water_swim",
+      "water_fast": "animation.poliwag.minemon_review_water_fast"
     }
   },
   {
@@ -7025,6 +7030,11 @@
     "supplementalClips": {
       "recoil": "animation.krabby.minemon_kanto_recoil",
       "ground_run": "animation.krabby.minemon_kanto_ground_run"
+    },
+    "authoredLocomotion": {
+      "water_idle": "animation.krabby.minemon_review_water_idle",
+      "water_swim": "animation.krabby.minemon_review_water_swim",
+      "water_fast": "animation.krabby.minemon_review_water_fast"
     }
   },
   {
@@ -7121,6 +7131,11 @@
     },
     "supplementalClips": {
       "ground_run": "animation.kingler.minemon_kanto_ground_run"
+    },
+    "authoredLocomotion": {
+      "water_idle": "animation.kingler.minemon_review_water_idle",
+      "water_swim": "animation.kingler.minemon_review_water_swim",
+      "water_fast": "animation.kingler.minemon_review_water_fast"
     }
   },
   {
@@ -8879,6 +8894,9 @@
       "recoil": "animation.scyther.minemon_kanto_recoil",
       "air_fly": "animation.scyther.minemon_kanto_air_fly",
       "air_fast": "animation.scyther.minemon_kanto_air_fast"
+    },
+    "authoredLocomotion": {
+      "visual_ground_run": "animation.scyther.minemon_review_visual_ground_run"
     }
   },
   {
@@ -9870,6 +9888,9 @@
     "supplementalClips": {
       "physical_attack": "animation.vaporeon.minemon_kanto_physical_attack",
       "recoil": "animation.vaporeon.minemon_kanto_recoil"
+    },
+    "authoredLocomotion": {
+      "water_fast": "animation.vaporeon.minemon_review_water_fast"
     }
   },
   {
@@ -10139,7 +10160,12 @@
       },
       "adaptation": "Map q.look to a real compatible source head bone in MinemonModel; no locomotion gait is synthesized"
     },
-    "supplementalClips": {}
+    "supplementalClips": {},
+    "authoredLocomotion": {
+      "air_idle": "animation.porygon.minemon_review_air_idle",
+      "air_fly": "animation.porygon.minemon_review_air_fly",
+      "air_fast": "animation.porygon.minemon_review_air_fast"
+    }
   },
   {
     "nationalPokedexNumber": 138,
@@ -10355,6 +10381,11 @@
       "physical_attack": "animation.kabuto.minemon_kanto_physical_attack",
       "recoil": "animation.kabuto.minemon_kanto_recoil",
       "ground_run": "animation.kabuto.minemon_kanto_ground_run"
+    },
+    "authoredLocomotion": {
+      "water_idle": "animation.kabuto.minemon_review_water_idle",
+      "water_swim": "animation.kabuto.minemon_review_water_swim",
+      "water_fast": "animation.kabuto.minemon_review_water_fast"
     }
   },
   {
@@ -10415,6 +10446,11 @@
       "physical_attack": "animation.kabutops.minemon_kanto_physical_attack",
       "recoil": "animation.kabutops.minemon_kanto_recoil",
       "ground_run": "animation.kabutops.minemon_kanto_ground_run"
+    },
+    "authoredLocomotion": {
+      "water_idle": "animation.kabutops.minemon_review_water_idle",
+      "water_swim": "animation.kabutops.minemon_review_water_swim",
+      "water_fast": "animation.kabutops.minemon_review_water_fast"
     }
   },
   {

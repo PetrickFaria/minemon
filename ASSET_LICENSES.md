@@ -128,3 +128,9 @@ with their existing attributions and license notices.
 Minemon layers subtle joint motion on existing idle, aquatic idle and
 sleep poses. The authored tracks use the retained skeletons and source
 poses. The original assets and their notices remain bundled.
+
+### Minemon 2.28 animation review
+
+Minemon adds original swimming, underwater travel, flight, and ground
+locomotion tracks to eight retained rigs. The idle and resting additions
+continue to use the source poses, contributors' assets and bundled notices.

@@ -252,7 +252,7 @@ final class RosterAnimationClientTest {
     private static void open(Minecraft mc) {
         opening = true;
         try {
-            Files.writeString(REPORT, "group\tspecies\tform\tmedium\tphase\trenders\tclips\tsettled_joints\trotation_deg\ttranslation\tscale\tinvalid_values\n");
+            Files.writeString(REPORT, "group\tspecies\tform\tmedium\tphase\trenders\tclips\tsettled_joints\trotation_deg\ttranslation\tscale\tinvalid_values\tgrounded_samples\tairborne_samples\tsubmerged_samples\n");
             if (SCREENSHOTS) Files.createDirectories(FRAMES);
         } catch (IOException failure) { throw new UncheckedIOException(failure); }
         MinemonRenderer.validationInput = entity -> {
@@ -271,6 +271,9 @@ final class RosterAnimationClientTest {
         if (done || group < 0 || serverGroup != group || tracked.stream().noneMatch(item -> item.entity().getUUID().equals(entity.getUUID()))) return;
         var sample = SAMPLES.computeIfAbsent(entity.getUUID(), ignored -> new Samples());
         sample.renders++;
+        if (entity.onGround()) sample.grounded++;
+        if (entity.isFlyingSpecies()) sample.airborne++;
+        if (entity.isInWater()) sample.submerged++;
         String clip = entity.getSelectedAnimationForValidation();
         if (clip != null) sample.clips.merge(clip, 1, Integer::sum);
         Phase phase = PHASES.get(phaseIndex);
@@ -321,9 +324,10 @@ final class RosterAnimationClientTest {
                 translation = Math.max(translation, p);
                 scale = Math.max(scale, s);
             }
-            rows.append(String.format(Locale.ROOT, "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%.3f\t%.3f\t%.3f\t%d%n",
+            rows.append(String.format(Locale.ROOT, "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%.3f\t%.3f\t%.3f\t%d\t%d\t%d\t%d%n",
                     group+1, subject.slug(), subject.form(), subject.medium(), phase, sample.renders,
-                    sample.clips, String.join(",", joints), rotation, translation, scale, sample.invalid));
+                    sample.clips, String.join(",", joints), rotation, translation, scale, sample.invalid,
+                    sample.grounded, sample.airborne, sample.submerged));
         }
         try { Files.writeString(REPORT, rows, StandardOpenOption.APPEND); }
         catch (IOException failure) { throw new UncheckedIOException(failure); }
@@ -351,7 +355,7 @@ final class RosterAnimationClientTest {
     }
 
     private static final class Samples {
-        int renders, invalid;
+        int renders, invalid, grounded, airborne, submerged;
         final Map<String, Integer> clips = new TreeMap<>();
         final Map<String, Range> joints = new HashMap<>();
     }
