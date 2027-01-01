@@ -295,9 +295,22 @@ public final class IndividualBehaviorTests {
    var chunk=new net.minecraft.world.level.ChunkPos(h.absolutePos(BlockPos.containing(x,18,z)));
    if(h.getLevel().setChunkForced(chunk.x,chunk.z,true))forced.add(chunk);
   }
-  for(int x=0;x<=105;x++)for(int z=0;z<=4;z++){
-   h.setBlock(BlockPos.containing(x,18,z),Blocks.STONE);
-   for(int y=19;y<=23;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.AIR);
+  for(int x=-1;x<=106;x++){
+   // Fixture bounds alone do not isolate terrain added outside other templates.
+   // Seal the route from neighboring pools without covering the distant pond.
+   for(int y=13;y<=24;y++){
+    h.setBlock(BlockPos.containing(x,y,-1),Blocks.STONE);
+    h.setBlock(BlockPos.containing(x,y,5),Blocks.STONE);
+   }
+   for(int z=0;z<=4;z++){
+    h.setBlock(BlockPos.containing(x,24,z),Blocks.STONE);
+    if(x==-1||x==106){
+     for(int y=13;y<=23;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.STONE);
+     continue;
+    }
+    h.setBlock(BlockPos.containing(x,18,z),Blocks.STONE);
+    for(int y=19;y<=23;y++)h.setBlock(BlockPos.containing(x,y,z),Blocks.AIR);
+   }
   }
   // Keep the pond beyond the test's 90-block proof while leaving a small
   // margin inside the 100-block search radius if land wandering shifts the

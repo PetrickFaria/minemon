@@ -152,7 +152,12 @@ public final class PokemonTreatClientSmokeTest {
                     if(++clientTicks>80)throw new IllegalStateException("Preview entity was not created for "+slug);
                     return;
                 }
-                String expected=br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get(slug).idle();
+                var appearance = br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get(slug);
+                // These approved previews keep their authored grounded pose in the PokéC.
+                String expected = switch (slug) {
+                    case "zapdos", "mewtwo" -> appearance.clips().get("ground_idle");
+                    default -> appearance.idle();
+                };
                 String selected=screen.previewAnimationForSmokeTest(slug);
                 if(!expected.equals(selected)){
                     if(++clientTicks>80)throw new IllegalStateException("PokéC preview did not initialize the species idle animation for "+slug+": expected="+expected+" observed="+selected);
