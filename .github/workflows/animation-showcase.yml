@@ -71,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           selection=(--part "$PART")
-          if [ "$PART" = pilot ]; then selection=(--selection 98); fi
+          if [ "$PART" = pilot ]; then selection=(--selection 98,396); fi
           sampling=()
           if [ "$METHOD" = native ]; then sampling=(--native-tick-rate 5); fi
           xvfb-run -a -s "-screen 0 ${RESOLUTION}x24 -ac" python3 tools/record_animation_showcase.py \

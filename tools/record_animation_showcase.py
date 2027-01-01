@@ -255,7 +255,10 @@ def main():
         parser.error('The selected part contains no animation scenes')
     if not args.reuse:
         prepare(work, scenes, args.width, args.height)
-        environment = os.environ | {'ALSOFT_DRIVERS': 'null', 'LIBGL_ALWAYS_SOFTWARE': '1', 'LP_NUM_THREADS': '3'}
+        shader_cache = (work.parent / 'mesa-shader-cache').resolve()
+        shader_cache.mkdir(exist_ok=True)
+        environment = os.environ | {'ALSOFT_DRIVERS': 'null', 'LIBGL_ALWAYS_SOFTWARE': '1', 'LP_NUM_THREADS': '3',
+                                    'MESA_SHADER_CACHE_DIR': str(shader_cache)}
         if native:
             environment |= {'MINEMON_SHOWCASE_TICK_RATE': str(args.native_tick_rate),
                             'MINEMON_SHOWCASE_WIDTH': str(args.width), 'MINEMON_SHOWCASE_HEIGHT': str(args.height)}

@@ -910,6 +910,9 @@ public final class ClientSmokeTest {
   if (Boolean.getBoolean("minemon.clientSmokeAnimationAudit")) RosterAnimationClientTest.captureFrame();
   if (System.getProperty("minemon.animationShowcasePlan") != null) AnimationShowcaseClientTest.captureFrame();
  }
+ @SubscribeEvent public static void prepareAnimationShowcaseCamera(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+  if (System.getProperty("minemon.animationShowcasePlan") != null) AnimationShowcaseClientTest.prepareCamera();
+ }
   private static void applyValidationInput(Minecraft mc,int phase) {
     mc.getSingleplayerServer().execute(()->{
     var current=(MinemonCreature)mc.getSingleplayerServer().overworld().getEntity(testEntity);

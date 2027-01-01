@@ -1,10 +1,13 @@
 package br.com.petrickfaria.minemon.gametest;
 
 import br.com.petrickfaria.minemon.client.MinemonRenderer;
+import br.com.petrickfaria.minemon.entity.ModelMetrics;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
 import br.com.petrickfaria.minemon.entity.SpeciesBehaviorProfiles;
 import br.com.petrickfaria.minemon.entity.SpeciesDefinitions;
 import br.com.petrickfaria.minemon.registry.ModEntities;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -13,12 +16,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Marker;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
@@ -41,6 +48,7 @@ final class AnimationShowcaseClientTest {
         }
     }
     private record Subject(int index, MinemonCreature mob, Vec3 center, double radius) {}
+    private record Framing(double distance, double centerY) {}
 
     private static final int FLOOR = 102;
     private static final int WATER_Z = 20;
@@ -48,12 +56,22 @@ final class AnimationShowcaseClientTest {
     private static final int TAIL = 22;
     private static final Path FRAMES = Path.of("showcase-frames.tsv");
     private static final List<Scene> SCENES = readScenes();
+    private static final JsonObject BOUNDS = readBounds();
     private static final StringBuilder timeline = new StringBuilder();
     private static volatile Subject subject;
     private static volatile RuntimeException serverFailure;
     private static boolean opening, done, rendered, expected;
     private static int index = -1, elapsed, waiting, lastSample;
     private static String observedClip = "";
+    private static Marker camera;
+    private static Framing framing;
+
+    private static JsonObject readBounds() {
+        try (var body = new InputStreamReader(AnimationShowcaseClientTest.class.getResourceAsStream(
+                "/data/minemon_gen1/model_metrics.json"), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(body).getAsJsonObject();
+        } catch (IOException ex) { throw new UncheckedIOException(ex); }
+    }
 
     private static List<Scene> readScenes() {
         var plan = Path.of(System.getProperty("minemon.animationShowcasePlan"));
@@ -142,7 +160,40 @@ final class AnimationShowcaseClientTest {
         rendered = expected = false;
         int number = index;
         var scene = SCENES.get(number);
+        framing = framing(scene.slug());
         onServer(client, player -> { subject = stage(player, number, scene); });
+    }
+
+    private static Framing framing(String slug) {
+        var definition = SpeciesDefinitions.get(slug);
+        var row = BOUNDS.getAsJsonObject(slug).getAsJsonArray("core_bounds");
+        double radiusX = Math.max(Math.abs(row.get(0).getAsDouble()), Math.abs(row.get(3).getAsDouble()));
+        double radiusZ = Math.max(Math.abs(row.get(2).getAsDouble()), Math.abs(row.get(5).getAsDouble()));
+        double halfHeight = (row.get(4).getAsDouble() - row.get(1).getAsDouble()) * .5;
+        double radius = Math.hypot(radiusX, radiusZ) * definition.scale();
+        double distance = Math.max(1.25, Math.max(radius * 1.95, halfHeight * definition.scale() * 3.2));
+        double center = Math.max(ModelMetrics.bodyCenterY(slug) * definition.scale(), definition.height() * .35);
+        center += ModelMetrics.floatOffset(slug, definition.scale());
+        return new Framing(distance, center);
+    }
+
+    static void prepareCamera() {
+        var current = subject;
+        if (done || current == null || current.index() != index) return;
+        var client = Minecraft.getInstance();
+        if (client.level == null || !(client.level.getEntity(current.mob().getUUID()) instanceof MinemonCreature mob)) return;
+        if (camera == null || camera.level() != client.level) camera = new Marker(EntityType.MARKER, client.level);
+        var center = mob.getPosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(false)).add(0, framing.centerY(), 0);
+        boolean submerged = SCENES.get(index).medium() == Medium.WATER;
+        double distance = framing.distance();
+        double lift = submerged ? Math.min(.55, distance * .15) : distance * .20;
+        var eye = center.add(distance * .42, lift, -distance * .91);
+        var direction = center.subtract(eye);
+        float yaw = (float)Math.toDegrees(Math.atan2(-direction.x, direction.z));
+        float pitch = (float)-Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()));
+        camera.snapTo(eye.x, eye.y, eye.z, yaw, pitch);
+        camera.setOldPosAndRot();
+        if (client.getCameraEntity() != camera) client.setCameraEntity(camera);
     }
 
     private static Subject stage(ServerPlayer player, int number, Scene scene) {
@@ -160,9 +211,9 @@ final class AnimationShowcaseClientTest {
             for (var p : BlockPos.betweenClosed(-18, FLOOR - 1, -16, 18, FLOOR - 1, WATER_Z + 8)) {
                 level.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), 2);
             }
-            for (var p : BlockPos.betweenClosed(-11, FLOOR, WATER_Z - 3, 11, FLOOR + 3, WATER_Z + 7)) {
-                boolean wall = Math.abs(p.getX()) == 11 || p.getZ() == WATER_Z - 3 || p.getZ() == WATER_Z + 7;
-                level.setBlock(p, (wall ? Blocks.GLASS : Blocks.WATER).defaultBlockState(), 2);
+            for (var p : BlockPos.betweenClosed(-12, FLOOR, WATER_Z - 11, 12, FLOOR + 4, WATER_Z + 9)) {
+                boolean wall = Math.abs(p.getX()) == 12 || p.getZ() == WATER_Z - 11 || p.getZ() == WATER_Z + 9;
+                level.setBlock(p, (wall ? Blocks.CYAN_CONCRETE : Blocks.WATER).defaultBlockState(), 2);
             }
         }
         level.setDayTime(SpeciesBehaviorProfiles.isNocturnal(scene.slug()) ? 18000 : 6000);
@@ -191,19 +242,9 @@ final class AnimationShowcaseClientTest {
         mob.setNoGravity(scene.medium() != Medium.GROUND);
         level.addFreshEntity(mob);
         double radius = scene.state().speed > 0 ? Math.min(1.6, Math.max(.70, size * .42)) : 0;
-        double distance = Math.max(1.45, size * 1.58 + radius * 1.4);
-        if (scene.medium() == Medium.WATER) distance = Math.max(distance, 3.75);
-        double eye = y + Math.max(.26, definition.height() * .56) + Math.min(.6, size * .16);
-        double cameraZ = z - distance;
-        double cameraY = eye - player.getEyeHeight();
-        var support = BlockPos.containing(0, Math.floor(cameraY) - 1, cameraZ);
-        if (level.getBlockState(support).isAir() && cameraY >= FLOOR) {
-            level.setBlock(support, Blocks.BARRIER.defaultBlockState(), 2);
-        }
-        // Keep the camera's eye at the intended height even for very small rigs.
         player.setNoGravity(true);
-        player.teleportTo(level, 0, cameraY, cameraZ, Set.of(), 0, 0, false);
-        player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(0, y + definition.height() * .49, z));
+        player.teleportTo(level, 0, y + 1.5, z - 3.5, Set.of(), 0, 0, false);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, center.add(0, definition.height() * .5, 0));
         return new Subject(number, mob, center, radius);
     }
 
