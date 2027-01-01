@@ -52,7 +52,8 @@ final class AnimationShowcaseClientTest {
     private static volatile Subject subject;
     private static volatile RuntimeException serverFailure;
     private static boolean opening, done, rendered, expected;
-    private static int index = -1, elapsed, waiting;
+    private static int index = -1, elapsed, waiting, lastSample;
+    private static String observedClip = "";
 
     private static List<Scene> readScenes() {
         var plan = Path.of(System.getProperty("minemon.animationShowcasePlan"));
@@ -64,7 +65,10 @@ final class AnimationShowcaseClientTest {
     }
 
     static void tick() {
-        if (done) return;
+        if (done) {
+            if (ShowcaseFrameRecorder.ACTIVE) ShowcaseFrameRecorder.finish(Minecraft.getInstance());
+            return;
+        }
         if (serverFailure != null) throw serverFailure;
         var client = Minecraft.getInstance();
         if (client.player == null || client.getSingleplayerServer() == null) {
@@ -95,7 +99,7 @@ final class AnimationShowcaseClientTest {
 
     private static void open(Minecraft client) {
         opening = true;
-        try { Files.writeString(FRAMES, "scene\twall_ms\ttick\tmatching_clip\tmedium_ok\n"); }
+        try { Files.writeString(FRAMES, "scene\twall_ms\ttick\tmatching_clip\tmedium_ok\tsample\tclip\n"); }
         catch (IOException ex) { throw new UncheckedIOException(ex); }
         MinemonRenderer.validationInput = entity -> {
             if (!isSubject(entity) || phase() != 1) return;
@@ -109,7 +113,8 @@ final class AnimationShowcaseClientTest {
         MinemonRenderer.validationObserver = (entity, model) -> {
             if (!isSubject(entity)) return;
             rendered = true;
-            expected = SCENES.get(index).clip().equals(entity.getSelectedAnimationForValidation());
+            observedClip = entity.getSelectedAnimationForValidation();
+            expected = SCENES.get(index).clip().equals(observedClip);
         };
         ValidationWorld.open(client, false);
     }
@@ -129,10 +134,11 @@ final class AnimationShowcaseClientTest {
         if (++index == SCENES.size()) {
             done = true;
             System.out.println("PASS SHOWCASE CAPTURE: " + SCENES.size() + " scenes rendered");
-            client.stop();
+            if (!ShowcaseFrameRecorder.ACTIVE) client.stop();
             return;
         }
         elapsed = waiting = 0;
+        lastSample = -1;
         rendered = expected = false;
         int number = index;
         var scene = SCENES.get(number);
@@ -143,6 +149,11 @@ final class AnimationShowcaseClientTest {
         var level = player.level();
         if (subject != null) subject.mob().discard();
         if (number == 0) {
+            if (ShowcaseFrameRecorder.ACTIVE) {
+                float rate = Float.parseFloat(System.getenv().getOrDefault("MINEMON_SHOWCASE_TICK_RATE", "3"));
+                level.getServer().tickRateManager().setTickRate(rate);
+            }
+            player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 0, false, false));
@@ -240,13 +251,23 @@ final class AnimationShowcaseClientTest {
         if (client.level == null || current == null || current.index() != index) return;
         var e = client.level.getEntity(current.mob().getUUID());
         if (!(e instanceof MinemonCreature mob)) return;
+        int sample = elapsed * 3 + Math.clamp((int) (client.getDeltaTracker().getGameTimeDeltaPartialTick(false) * 3), 0, 2);
+        if (ShowcaseFrameRecorder.ACTIVE) {
+            if (sample <= lastSample) {
+                rendered = false;
+                return;
+            }
+            ShowcaseFrameRecorder.capture(client);
+            lastSample = sample;
+        }
         boolean mediumOk = switch (SCENES.get(index).medium()) {
             case GROUND -> !mob.isInWater() && !mob.isFlyingSpecies();
             case AIR -> mob.isFlyingSpecies();
             case WATER -> mob.isInWater();
         };
         timeline.append(index).append('\t').append(System.currentTimeMillis()).append('\t').append(elapsed)
-                .append('\t').append(expected ? 1 : 0).append('\t').append(mediumOk ? 1 : 0).append('\n');
+                .append('\t').append(expected ? 1 : 0).append('\t').append(mediumOk ? 1 : 0)
+                .append('\t').append(sample).append('\t').append(observedClip).append('\n');
         rendered = false;
     }
 

@@ -13,6 +13,11 @@ on:
         default: 1920x1080
         type: choice
         options: [1920x1080, 1600x900, 1280x720, 960x540]
+      method:
+        description: Native frame samples or real-time desktop capture
+        default: native
+        type: choice
+        options: [native, desktop]
 permissions:
   contents: read
 jobs:
@@ -42,7 +47,7 @@ jobs:
   record:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 34
+    timeout-minutes: 44
     strategy:
       fail-fast: false
       matrix:
@@ -61,13 +66,16 @@ jobs:
       - name: Record and verify real frames in Minecraft
         env:
           PART: ${{ matrix.part }}
-          RESOLUTION: ${{ inputs.resolution || '1280x720' }}
+          RESOLUTION: ${{ inputs.resolution || '1920x1080' }}
+          METHOD: ${{ inputs.method || 'native' }}
         run: |
           set -euo pipefail
           selection=(--part "$PART")
-          if [ "$PART" = pilot ]; then selection=(--selection 86,98,384,396); fi
+          if [ "$PART" = pilot ]; then selection=(--selection 98); fi
+          sampling=()
+          if [ "$METHOD" = native ]; then sampling=(--native-tick-rate 5); fi
           xvfb-run -a -s "-screen 0 ${RESOLUTION}x24 -ac" python3 tools/record_animation_showcase.py \
-            "${selection[@]}" --width "${RESOLUTION%x*}" --height "${RESOLUTION#*x}" \
+            "${selection[@]}" "${sampling[@]}" --width "${RESOLUTION%x*}" --height "${RESOLUTION#*x}" \
             --work run-neo/showcase --output video
       - uses: actions/upload-artifact@v4
         if: always()

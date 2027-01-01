@@ -51,7 +51,7 @@ def prepare(work, scenes, width, height):
         table.writerows(scenes)
 
 
-def record(work, width, height, environment, client_command):
+def record(work, width, height, environment, client_command, native):
     ffmpeg = [
         'ffmpeg', '-nostdin', '-y', '-loglevel', 'info', '-filter_complex_threads', '1',
         '-thread_queue_size', '32', '-draw_mouse', '0', '-f', 'x11grab',
@@ -62,13 +62,28 @@ def record(work, width, height, environment, client_command):
         '-map', '[metric]', '-an', '-c:v', 'rawvideo', '-threads', '1', '-fps_mode', 'passthrough',
         '-f', 'framehash', '-hash', 'md5', 'screen.framehash',
     ]
+    if native:
+        pipe = work / 'minecraft-frames.rgba'
+        os.mkfifo(pipe)
+        environment['MINEMON_SHOWCASE_PIPE'] = str(pipe)
+        ffmpeg = [
+            'ffmpeg', '-nostdin', '-y', '-loglevel', 'info', '-filter_threads', '1',
+            '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', f'{width}x{height}',
+            '-framerate', '60', '-i', pipe, '-vf', 'vflip', '-an', '-c:v', 'libx264',
+            '-preset', 'ultrafast', '-crf', '16', '-threads', '2', '-g', '60',
+            '-pix_fmt', 'yuv420p', 'screen.mkv',
+        ]
     with (work / 'capture.log').open('w') as capture_log, (work / 'client.log').open('w') as minecraft_log:
         client = subprocess.Popen(client_command, cwd=REPOSITORY, env=environment, stdout=minecraft_log,
                                   stderr=subprocess.STDOUT)
         capture = None
         try:
-            deadline = time.monotonic() + 1200
+            deadline = time.monotonic() + (2100 if native else 1200)
+            if native:
+                capture = subprocess.Popen(ffmpeg, cwd=work, stdout=capture_log, stderr=subprocess.STDOUT)
             while client.poll() is None and time.monotonic() < deadline:
+                if capture is not None:
+                    break
                 with (work / 'client.log').open(errors='replace') as output:
                     if 'Preparing spawn area' in output.read():
                         capture = subprocess.Popen(ffmpeg, cwd=work, stdout=capture_log, stderr=subprocess.STDOUT)
@@ -78,6 +93,8 @@ def record(work, width, height, environment, client_command):
                 raise RuntimeError(f'Minecraft did not open the arena. See {work / "client.log"}')
             if client.wait(timeout=max(1, deadline-time.monotonic())):
                 raise RuntimeError(f'Minecraft exited with {client.returncode}. See {work / "client.log"}')
+            if native and capture.wait(timeout=45):
+                raise RuntimeError(f'Native frame encoder failed. See {work / "capture.log"}')
         finally:
             if client.poll() is None:
                 client.terminate()
@@ -102,19 +119,40 @@ def frame_clock(work):
                     for line in hashes if not line.startswith('#') and (fields := line.split(','))]
 
 
-def measure(work, scenes):
-    origin, hashes = frame_clock(work)
+def measure(work, scenes, native):
+    if not native:
+        origin, hashes = frame_clock(work)
     timeline = read_table(work / 'showcase-frames.tsv')
     groups = [[] for scene in scenes]
     for row in timeline:
         groups[int(row['scene'])].append(row)
     measurements = []
+    next_frame = 0
     for number, (scene, frames) in enumerate(zip(scenes, groups, strict=True)):
         if not frames:
             raise RuntimeError(f'Minecraft did not render {scene}')
         state_end = LEAD_TICKS + int(scene['ticks'])
         selected = [f for f in frames if LEAD_TICKS < int(f['tick']) <= state_end]
         correct = [f for f in selected if f['matching_clip'] == f['medium_ok'] == '1']
+        ticks_shown = len({f['tick'] for f in correct})
+        verified = ticks_shown >= math.floor(int(scene['ticks']) * .78)
+        actual_clips = sorted({f.get('clip', '') for f in selected})
+        if native:
+            wall_seconds = (int(frames[-1]['wall_ms']) - int(frames[0]['wall_ms'])) / 1000
+            samples = [int(f['sample']) for f in frames]
+            if not selected or wall_seconds <= 0 or sorted(set(samples)) != samples:
+                raise RuntimeError(f'Invalid native frame sequence for {scene}')
+            capture_rate = (len(frames)-1) / wall_seconds
+            gaps = sum(b-a-1 for a,b in zip(samples,samples[1:]))
+            measurements.append({**scene, 'scene': number, 'start': next_frame / 60,
+                                 'end': (next_frame + len(frames)) / 60, 'frame_count': len(frames),
+                                 'target_start': frames.index(selected[0]) / 60,
+                                 'target_end': (frames.index(selected[-1]) + 1) / 60,
+                                 'captured_fps': round(capture_rate, 2), 'missing_samples': gaps,
+                                 'longest_sample_gap': max(b-a-1 for a,b in zip(samples,samples[1:])),
+                                 'actual_clips': actual_clips, 'matching_ticks': ticks_shown, 'verified_clip': verified})
+            next_frame += len(frames)
+            continue
         start, end = [int(f['wall_ms']) / 1000 - origin for f in (frames[0], frames[-1])]
         pts = [value for value in hashes if start <= value[0] < end]
         if len(pts) < 2 or end <= start or not selected:
@@ -123,7 +161,6 @@ def measure(work, scenes):
         distinct = sum(i == 0 or pts[i-1][1] != digest for i, (_, digest) in enumerate(pts))
         changes = [ts for i, (ts, digest) in enumerate(pts) if i == 0 or pts[i-1][1] != digest]
         stalls = max(b-a for a,b in zip(changes, changes[1:])) if len(changes) > 1 else end-start
-        ticks_shown = len({f['tick'] for f in correct})
         measurements.append({**scene, 'scene': number, 'start': start, 'end': end,
                              'target_start': int(selected[0]['wall_ms']) / 1000 - origin - start,
                              'target_end': int(selected[-1]['wall_ms']) / 1000 - origin - start,
@@ -131,26 +168,27 @@ def measure(work, scenes):
                              'captured_fps': round(capture_fps, 2),
                              'distinct_fps': round(distinct / (end - start), 2),
                              'max_gap_ms': round(stalls * 1000),
-                             'matching_ticks': ticks_shown,
-                             'verified_clip': ticks_shown >= math.floor(int(scene['ticks']) * .78)})
+                             'actual_clips': actual_clips, 'matching_ticks': ticks_shown, 'verified_clip': verified})
     return measurements
 
 
 def probe(video):
     result = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
-                                      '-show_entries', 'stream=codec_name,width,height,r_frame_rate,avg_frame_rate',
+                                      '-show_entries', 'stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames',
                                       '-of', 'json', video], text=True)
     return json.loads(result)['streams'][0]
 
 
-def export(work, destination, name, measurements):
+def export(work, destination, name, measurements, native):
     destination.mkdir(parents=True, exist_ok=True)
-    sustained_rates = [min(row['render_fps'], row['distinct_fps']) for row in measurements]
-    rate_ceiling = statistics.median(sustained_rates)
-    rates = (60, 50, 48, 40, 30, 25, 24, 20, 15, 12)
-    if min(sustained_rates) < 59 or any(row['max_gap_ms'] > 36 for row in measurements):
-        rates = rates[1:]
-    rate = next((n for n in rates if rate_ceiling >= n - .55), 10)
+    rate = 60
+    if not native:
+        sustained_rates = [min(row['render_fps'], row['distinct_fps']) for row in measurements]
+        rate_ceiling = statistics.median(sustained_rates)
+        rates = (60, 50, 48, 40, 30, 25, 24, 20, 15, 12)
+        if min(sustained_rates) < 59 or any(row['max_gap_ms'] > 36 for row in measurements):
+            rates = rates[1:]
+        rate = next((n for n in rates if rate_ceiling >= n - .55), 10)
     font = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
     with (work / 'encode.log').open('w') as log:
         for scene in measurements:
@@ -162,7 +200,9 @@ def export(work, destination, name, measurements):
                 label_path = work / f'scene-{number:03d}-{index}.txt'
                 label_path.write_text(caption, encoding='utf-8')
                 caption_paths.append(label_path.name)
-            filters = [f'fps={rate}', 'drawbox=x=0:y=ih-ih*.137:w=iw:h=ih*.137:color=0x111827@0.92:t=fill']
+            filters = ['drawbox=x=0:y=ih-ih*.137:w=iw:h=ih*.137:color=0x111827@0.92:t=fill']
+            if not native:
+                filters.insert(0, f'fps={rate}')
             labels = [('1', caption_paths[0], '.096', '.041')]
             t1, t2 = scene['target_start'], scene['target_end']
             labels += [(enable, path, '.052', '.029') for enable, path in zip(
@@ -170,8 +210,9 @@ def export(work, destination, name, measurements):
             for enable, path, bottom, size in labels:
                 filters.append(f"drawtext=fontfile={font}:textfile={path}:x=w*.034:y=h-h*{bottom}:"
                                f"fontsize=h*{size}:fontcolor=white:enable='{enable}'")
+            limit = ['-frames:v', str(scene['frame_count'])] if native else ['-t', f'{duration:.4f}']
             subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-filter_threads', '1',
-                            '-ss', f"{scene['start']:.4f}", '-i', 'screen.mkv', '-t', f'{duration:.4f}',
+                            '-ss', f"{scene['start']:.4f}", '-i', 'screen.mkv', *limit,
                             '-vf', ','.join(filters), '-an', '-c:v', 'libx264', '-preset', 'veryfast',
                             '-threads', '2', '-crf', '17', '-pix_fmt', 'yuv420p', f'segment-{number:03d}.mp4'],
                            cwd=work, check=True, stdout=log, stderr=subprocess.STDOUT)
@@ -182,7 +223,11 @@ def export(work, destination, name, measurements):
                        check=True, stdout=log, stderr=subprocess.STDOUT)
         subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-xerror', '-i', video, '-map', '0:v:0',
                         '-f', 'null', '-'], check=True, stdout=log, stderr=subprocess.STDOUT)
-    report = {'video': video.name, 'stream': probe(video), 'container_fps': rate, 'no_frame_interpolation': True,
+    stream = probe(video)
+    if native and int(stream['nb_frames']) != sum(row['frame_count'] for row in measurements):
+        raise RuntimeError('Frame count changed during native capture export')
+    report = {'video': video.name, 'stream': stream, 'container_fps': rate, 'no_frame_interpolation': True,
+              'capture_method': 'native frames with slowed simulation clock' if native else 'real-time display capture',
               'scenes': measurements}
     (destination / f'{name}.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     return report
@@ -197,7 +242,9 @@ def main():
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reuse', action='store_true')
+    parser.add_argument('--native-tick-rate', type=float, help='Copy native frames at three samples per simulation tick')
     args = parser.parse_args()
+    native = args.native_tick_rate is not None
     work = args.work.resolve()
     scenes = read_table(PLAN)
     if args.selection:
@@ -209,19 +256,25 @@ def main():
     if not args.reuse:
         prepare(work, scenes, args.width, args.height)
         environment = os.environ | {'ALSOFT_DRIVERS': 'null', 'LIBGL_ALWAYS_SOFTWARE': '1', 'LP_NUM_THREADS': '3'}
+        if native:
+            environment |= {'MINEMON_SHOWCASE_TICK_RATE': str(args.native_tick_rate),
+                            'MINEMON_SHOWCASE_WIDTH': str(args.width), 'MINEMON_SHOWCASE_HEIGHT': str(args.height)}
         relative_work = Path(os.path.relpath(work, REPOSITORY / 'run-neo'))
         command = ['./gradlew', '--max-workers=3', 'runClient', '-PclientSmokeTest',
                    f'-PfixtureDir={relative_work}', f'-PanimationShowcasePlan={work / "plan.tsv"}']
         if environment.get('MINEMON_CAPTURE_OFFLINE') == '1':
             command.insert(1, '--offline')
-        record(work, args.width, args.height, environment, command)
-    rows = measure(work, scenes)
+        record(work, args.width, args.height, environment, command, native)
+    rows = measure(work, scenes, native)
     name = 'minemon-animations-' + (args.part or 'piloto')
-    report = export(work, args.output.resolve(), name, rows)
+    report = export(work, args.output.resolve(), name, rows, native)
     missing = [row['clip'] for row in rows if not row['verified_clip']]
+    metric = 'captured_fps' if native else 'distinct_fps'
     print(f"{name}: {len(rows)} scenes, {len(missing)} unverified clips, "
-          f"{report['container_fps']} fps MP4, measured {min(r['distinct_fps'] for r in rows):.2f}–"
-          f"{max(r['distinct_fps'] for r in rows):.2f} distinct frames/s")
+          f"{report['container_fps']} fps MP4, captured {min(r[metric] for r in rows):.2f}–"
+          f"{max(r[metric] for r in rows):.2f} frames/s of wall-clock time")
+    if native:
+        print(f"{sum(row['missing_samples'] for row in rows)} native sampling positions missed")
     if missing:
         print('Unverified clips: ' + ', '.join(missing), file=sys.stderr)
         return 2
