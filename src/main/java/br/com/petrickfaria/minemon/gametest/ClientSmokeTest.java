@@ -249,9 +249,11 @@ public final class ClientSmokeTest {
    }
    if(java.util.Set.of("spearow","fearow","articuno","zapdos","moltres").contains(slug)&&fixtureAir(slug))
     return java.util.List.of("wing_open_left","wing_open_right");
-   if(fixtureWater(slug)&&state.startsWith("WALK_")) {
-    var waterTransition=ADDITIONAL_PROFILES.getOrDefault(slug,java.util.Map.of()).get("water_pose_transition");
-    if(waterTransition!=null)return waterTransition;
+   if(fixtureWater(slug)) {
+    var profiles=ADDITIONAL_PROFILES.getOrDefault(slug,java.util.Map.of());
+    var waterJoints=profiles.get(state.startsWith("IDLE_")?"water_idle":"water_walk");
+    if(waterJoints!=null)return waterJoints;
+    if(state.startsWith("WALK_")&&profiles.containsKey("water_pose_transition"))return profiles.get("water_pose_transition");
    }
    if(ADDITIONAL_PROFILES.containsKey(slug)) {
     String key=state.startsWith("IDLE_")?"idle":state.startsWith("RUN_")
@@ -1088,7 +1090,9 @@ public final class ClientSmokeTest {
    // Gengar's native ground_idle is a fixed pose; its body/tail float is
    // verified independently in the real airborne smoke.
    if(slug.equals("gengar")&&!fixtureAir(slug))return true;
-   return !java.util.Set.of("fearow","articuno","zapdos","moltres","mewtwo").contains(slug)&&ADDITIONAL_PROFILES.getOrDefault(slug,java.util.Map.of()).containsKey("idle_static");
+   var profiles=ADDITIONAL_PROFILES.getOrDefault(slug,java.util.Map.of());
+   if(fixtureWater(slug)&&profiles.containsKey("water_idle"))return false;
+   return !java.util.Set.of("fearow","articuno","zapdos","moltres","mewtwo").contains(slug)&&profiles.containsKey("idle_static");
   }
   private static boolean sourcePoseTransition(String slug) {
    // A water visitor can use native, fixed water_idle/water_swim poses rather

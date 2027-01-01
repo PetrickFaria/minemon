@@ -313,10 +313,10 @@
   },
   "nidoqueen": {
     "idle": [
-      "left_upper_leg",
-      "right_upper_leg",
-      "left_shoulder",
-      "right_shoulder"
+      "torso",
+      "head",
+      "tail2",
+      "tail3"
     ],
     "walk": [
       "left_upper_leg",
@@ -325,12 +325,6 @@
       "right_shoulder"
     ],
     "run": [
-      "left_upper_leg",
-      "right_upper_leg",
-      "left_shoulder",
-      "right_shoulder"
-    ],
-    "idle_static": [
       "left_upper_leg",
       "right_upper_leg",
       "left_shoulder",
@@ -444,9 +438,10 @@
   },
   "ninetales": {
     "idle": [
-      "leg_front_left",
-      "leg_front_right",
-      "tail_middle"
+      "chest",
+      "tail_middle3",
+      "tail_left1_3",
+      "ear_right"
     ],
     "walk": [
       "leg_front_left",
@@ -459,18 +454,14 @@
       "leg_front_right",
       "leg_back_left",
       "leg_back_right"
-    ],
-    "idle_static": [
-      "leg_front_left",
-      "leg_front_right",
-      "tail_middle"
     ]
   },
   "jigglypuff": {
     "idle": [
-      "foot_left",
-      "foot_right",
-      "head"
+      "body",
+      "hair",
+      "ear_right2",
+      "arm_left2"
     ],
     "walk": [
       "foot_left",
@@ -479,18 +470,14 @@
     "run": [
       "foot_left",
       "foot_right"
-    ],
-    "idle_static": [
-      "foot_left",
-      "foot_right",
-      "head"
     ]
   },
   "wigglytuff": {
     "idle": [
-      "foot_left",
-      "foot_right",
-      "torso"
+      "torso2",
+      "neck",
+      "ear_left3",
+      "ear_right2"
     ],
     "walk": [
       "foot_left",
@@ -499,11 +486,6 @@
     "run": [
       "foot_left",
       "foot_right"
-    ],
-    "idle_static": [
-      "foot_left",
-      "foot_right",
-      "torso"
     ]
   },
   "zubat": {
@@ -698,8 +680,9 @@
   },
   "meowth": {
     "idle": [
-      "tail1",
-      "tail2",
+      "torso",
+      "ear_right",
+      "head",
       "tail3"
     ],
     "walk": [
@@ -716,11 +699,6 @@
       "arm_right",
       "foot_left",
       "foot_right",
-      "tail1",
-      "tail2",
-      "tail3"
-    ],
-    "idle_static": [
       "tail1",
       "tail2",
       "tail3"
@@ -728,13 +706,9 @@
   },
   "persian": {
     "idle": [
-      "head",
-      "neck",
-      "tail1",
-      "tail2",
-      "tail3",
+      "torso",
+      "ear_left",
       "tail4",
-      "tail5",
       "tail6"
     ],
     "walk": [
@@ -748,16 +722,6 @@
       "tail6"
     ],
     "run": [
-      "head",
-      "neck",
-      "tail1",
-      "tail2",
-      "tail3",
-      "tail4",
-      "tail5",
-      "tail6"
-    ],
-    "idle_static": [
       "head",
       "neck",
       "tail1",
@@ -852,10 +816,10 @@
   },
   "growlithe": {
     "idle": [
-      "body",
-      "head",
-      "upper_torso",
-      "tail"
+      "torso",
+      "chest_fluff_front",
+      "ear_left",
+      "tail2"
     ],
     "walk": [
       "leg_front_left",
@@ -868,12 +832,6 @@
       "leg_front_right",
       "leg_back_left",
       "leg_back_right"
-    ],
-    "idle_static": [
-      "body",
-      "head",
-      "upper_torso",
-      "tail"
     ]
   },
   "arcanine": {
@@ -918,6 +876,20 @@
       "tail",
       "tail2",
       "tail3"
+    ],
+    "water_idle": [
+      "torso",
+      "tail",
+      "tail2",
+      "tail3",
+      "right_leg"
+    ],
+    "water_walk": [
+      "torso",
+      "tail",
+      "tail2",
+      "tail3",
+      "right_leg"
     ]
   },
   "poliwhirl": {
@@ -945,9 +917,6 @@
       "arm_left1",
       "arm_right1"
     ],
-    "water_pose_transition": [
-      "body"
-    ],
     "walk": [
       "leg_left",
       "leg_right",
@@ -959,6 +928,22 @@
       "leg_right",
       "arm_left1",
       "arm_right1"
+    ],
+    "water_idle": [
+      "body",
+      "torso",
+      "arm_left1",
+      "arm_right1",
+      "leg_left",
+      "leg_right"
+    ],
+    "water_walk": [
+      "body",
+      "torso",
+      "arm_left1",
+      "arm_right1",
+      "leg_left",
+      "leg_right"
     ]
   },
   "abra": {
@@ -1435,11 +1420,11 @@
   },
   "seel": {
     "idle": [
-      "body",
+      "neck",
       "head",
+      "tail2",
       "flipper_left",
-      "flipper_right",
-      "tail"
+      "flipper_right"
     ],
     "walk": [
       "flipper_left",
@@ -1453,12 +1438,19 @@
       "tail",
       "body"
     ],
-    "idle_static": [
-      "body",
-      "head",
+    "water_idle": [
+      "neck",
+      "tail2",
+      "tail3",
       "flipper_left",
-      "flipper_right",
-      "tail"
+      "flipper_right"
+    ],
+    "water_walk": [
+      "neck",
+      "tail2",
+      "tail3",
+      "flipper_left",
+      "flipper_right"
     ]
   },
   "dewgong": {
@@ -1508,10 +1500,11 @@
   },
   "muk": {
     "idle": [
-      "body",
+      "body2",
+      "head2",
       "arm_left",
       "arm_right",
-      "mouth_sludge"
+      "body_base_back"
     ],
     "walk": [
       "body",
@@ -1520,12 +1513,6 @@
       "mouth_sludge"
     ],
     "run": [
-      "body",
-      "arm_left",
-      "arm_right",
-      "mouth_sludge"
-    ],
-    "idle_static": [
       "body",
       "arm_left",
       "arm_right",
@@ -1816,6 +1803,22 @@
       "claw_left",
       "claw_right",
       "body"
+    ],
+    "water_idle": [
+      "body",
+      "torso",
+      "arm_left",
+      "arm_right",
+      "leg_left_front",
+      "leg_right_front"
+    ],
+    "water_walk": [
+      "body",
+      "torso",
+      "arm_left",
+      "arm_right",
+      "leg_left_front",
+      "leg_right_front"
     ]
   },
   "kingler": {
@@ -1848,6 +1851,22 @@
       "claw_left",
       "claw_right",
       "body"
+    ],
+    "water_idle": [
+      "body",
+      "torso",
+      "arm_left",
+      "arm_right",
+      "leg_left_front",
+      "leg_right_front"
+    ],
+    "water_walk": [
+      "body",
+      "torso",
+      "arm_left",
+      "arm_right",
+      "leg_left_front",
+      "leg_right_front"
     ]
   },
   "voltorb": {
@@ -1931,12 +1950,12 @@
   },
   "cubone": {
     "idle": [
-      "bone_torso",
-      "bone_upper_torso",
+      "torso",
+      "head",
       "left_upper_arm",
       "right_upper_arm",
-      "head",
-      "bone"
+      "tail",
+      "tail2"
     ],
     "walk": [
       "bone_torso",
@@ -1953,24 +1972,16 @@
       "right_upper_arm",
       "left_leg",
       "right_leg"
-    ],
-    "idle_static": [
-      "bone_torso",
-      "bone_upper_torso",
-      "left_upper_arm",
-      "right_upper_arm",
-      "head",
-      "bone"
     ]
   },
   "marowak": {
     "idle": [
-      "bone_torso",
-      "bone_upper_torso",
+      "torso",
+      "head",
+      "left_upper_arm",
       "right_upper_arm",
-      "right_lower_arm",
-      "right_hand",
-      "head"
+      "tail",
+      "tail3"
     ],
     "walk": [
       "bone_torso",
@@ -1987,14 +1998,6 @@
       "right_upper_arm",
       "right_hand",
       "left_hand"
-    ],
-    "idle_static": [
-      "bone_torso",
-      "bone_upper_torso",
-      "right_upper_arm",
-      "right_lower_arm",
-      "right_hand",
-      "head"
     ]
   },
   "hitmonlee": {
@@ -2249,15 +2252,14 @@
   },
   "tangela": {
     "idle": [
-      "body"
+      "body",
+      "leftfoot",
+      "rightfoot"
     ],
     "walk": [
       "body"
     ],
     "run": [
-      "body"
-    ],
-    "idle_static": [
       "body"
     ]
   },
@@ -2559,11 +2561,11 @@
   },
   "jynx": {
     "idle": [
-      "arm_left",
-      "arm_right",
-      "hair_left",
-      "hair_right",
-      "dress_front"
+      "torso",
+      "dress_front",
+      "dress_back",
+      "hair_front_left",
+      "hair_front_right"
     ],
     "walk": [
       "arm_left",
@@ -2573,13 +2575,6 @@
       "dress_front"
     ],
     "run": [
-      "arm_left",
-      "arm_right",
-      "hair_left",
-      "hair_right",
-      "dress_front"
-    ],
-    "idle_static": [
       "arm_left",
       "arm_right",
       "hair_left",
@@ -2612,8 +2607,8 @@
   },
   "magmar": {
     "idle": [
-      "arm_left",
-      "arm_right",
+      "torso",
+      "neck",
       "leg_left",
       "leg_right",
       "tail",
@@ -2634,14 +2629,6 @@
       "tail2",
       "tail3",
       "tail4"
-    ],
-    "idle_static": [
-      "arm_left",
-      "arm_right",
-      "leg_left",
-      "leg_right",
-      "tail",
-      "tail2"
     ]
   },
   "pinsir": {
@@ -2848,17 +2835,11 @@
   },
   "eevee": {
     "idle": [
-      "body",
-      "front_leg_left",
-      "front_leg_right",
-      "back_leg_left",
-      "back_leg_right",
+      "torso2",
+      "neckfur_front",
       "ear_left",
       "ear_right",
-      "tail1",
-      "tail2",
-      "tail3",
-      "tail4"
+      "tail3"
     ],
     "walk": [
       "body",
@@ -2877,19 +2858,6 @@
       "front_leg_right",
       "back_leg_left",
       "back_leg_right",
-      "tail1",
-      "tail2",
-      "tail3",
-      "tail4"
-    ],
-    "idle_static": [
-      "body",
-      "front_leg_left",
-      "front_leg_right",
-      "back_leg_left",
-      "back_leg_right",
-      "ear_left",
-      "ear_right",
       "tail1",
       "tail2",
       "tail3",
@@ -3145,6 +3113,20 @@
       "right_front_leg",
       "left_back_leg",
       "right_back_leg"
+    ],
+    "water_idle": [
+      "body",
+      "left_front_leg",
+      "right_back_leg",
+      "left_back_leg",
+      "right_front_leg"
+    ],
+    "water_walk": [
+      "body",
+      "left_front_leg",
+      "right_back_leg",
+      "left_back_leg",
+      "right_front_leg"
     ]
   },
   "kabutops": {
@@ -3184,6 +3166,22 @@
       "tail",
       "fin_upper_left",
       "fin_upper_right"
+    ],
+    "water_idle": [
+      "body",
+      "torso3",
+      "tail",
+      "left_forearm",
+      "right_forearm",
+      "right_upper_leg"
+    ],
+    "water_walk": [
+      "body",
+      "torso3",
+      "tail",
+      "left_forearm",
+      "right_forearm",
+      "right_upper_leg"
     ]
   },
   "aerodactyl": {
