@@ -111,6 +111,7 @@ jobs:
           print('full-roster=' + str(set(numbers) == target).lower())
           PY
   catalog:
+    if: inputs.suite != 'legendary'
     needs: catalog-plan
     strategy:
       fail-fast: false
