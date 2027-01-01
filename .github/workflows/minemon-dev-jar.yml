@@ -1,7 +1,7 @@
 name: Publish Minemon development JAR
 on:
   push:
-    branches: [publish/minemon-2.25-dev-lote1]
+    branches: [publish/minemon-2.26-dev-lote2]
 permissions:
   contents: write
   actions: read
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          run-id: 53166585352
+          run-id: 53168967266
           github-token: ${{ github.token }}
           name: Minemon-1.21.11-NeoForge-DEV-incomplete-validation
           path: development
@@ -23,14 +23,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(gh run view 53166585352 --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = 'success 0e8306723aba1e5778452c487d2d4c66a3c9b9bb'
+          test "$(gh run view 53168967266 --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = 'success 568da0cc9bff2cb5ce09a9e3f0bee82eee7aff42'
           cat > notes.md <<'MD'
-          Build de desenvolvimento do primeiro lote de animações do Minemon 2.25 para Minecraft Java 1.21.11 e NeoForge 21.11.48. Requer GeckoLib 5.4.7.
+          Build de desenvolvimento do segundo lote de animações do Minemon 2.26 para Minecraft Java 1.21.11 e NeoForge 21.11.48. Requer GeckoLib 5.4.7.
 
-          O lote revisa 33 clipes de 11 espécies. A revisão visual do catálogo segue em andamento.
+          O lote revisa 35 clipes de 11 espécies. A revisão visual do catálogo segue em andamento.
 
-          O arquivo vem da execução de desenvolvimento do GitHub Actions, que passou na inicialização do cliente e nos testes unitários. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53166585352)
+          O arquivo vem da execução de desenvolvimento do GitHub Actions, que passou na inicialização do cliente e nos testes unitários. [GitHub Actions](https://github.com/PetrickFaria/minemon/actions/runs/53168967266)
           MD
-          gh release create minemon-dev-2.25-lote1 \
-            --target 0e8306723aba1e5778452c487d2d4c66a3c9b9bb --title 'Minemon 2.25 DEV · lote 1' --notes-file notes.md --prerelease
-          gh release upload minemon-dev-2.25-lote1 development/minemon-2.25-1.21.11-neoforge-dev.jar
+          gh release create minemon-dev-2.26-lote2 \
+            --target 568da0cc9bff2cb5ce09a9e3f0bee82eee7aff42 --title 'Minemon 2.26 DEV · lote 2' --notes-file notes.md --prerelease
+          gh release upload minemon-dev-2.26-lote2 development/minemon-2.26-1.21.11-neoforge-dev.jar
