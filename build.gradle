@@ -39,7 +39,7 @@ neoForge {
             }
             systemProperty 'minemon.referenceDir', project.file('tools/reference').absolutePath
             systemProperty 'minemon.clientSmokeSpecies', (project.findProperty('clientSmokeSpecies') ?: '').toString()
-            ['animationAuditGroupSize', 'animationAuditMedia', 'animationAuditScreenshots'].each { key ->
+            ['animationAuditGroupSize', 'animationAuditMedia', 'animationAuditScreenshots', 'animationShowcasePlan'].each { key ->
                 if (project.hasProperty(key)) systemProperty "minemon.$key", project.property(key).toString()
             }
             systemProperty 'minemon.captureReopenIndex', (project.findProperty('captureReopenIndex') ?: '1').toString()

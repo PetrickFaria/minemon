@@ -290,6 +290,7 @@ public final class ClientSmokeTest {
   if(Boolean.getBoolean("minemon.clientSmokePokemonManagement")){PokemonManagementClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokeTreats")){PokemonTreatClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokeLegendary")){LegendaryAnimationClientTest.tick();return;}
+  if (System.getProperty("minemon.animationShowcasePlan") != null) { AnimationShowcaseClientTest.tick(); return; }
   if(Boolean.getBoolean("minemon.clientSmokeAnimationAudit")){RosterAnimationClientTest.tick();return;}
   if(Boolean.getBoolean("minemon.clientSmokeForms")){PokemonFormsClientSmokeTest.tick();return;}
   if(Boolean.getBoolean("minemon.clientSmokeRegions")){PokecRegionsClientSmokeTest.tick(event);return;}
@@ -907,6 +908,7 @@ public final class ClientSmokeTest {
  @SubscribeEvent public static void captureLegendaryFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
   if (Boolean.getBoolean("minemon.clientSmokeLegendary")) LegendaryAnimationClientTest.captureFrame();
   if (Boolean.getBoolean("minemon.clientSmokeAnimationAudit")) RosterAnimationClientTest.captureFrame();
+  if (System.getProperty("minemon.animationShowcasePlan") != null) AnimationShowcaseClientTest.captureFrame();
  }
   private static void applyValidationInput(Minecraft mc,int phase) {
     mc.getSingleplayerServer().execute(()->{

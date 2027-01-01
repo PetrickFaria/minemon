@@ -1,0 +1,128 @@
+name: Record Minemon animation showcase
+on:
+  push:
+    branches: [capture/minemon-2.28-animations]
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: All regions, pilot, or comma-separated region-part names
+        default: all
+        type: string
+      resolution:
+        description: Capture resolution
+        default: 1920x1080
+        type: choice
+        options: [1920x1080, 1600x900, 1280x720, 960x540]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.matrix.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: matrix
+        env:
+          PARTS: ${{ inputs.parts || 'pilot' }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import csv, json, os
+          with open('tools/animation-showcase-228.tsv', encoding='utf-8') as file:
+              rows = list(csv.DictReader(file, delimiter='\t'))
+          assert len({r['dex'] for r in rows}) == 120
+          assert len({r['clip'] for r in rows}) == 249 == len(rows)
+          supported = sorted({r['region'] + '-' + r['part'] for r in rows})
+          requested = os.environ['PARTS']
+          parts = supported if requested == 'all' else [part.strip() for part in requested.split(',')]
+          assert all(part in supported or part == 'pilot' for part in parts), parts
+          print('parts=' + json.dumps(parts, separators=(',', ':')))
+          PY
+
+  record:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 34
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Minecraft capture tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb xauth fonts-dejavu-core
+      - name: Record and verify real frames in Minecraft
+        env:
+          PART: ${{ matrix.part }}
+          RESOLUTION: ${{ inputs.resolution || '1920x1080' }}
+        run: |
+          set -euo pipefail
+          selection=(--part "$PART")
+          if [ "$PART" = pilot ]; then selection=(--selection 86,98,384,396); fi
+          xvfb-run -a -s "-screen 0 ${RESOLUTION}x24 -ac" python3 tools/record_animation_showcase.py \
+            "${selection[@]}" --width "${RESOLUTION%x*}" --height "${RESOLUTION#*x}" \
+            --work run-neo/showcase --output video
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-animations-${{ matrix.part }}
+          path: video/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-animation-checks-${{ matrix.part }}
+          path: |
+            run-neo/showcase/client.log
+            run-neo/showcase/capture.log
+            run-neo/showcase/encode.log
+            run-neo/showcase/showcase-frames.tsv
+
+  jar:
+    if: inputs.parts == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, test and verify the unchanged distributable mod
+        run: |
+          set -euo pipefail
+          ./gradlew --max-workers=3 test jar
+          mkdir distribution
+          release=https://github.com/PetrickFaria/minemon/releases/download/minemon-v2.28
+          jar=minemon-2.28-1.21.11-neoforge.jar
+          curl -fsSL --retry 3 -o "distribution/$jar" "$release/$jar"
+          curl -fsSL --retry 3 -o distribution/SHA256SUMS "$release/SHA256SUMS"
+          (cd distribution && sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from zipfile import ZipFile
+          assets = Path('distribution')
+          artifact, = assets.glob('*.jar')
+          built, = Path('build/libs').glob('minemon-2.28-1.21.11-neoforge.jar')
+          with ZipFile(built) as current, ZipFile(artifact) as approved:
+              entries = {name for name in current.namelist() if not name.endswith('/')}
+              assert entries == {name for name in approved.namelist() if not name.endswith('/')}
+              assert all('/gametest/' not in name and not name.endswith(('.mp4', '.mkv')) for name in entries)
+              for name in entries:
+                  a, b = current.read(name), approved.read(name)
+                  assert a == b or (name.endswith('.json') and json.loads(a) == json.loads(b)), name
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.28-1.21.11-neoforge
+          path: distribution/
+          if-no-files-found: error
