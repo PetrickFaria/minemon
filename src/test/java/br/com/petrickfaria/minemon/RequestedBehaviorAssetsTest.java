@@ -74,8 +74,12 @@ public class RequestedBehaviorAssetsTest {
     @Test public void previewBoundsCoverAllSpeciesAndTreatsHaveEighteenTypes() throws Exception {
         var root=Path.of(System.getProperty("minemon.testResources"));
         var bounds=JsonParser.parseString(Files.readString(root.resolve("data/minemon_gen1/preview_bounds.json"))).getAsJsonObject();
-        assertEquals(SpeciesDefinitions.ALL.size(),bounds.size());
-        for(String slug:SpeciesDefinitions.ALL.keySet()) {
+        var expected = new java.util.HashSet<>(SpeciesDefinitions.ALL.keySet());
+        for (var species : SpeciesDefinitions.ALL.values()) {
+            for (var form : species.modelForms().values()) assertTrue(expected.add(form.slug()));
+        }
+        assertEquals(expected, bounds.keySet());
+        for(String slug:expected) {
             var box=bounds.getAsJsonArray(slug);assertNotNull(slug,box);assertEquals(6,box.size());
             for(int i=0;i<3;i++)assertTrue(slug,box.get(i+3).getAsDouble()>=box.get(i).getAsDouble());
         }

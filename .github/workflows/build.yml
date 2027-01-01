@@ -226,7 +226,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(inputs.suite == 'distribution' && '["Sleep","PokemonManagement","Treats","Regions","CatalogRegions","MultiplayerRegions"]' || inputs.suite == 'verify' && '["Sleep","AlakazamPose","Regions","CatalogRegions","MultiplayerRegions"]' || '["Sleep","PokemonManagement","Treats","GhostLine","RocketProfession","AlakazamPose","FirstGroup","Regions","CatalogRegions","MultiplayerRegions"]') }}
+        scenario: ${{ fromJSON(inputs.suite == 'distribution' && '["Sleep","PokemonManagement","Treats","Regions","CatalogRegions","MultiplayerRegions","Forms"]' || inputs.suite == 'verify' && '["Sleep","AlakazamPose","Regions","CatalogRegions","MultiplayerRegions","Forms"]' || '["Sleep","PokemonManagement","Treats","GhostLine","RocketProfession","AlakazamPose","FirstGroup","Regions","CatalogRegions","MultiplayerRegions","Forms"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 24
     steps:
@@ -255,6 +255,12 @@ jobs:
             GhostLine) run_client -PclientSmokeGhostLine && run_client -PclientSmokeGhostLinePersistence ;;
             Regions) run_client -PclientSmokeRegions && run_client -PclientSmokeRegions -PclientSmokeRegionsReopen ;;
             CatalogRegions) run_client -PclientSmokeRegions -PclientSmokeRegionsCatalog && run_client -PclientSmokeRegions -PclientSmokeRegionsCatalog -PclientSmokeRegionsReopen ;;
+            Forms)
+              run_client -PclientSmokeForms
+              grep -F 'PASS POKEMON FORMS:' run-neo/client-validation-forms.txt
+              run_client -PclientSmokeForms -PclientSmokeFormsReopen
+              grep -F 'PASS POKEMON FORMS REOPEN:' run-neo/client-validation-forms-reopen.txt
+              ;;
             MultiplayerRegions) python3 tools/test_regional_multiplayer.py | tee client.log ;;
             *) run_client "-PclientSmoke$CASE" ;;
           esac
@@ -299,6 +305,21 @@ jobs:
               assert versions=={"minecraft":"[1.21.11]","neoforge":"[21.11.48]","geckolib":"[5.4.7,6)"}
               assert not any("/gametest/" in f or f.endswith("test_arena.nbt") for f in z.namelist())
               assert any(f.endswith("jlayer-1.0.1.jar") for f in z.namelist())
+              import json
+              roster = json.loads(z.read("data/minemon_gen1/runtime_species.json"))
+              forms = {form["slug"]: form for species in roster for form in species.get("model_forms", {}).values()}
+              assert len(roster) == 433
+              assert set(forms) == {"shaymin-sky", "zygarde-10", "zygarde-complete"}
+              for form in forms.values():
+                  for key, source_prefix, target_prefix in (
+                      ("model", "geo/", "geckolib/models/"),
+                      ("animation", "animations/", "geckolib/animations/"),
+                      ("texture", "", ""),
+                      ("shiny_texture", "", ""),
+                  ):
+                      path = form[key].removeprefix("assets/minemon/" + source_prefix)
+                      assert z.getinfo("assets/minemon_gen1/" + target_prefix + path).file_size > 0
+              assert "assets/minemon_gen1/licenses/pokemon/regional/mit-pokecubemobs.txt" in z.namelist()
           jar.rename(f"distribution/minemon-{version}-1.21.11-neoforge.jar")
           PYTHON
           version=$(python3 tools/minemon_version.py)

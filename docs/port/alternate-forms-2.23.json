@@ -1,0 +1,96 @@
+{
+  "repository": "https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4",
+  "license": "MIT",
+  "forms": {
+    "shaymin-sky": {
+      "species": "shaymin",
+      "number": 492,
+      "form": "sky",
+      "source_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/shaymin-sky.x3d": "94d3947eddc2fb87397afbfeaac263760a90878fe9a49a6c20b5e8980dc5eed7",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/shaymin-sky.xml": "4db04a2013b6e720471c7b986bd69b5e3dfbf06d9c2663a7a44a8f684af366f7",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/shaymin-sky.json": "f6039e8ad5540776f290647f7a1d20c96cdf15cbec9e26c79d22a372c9cd66f1",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/shaymin-sky.png": "43759864b18b7a87b8c31b2b50fe68c9e5058958b4e5dabd9c3ac0a46859b29e",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/shaymin-sky_face.png": "a53771373c3aced76d26ea3d0b3828870d19a68bbf989d0b36cbb21a1f1376a4",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/shaymin-sky_face_s.png": "0dfb5bf56601931b7f6f671280c6cf69fd2c5e236bafb99f4302167454657aed",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/shaymin-sky_s.png": "7af2fd5250a9c3a00c273c6132b9a321658ef2d2f9537d71e757013c89d465d5"
+      },
+      "animation_bindings": {
+        "ground_idle": "animation.shaymin-sky.ground_idle",
+        "ground_walk": "animation.shaymin-sky.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "air_idle": "animation.shaymin-sky.air_idle",
+        "air_fly": "animation.shaymin-sky.air_fly",
+        "air_fast": "increased flight cadence and forward pitch",
+        "sleep": "animation.shaymin-sky.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "runtime_assets": {
+        "model": "geo/shaymin-sky_pokecube_mobs/shaymin-sky.geo.json",
+        "animation": "animations/shaymin-sky_pokecube_mobs/shaymin-sky.animation.json",
+        "texture": "textures/pokemon/shaymin-sky_pokecube_mobs/shaymin-sky.png",
+        "shiny_texture": "textures/pokemon/shaymin-sky_pokecube_mobs/shaymin-sky_shiny.png"
+      }
+    },
+    "zygarde-10": {
+      "species": "zygarde",
+      "number": 718,
+      "form": "ten_percent",
+      "source_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/zygarde-10.x3d": "0363d52ba60ef2f97d102974f6c2dfac66c70dcd00729ecfa8422a5738488588",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/zygarde-10.xml": "7688b5c244671d8d9b7aedf3d3c15896b253dbb04c49582c730f33bf79a06a81",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/zygarde-10.json": "55c808eacd3e3307e587630d60a7bc85494b02721456bbb7d8a96774004b4d4b",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde-10.png": "f8472240fafb2497cadebcaac11732a0520b81ab9688c93ead86f5d5a159d89d",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde-10_eye.png": "4422713ce762e2421629a89ccc73077c3e6ed11142f868fd94c88e3c1c595645",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde-10_eye_s.png": "bd362e057c8a5d9842a7d3fe52e0ceae393e6a921c695578b1c240a8139a8a95",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde-10_s.png": "8225a254b9ed5b485170b2e1c00cc113efae458545368b3b149430c485e7c2b0"
+      },
+      "animation_bindings": {
+        "ground_idle": "animation.zygarde-10.ground_idle",
+        "ground_walk": "animation.zygarde-10.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.zygarde-10.sleep",
+        "physical_attack": "windup and strike on head",
+        "recoil": "root recoil and recovery"
+      },
+      "runtime_assets": {
+        "model": "geo/zygarde-10_pokecube_mobs/zygarde-10.geo.json",
+        "animation": "animations/zygarde-10_pokecube_mobs/zygarde-10.animation.json",
+        "texture": "textures/pokemon/zygarde-10_pokecube_mobs/zygarde-10.png",
+        "shiny_texture": "textures/pokemon/zygarde-10_pokecube_mobs/zygarde-10_shiny.png"
+      }
+    },
+    "zygarde-complete": {
+      "species": "zygarde",
+      "number": 718,
+      "form": "complete",
+      "source_sha256": {
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/zygarde-complete.x3d": "3e66731b78e5313a18561d3478f407361c4f8b804dd27595fde247221bef414b",
+        "pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob/zygarde-complete.xml": "3e328e37845239db84709e801c964a24b37f1c5945830ab3329cd11fe93feab5",
+        "pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries/zygarde-complete.json": "297cea0a3fdd806a0f9af095ee72adee12b9ab32c9cdb21fbfdb1c80f9cff174",
+        "LICENSE": "9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde-complete.png": "1750e31c303eedc8ffe6ab3f6650611ca3c65b3544cb8b0869d0139a28bb9c8c",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde-complete_s.png": "029b80662dc3ed5887ecb0bbbccd52c5426217f4c3197ac5b1ef9f309559dd58",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde100head.png": "1d0033b329bb05e68e1fa60ad505d50bbb0916a9424df4561c59a26e04d8da77",
+        "pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob/zygarde100head_s.png": "36fcd719e2dd7be2859df659dc2a1ff5a2f11a7c2c99581d4e4a409a5e82f32e"
+      },
+      "animation_bindings": {
+        "ground_idle": "animation.zygarde-complete.ground_idle",
+        "ground_walk": "animation.zygarde-complete.ground_walk",
+        "ground_run": "retimed gait with forward weight shift",
+        "sleep": "animation.zygarde-complete.sleep",
+        "physical_attack": "windup and strike on body",
+        "recoil": "root recoil and recovery"
+      },
+      "runtime_assets": {
+        "model": "geo/zygarde-complete_pokecube_mobs/zygarde-complete.geo.json",
+        "animation": "animations/zygarde-complete_pokecube_mobs/zygarde-complete.animation.json",
+        "texture": "textures/pokemon/zygarde-complete_pokecube_mobs/zygarde-complete.png",
+        "shiny_texture": "textures/pokemon/zygarde-complete_pokecube_mobs/zygarde-complete_shiny.png"
+      }
+    }
+  }
+}

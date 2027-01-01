@@ -28,34 +28,45 @@ public final class StartupCheck {
             throw new IllegalStateException("Registration does not match the runtime catalog");
         int clips=0;
         var rendererModel = new MinemonModel();
-        for (var d : SpeciesDefinitions.ALL.values()) {
-            var model = id(d.model().replace("assets/minemon/geo/", "").replace(".geo.json",""));
-            var file = id(d.animation().replace("assets/minemon/animations/","").replace(".animation.json",""));
-            var texture = id(d.texture().replace("assets/minemon/",""));
-            ModEntities.SPECIES.get(d.slug()).get();
-            if (!GeckoLibResources.getBakedModels().cache().containsKey(model) || mc.getResourceManager().getResource(texture).isEmpty())
-                throw new IllegalStateException("Missing model or texture for "+d.slug());
-            if (model.getPath().contains("_pokecube_mobs/") && !hasSurface(rendererModel.getBakedModel(model).topLevelBones()))
-                throw new IllegalStateException("No baked mesh surface for " + d.slug());
-            if (d.shinyTexture() != null && mc.getResourceManager().getResource(id(
-                    d.shinyTexture().replace("assets/minemon/", ""))).isEmpty())
-                throw new IllegalStateException("Missing shiny texture for " + d.slug());
-            var baked = GeckoLibResources.getBakedAnimations().cache().get(file);
-            for (var binding : d.clips().entrySet()) {
-                if (d.nationalPokedexNumber() <= 151 && !binding.getValue().contains(".minemon_kanto_")) continue;
-                if (baked == null || baked.getAnimation(binding.getValue()) == null)
-                    throw new IllegalStateException("Missing " + binding.getKey() + " clip for " + d.slug());
-            }
-            try (var reader = mc.getResourceManager().openAsReader(id(d.animation().replace("assets/minemon/", "geckolib/")))) {
-                var expected = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("animations");
-                for(String name : expected.keySet()) {
-                    if (baked==null || baked.getAnimation(name)==null) throw new IllegalStateException("Missing animation "+name);
-                    clips++;
-                }
+        int forms = 0;
+        for (var definition : SpeciesDefinitions.ALL.values()) {
+            ModEntities.SPECIES.get(definition.slug()).get();
+            clips += checkAssets(mc, rendererModel, definition);
+            for (var form : definition.modelForms().values()) {
+                clips += checkAssets(mc, rendererModel, form);
+                forms++;
             }
         }
-        System.out.println("MINEMON STARTUP PASS species="+ModEntities.SPECIES.size()+" clips="+clips);
+        System.out.println("MINEMON STARTUP PASS species="+ModEntities.SPECIES.size()+" clips="+clips+" forms="+forms);
         mc.stop();
+    }
+
+    private static int checkAssets(Minecraft mc, MinemonModel rendererModel, SpeciesDefinitions.Definition d) throws Exception {
+        int clips = 0;
+        var model = id(d.model().replace("assets/minemon/geo/", "").replace(".geo.json",""));
+        var file = id(d.animation().replace("assets/minemon/animations/","").replace(".animation.json",""));
+        var texture = id(d.texture().replace("assets/minemon/",""));
+        if (!GeckoLibResources.getBakedModels().cache().containsKey(model) || mc.getResourceManager().getResource(texture).isEmpty())
+            throw new IllegalStateException("Missing model or texture for "+d.slug());
+        if (model.getPath().contains("_pokecube_mobs/") && !hasSurface(rendererModel.getBakedModel(model).topLevelBones()))
+            throw new IllegalStateException("No baked mesh surface for " + d.slug());
+        if (d.shinyTexture() != null && mc.getResourceManager().getResource(id(
+                d.shinyTexture().replace("assets/minemon/", ""))).isEmpty())
+            throw new IllegalStateException("Missing shiny texture for " + d.slug());
+        var baked = GeckoLibResources.getBakedAnimations().cache().get(file);
+        for (var binding : d.clips().entrySet()) {
+            if (d.nationalPokedexNumber() <= 151 && !binding.getValue().contains(".minemon_kanto_")) continue;
+            if (baked == null || baked.getAnimation(binding.getValue()) == null)
+                throw new IllegalStateException("Missing " + binding.getKey() + " clip for " + d.slug());
+        }
+        try (var reader = mc.getResourceManager().openAsReader(id(d.animation().replace("assets/minemon/", "geckolib/")))) {
+            var expected = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("animations");
+            for(String name : expected.keySet()) {
+                if (baked==null || baked.getAnimation(name)==null) throw new IllegalStateException("Missing animation "+name);
+                clips++;
+            }
+        }
+        return clips;
     }
 
     private static boolean hasSurface(GeoBone[] bones) {

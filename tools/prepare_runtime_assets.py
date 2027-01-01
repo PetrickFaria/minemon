@@ -8,7 +8,11 @@ preview_bounds={}
 from preview_bounds import mesh_bounds
 from kanto_animations import prepare_kanto_animations
 manifest=root/'data/minemon_gen1/runtime_species.json'
-definitions={d['animation'].replace('assets/minemon/','assets/minemon_gen1/'):d for d in json.loads(manifest.read_text())} if manifest.exists() else {}
+definitions={}
+if manifest.exists():
+ for species in json.loads(manifest.read_text()):
+  for definition in (species, *species.get('model_forms', {}).values()):
+   definitions[definition['animation'].replace('assets/minemon/', 'assets/minemon_gen1/')]=definition
 def add_pose_animation(data, geo, d, name, kind):
  animations=data.setdefault('animations',{})
  if name in animations:return

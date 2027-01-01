@@ -34,7 +34,7 @@ neoForge {
              'clientSmokeAudio','clientSmokeAlakazamPose','clientSmokePatrol','clientSmokeGhostLine',
              'clientSmokeGhostLinePersistence','clientSmokeWildCapture','clientSmokeWildCaptureReopen','clientSmokeStates',
              'clientSmokePokemonManagement','clientSmokeRegions','clientSmokeRegionsReopen','clientSmokeRegionsMultiplayer',
-             'clientSmokeRegionsCatalog','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
+             'clientSmokeRegionsCatalog','clientSmokeForms','clientSmokeFormsReopen','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
                 systemProperty "minemon.$key", project.hasProperty(key).toString()
             }
             systemProperty 'minemon.referenceDir', project.file('tools/reference').absolutePath
@@ -102,6 +102,9 @@ processResources {
         // Pokémon recordings remain in the source archive for provenance, but are never
         // copied into the distributable JAR. User-provided files live under config/minemon.
         def runtimePaths = runtimeDefinitions.collectMany { d -> [d.model,d.texture] + (d.shiny_texture ? [d.shiny_texture] : []) + (d.texture_sequence?.frames ?: []) + (d.shiny_texture_sequence?.frames ?: []) + (d.texture_forms?.values()?.collectMany { [it.texture, it.shiny_texture] } ?: []) + ((d.generated_static_animation && !new File(sourceRoot,d.animation).isFile()) ? [] : [d.animation]) + d.licenses + (d.flame_texture ? [d.flame_texture] : []) }.unique() + sourceFireFrames
+        runtimePaths += runtimeDefinitions.collectMany { species ->
+            species.model_forms?.values()?.collectMany { [it.model, it.animation, it.texture, it.shiny_texture] } ?: []
+        }
         runtimePaths = runtimePaths.unique()
         runtimeDefinitions.each { d -> runtimePaths << "assets/minemon/models/item/${d.slug}_spawn_egg.json" }
         runtimePaths.unique().each { path ->

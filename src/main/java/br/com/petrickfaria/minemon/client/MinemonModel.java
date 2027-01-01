@@ -47,13 +47,13 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
     }
 
     public Identifier getTextureResource(MinemonCreature entity) {
-        var definition = br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get(entity.getSpeciesSlug());
-        var form = definition == null ? null : definition.textureForms().get(entity.textureForm());
+        var definition = entity.appearance();
+        var form = definition.textureForms().get(entity.textureForm());
         if (form != null) {
             String path = entity.isShiny() ? form.shiny() : form.texture();
             return Identifier.fromNamespaceAndPath(Minemon.MOD_ID, path.substring("assets/minemon/".length()));
         }
-        var sequence = definition == null ? null : entity.isShiny() && definition.shinyTexture() != null
+        var sequence = entity.isShiny() && definition.shinyTexture() != null
                 ? definition.shinyTextureSequence() : definition.textureSequence();
         if (sequence != null) {
             String path = sequence.frameAt(entity.tickCount).substring("assets/minemon/".length());
@@ -395,7 +395,7 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
     }
 
     private Identifier location(MinemonCreature entity, String category, String fallback) {
-        String path = SpeciesAssetIndex.resource(entity.getSpeciesSlug(), category, fallback);
+        String path = SpeciesAssetIndex.resource(entity.appearance(), category, fallback);
         if (category.equals("models")) path = path.substring("geo/".length()).replace(".geo.json", "");
         if (category.equals("animations")) path = path.substring("animations/".length()).replace(".animation.json", "");
         return Identifier.fromNamespaceAndPath(Minemon.MOD_ID, path);

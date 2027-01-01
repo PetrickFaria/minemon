@@ -1,6 +1,5 @@
 package br.com.petrickfaria.minemon.client;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
-import br.com.petrickfaria.minemon.entity.SpeciesDefinitions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -59,7 +58,7 @@ public class MinemonRenderer extends GeoEntityRenderer<MinemonCreature, MinemonR
   if(validationInput!=null)validationInput.accept(entity);
   MotionQueries.update(entity);
   super.extractRenderState(entity,state,partialTick);
-  var d=SpeciesDefinitions.get(entity.getSpeciesSlug());
+  var d=entity.appearance();
   float shadowScale=switch(entity.getSpeciesSlug()){
    case "gastly" -> 0.5F;
    case "electabuzz" -> 1.5F;
@@ -70,8 +69,8 @@ public class MinemonRenderer extends GeoEntityRenderer<MinemonCreature, MinemonR
   state.modelScale=scale;
   state.choices=showEncounterChoices(entity);
   if(!entity.isPokecPreview()){
-   double vertical=entity.isDefeated()?br.com.petrickfaria.minemon.entity.ModelMetrics.defeatedOffset(entity.getSpeciesSlug(),scale)
-       :br.com.petrickfaria.minemon.entity.ModelMetrics.floatOffset(entity.getSpeciesSlug(),scale);
+   double vertical=entity.isDefeated()?br.com.petrickfaria.minemon.entity.ModelMetrics.defeatedOffset(d.slug(),scale)
+       :br.com.petrickfaria.minemon.entity.ModelMetrics.floatOffset(d.slug(),scale);
    if(entity.getSpeciesSlug().equals("gyarados")&&entity.isInWater()&&!entity.isSleeping()
        &&!entity.isNightResting()&&!entity.isOrderedToSit()&&!entity.isDefeated()){
     double surface=br.com.petrickfaria.minemon.entity.WaterMovementGoal.restSurfaceAt(entity,entity.blockPosition());

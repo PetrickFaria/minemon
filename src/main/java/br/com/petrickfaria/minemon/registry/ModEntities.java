@@ -20,7 +20,7 @@ public final class ModEntities {
  private static Map<String,Supplier<EntityType<MinemonCreature>>> register(){
   Map<String,Supplier<EntityType<MinemonCreature>>> map=new LinkedHashMap<>();
   for(var d:SpeciesDefinitions.ALL.values())map.put(d.slug(),ENTITIES.register(d.slug(),id->{
-   EntityType.EntityFactory<MinemonCreature> factory=SpeciesBehaviorProfiles.canFly(d.slug())?MinemonFlyingCreature::new:
+   EntityType.EntityFactory<MinemonCreature> factory=SpeciesBehaviorProfiles.canFly(d.slug())||d.hasFlyingForm()?MinemonFlyingCreature::new:
        SpeciesBehaviorProfiles.waterCapable(d.slug())?MinemonAquaticCreature::new:MinemonCreature::new;
    float width = d.nationalPokedexNumber() > 151 ? d.width() : ModelMetrics.width(d.slug(), d.scale());
    float height = d.nationalPokedexNumber() > 151 ? d.height() : ModelMetrics.height(d.slug(), d.scale());

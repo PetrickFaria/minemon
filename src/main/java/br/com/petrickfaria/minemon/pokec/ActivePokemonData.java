@@ -95,6 +95,8 @@ public final class ActivePokemonData extends SavedData {
         record.putFloat("Health", pokemon.getHealth());
         record.putInt("MinemonPokemonExperienceHalfUnits", pokemon.getPokemonExperienceHalfUnits());
         record.putBoolean("MinemonShiny", pokemon.isShiny());
+        if (pokemon.textureForm().isEmpty()) record.remove("MinemonTextureForm");
+        else record.putString("MinemonTextureForm", pokemon.textureForm());
     }
 
     private static String behaviorOf(br.com.petrickfaria.minemon.entity.MinemonCreature pokemon) {

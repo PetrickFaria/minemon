@@ -4,7 +4,16 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 public final class SpeciesDefinitions {
- public record Definition(int nationalPokedexNumber,String slug,String name,String model,String texture,String shinyTexture,String animation,String mode,float scale,float width,float height,double health,double attack,double speed,int eggBase,int eggSpots,String idle,String walk,String movementFallback,int attackTicks,Map<String,String> clips,TextureSequence textureSequence,TextureSequence shinyTextureSequence,Map<String,TextureForm> textureForms) {}
+ public record Definition(int nationalPokedexNumber,String slug,String name,String model,String texture,String shinyTexture,String animation,String mode,float scale,float width,float height,double health,double attack,double speed,int eggBase,int eggSpots,String idle,String walk,String movementFallback,int attackTicks,Map<String,String> clips,TextureSequence textureSequence,TextureSequence shinyTextureSequence,Map<String,TextureForm> textureForms,Map<String,Definition> modelForms) {
+  public boolean hasFlyingForm() {
+   return modelForms.values().stream().anyMatch(form -> form.mode().equals("air"));
+  }
+  public String nextModelForm(String current) {
+   var forms = new ArrayList<>(modelForms.keySet());
+   int next = forms.indexOf(current) + 1;
+   return next == forms.size() ? "" : forms.get(next);
+  }
+ }
  public record TextureForm(String texture, String shiny) {}
  public record TextureSequence(List<String> frames, int fps, boolean loop) {
   public String frameAt(int tick) {
@@ -18,7 +27,14 @@ public final class SpeciesDefinitions {
   try(InputStream in=SpeciesDefinitions.class.getResourceAsStream("/data/minemon_gen1/runtime_species.json")) {
    if(in==null)throw new IllegalStateException("Missing runtime species manifest");
    for(JsonElement element:JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonArray()) {
-    JsonObject o=element.getAsJsonObject();Map<String,String> clips=new HashMap<>();o.getAsJsonObject("clips").entrySet().forEach(e->clips.put(e.getKey(),e.getValue().getAsString()));
+    Definition d=readDefinition(element.getAsJsonObject(), false);
+    if(result.put(d.slug(),d)!=null)throw new IllegalStateException("Duplicate species "+d.slug());
+   }
+  }catch(Exception e){throw new IllegalStateException("Could not load runtime species",e);}
+  return Collections.unmodifiableMap(result);
+ }
+ private static Definition readDefinition(JsonObject o, boolean alternate) {
+    Map<String,String> clips=new HashMap<>();o.getAsJsonObject("clips").entrySet().forEach(e->clips.put(e.getKey(),e.getValue().getAsString()));
     String slug=str(o,"slug");
     if(slug.equals("alakazam"))clips.put("meditate","animation.alakazam.meditate");
     CompatibleLocomotion.apply(slug,clips);
@@ -46,7 +62,7 @@ public final class SpeciesDefinitions {
      case "victreebel" -> (1.46F*0.85F*0.90F)/o.get("scale").getAsFloat();
      default -> 1.0F;
     };
-    var profile=SpeciesBehaviorProfiles.profile(slug);
+    var profile=alternate ? null : SpeciesBehaviorProfiles.profile(slug);
     boolean ground=profile==SpeciesBehaviorProfiles.Profile.GROUND||profile==SpeciesBehaviorProfiles.Profile.GROUND_FLIGHT
         ||profile==SpeciesBehaviorProfiles.Profile.GROUND_FLOAT_CYCLE||profile==SpeciesBehaviorProfiles.Profile.WATER_VISITOR;
     String idle=ground?clips.getOrDefault("ground_idle",str(o,"idle")):str(o,"idle");
@@ -60,11 +76,15 @@ public final class SpeciesDefinitions {
      JsonObject textures = form.getValue().getAsJsonObject();
      forms.put(form.getKey(), new TextureForm(str(textures, "texture"), str(textures, "shiny_texture")));
     });
-    Definition d=new Definition(o.get("nationalPokedexNumber").getAsInt(),str(o,"slug"),str(o,"name"),str(o,"model"),str(o,"texture"),o.has("shiny_texture")?str(o,"shiny_texture"):null,str(o,"animation"),str(o,"mode"),o.get("scale").getAsFloat()*factor,width,height,o.get("health").getAsDouble(),o.get("attack").getAsDouble(),o.get("speed").getAsDouble(),o.get("eggBase").getAsInt(),o.get("eggSpots").getAsInt(),idle,walk,fallback,o.has("attackTicks")?o.get("attackTicks").getAsInt():0,Collections.unmodifiableMap(clips),sequence(o,"texture_sequence"),sequence(o,"shiny_texture_sequence"),Map.copyOf(forms));
-    if(result.put(d.slug(),d)!=null)throw new IllegalStateException("Duplicate species "+d.slug());
-   }
-  }catch(Exception e){throw new IllegalStateException("Could not load runtime species",e);}
-  return Collections.unmodifiableMap(result);
+    Map<String,Definition> modelForms = new LinkedHashMap<>();
+    if (o.has("model_forms")) o.getAsJsonObject("model_forms").entrySet().forEach(form -> {
+     var appearance = o.deepCopy();
+     for (String key : List.of("model_forms", "texture_forms", "texture_sequence", "shiny_texture_sequence"))
+      appearance.remove(key);
+     form.getValue().getAsJsonObject().entrySet().forEach(asset -> appearance.add(asset.getKey(), asset.getValue()));
+     modelForms.put(form.getKey(), readDefinition(appearance, true));
+    });
+    return new Definition(o.get("nationalPokedexNumber").getAsInt(),str(o,"slug"),str(o,"name"),str(o,"model"),str(o,"texture"),o.has("shiny_texture")?str(o,"shiny_texture"):null,str(o,"animation"),str(o,"mode"),o.get("scale").getAsFloat()*factor,width,height,o.get("health").getAsDouble(),o.get("attack").getAsDouble(),o.get("speed").getAsDouble(),o.get("eggBase").getAsInt(),o.get("eggSpots").getAsInt(),idle,walk,fallback,o.has("attackTicks")?o.get("attackTicks").getAsInt():0,Collections.unmodifiableMap(clips),sequence(o,"texture_sequence"),sequence(o,"shiny_texture_sequence"),Map.copyOf(forms),Collections.unmodifiableMap(modelForms));
  }
  private static TextureSequence sequence(JsonObject species, String key) {
   if (!species.has(key)) return null;
@@ -77,5 +97,9 @@ public final class SpeciesDefinitions {
  }
  private static String str(JsonObject o,String key){return o.get(key).getAsString();}
  public static Definition get(String slug){return ALL.get(slug);}
+ public static Definition appearance(String species, String form) {
+  var base = get(species);
+  return base.modelForms().getOrDefault(form, base);
+ }
  private SpeciesDefinitions(){}
 }

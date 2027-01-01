@@ -11,13 +11,14 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 
 from import_cobblemon_184 import sha, write
-from johto_animations import pulse
+from johto_animations import make_animations, pulse
 
 REVISION = 'a656c3bda3025495ae96e3dce06b349026492df4'
 LICENSE_SHA256 = '9055875ccfa30fb0ef12e5edabef46e20398c4f512e343879fa868f3fdaabb0a'
 SLUGS = ('raikou', 'entei', 'suicune', 'celebi', 'castform', 'uxie', 'mesprit', 'azelf', 'heatran',
          'phione', 'manaphy', 'shaymin', 'arceus', 'cobalion', 'terrakion', 'zygarde', 'koraidon', 'miraidon')
 FORMS = {'shaymin': 'shaymin-land', 'zygarde': 'zygarde-50'}
+ALTERNATE_FORMS = {'shaymin-sky': 'GROUND_FLIGHT', 'zygarde-10': 'GROUND', 'zygarde-complete': 'GROUND'}
 MODEL_DIR = Path('pokecube_mobs/assets/pokecube_mobs/models/entity/pokemob')
 TEXTURE_DIR = Path('pokecube_mobs/assets/pokecube_mobs/textures/entity/pokemob')
 DATA_DIR = Path('pokecube_mobs/data/pokecube_mobs/database/pokemobs/pokedex_entries')
@@ -304,7 +305,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help=f'Asset checkout of PokecubeMobs {REVISION}')
     parser.add_argument('audit_dir', type=Path, help='Regional importer staging directory')
-    parser.add_argument('--only', choices=SLUGS, nargs='+', default=SLUGS)
+    parser.add_argument('--only', choices=SLUGS + tuple(ALTERNATE_FORMS), nargs='+', default=SLUGS)
     args = parser.parse_args()
     source = args.source
     license_file = source / 'LICENSE'
@@ -334,7 +335,10 @@ def main():
         geometry = pack_mesh(slug, bones, surfaces, size, maps, texture_names)
         path = output/(slug+'.geo.json')
         path.write_text(json.dumps(geometry, separators=(',', ':'))+'\n')
-        write(output/(slug+'.animation.json'), bind_animations(slug, bones, definition))
+        animation = bind_animations(slug, bones, definition)
+        if slug in ALTERNATE_FORMS:
+            clips, provenance, ticks = make_animations(slug, geometry, animation, ALTERNATE_FORMS[slug], 'minemon_regional')
+        write(output/(slug+'.animation.json'), animation)
 
         authored = [model, config, stats, license_file, *sorted(texture_sources)]
         global_pose = definition.find("./phase[@name='global']")
@@ -347,6 +351,8 @@ def main():
             'hitbox': {'width': dimensions.get('width', max(.45, dimensions['height']*.63)),
                        'height': dimensions['height'], 'fixed': True}
         }
+        if slug in ALTERNATE_FORMS:
+            selected[slug].update(clips=clips, animation_provenance=provenance, attackTicks=ticks)
         print(f'{slug}: {len(bones)} joints, {sum(len(part["triangles"])//3 for part in geometry["minemon_mesh"].values())} triangles, {size[0]}x{size[1]} texture')
     write(index_file, selected)
 

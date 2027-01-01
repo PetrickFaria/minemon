@@ -85,7 +85,8 @@ by Xcavalier and contributors under CC BY-NC 4.0. Minemon adapts the clips for
 its movement and combat controller. The regional audit records the source
 members and checksums.
 
-The other 18 assets used to complete the selected Pokédex come from
+The assets for the remaining 18 species, Shaymin's Sky Forme and Zygarde's
+10% and Complete Formes come from
 [PokecubeMobs by Thutmose and contributors](https://github.com/Pokecube-Development/PokecubeMobs/tree/a656c3bda3025495ae96e3dce06b349026492df4).
 The upstream repository is dedicated to models and datapack resources and
 publishes these assets under the MIT License. The verbatim notice is bundled

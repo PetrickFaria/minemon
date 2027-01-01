@@ -51,6 +51,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     private final java.util.Map<String,Integer> previewMeshFrames=new java.util.HashMap<>();
     private final java.util.Set<String> calibratedPreviews=new java.util.HashSet<>();
     private final java.util.Set<String> rasterFramedPreviews=new java.util.HashSet<>();
+    private String renderedPreviewAsset;
     private final java.util.Map<String,String> previewCalibrationDiagnostics=new java.util.HashMap<>();
     private boolean lastPreviewFrameWithinTarget;
     private boolean lastPreviewFrameOutsideTarget;
@@ -234,6 +235,9 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     public List<UUID> visibleRosterForSmokeTest() { return collectionRows().stream().map(CapturedPokemon::id).toList(); }
     public UUID selectedCaptureForSmokeTest() { var selected = selectedCapture(); return selected == null ? null : selected.id(); }
     public String selectedTextureFormForSmokeTest() { var selected = selectedCapture(); return selected == null ? "" : selected.textureForm(); }
+    public boolean clickFormForSmokeTest() {
+        return mouseClicked(leftPos + 343 * uiScale, topPos + 172 * uiScale, 0);
+    }
     public List<String> visibleSpeciesForSmokeTest() { return collectionRows().stream().map(CapturedPokemon::species).toList(); }
     public int collectionScrollForSmokeTest() { return collectionScroll; }
     public boolean scrollCollectionForSmokeTest(double wheel) {
@@ -357,6 +361,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
     @Override protected void renderLabels(GuiGraphics pose, int mouseX, int mouseY) { }
 
     @Override protected void renderBg(GuiGraphics pose, float partialTick, int mouseX, int mouseY) {
+        renderedPreviewAsset = null;
         pose.pose().pushMatrix();
         pose.pose().translate(leftPos, topPos);
         pose.pose().pushMatrix();
@@ -470,6 +475,16 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         String vitals = String.format(Locale.ROOT, "Vida %.0f / %.0f  ·  Dano %.0f", selected.health(), selected.maxHealth(), damage);
         MinemonGui.text(pose, font, vitals, 157, 159, 0xFF404040);
         MinemonGui.text(pose, font, selected.stored() ? "Recolhido" : "Ativo", 157, 170, 0xFF404040);
+        if (!SpeciesDefinitions.get(selected.species()).modelForms().isEmpty()) {
+            String form = switch (selected.textureForm()) {
+                case "sky" -> "Forma Céu";
+                case "ten_percent" -> "Forma 10%";
+                case "complete" -> "Forma Completa";
+                default -> selected.species().equals("shaymin") ? "Forma Terra" : "Forma 50%";
+            };
+            MinemonGui.text(pose, font, form, 214, 170, 0xFF404040);
+            drawButton(pose, 305, 166, 79, 14, "Mudar forma", !selected.stored(), mouseX, mouseY);
+        }
         if (!selected.stored()) {
             drawButton(pose, 156, 181, 70, 17, "Seguir", true, mouseX, mouseY);
             drawButton(pose, 235, 181, 70, 17, "Sentar", true, mouseX, mouseY);
@@ -711,9 +726,11 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
             drawCentered(pose, "Modelo disponível no mundo", x, y, 0xFF404040);
             return;
         }
-        MinemonCreature entity = previews.computeIfAbsent(species.slug(), slug -> {
+        var def = SpeciesDefinitions.appearance(species.slug(), form);
+        String asset = def.slug();
+        MinemonCreature entity = previews.computeIfAbsent(asset, slug -> {
             calibratedPreviews.remove(slug);rasterFramedPreviews.remove(slug);previewMeshFrames.remove(slug);previewFits.remove(slug);previewCalibrationDiagnostics.remove(slug);
-            var type = ModEntities.SPECIES.get(slug);
+            var type = ModEntities.SPECIES.get(species.slug());
             if (type == null) return null;
             MinemonCreature preview = type.get().create(mc.level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             if (preview != null) {
@@ -729,8 +746,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         entity.setYRot(0.0F);
         entity.yRotO = entity.getYRot();
         entity.yBodyRot=entity.yBodyRotO=0;entity.yHeadRot=entity.yHeadRotO=0;
-        var def = SpeciesDefinitions.get(species.slug());
-        var fit = previewFits.computeIfAbsent(species.slug(),slug->PreviewBounds.fit(slug,def.scale()));
+        var fit = previewFits.computeIfAbsent(asset,slug->PreviewBounds.fit(slug,def.scale()));
         previewYaw += net.minecraft.util.Mth.wrapDegrees(targetPreviewYaw-previewYaw)*.25F;
         previewPitch += (targetPreviewPitch-previewPitch)*.25F;
         float scale = fit.scale();
@@ -748,7 +764,8 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
 
         // The GUI is deferred. Read back only after the picture-in-picture
         // pass and its background have been composited onto the main target.
-        String slug=species.slug();
+        String slug=asset;
+        renderedPreviewAsset = asset;
         int frames=previewMeshFrames.merge(slug,1,Integer::sum);
         if(frames<8 || frames>70 || pendingReadback || rasterFramedPreviews.contains(slug))return;
         previewCalibrationDiagnostics.put(slug,"queued frame="+frames+" initial="+fit);
@@ -771,7 +788,7 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         previewCalibrationDiagnostics.put(slug,"submitted frame="+frames+" initial="+fit);
         net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
             pendingReadback=false;
-            if(mc.screen!=this || !slug.equals(selectedSlug)) { image.close();return; }
+            if(mc.screen!=this || !slug.equals(renderedPreviewAsset)) { image.close();return; }
             if(lastPreviewImage!=null)lastPreviewImage.close();
             lastPreviewImage=image;
             var framed=frameVisiblePixels(fit,image);
@@ -863,6 +880,10 @@ public final class PokecScreen extends AbstractContainerScreen<PokecMenu> {
         }
         var selected = selectedCapture();
         if (selected == null) return false;
+        if (inRect(x,y,305,166,79,14) && !SpeciesDefinitions.get(selected.species()).modelForms().isEmpty()) {
+            if (!selected.stored()) MinemonNetwork.cyclePokemonForm(selected.id(), menu.containerId);
+            return true;
+        }
         if (inRect(x,y,152,44,232,88)) {
             draggingPreview = true;
             return true;

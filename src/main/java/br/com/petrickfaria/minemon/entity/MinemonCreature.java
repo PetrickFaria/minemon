@@ -164,7 +164,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         this.entityData.set(POKEMON_RARITY, br.com.petrickfaria.minemon.pokec.PokecEconomy.get().rarity(this.getSpeciesSlug()));
         this.refreshPokemonXpThreshold();
         this.refreshPokemonAttributes(0); this.setHealth(this.getMaxHealth());
-        if(!this.isAquaticSpecies()&&!SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug())){
+        if(!this.isAquaticSpecies()&&!this.canUseFlightNavigation()){
             this.moveControl=new WaterAwareMoveControl(this);
             this.dryNavigation=this.navigation;this.escapeNavigation=new EscapeNavigation(this,level);
         }
@@ -173,7 +173,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     }
 
     @Override public void travel(net.minecraft.world.phys.Vec3 input){
-        if(!this.level().isClientSide()&&!this.isAquaticSpecies()&&!SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug()))
+        if(!this.level().isClientSide()&&!this.isAquaticSpecies()&&!this.canUseFlightNavigation())
             this.setNoGravity(this.isInWater());
         if (isDefeated() || this.isOrderedToSit() && !(isNightResting()&&getSpeciesSlug().equals("gyarados"))) {
             input=net.minecraft.world.phys.Vec3.ZERO;
@@ -213,13 +213,27 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         if(followRange!=null)followRange.setBaseValue(perceptionRange());
         if (!level().isClientSide()) br.com.petrickfaria.minemon.pokec.ActivePokemonData.register(this);
     }
-    public boolean isFlyingSpecies() { return SpeciesBehaviorProfiles.isAirborne(this.getSpeciesSlug())
-            &&!(this.isNightResting()&&SpeciesBehaviorProfiles.landsForNightRest(this.getSpeciesSlug()))
+    private boolean canUseFlightNavigation() {
+        return SpeciesBehaviorProfiles.canFly(getSpeciesSlug()) || SpeciesDefinitions.get(getSpeciesSlug()).hasFlyingForm();
+    }
+    private boolean isFlyingForm() {
+        var base = SpeciesDefinitions.get(getSpeciesSlug());
+        var form = base.modelForms().get(textureForm());
+        return form != null && form.mode().equals("air");
+    }
+    private boolean landsForNightRest() {
+        return isFlyingForm() || SpeciesBehaviorProfiles.landsForNightRest(getSpeciesSlug());
+    }
+    private SpeciesBehaviorProfiles.Profile locomotionProfile() {
+        return isFlyingForm() ? SpeciesBehaviorProfiles.Profile.FLYER : SpeciesBehaviorProfiles.profile(getSpeciesSlug());
+    }
+    public boolean isFlyingSpecies() { return (isFlyingForm() || SpeciesBehaviorProfiles.isAirborne(this.getSpeciesSlug()))
+            &&!(this.isNightResting()&&landsForNightRest())
             ||this.entityData.get(NATURAL_FLIGHT)&&!this.wantsNaturalLanding(); }
     public boolean isAquaticSpecies() { return SpeciesBehaviorProfiles.waterCapable(this.getSpeciesSlug()); }
     public boolean isFollowingOwner(){return entityData.get(FOLLOWING);}
     void setFollowingOwner(boolean value){entityData.set(FOLLOWING,value);}
-    public double followAltitude(){return new BehaviorCycle(SpeciesBehaviorProfiles.profile(getSpeciesSlug()),getSpeciesSlug()).minimumAltitude();}
+    public double followAltitude(){return new BehaviorCycle(locomotionProfile(),getSpeciesSlug()).minimumAltitude();}
     public double flightMinimum(){return isFollowingOwner()?followAltitude():naturalCycle.minimumAltitude();}
     public double flightMaximum(){return isFollowingOwner()?followAltitude():naturalCycle.maximumAltitude();}
     public double combatFlightHeight(){
@@ -363,7 +377,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         this.entityData.set(SLEEPING, sleeping);
         if (sleeping) {
             this.getNavigation().stop(); this.setTarget(null); this.stopSpontaneousRun();
-            if (this instanceof MinemonFlyingCreature) this.setNoGravity(SpeciesBehaviorProfiles.isAirborne(this.getSpeciesSlug()));
+            if (this instanceof MinemonFlyingCreature) this.setNoGravity(isFlyingForm() || SpeciesBehaviorProfiles.isAirborne(this.getSpeciesSlug()));
         } else if (this instanceof MinemonFlyingCreature) {
             this.setNoGravity(true);
         }
@@ -372,9 +386,55 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
     public boolean isShiny() { return this.entityData.get(SHINY); }
     public void setShiny(boolean shiny) { this.entityData.set(SHINY, shiny); }
     public String textureForm() { return entityData.get(TEXTURE_FORM); }
+    public SpeciesDefinitions.Definition appearance() {
+        return SpeciesDefinitions.appearance(getSpeciesSlug(), textureForm());
+    }
     public void setTextureForm(String form) {
         var definition = SpeciesDefinitions.get(getSpeciesSlug());
-        entityData.set(TEXTURE_FORM, definition != null && definition.textureForms().containsKey(form) ? form : "");
+        boolean supported = definition.textureForms().containsKey(form) || definition.modelForms().containsKey(form);
+        entityData.set(TEXTURE_FORM, supported ? form : "");
+    }
+
+    /** The server changes the form in place, so ownership and the active slot stay attached to this UUID. */
+    public boolean cycleOwnedModelForm(ServerPlayer owner) {
+        if (level().isClientSide() || !isOwnedBy(owner) || !isAlive() || isDefeated() || isPassenger() || isVehicle())
+            return false;
+        var base = SpeciesDefinitions.get(getSpeciesSlug());
+        if (base.modelForms().isEmpty()) return false;
+        String next = base.nextModelForm(textureForm());
+        var form = base.modelForms().getOrDefault(next, base);
+        var bounds = formDimensions(form).scale(getScale()).makeBoundingBox(position());
+        if (!level().noCollision(this, bounds)) {
+            owner.displayClientMessage(net.minecraft.network.chat.Component.translatableWithFallback(
+                    "message.minemon.form_no_space", "Não há espaço para esta forma."), true);
+            return false;
+        }
+        getNavigation().stop();
+        setTextureForm(next);
+        br.com.petrickfaria.minemon.pokec.ActivePokemonData.updateSnapshot(this);
+        return true;
+    }
+
+    @Override protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        var base = SpeciesDefinitions.get(getSpeciesSlug());
+        var form = base.modelForms().get(textureForm());
+        return form == null ? super.getDefaultDimensions(pose) : formDimensions(form);
+    }
+
+    private net.minecraft.world.entity.EntityDimensions formDimensions(SpeciesDefinitions.Definition form) {
+        return net.minecraft.world.entity.EntityDimensions.scalable(form.width(), form.height()).scale(getAgeScale());
+    }
+
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (!TEXTURE_FORM.equals(accessor)) return;
+        var base = SpeciesDefinitions.get(getSpeciesSlug());
+        if (!base.modelForms().isEmpty()) refreshDimensions();
+        if (this.naturalCycle != null && base.hasFlyingForm()) {
+            this.naturalCycle = new BehaviorCycle(locomotionProfile(), getSpeciesSlug(),
+                    new java.util.Random(getRandom().nextLong()));
+            if (!level().isClientSide()) syncNaturalState();
+        }
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -802,7 +862,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         this.goalSelector.addGoal(2, new ElementalCombatGoal(this));
         this.goalSelector.addGoal(3, new NaturalFollowOwnerGoal(this));
         this.goalSelector.addGoal(6, new NaturalSeparationGoal(this));
-        if (SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug())) {
+        if (canUseFlightNavigation()) {
             this.goalSelector.addGoal(0, new NaturalMovementGoals.SleepLanding(this));
             this.goalSelector.addGoal(4, new NaturalMovementGoals.AirPatrol(this));
             this.goalSelector.addGoal(5, new NaturalMovementGoals.GroundWander(this));
@@ -1108,7 +1168,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
                 double anchorY=sitAnchorY;
                 if (horizontalDistanceToSqr(sitAnchorX, sitAnchorZ) > 1.0E-8D
                         || Math.abs(getY() - anchorY) > 1.0E-8D){
-                    if(SpeciesBehaviorProfiles.landsForNightRest(getSpeciesSlug()))
+                    if(landsForNightRest())
                         move(net.minecraft.world.entity.MoverType.SELF,new net.minecraft.world.phys.Vec3(
                                 sitAnchorX-getX(),net.minecraft.util.Mth.clamp(anchorY-getY(),-.1D,.1D),sitAnchorZ-getZ()));
                     else setPos(sitAnchorX, anchorY, sitAnchorZ);
@@ -1397,8 +1457,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         boolean night=this.level().dimensionType().hasSkyLight()
                 &&SpeciesBehaviorProfiles.shouldSleep(this.getSpeciesSlug(), this.level().getDayTime());
         boolean waterRest=SpeciesBehaviorProfiles.waterCapable(this.getSpeciesSlug())&&this.isInWater();
-        boolean restingEnvironment=SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug())||waterRest||!SpeciesBehaviorProfiles.isAquatic(this.getSpeciesSlug())&&!this.isInWater();
-        boolean allowSittingFlyerToRest=this.isOrderedToSit()&&SpeciesBehaviorProfiles.canFly(this.getSpeciesSlug());
+        boolean flyer = isFlyingForm() || SpeciesBehaviorProfiles.canFly(getSpeciesSlug());
+        boolean restingEnvironment=flyer||waterRest||!SpeciesBehaviorProfiles.isAquatic(this.getSpeciesSlug())&&!this.isInWater();
+        boolean allowSittingFlyerToRest=this.isOrderedToSit()&&flyer;
         boolean allowSittingGyaradosToRest=this.isOrderedToSit()&&waterRest&&getSpeciesSlug().equals("gyarados");
         boolean eligible=restingEnvironment&&(!this.isOrderedToSit()||allowSittingFlyerToRest||allowSittingGyaradosToRest)
             &&!this.isFollowingOwner()&&!this.isNoAi()
@@ -1635,7 +1696,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
 
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == 61 && this.attackAnimationTicks <= 0) { this.attackAnimationTicks=SpeciesDefinitions.get(this.getSpeciesSlug()).attackTicks(); this.attackSequence++; }
+        if (id == 61 && this.attackAnimationTicks <= 0) { this.attackAnimationTicks=appearance().attackTicks(); this.attackSequence++; }
         else if (id == 61) { /* Let the current physical clip finish instead of restarting its first frames. */ }
         else if (id == 7) this.level().addParticle(net.minecraft.core.particles.ParticleTypes.HEART,
                 this.getX(), this.getY() + 0.5D, this.getZ(), 0.0D, 0.1D, 0.0D);
@@ -1662,9 +1723,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         String slug = this.getSpeciesSlug();
         String clip;
         boolean loop = true;
-        var definition=SpeciesDefinitions.get(slug);
-        String attack=SpeciesAssetIndex.clip(slug,"physical_attack","physical");
-        if(attack==null) attack=SpeciesAssetIndex.clip(slug,"attack","attack");
+        var definition=appearance();
+        String attack=SpeciesAssetIndex.clip(definition,"physical_attack","physical");
+        if(attack==null) attack=SpeciesAssetIndex.clip(definition,"attack","attack");
         if (this.pokecPreview) {
             // Keep the selector on this species' own idle clip even though its
             // detached preview entity does not participate in normal world AI.
@@ -1675,9 +1736,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             // readiness gate for measuring the rendered mesh.
             this.pokecIdleReady=clip!=null;
         } else if (this.isDefeated()) {
-            clip = SpeciesAssetIndex.clip(slug,"night_sleep","ground_idle");
+            clip = SpeciesAssetIndex.clip(definition,"night_sleep","ground_idle");
         } else if (this.isDeadOrDying()) {
-            clip = SpeciesAssetIndex.clip(slug, "faint", "ground_idle");
+            clip = SpeciesAssetIndex.clip(definition, "faint", "ground_idle");
             loop = false;
         } else if (this.attackAnimationTicks>0 && attack!=null) {
             clip=attack;loop=false;
@@ -1690,39 +1751,39 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             // These species have native sleep clips in the imported rigs. Keep
             // their authored closed-eye/rest poses instead of substituting swim.
             if(slug.equals("shellder")||slug.equals("cloyster")) {
-                clip=firstClip(slug,"sleep","water_sleep","night_sleep","ground_sleep");
+                clip=firstClip(definition,"sleep","water_sleep","night_sleep","ground_sleep");
             } else if(Set.of("seadra","tentacool","tentacruel").contains(slug)) {
-                clip=firstClip(slug,"water_sleep","water_idle","water_swim","surface_water_swim","surfacewater_swim","water_surface_swim");
-            } else if(Set.of("magikarp","goldeen","seaking").contains(slug)) {                clip=firstClip(slug,"water_sleep","water_swim","surface_water_swim","surfacewater_swim","water_surface_swim","water_idle");
+                clip=firstClip(definition,"water_sleep","water_idle","water_swim","surface_water_swim","surfacewater_swim","water_surface_swim");
+            } else if(Set.of("magikarp","goldeen","seaking").contains(slug)) {                clip=firstClip(definition,"water_sleep","water_swim","surface_water_swim","surfacewater_swim","water_surface_swim","water_idle");
             } else if (definition.nationalPokedexNumber() > 151) {
-                clip = firstClip(slug, "water_sleep", "water_idle");
+                clip = firstClip(definition, "water_sleep", "water_idle");
             } else {
                 // Unmentioned aquatic species retain the approved 1.64 clip.
-                clip=firstClip(slug,"water_swim","surface_water_swim","surfacewater_swim","water_surface_swim");
+                clip=firstClip(definition,"water_swim","surface_water_swim","surfacewater_swim","water_surface_swim");
             }
-            if(clip==null)clip=SpeciesAssetIndex.clip(slug,"water_idle",definition.idle());
+            if(clip==null)clip=SpeciesAssetIndex.clip(definition,"water_idle",definition.idle());
         } else if (this.isSleeping()) {
             String restKey=slug.equals("vaporeon")
                     ? (this.isInWater()?"night_sleep_water":"night_sleep_land") : "night_sleep";
-            clip = SpeciesAssetIndex.clip(slug, restKey, "night_sleep");
+            clip = SpeciesAssetIndex.clip(definition, restKey, "night_sleep");
         } else if (slug.equals("alakazam") && this.naturalPhaseForRender()==BehaviorCycle.Phase.AIR) {
-            clip=SpeciesAssetIndex.clip(slug,"meditate","ground_idle");
+            clip=SpeciesAssetIndex.clip(definition,"meditate","ground_idle");
         } else if ((this.isNightResting() || this.commandLanding()) && this.wantsNaturalLanding() && !this.onGround()) {
             // Keep a real air pose while descending. A ground gait during the
             // landing path looks like Spearow/Fearow are walking in mid-air.
-            clip = firstClip(slug, "air_idle", "air_fly");
+            clip = firstClip(definition, "air_idle", "air_fly");
         } else if (this.isOrderedToSit() && !this.isCombatPose()) {
-            clip = SpeciesAssetIndex.clip(slug, slug.equals("vaporeon") && this.isInWater() ? "awake_rest_water" : "awake_rest", "night_sleep");
+            clip = SpeciesAssetIndex.clip(definition, slug.equals("vaporeon") && this.isInWater() ? "awake_rest_water" : "awake_rest", "night_sleep");
         } else if (slug.equals("gengar") && this.onGround()) {
             clip = this.isMoving(event)
-                    ? firstClip(slug, this.isSpontaneouslyRunning() || this.isFollowingRun() ? "ground_run" : "ground_walk",
+                    ? firstClip(definition, this.isSpontaneouslyRunning() || this.isFollowingRun() ? "ground_run" : "ground_walk",
                             "ground_walk", "ground_idle")
-                    : firstClip(slug, "ground_idle", "air_idle");
+                    : firstClip(definition, "ground_idle", "air_idle");
         } else if (this.isAquaticSpecies() && this.isInWater()) {
-            String swim = this.isNaturalSurface() ? firstClip(slug,"surface_water_swim","surfacewater_swim","water_surface_swim","water_swim")
-                    : firstClip(slug,"water_swim","water_surface_swim","surface_water_swim","surfacewater_swim");
-            String waterIdle = this.isNaturalSurface() ? firstClip(slug,"surface_water_idle","surfacewater_idle","water_surface_idle","water_idle")
-                    : firstClip(slug,"water_idle","water_surface_idle","surface_water_idle","surfacewater_idle");
+            String swim = this.isNaturalSurface() ? firstClip(definition,"surface_water_swim","surfacewater_swim","water_surface_swim","water_swim")
+                    : firstClip(definition,"water_swim","water_surface_swim","surface_water_swim","surfacewater_swim");
+            String waterIdle = this.isNaturalSurface() ? firstClip(definition,"surface_water_idle","surfacewater_idle","water_surface_idle","water_idle")
+                    : firstClip(definition,"water_idle","water_surface_idle","surface_water_idle","surfacewater_idle");
             String fast = definition.clips().get("water_fast");
             if (fast != null && usesFastTravelClip()) swim = fast;
             clip = this.isMoving(event) ? (swim!=null?swim:definition.walk()) : (waterIdle != null ? waterIdle : definition.idle());
@@ -1731,19 +1792,19 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             // The source idle is the hovering pose, also during ordinary travel.
             String key=GeodudeLocomotion.clipKey(this.isMoving(event),
                     this.isSpontaneouslyRunning() || this.isFollowingRun());
-            clip=SpeciesAssetIndex.clip(slug,key,key);
+            clip=SpeciesAssetIndex.clip(definition,key,key);
         } else if (this.isMoving(event)) {
             if (this.isFlyingSpecies()) {
                 String fly = usesFastTravelClip() ? definition.clips().get("air_fast") : null;
-                if (fly == null) fly = firstClip(slug, "air_fly", "air_glide", "air_idle");
+                if (fly == null) fly = firstClip(definition, "air_fly", "air_glide", "air_idle");
                 clip = fly != null ? fly : definition.walk();
             } else {
                 clip = definition.walk();
-                String run=SpeciesAssetIndex.clip(slug,"ground_run","run");
+                String run=SpeciesAssetIndex.clip(definition,"ground_run","run");
                 if((this.isSpontaneouslyRunning() || this.isFollowingRun()) && run!=null) clip=run;
             }
         } else {
-            String airIdle = this.isFlyingSpecies() ? SpeciesAssetIndex.clip(slug, "air_idle", "air_idle") : null;
+            String airIdle = this.isFlyingSpecies() ? SpeciesAssetIndex.clip(definition, "air_idle", "air_idle") : null;
             clip = airIdle != null ? airIdle : definition.idle();
         }
         if (clip != null) controller.setAnimation(loop ? RawAnimation.begin().thenLoop(clip) : RawAnimation.begin().thenPlay(clip));
@@ -1751,9 +1812,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         return PlayState.CONTINUE;
     }
 
-    private static String firstClip(String slug, String... keys) {
+    private static String firstClip(SpeciesDefinitions.Definition definition, String... keys) {
         for (String key : keys) {
-            String clip = SpeciesAssetIndex.clip(slug, key, key);
+            String clip = SpeciesAssetIndex.clip(definition, key, key);
             if (clip != null) return clip;
         }
         return null;
@@ -1785,7 +1846,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         return this.onGround() && !this.isFlyingSpecies() && !SpeciesBehaviorProfiles.isAquatic(this.getSpeciesSlug()) && !this.isSleeping() && !this.isOrderedToSit()
                 && !this.isInWater() && !this.isDeadOrDying() && this.getTarget() == null && this.naturalCycle.walking()
                 && this.goalSelector.getAvailableGoals().stream().noneMatch(goal -> goal.isRunning() && goal.getGoal() instanceof NaturalFollowOwnerGoal)
-                && SpeciesAssetIndex.clip(this.getSpeciesSlug(), "ground_run", "run") != null;
+                && SpeciesAssetIndex.clip(appearance(), "ground_run", "run") != null;
     }
 
     void stopSpontaneousRun() {
@@ -1813,9 +1874,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         this.syncNaturalState();
     }
     public boolean isNightResting(){return this.entityData.get(NIGHT_REST);}
-    public boolean commandLanding(){return this.isOrderedToSit() && SpeciesBehaviorProfiles.landsForNightRest(this.getSpeciesSlug())
+    public boolean commandLanding(){return this.isOrderedToSit() && landsForNightRest()
             && (this.isNightResting() || this.isSleeping());}
-    public boolean wantsNaturalLanding(){return this.commandLanding() || (SpeciesBehaviorProfiles.landsForNightRest(this.getSpeciesSlug())
+    public boolean wantsNaturalLanding(){return this.commandLanding() || (landsForNightRest()
             ||!SpeciesBehaviorProfiles.hoversDuringNightRest(this.getSpeciesSlug()))&&(this.isSleeping()||this.isNightResting())
             ||this.entityData.get(NATURAL_LANDING); }
     public int getSmokeParticleCountForValidation(){return this.smokeParticles;}

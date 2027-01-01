@@ -21,7 +21,7 @@ import java.util.*;
 /** Directional play payloads. Only a playback cue crosses the wire for custom audio. */
 public final class MinemonNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("11");
+        var registrar = event.registrar("12");
         registrar.playToClient(PlayCreatureSound.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PlayCreatureSound msg) -> PlayCreatureSound.encode(msg, buffer), PlayCreatureSound::decode), PlayCreatureSound::handle);
         registrar.playToClient(PokecCollection.TYPE, StreamCodec.of(PokecCollection::encode, PokecCollection::decode), PokecCollection::handle);
         registrar.playToServer(PokecRequest.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokecRequest msg) -> PokecRequest.encode(msg, buffer), PokecRequest::decode), PokecRequest::handle);
@@ -33,12 +33,40 @@ public final class MinemonNetwork {
         registrar.playToServer(BlackListOpenRequest.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, BlackListOpenRequest msg) -> BlackListOpenRequest.encode(msg, buffer), BlackListOpenRequest::decode), BlackListOpenRequest::handle);
         registrar.playToServer(PokemonManagerRequest.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokemonManagerRequest msg) -> PokemonManagerRequest.encode(msg, buffer), PokemonManagerRequest::decode), PokemonManagerRequest::handle);
         registrar.playToServer(PokemonManagerMode.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokemonManagerMode msg) -> PokemonManagerMode.encode(msg, buffer), PokemonManagerMode::decode), PokemonManagerMode::handle);
+        registrar.playToServer(PokemonForm.TYPE, StreamCodec.of(PokemonForm::encode, PokemonForm::decode), PokemonForm::handle);
         registrar.playToClient(PokemonManagerState.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokemonManagerState msg) -> PokemonManagerState.encode(msg, buffer), PokemonManagerState::decode), PokemonManagerState::handle);
     }
 
     public static void requestPokemonManagement() { ClientPacketDistributor.sendToServer(new PokemonManagerRequest()); }
     public static void setManagedPokemonBehavior(UUID pokemon, String behavior) {
         ClientPacketDistributor.sendToServer(new PokemonManagerMode(pokemon, behavior));
+    }
+    public static void cyclePokemonForm(UUID pokemon, int containerId) {
+        ClientPacketDistributor.sendToServer(new PokemonForm(pokemon, containerId));
+    }
+
+    private record PokemonForm(UUID pokemon, int containerId) implements CustomPacketPayload {
+        private static final Type<PokemonForm> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Minemon.MOD_ID, "pokemon_form"));
+        @Override public Type<PokemonForm> type() { return TYPE; }
+
+        static void encode(RegistryFriendlyByteBuf buffer, PokemonForm message) {
+            buffer.writeUUID(message.pokemon);
+            buffer.writeVarInt(message.containerId);
+        }
+        static PokemonForm decode(RegistryFriendlyByteBuf buffer) {
+            return new PokemonForm(buffer.readUUID(), buffer.readVarInt());
+        }
+        static void handle(PokemonForm message, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()
+                        || !(player.containerMenu instanceof PokecMenu menu) || menu.containerId != message.containerId
+                        || !menu.stillValid(player)) return;
+                var data = ActivePokemonData.get(player.level());
+                if (!data.owns(player.getUUID(), message.pokemon)) return;
+                if (player.level().getEntity(message.pokemon) instanceof MinemonCreature pokemon
+                        && pokemon.cycleOwnedModelForm(player)) menu.broadcastChanges();
+            });
+        }
     }
     private static void syncPokemonManagement(ServerPlayer player) {
         var data = br.com.petrickfaria.minemon.pokec.ActivePokemonData.get((net.minecraft.server.level.ServerLevel)player.level());

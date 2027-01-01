@@ -29,8 +29,9 @@ public class PreviewRotationTest {
         Path root = Path.of(System.getProperty("minemon.testResources"));
         JsonObject bounds = JsonParser.parseString(Files.readString(root.resolve("data/minemon_gen1/preview_bounds.json"))).getAsJsonObject();
         JsonObject pivots = JsonParser.parseString(Files.readString(root.resolve("data/minemon_gen1/preview_body_pivots.json"))).getAsJsonObject();
-        assertEquals(SpeciesDefinitions.ALL.size(), pivots.size());
-        for (var definition : SpeciesDefinitions.ALL.values()) {
+        var appearances = appearances();
+        assertEquals(appearances.size(), pivots.size());
+        for (var definition : appearances) {
             String slug = definition.slug();
             JsonArray b = bounds.getAsJsonArray(slug);
             double width = b.get(3).getAsDouble() - b.get(0).getAsDouble();
@@ -55,7 +56,7 @@ public class PreviewRotationTest {
         Path root = Path.of(System.getProperty("minemon.testResources"));
         JsonObject bounds = JsonParser.parseString(Files.readString(root.resolve("data/minemon_gen1/preview_bounds.json"))).getAsJsonObject();
         JsonObject pivots = JsonParser.parseString(Files.readString(root.resolve("data/minemon_gen1/preview_body_pivots.json"))).getAsJsonObject();
-        for (var definition : SpeciesDefinitions.ALL.values()) {
+        for (var definition : appearances()) {
             String slug = definition.slug();
             if (Set.of("bulbasaur", "pikachu", "charmander", "caterpie").contains(slug)) continue;
             JsonArray b = bounds.getAsJsonArray(slug);
@@ -66,5 +67,14 @@ public class PreviewRotationTest {
                         (b.get(axis).getAsDouble() + b.get(axis + 3).getAsDouble()) / 2,
                         center.get(axis).getAsDouble(), 1e-9);
         }
+    }
+
+    private static java.util.List<SpeciesDefinitions.Definition> appearances() {
+        var definitions = new java.util.ArrayList<SpeciesDefinitions.Definition>();
+        for (var species : SpeciesDefinitions.ALL.values()) {
+            definitions.add(species);
+            definitions.addAll(species.modelForms().values());
+        }
+        return definitions;
     }
 }

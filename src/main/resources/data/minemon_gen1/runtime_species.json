@@ -19835,7 +19835,34 @@
     ],
     "geckolib3_bedrock_keyframes": true,
     "idle": "animation.shaymin.ground_idle",
-    "walk": "animation.shaymin.ground_walk"
+    "walk": "animation.shaymin.ground_walk",
+    "model_forms": {
+      "sky": {
+        "slug": "shaymin-sky",
+        "model": "assets/minemon/geo/shaymin-sky_pokecube_mobs/shaymin-sky.geo.json",
+        "animation": "assets/minemon/animations/shaymin-sky_pokecube_mobs/shaymin-sky.animation.json",
+        "texture": "assets/minemon/textures/pokemon/shaymin-sky_pokecube_mobs/shaymin-sky.png",
+        "shiny_texture": "assets/minemon/textures/pokemon/shaymin-sky_pokecube_mobs/shaymin-sky_shiny.png",
+        "mode": "air",
+        "scale": 0.12,
+        "width": 0.75,
+        "height": 0.6,
+        "clips": {
+          "ground_idle": "animation.shaymin-sky.ground_idle",
+          "ground_walk": "animation.shaymin-sky.ground_walk",
+          "ground_run": "animation.shaymin-sky.minemon_regional_ground_run",
+          "air_idle": "animation.shaymin-sky.air_idle",
+          "air_fly": "animation.shaymin-sky.air_fly",
+          "air_fast": "animation.shaymin-sky.minemon_regional_air_fast",
+          "sleep": "animation.shaymin-sky.sleep",
+          "physical_attack": "animation.shaymin-sky.minemon_regional_physical_attack",
+          "recoil": "animation.shaymin-sky.minemon_regional_recoil"
+        },
+        "attackTicks": 13,
+        "idle": "animation.shaymin-sky.air_idle",
+        "walk": "animation.shaymin-sky.ground_walk"
+      }
+    }
   },
   {
     "nationalPokedexNumber": 493,
@@ -22343,7 +22370,53 @@
     ],
     "geckolib3_bedrock_keyframes": true,
     "idle": "animation.zygarde.ground_idle",
-    "walk": "animation.zygarde.ground_walk"
+    "walk": "animation.zygarde.ground_walk",
+    "model_forms": {
+      "ten_percent": {
+        "slug": "zygarde-10",
+        "model": "assets/minemon/geo/zygarde-10_pokecube_mobs/zygarde-10.geo.json",
+        "animation": "assets/minemon/animations/zygarde-10_pokecube_mobs/zygarde-10.animation.json",
+        "texture": "assets/minemon/textures/pokemon/zygarde-10_pokecube_mobs/zygarde-10.png",
+        "shiny_texture": "assets/minemon/textures/pokemon/zygarde-10_pokecube_mobs/zygarde-10_shiny.png",
+        "mode": "ground",
+        "scale": 0.28,
+        "width": 0.8,
+        "height": 1.2,
+        "clips": {
+          "ground_idle": "animation.zygarde-10.ground_idle",
+          "ground_walk": "animation.zygarde-10.ground_walk",
+          "ground_run": "animation.zygarde-10.minemon_regional_ground_run",
+          "sleep": "animation.zygarde-10.sleep",
+          "physical_attack": "animation.zygarde-10.minemon_regional_physical_attack",
+          "recoil": "animation.zygarde-10.minemon_regional_recoil"
+        },
+        "attackTicks": 13,
+        "idle": "animation.zygarde-10.ground_idle",
+        "walk": "animation.zygarde-10.ground_walk"
+      },
+      "complete": {
+        "slug": "zygarde-complete",
+        "model": "assets/minemon/geo/zygarde-complete_pokecube_mobs/zygarde-complete.geo.json",
+        "animation": "assets/minemon/animations/zygarde-complete_pokecube_mobs/zygarde-complete.animation.json",
+        "texture": "assets/minemon/textures/pokemon/zygarde-complete_pokecube_mobs/zygarde-complete.png",
+        "shiny_texture": "assets/minemon/textures/pokemon/zygarde-complete_pokecube_mobs/zygarde-complete_shiny.png",
+        "mode": "ground",
+        "scale": 0.54,
+        "width": 3.0,
+        "height": 4.5,
+        "clips": {
+          "ground_idle": "animation.zygarde-complete.ground_idle",
+          "ground_walk": "animation.zygarde-complete.ground_walk",
+          "ground_run": "animation.zygarde-complete.minemon_regional_ground_run",
+          "sleep": "animation.zygarde-complete.sleep",
+          "physical_attack": "animation.zygarde-complete.minemon_regional_physical_attack",
+          "recoil": "animation.zygarde-complete.minemon_regional_recoil"
+        },
+        "attackTicks": 13,
+        "idle": "animation.zygarde-complete.ground_idle",
+        "walk": "animation.zygarde-complete.ground_walk"
+      }
+    }
   },
   {
     "nationalPokedexNumber": 936,
