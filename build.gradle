@@ -34,11 +34,14 @@ neoForge {
              'clientSmokeAudio','clientSmokeAlakazamPose','clientSmokePatrol','clientSmokeGhostLine',
              'clientSmokeGhostLinePersistence','clientSmokeWildCapture','clientSmokeWildCaptureReopen','clientSmokeStates',
              'clientSmokePokemonManagement','clientSmokeRegions','clientSmokeRegionsReopen','clientSmokeRegionsMultiplayer',
-             'clientSmokeRegionsCatalog','clientSmokeLegendary','clientSmokeLegendaryBaseline','clientSmokeForms','clientSmokeFormsReopen','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
+             'clientSmokeRegionsCatalog','clientSmokeAnimationAudit','clientSmokeLegendary','clientSmokeLegendaryBaseline','clientSmokeForms','clientSmokeFormsReopen','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
                 systemProperty "minemon.$key", project.hasProperty(key).toString()
             }
             systemProperty 'minemon.referenceDir', project.file('tools/reference').absolutePath
             systemProperty 'minemon.clientSmokeSpecies', (project.findProperty('clientSmokeSpecies') ?: '').toString()
+            ['animationAuditGroupSize', 'animationAuditMedia', 'animationAuditScreenshots'].each { key ->
+                if (project.hasProperty(key)) systemProperty "minemon.$key", project.property(key).toString()
+            }
             systemProperty 'minemon.captureReopenIndex', (project.findProperty('captureReopenIndex') ?: '1').toString()
             systemProperty 'minemon.testFastAlakazamCycle', project.hasProperty('clientSmokeAlakazamPose').toString()
         }
@@ -85,7 +88,8 @@ def runtimeManifestFile = file('src/main/resources/data/minemon_gen1/runtime_spe
 def runtimeDefinitions = runtimeManifestFile.exists() ? new groovy.json.JsonSlurper().parse(runtimeManifestFile) : []
 
 processResources {
-    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py', 'tools/kanto_animations.py', 'tools/legendary_animations.py', 'tools/johto_animations.py', 'tools/preview_bounds.py'
+    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py', 'tools/kanto_animations.py', 'tools/legendary_animations.py', 'tools/johto_animations.py',
+                 'tools/flight_refinements.py', 'tools/ground_water_refinements.py', 'tools/preview_bounds.py'
     inputs.property 'version', project.version
     filesMatching('META-INF/neoforge.mods.toml') {
         expand 'version': project.version

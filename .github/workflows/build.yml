@@ -8,7 +8,7 @@ on:
       suite:
         description: Additional checks after producing the development artifact
         type: choice
-        options: [unit, followup, server, catalog, scenarios, comparison, reference, verify, distribution, legendary, all]
+        options: [unit, followup, server, catalog, scenarios, comparison, reference, verify, distribution, legendary, audit, all]
         default: unit
 permissions:
   contents: read
@@ -20,7 +20,7 @@ env:
   LIBGL_ALWAYS_SOFTWARE: '1'
 jobs:
   development:
-    if: inputs.suite != 'reference'
+    if: inputs.suite != 'reference' && inputs.suite != 'audit'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -84,10 +84,11 @@ jobs:
           name: server-report
           path: run-neo/logs
   catalog-plan:
-    if: inputs.suite == 'distribution' || inputs.suite == 'legendary' || inputs.suite == 'catalog' || inputs.suite == 'all'
+    if: inputs.suite == 'distribution' || inputs.suite == 'legendary' || inputs.suite == 'catalog' || inputs.suite == 'audit' || inputs.suite == 'all'
     runs-on: ubuntu-latest
     outputs:
       batches: ${{ steps.roster.outputs.batches }}
+      audit-batches: ${{ steps.roster.outputs.audit-batches }}
       full-roster: ${{ steps.roster.outputs.full-roster }}
     steps:
       - uses: actions/checkout@v4
@@ -108,10 +109,12 @@ jobs:
           assert len(target) == 433 and len(numbers) == len(set(numbers)) and set(numbers) <= target
           batches = [','.join(numbers[i:i+22]) for i in range(0, len(numbers), 22)]
           print('batches=' + json.dumps(batches, separators=(',', ':')))
+          audit = [','.join(numbers[i:i+55]) for i in range(0, len(numbers), 55)]
+          print('audit-batches=' + json.dumps(audit, separators=(',', ':')))
           print('full-roster=' + str(set(numbers) == target).lower())
           PY
   catalog:
-    if: inputs.suite != 'legendary'
+    if: inputs.suite != 'legendary' && inputs.suite != 'audit'
     needs: catalog-plan
     strategy:
       fail-fast: false
@@ -145,6 +148,57 @@ jobs:
             run-neo/client-validation*.txt
             run-neo/screenshots
             run-neo/crash-reports
+  animation-roster:
+    if: inputs.suite == 'audit' || inputs.suite == 'distribution'
+    needs: catalog-plan
+    strategy:
+      fail-fast: false
+      matrix:
+        species: ${{ fromJSON(needs.catalog-plan.outputs.audit-batches) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Sample joint movement and active clips in the integrated client
+        shell: bash
+        env:
+          SPECIES: ${{ matrix.species }}
+        run: |
+          set -eo pipefail
+          mkdir -p run-neo/animation-roster
+          printf 'onboardAccessibility:false\nrenderDistance:3\nsimulationDistance:5\nenableVsync:false\nmaxFps:35\n' > run-neo/animation-roster/options.txt
+          timeout 19m xvfb-run -a -s '-screen 0 1024x600x24' ./gradlew --max-workers=3 runClient \
+            -PfixtureDir=animation-roster -PclientSmokeTest -PclientSmokeAnimationAudit \
+            -PanimationAuditScreenshots=true "-PclientSmokeSpecies=$SPECIES" 2>&1 | tee animation-roster.log
+          grep -F 'PASS ANIMATION ROSTER CAPTURE' animation-roster.log
+          python3 - "$SPECIES" <<'PY'
+          import csv, json, sys
+          from pathlib import Path
+          roster = json.loads(Path("src/main/resources/data/minemon_gen1/runtime_species.json").read_text())
+          with Path("run-neo/animation-roster/client-validation-animation-roster.tsv").open() as file:
+              rows = list(csv.DictReader(file, delimiter="\t"))
+          expected = set(sys.argv[1].split(","))
+          assert {r["species"] for r in rows} == {
+              r["slug"] for r in roster if str(r["nationalPokedexNumber"]) in expected
+          }
+          failures = [r for r in rows if int(r["renders"]) == 0 or int(r["invalid_values"]) != 0]
+          assert not failures, failures
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: animation-roster-${{ strategy.job-index }}
+          path: |
+            animation-roster.log
+            run-neo/animation-roster/client-validation-animation-roster.tsv
+            run-neo/animation-roster/screenshots
+            run-neo/animation-roster/crash-reports
+
   johto-modes:
     if: inputs.suite == 'distribution' || inputs.suite == 'all'
     strategy:
@@ -316,8 +370,8 @@ jobs:
           && needs.legendary-animation.result == 'success'
           && (inputs.suite == 'legendary' || (inputs.suite == 'distribution'
               && needs.catalog.result == 'success' && needs.johto-modes.result == 'success'
-              && needs.scenarios.result == 'success')) }}
-    needs: [development, server, catalog-plan, catalog, johto-modes, scenarios, legendary-animation]
+              && needs.scenarios.result == 'success' && needs.animation-roster.result == 'success')) }}
+    needs: [development, server, catalog-plan, catalog, johto-modes, scenarios, legendary-animation, animation-roster]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -105,3 +105,12 @@ source animation files remain unchanged. The existing Cobblemon Assets
 contributors attribution and CC BY-NC 3.0 notices accompany this non-commercial
 distribution. The Ceruledge artwork and animation remain part of the existing
 Cobblemon 1.8.4 selection.
+
+### Minemon 2.25 animation review
+
+Minemon adds original joint motion to the existing flight poses of Lugia,
+Ho-Oh, Starly, Staravia, Yanmega, Woobat and Swoobat, the aquatic poses of
+Poliwrath, Wooper and Quagsire, and the terrestrial poses of Regice. The
+processed clips retain the source poses and use the existing Cobblemon rigs
+and textures. The source assets, contributor attributions and accompanying
+license notices are retained in the non-commercial distribution.
