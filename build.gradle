@@ -88,7 +88,7 @@ def runtimeManifestFile = file('src/main/resources/data/minemon_gen1/runtime_spe
 def runtimeDefinitions = runtimeManifestFile.exists() ? new groovy.json.JsonSlurper().parse(runtimeManifestFile) : []
 
 processResources {
-    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py', 'tools/kanto_animations.py', 'tools/legendary_animations.py', 'tools/avian_refinements.py', 'tools/johto_animations.py',
+    inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py', 'tools/kanto_animations.py', 'tools/legendary_animations.py', 'tools/avian_refinements.py', 'tools/aerial_quality.py', 'tools/johto_animations.py',
                  'tools/flight_refinements.py', 'tools/ground_water_refinements.py', 'tools/locomotion_refinements.py',
                  'tools/rest_refinements.py', 'tools/travel_refinements.py', 'tools/preview_bounds.py'
     inputs.property 'version', project.version

@@ -14,6 +14,7 @@ from rest_refinements import apply_rest_refinements
 from travel_refinements import prepare_travel_refinements
 from legendary_animations import prepare_legendary_animations, separate_zapdos_feather_faces
 from avian_refinements import refine_avians
+from aerial_quality import refine_aerial_quality
 manifest=root/'data/minemon_gen1/runtime_species.json'
 definitions={}
 if manifest.exists():
@@ -675,6 +676,7 @@ for p in (root/'assets/minemon_gen1/animations').rglob('*.animation.json'):
    prepare_reviewed_locomotion(data,geometry,definition)
    prepare_travel_refinements(data,geometry,definition)
    refine_avians(data,geometry,definition)
+   refine_aerial_quality(data,geometry,definition)
   prepare_tail_flame(root,definition)
   prepare_moltres_emissive_mask(root,definition)
  # GeckoLib 3.1.40 dereferences this field while parsing every clip, including

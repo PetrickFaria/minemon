@@ -10,6 +10,7 @@ env:
   LIBGL_ALWAYS_SOFTWARE: '1'
 jobs:
   comparison:
+    if: ${{ !contains(github.event.head_commit.message, '[gallery]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 36
     strategy:
@@ -46,7 +47,7 @@ jobs:
             run-neo/review-video/capture.log
             run-neo/review-video/encode.log
   development:
-    if: ${{ !contains(github.event.head_commit.message, '[baseline]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[baseline]') && !contains(github.event.head_commit.message, '[gallery]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
