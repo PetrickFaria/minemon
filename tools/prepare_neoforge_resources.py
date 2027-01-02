@@ -4,6 +4,8 @@ from pathlib import Path
 import sys
 import re
 
+import spawn_egg_visuals
+
 
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -42,33 +44,12 @@ def prepare_pokec(path):
     write(path, model)
 
 
-def egg_masks(folder):
-    # Vanilla no longer supplies the two tintable layers. Build neutral
-    # masks once, shared by the registered species' original color pairs.
-    import struct
-    import zlib
-    def chunk(name, data):
-        return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name+data))
-    for overlay in (False, True):
-        raw = bytearray()
-        for y in range(16):
-            raw.append(0)
-            for x in range(16):
-                dx, dy = (x-7.5)/(5.7+.12*(y-8)), (y-7.8)/7
-                r = dx*dx + dy*dy
-                spot = any((x-a)**2+(y-b)**2 <= k for a,b,k in [(6,4,2),(10,8,3),(5,11,3),(10,13,1)])
-                value = int(max(55,min(255,225-44*dx-57*dy-35*r-(70 if r>.7 else 0))))
-                raw.extend([value]*3+[255 if r<=1 and (not overlay or spot) else 0])
-        name = "spawn_egg_overlay.png" if overlay else "spawn_egg.png"
-        (folder/name).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",struct.pack(">IIBBBBB",16,16,8,6,0,0,0))
-                                  + chunk(b"IDAT",zlib.compress(raw)) + chunk(b"IEND",b""))
-
-
 def prepare(root):
     data = root / "data"
     assets = root / "assets"
     species = json.loads((data / "minemon_gen1/runtime_species.json").read_text())
-    eggs = {entry["slug"] + "_spawn_egg": entry for entry in species}
+    palettes = spawn_egg_visuals.load_palettes(data / "minemon_gen1/spawn_egg_palettes.json", species)
+    eggs = {slug + "_spawn_egg": palette for slug, palette in palettes.items()}
     for old, new in [("recipes", "recipe"), ("loot_tables", "loot_table"), ("structures", "structure")]:
         for directory in data.glob("*/" + old):
             directory.rename(directory.with_name(new))
@@ -106,7 +87,7 @@ def prepare(root):
         converted = converted.replace("*5math.clamp(", "*5+math.clamp(")
         if converted != source:
             path.write_text(converted)
-    egg_masks(gen / "textures/item")
+    spawn_egg_visuals.write_masks(gen / "textures/item")
     for path in gen.glob("models/block/pokec_*.json"):
         prepare_pokec(path)
     egg_path = gen / "models/block/breeding_egg.json"
@@ -116,12 +97,9 @@ def prepare(root):
         item = path.stem
         model = {"type": "minecraft:model", "model": f"{namespace.name}:item/{item}"}
         if item in eggs:
-            egg = eggs[item]
-            model["tints"] = [{"type": "minecraft:constant", "value": egg[key] - 16777216}
-                              for key in ("eggBase", "eggSpots")]
-            write(path, {"parent": "minecraft:item/generated",
-                         "textures": {"layer0": "minemon_gen1:item/spawn_egg",
-                                      "layer1": "minemon_gen1:item/spawn_egg_overlay"}})
+            model["tints"] = [{"type": "minecraft:constant", "value": int(color, 16) - 16777216}
+                              for color in eggs[item]]
+            write(path, spawn_egg_visuals.models())
         if item == "breeding_egg":
             model["tints"] = [{"type": "minemon_gen1:egg"}]
         if item == "pokeball":

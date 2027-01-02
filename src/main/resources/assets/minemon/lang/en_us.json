@@ -918,5 +918,11 @@
   "entity.minemon_gen1.koraidon": "Koraidon",
   "item.minemon_gen1.koraidon_spawn_egg": "Koraidon Spawn Egg",
   "entity.minemon_gen1.miraidon": "Miraidon",
-  "item.minemon_gen1.miraidon_spawn_egg": "Miraidon Spawn Egg"
+  "item.minemon_gen1.miraidon_spawn_egg": "Miraidon Spawn Egg",
+  "message.minemon.recover_unavailable": "Recovery requires a saved Pokémon snapshot, a free inventory slot, and no copy of its Poké Ball on you or in PokéC.",
+  "message.minemon.recover_success": "Your replacement Poké Ball is in your inventory. The previous copy has been invalidated.",
+  "message.minemon.recover_empty": "You have no Pokémon registered as stored.",
+  "message.minemon.recover_help": "If a Poké Ball is permanently lost, select its Pokémon below. Confirming recovery reissues the same Pokémon and invalidates any older copy.",
+  "message.minemon.recover_entry": "%s (%s)",
+  "message.minemon.recover_no_snapshot": "%s (%s) has no saved snapshot. If you still have its Poké Ball, move it into your inventory to register it."
 }

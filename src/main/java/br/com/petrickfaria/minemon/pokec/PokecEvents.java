@@ -181,12 +181,50 @@ public final class PokecEvents {
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player){PokecTransactions.recoverEscrow(player);br.com.petrickfaria.minemon.item.PokeballItem.countLegacyInventory(player);TrainerXpLedger.deliver(player);br.com.petrickfaria.minemon.network.MinemonNetwork.syncTrainer(player);}}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)PokecTransactions.recoverEscrow(player);PokecTransactions.clearTransactions(event.getEntity().getUUID());}
     @SubscribeEvent public static void commands(RegisterCommandsEvent event){
-        event.getDispatcher().register(Commands.literal("pokec").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-            .then(Commands.literal("coins").then(Commands.argument("player",EntityArgument.player()).then(Commands.argument("amount",IntegerArgumentType.integer(0)).executes(ctx->{
+        event.getDispatcher().register(Commands.literal("pokec")
+            .then(Commands.literal("recuperar").executes(ctx -> listRecoverable(ctx.getSource().getPlayerOrException()))
+                    .then(Commands.argument("pokemon", net.minecraft.commands.arguments.UuidArgument.uuid())
+                            .then(Commands.literal("confirmar").executes(ctx -> {
+                                var player = ctx.getSource().getPlayerOrException();
+                                var id = net.minecraft.commands.arguments.UuidArgument.getUuid(ctx, "pokemon");
+                                if (!br.com.petrickfaria.minemon.item.PokeballItem.recoverStoredPokemon(player, id)) {
+                                    ctx.getSource().sendFailure(Component.translatable("message.minemon.recover_unavailable"));
+                                    return 0;
+                                }
+                                ctx.getSource().sendSuccess(() -> Component.translatable("message.minemon.recover_success"), false);
+                                return 1;
+                            }))))
+            .then(Commands.literal("coins").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.argument("player",EntityArgument.player()).then(Commands.argument("amount",IntegerArgumentType.integer(0)).executes(ctx->{
                 var target=EntityArgument.getPlayer(ctx,"player");int amount=IntegerArgumentType.getInteger(ctx,"amount");PokecPlayerData.setCoins(target,amount);br.com.petrickfaria.minemon.network.MinemonNetwork.refreshPokec(target);
                 ctx.getSource().sendSuccess(()->Component.literal("Saldo de "+target.getName().getString()+" definido para "+amount+" PokéCoins."),true);return 1;
             }))))
-            .then(Commands.literal("reload").executes(ctx->{PokecEconomy.load();for(var p:ctx.getSource().getServer().getPlayerList().getPlayers())br.com.petrickfaria.minemon.network.MinemonNetwork.refreshPokec(p);ctx.getSource().sendSuccess(()->Component.literal("Configuração da economia PokéC recarregada."),true);return 1;})));
+            .then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(ctx->{PokecEconomy.load();for(var p:ctx.getSource().getServer().getPlayerList().getPlayers())br.com.petrickfaria.minemon.network.MinemonNetwork.refreshPokec(p);ctx.getSource().sendSuccess(()->Component.literal("Configuração da economia PokéC recarregada."),true);return 1;})));
+    }
+
+    private static int listRecoverable(net.minecraft.server.level.ServerPlayer player) {
+        var roster = ActivePokemonData.get(player.level());
+        var ledger = br.com.petrickfaria.minemon.item.PokemonBallLedger.get(player.level());
+        roster.reconcileDestroyed(player.getUUID(), ledger);
+        var entries = roster.capturedEntries(player.getUUID()).stream()
+                .filter(entry -> roster.isStored(player.getUUID(), entry.id())).toList();
+        if (entries.isEmpty()) {
+            player.sendSystemMessage(Component.translatable("message.minemon.recover_empty"));
+            return 0;
+        }
+        player.sendSystemMessage(Component.translatable("message.minemon.recover_help"));
+        for (var entry : entries) {
+            var species = PokecSpecies.get(entry.species());
+            String name = entry.name().isBlank() && species != null ? species.name() : entry.name();
+            boolean backedUp = !ledger.collectionBody(entry.id()).isEmpty();
+            var row = Component.translatable(backedUp ? "message.minemon.recover_entry" : "message.minemon.recover_no_snapshot",
+                    name, entry.id().toString());
+            if (backedUp) row.withStyle(style -> style.withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand(
+                    "/pokec recuperar " + entry.id() + " confirmar")));
+            player.sendSystemMessage(row);
+        }
+        return entries.size();
     }
     private PokecEvents(){}
 }

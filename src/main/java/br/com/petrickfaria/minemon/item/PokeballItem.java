@@ -131,6 +131,10 @@ public final class PokeballItem extends Item {
         data.putFloat(HEALTH_KEY, creature.getHealth());
         data.putFloat(MAX_HEALTH_KEY, creature.getMaxHealth());
         if (creature instanceof MinemonCreature pokemon) data.putBoolean(SLEEPING_KEY, pokemon.isSleeping());
+        writeStored(ball, data);
+    }
+
+    private static void writeStored(ItemStack ball, CompoundTag data) {
         CustomData.update(DataComponents.CUSTOM_DATA, ball, tag -> tag.put(DATA_KEY, data));
         ball.set(DataComponents.MAX_STACK_SIZE, 1);
     }
@@ -270,7 +274,9 @@ public final class PokeballItem extends Item {
         }
         if (restoredEntity instanceof MinemonCreature pokemon && pokemon.isTame()) {
             if (!player.getUUID().equals(pokemon.getOwnerUUID())) return false;
-            if (!ActivePokemonData.get(level).canActivate(player.getUUID(), identity)) {
+            var roster = ActivePokemonData.get(level);
+            roster.reconcileDestroyed(player.getUUID(), ledger);
+            if (!roster.canActivate(player.getUUID(), identity)) {
                 fail(player, "active_pokemon");
                 return false;
             }
@@ -320,7 +326,8 @@ public final class PokeballItem extends Item {
     public static boolean registerStored(ItemStack ball, ServerLevel level) {
         StoredEntity record = readStoredEntity(ball);
         if (record == null || record.identity() == null
-                || !PokemonBallLedger.get(level).reserve(record.identity(), record.token(), record.entityData()))
+                || !PokemonBallLedger.get(level).reserve(record.identity(), record.token(), record.owner(),
+                        ((PokeballItem) ball.getItem()).isMasterBall(), record.entityData()))
             return false;
         if (readStored(ball) != null) {
             int age = record.entityData().getIntOr("Age", 0);
@@ -337,6 +344,7 @@ public final class PokeballItem extends Item {
     }
 
     public static void countLegacyInventory(ServerPlayer player) {
+        ActivePokemonData.get(player.level()).reconcileDestroyed(player.getUUID(), PokemonBallLedger.get(player.level()));
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++)
             adoptLegacy(player.getInventory().getItem(slot), player.level());
     }
@@ -354,11 +362,97 @@ public final class PokeballItem extends Item {
     /** Consumes only a matching record, shared by PokéC and confirmed item loss. */
     public static boolean destroyStored(ItemStack ball, ServerLevel level) {
         StoredEntity record = readStoredEntity(ball);
-        if (record == null || record.identity() == null || ball.getCount() != 1 || exists(level, record.identity())) return false;
+        return record != null && ball.getCount() == 1
+                && destroyStored(record.identity(), record.token(), record.owner(), level);
+    }
+
+    private static boolean destroyStored(UUID identity, UUID token, UUID owner, ServerLevel level) {
+        if (identity == null || exists(level, identity)) return false;
         PokemonBallLedger ledger = PokemonBallLedger.get(level);
-        if (!ledger.destroy(record.identity(), record.token())) return false;
-        ActivePokemonData.get(level).remove(record.owner(), record.identity());
-        MasterBallCompatibility.destroyed(level, record.identity());
+        if (!ledger.destroy(identity, token, owner)) return false;
+        ActivePokemonData.get(level).remove(owner, identity);
+        MasterBallCompatibility.destroyed(level, identity);
+        return true;
+    }
+
+    /** Creative edits to individual slots cannot distinguish a move from a trash click. */
+    public static boolean discardFromCreativeTrash(ServerPlayer player, int slot, UUID identity, UUID token) {
+        if (!player.isCreative() || player.containerMenu != player.inventoryMenu) return false;
+        var menu = player.inventoryMenu;
+        if (slot >= 1 && slot <= 45) {
+            var target = menu.getSlot(slot);
+            if (!matches(target.getItem(), identity, token) || !destroyStored(target.getItem(), player.level())) return false;
+            target.setByPlayer(ItemStack.EMPTY);
+        } else if (slot == -1) {
+            var carried = menu.getCarried();
+            if (!carried.isEmpty()) {
+                if (!matches(carried, identity, token) || !destroyStored(carried, player.level())) return false;
+                menu.setCarried(ItemStack.EMPTY);
+            } else {
+                // Some Creative cursor actions are entirely local. The owner must
+                // name the current token explicitly, and a ball still present in
+                // a server slot or in PokéC escrow takes precedence.
+                if (heldByPlayer(player, identity, token)
+                        || !destroyStored(identity, token, player.getUUID(), player.level())) return false;
+            }
+        } else return false;
+        menu.broadcastChanges();
+        return true;
+    }
+
+    private static boolean matches(ItemStack stack, UUID identity, UUID token) {
+        StoredEntity record = readStoredEntity(stack);
+        return record != null && identity.equals(record.identity()) && token.equals(record.token());
+    }
+
+    private static boolean heldByPlayer(ServerPlayer player, UUID identity, UUID token) {
+        var menu = player.containerMenu;
+        return menu.slots.stream().anyMatch(slot -> matches(slot.getItem(), identity, token))
+                || matches(menu.getCarried(), identity, token)
+                || matches(player.inventoryMenu.getCarried(), identity, token)
+                || matches(br.com.petrickfaria.minemon.pokec.PokecPlayerData.conversionBall(player), identity, token)
+                || player.getInventory().getNonEquipmentItems().stream().anyMatch(stack -> matches(stack, identity, token))
+                || matches(player.getOffhandItem(), identity, token);
+    }
+
+    /** Reissues the world ledger's existing body and invalidates any older copy of the item. */
+    public static boolean recoverStoredPokemon(ServerPlayer player, UUID identity) {
+        var level = player.level();
+        var owner = player.getUUID();
+        var ledger = PokemonBallLedger.get(level);
+        var roster = ActivePokemonData.get(level);
+        roster.reconcileDestroyed(owner, ledger);
+        if (player.isSpectator() || !roster.isStored(owner, identity) || exists(level, identity)) return false;
+        var recovery = ledger.recovery(identity, owner, level.getGameTime());
+        int slot = player.getInventory().getFreeSlot();
+        if (recovery == null || slot < 0 || heldByPlayer(player, identity, recovery.token())) return false;
+        var body = recovery.body();
+        String entityType = body.getStringOr("id", "");
+        if (!entityType.startsWith("minemon_gen1:") || !body.read("UUID", UUIDUtil.CODEC).filter(identity::equals).isPresent())
+            return false;
+        String species = entityType.substring("minemon_gen1:".length());
+        if (!ModEntities.SPECIES.containsKey(species) || PokecSpecies.get(species) == null) return false;
+        UUID replacement = UUID.randomUUID();
+        var data = new CompoundTag();
+        data.put(POKEMON_KEY, body);
+        data.putString(SLUG_KEY, species);
+        data.putString("EntityType", entityType);
+        data.store(OWNER_KEY, UUIDUtil.CODEC, owner);
+        data.putString(OWNER_NAME_KEY, player.getGameProfile().name());
+        data.store(TOKEN_KEY, UUIDUtil.CODEC, replacement);
+        int pokemonLevel = Math.max(1, body.getIntOr("MinemonPokemonLevel", 1));
+        data.putInt("Level", pokemonLevel);
+        float maximum = (float) br.com.petrickfaria.minemon.entity.PokemonProgression.healthForRarity(
+                br.com.petrickfaria.minemon.pokec.PokecEconomy.get().rarity(species), pokemonLevel);
+        data.putFloat(HEALTH_KEY, body.getFloatOr("Health", maximum));
+        data.putFloat(MAX_HEALTH_KEY, maximum);
+        data.putBoolean(SLEEPING_KEY, body.getBooleanOr("MinemonSleeping", false));
+        ItemStack restored = new ItemStack(recovery.masterBall() ? br.com.petrickfaria.minemon.registry.ModItems.MASTER_BALL.get()
+                : br.com.petrickfaria.minemon.registry.ModItems.POKEBALL.get());
+        writeStored(restored, data);
+        if (!ledger.rekey(identity, recovery.token(), replacement, owner, recovery.masterBall())) return false;
+        player.getInventory().setItem(slot, restored);
+        player.containerMenu.broadcastChanges();
         return true;
     }
 

@@ -907,5 +907,11 @@
   "entity.minemon_gen1.koraidon": "Koraidon",
   "item.minemon_gen1.koraidon_spawn_egg": "Ovo de invocação de Koraidon",
   "entity.minemon_gen1.miraidon": "Miraidon",
-  "item.minemon_gen1.miraidon_spawn_egg": "Ovo de invocação de Miraidon"
+  "item.minemon_gen1.miraidon_spawn_egg": "Ovo de invocação de Miraidon",
+  "message.minemon.recover_unavailable": "A recuperação exige uma cópia salva do Pokémon, um espaço livre e que a Pokébola não esteja com você nem no PokéC.",
+  "message.minemon.recover_success": "A Pokébola de reposição está no seu inventário. A cópia anterior foi invalidada.",
+  "message.minemon.recover_empty": "Você não tem Pokémon registrados como recolhidos.",
+  "message.minemon.recover_help": "Se uma Pokébola foi perdida, selecione o Pokémon abaixo. A confirmação recupera o mesmo Pokémon e invalida a cópia anterior.",
+  "message.minemon.recover_entry": "%s (%s)",
+  "message.minemon.recover_no_snapshot": "%s (%s) não tem uma cópia salva. Se ainda tiver a Pokébola, coloque-a no inventário para registrá-la."
 }

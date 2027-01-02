@@ -1,0 +1,2167 @@
+{
+  "bulbasaur": [
+    "6baaa0",
+    "316344",
+    "a9cc65"
+  ],
+  "ivysaur": [
+    "548e95",
+    "34634b",
+    "d46c98"
+  ],
+  "venusaur": [
+    "5b9995",
+    "3e724c",
+    "e67987"
+  ],
+  "charmander": [
+    "ed8e4b",
+    "f6ce74",
+    "d84b37"
+  ],
+  "charmeleon": [
+    "d96351",
+    "f1c578",
+    "e8913a"
+  ],
+  "charizard": [
+    "e49249",
+    "397c84",
+    "f7cf7c"
+  ],
+  "squirtle": [
+    "76b4cc",
+    "805237",
+    "efd09a"
+  ],
+  "wartortle": [
+    "7296c7",
+    "735246",
+    "d9dbed"
+  ],
+  "blastoise": [
+    "527eab",
+    "70523c",
+    "e9d6ae"
+  ],
+  "caterpie": [
+    "66c036",
+    "e5d16f",
+    "37941b"
+  ],
+  "metapod": [
+    "5e8f3b",
+    "40712a",
+    "85ad4d"
+  ],
+  "butterfree": [
+    "acaccf",
+    "5d598a",
+    "232135"
+  ],
+  "weedle": [
+    "ffc365",
+    "d2793f",
+    "cc629b"
+  ],
+  "kakuna": [
+    "ddbe44",
+    "2a2a2a",
+    "b07b2c"
+  ],
+  "beedrill": [
+    "f5942b",
+    "e4defa",
+    "333f57"
+  ],
+  "pidgey": [
+    "8a583a",
+    "e3b77c",
+    "f9e49d"
+  ],
+  "pidgeotto": [
+    "f2d492",
+    "a2672e",
+    "43281c"
+  ],
+  "pidgeot": [
+    "825541",
+    "dbb470",
+    "c73029"
+  ],
+  "rattata": [
+    "9266a8",
+    "ccad97",
+    "7c2c2c"
+  ],
+  "raticate": [
+    "b18940",
+    "e9d6a2",
+    "845125"
+  ],
+  "spearow": [
+    "ee524a",
+    "d7c8aa",
+    "ce8e42"
+  ],
+  "fearow": [
+    "a66625",
+    "caa067",
+    "884521"
+  ],
+  "ekans": [
+    "86418c",
+    "d4954c",
+    "bc7fc1"
+  ],
+  "arbok": [
+    "7351a0",
+    "a483c5",
+    "c52b0b"
+  ],
+  "pikachu": [
+    "f2cb4c",
+    "3b3436",
+    "e65442"
+  ],
+  "raichu": [
+    "e99c43",
+    "71513b",
+    "f5d981"
+  ],
+  "sandshrew": [
+    "ab7338",
+    "e4c361",
+    "cb9e52"
+  ],
+  "sandslash": [
+    "8b602a",
+    "e2b13f",
+    "6e3f1d"
+  ],
+  "nidoranf": [
+    "d2d1fb",
+    "aea7da",
+    "179090"
+  ],
+  "nidorina": [
+    "8ec7cf",
+    "67a0bb",
+    "2f59a8"
+  ],
+  "nidoqueen": [
+    "6287ac",
+    "74b5cf",
+    "c7ae5d"
+  ],
+  "nidoranm": [
+    "b772b3",
+    "ce91ca",
+    "047f61"
+  ],
+  "nidorino": [
+    "9f67a2",
+    "814f84",
+    "d9d9d9"
+  ],
+  "nidoking": [
+    "9b5fad",
+    "f2eef1",
+    "5e1f33"
+  ],
+  "clefairy": [
+    "f09f9c",
+    "ffffff",
+    "ff492b"
+  ],
+  "clefable": [
+    "f09f9c",
+    "d87880",
+    "561c28"
+  ],
+  "vulpix": [
+    "bf401f",
+    "c88361",
+    "e17034"
+  ],
+  "ninetales": [
+    "e5cc71",
+    "c8a162",
+    "d4632f"
+  ],
+  "jigglypuff": [
+    "ffc6d6",
+    "e7a0bd",
+    "0695a2"
+  ],
+  "wigglytuff": [
+    "ffc1cf",
+    "de81ae",
+    "0695a2"
+  ],
+  "zubat": [
+    "4d77b7",
+    "c474b5",
+    "1e232a"
+  ],
+  "golbat": [
+    "6097cd",
+    "b860ae",
+    "660d6b"
+  ],
+  "oddish": [
+    "4d6487",
+    "85c23c",
+    "38992c"
+  ],
+  "gloom": [
+    "5a7494",
+    "ba240f",
+    "f17424"
+  ],
+  "vileplume": [
+    "870d42",
+    "dd5161",
+    "41537a"
+  ],
+  "paras": [
+    "ea8535",
+    "cb5a24",
+    "a11f37"
+  ],
+  "parasect": [
+    "b21d3c",
+    "d65431",
+    "ecb941"
+  ],
+  "venonat": [
+    "8e6da6",
+    "654d7d",
+    "ff5d5d"
+  ],
+  "venomoth": [
+    "d3c3dc",
+    "897fb8",
+    "59547a"
+  ],
+  "diglett": [
+    "c87b4b",
+    "676460",
+    "9b4231"
+  ],
+  "dugtrio": [
+    "bb744a",
+    "6b625b",
+    "bc625e"
+  ],
+  "meowth": [
+    "e7dea9",
+    "c3b281",
+    "9c5012"
+  ],
+  "persian": [
+    "d1b393",
+    "eedbb2",
+    "ffffff"
+  ],
+  "psyduck": [
+    "dc9b5b",
+    "f0e6c2",
+    "f9c772"
+  ],
+  "golduck": [
+    "5594c2",
+    "3d64a1",
+    "ccb28e"
+  ],
+  "mankey": [
+    "e3cc98",
+    "c68c74",
+    "fff2b4"
+  ],
+  "primeape": [
+    "e3c298",
+    "a26a5d",
+    "353535"
+  ],
+  "growlithe": [
+    "ef8c4a",
+    "f2e091",
+    "c6573d"
+  ],
+  "arcanine": [
+    "f5d0a5",
+    "ef7331",
+    "2b2b31"
+  ],
+  "poliwag": [
+    "477bbd",
+    "f9f9fb",
+    "e8686b"
+  ],
+  "poliwhirl": [
+    "477bbd",
+    "dee5e8",
+    "344594"
+  ],
+  "poliwrath": [
+    "4a6cb9",
+    "dee5e8",
+    "373d95"
+  ],
+  "abra": [
+    "e9d030",
+    "714d33",
+    "cca424"
+  ],
+  "kadabra": [
+    "e9d030",
+    "4a2a17",
+    "cca424"
+  ],
+  "alakazam": [
+    "ead052",
+    "745336",
+    "b5b8bf"
+  ],
+  "machop": [
+    "87abb5",
+    "688597",
+    "a7d1d3"
+  ],
+  "machoke": [
+    "858db4",
+    "2a2a2e",
+    "974d4d"
+  ],
+  "machamp": [
+    "6f7f9e",
+    "e5dbac",
+    "3a2f3f"
+  ],
+  "bellsprout": [
+    "f6e673",
+    "71bd60",
+    "3e1313"
+  ],
+  "weepinbell": [
+    "e7d063",
+    "474546",
+    "51a74e"
+  ],
+  "victreebel": [
+    "f3f08c",
+    "5fa55d",
+    "b95742"
+  ],
+  "tentacool": [
+    "4a7db3",
+    "a01f24",
+    "f25b87"
+  ],
+  "tentacruel": [
+    "4a7db3",
+    "7a645d",
+    "a01f24"
+  ],
+  "geodude": [
+    "a5a293",
+    "847d6f",
+    "4f1b23"
+  ],
+  "graveler": [
+    "948c7f",
+    "6a6758",
+    "64262f"
+  ],
+  "golem": [
+    "b49077",
+    "424539",
+    "e8eaef"
+  ],
+  "ponyta": [
+    "f3dbac",
+    "d5ac7c",
+    "33517d"
+  ],
+  "rapidash": [
+    "f9e0bc",
+    "deac84",
+    "2a3d6e"
+  ],
+  "slowpoke": [
+    "f07f95",
+    "d4656d",
+    "e2edec"
+  ],
+  "slowbro": [
+    "cc636b",
+    "7d898b",
+    "ebd6a3"
+  ],
+  "magnemite": [
+    "a5bab8",
+    "565a5e",
+    "c41129"
+  ],
+  "magneton": [
+    "a5bab8",
+    "47639c",
+    "ba2337"
+  ],
+  "farfetchd": [
+    "ab7e6c",
+    "e5dec5",
+    "f6b441"
+  ],
+  "doduo": [
+    "ab7448",
+    "debd8b",
+    "2b2a29"
+  ],
+  "dodrio": [
+    "bd8b52",
+    "2b2a29",
+    "eedeac"
+  ],
+  "seel": [
+    "e6e6f6",
+    "afa8cc",
+    "b3453a"
+  ],
+  "dewgong": [
+    "dad8ed",
+    "b3accf",
+    "f3f4fc"
+  ],
+  "grimer": [
+    "8c6f92",
+    "ab8ab0",
+    "433659"
+  ],
+  "muk": [
+    "7f6283",
+    "ab8ab0",
+    "282228"
+  ],
+  "shellder": [
+    "8e73a7",
+    "27222d",
+    "ff8957"
+  ],
+  "cloyster": [
+    "6b579c",
+    "9a7cbe",
+    "2f2740"
+  ],
+  "gastly": [
+    "443445",
+    "d882a6",
+    "dfe9ec"
+  ],
+  "haunter": [
+    "7c679f",
+    "594c82",
+    "e29eb9"
+  ],
+  "gengar": [
+    "725785",
+    "483453",
+    "d55763"
+  ],
+  "onix": [
+    "979396",
+    "5b585e",
+    "24212a"
+  ],
+  "drowzee": [
+    "e6bb2f",
+    "312320",
+    "f9e060"
+  ],
+  "hypno": [
+    "d7aa24",
+    "e0e0e0",
+    "f7dd45"
+  ],
+  "krabby": [
+    "d0b8b3",
+    "c1603e",
+    "3c3c3c"
+  ],
+  "kingler": [
+    "c35e3f",
+    "d4aa9c",
+    "e08952"
+  ],
+  "voltorb": [
+    "e84c31",
+    "c5c5c5",
+    "b11b1a"
+  ],
+  "electrode": [
+    "ededed",
+    "a71717",
+    "de3a2d"
+  ],
+  "exeggcute": [
+    "efbcb0",
+    "d19490",
+    "ecc55a"
+  ],
+  "exeggutor": [
+    "72543f",
+    "ede391",
+    "203d0c"
+  ],
+  "cubone": [
+    "b48b53",
+    "e7e7ef",
+    "d3ae5d"
+  ],
+  "marowak": [
+    "c79e4d",
+    "e0e0e8",
+    "a07753"
+  ],
+  "hitmonlee": [
+    "bd9175",
+    "e1d2a3",
+    "9f6c5d"
+  ],
+  "hitmonchan": [
+    "b19164",
+    "b3a1b9",
+    "b43131"
+  ],
+  "lickitung": [
+    "ffa69e",
+    "f4847c",
+    "6d1811"
+  ],
+  "koffing": [
+    "9371ba",
+    "794f92",
+    "ae96e3"
+  ],
+  "weezing": [
+    "b78bcd",
+    "9563a2",
+    "ffffff"
+  ],
+  "rhyhorn": [
+    "8484ad",
+    "bdbdce",
+    "29293c"
+  ],
+  "rhydon": [
+    "888890",
+    "a8a8a8",
+    "e5e5ee"
+  ],
+  "chansey": [
+    "ffaca4",
+    "ef5d34",
+    "ffdddd"
+  ],
+  "tangela": [
+    "3d5d89",
+    "1c1c1c",
+    "a84b4b"
+  ],
+  "kangaskhan": [
+    "c29778",
+    "a87460",
+    "faf0a4"
+  ],
+  "horsea": [
+    "6ec6f3",
+    "3c7fcf",
+    "e8473a"
+  ],
+  "seadra": [
+    "5eaee7",
+    "eae2c5",
+    "4381d8"
+  ],
+  "goldeen": [
+    "eae8ef",
+    "e4a895",
+    "e45936"
+  ],
+  "seaking": [
+    "dee0e4",
+    "e37146",
+    "a0a2b2"
+  ],
+  "staryu": [
+    "995022",
+    "bd8c41",
+    "f8e763"
+  ],
+  "starmie": [
+    "6b5f9e",
+    "c28f35",
+    "761321"
+  ],
+  "mrmime": [
+    "f1bfc1",
+    "e75d8d",
+    "185171"
+  ],
+  "scyther": [
+    "81c568",
+    "f0deb1",
+    "3a794c"
+  ],
+  "jynx": [
+    "b21737",
+    "f8e08f",
+    "542188"
+  ],
+  "electabuzz": [
+    "e3bd2a",
+    "f6ee6b",
+    "2f3246"
+  ],
+  "magmar": [
+    "db4a36",
+    "dfc13c",
+    "ad1311"
+  ],
+  "pinsir": [
+    "866155",
+    "eee6cd",
+    "b9a184"
+  ],
+  "tauros": [
+    "9f6248",
+    "4c3533",
+    "d8ad75"
+  ],
+  "magikarp": [
+    "e4663c",
+    "b22d2d",
+    "f4e070"
+  ],
+  "gyarados": [
+    "0fadd2",
+    "e4cca2",
+    "0364a5"
+  ],
+  "lapras": [
+    "408ed7",
+    "d2a686",
+    "78333c"
+  ],
+  "ditto": [
+    "c37bce",
+    "dc9ce0",
+    "792739"
+  ],
+  "eevee": [
+    "b48255",
+    "eee0b6",
+    "593f36"
+  ],
+  "vaporeon": [
+    "60b6e5",
+    "83deff",
+    "107394"
+  ],
+  "jolteon": [
+    "e2ab34",
+    "c3d3e2",
+    "ffde52"
+  ],
+  "flareon": [
+    "e5c67e",
+    "db582e",
+    "f6864a"
+  ],
+  "porygon": [
+    "37a0cc",
+    "e34e60",
+    "54f1f6"
+  ],
+  "omanyte": [
+    "d7c894",
+    "4ea7de",
+    "9c815e"
+  ],
+  "omastar": [
+    "8f764e",
+    "4ea7de",
+    "d7c894"
+  ],
+  "kabuto": [
+    "a57751",
+    "292725",
+    "c9e34a"
+  ],
+  "kabutops": [
+    "9f6e4b",
+    "d1c9c1",
+    "814c36"
+  ],
+  "aerodactyl": [
+    "9c8eab",
+    "7a50a2",
+    "429738"
+  ],
+  "snorlax": [
+    "263c49",
+    "f8e9cd",
+    "538b86"
+  ],
+  "articuno": [
+    "9cd1ed",
+    "588cbe",
+    "325786"
+  ],
+  "zapdos": [
+    "e9c74a",
+    "403d44",
+    "d78038"
+  ],
+  "moltres": [
+    "f3cc57",
+    "e8873c",
+    "bd453c"
+  ],
+  "dratini": [
+    "5264d1",
+    "dde0ec",
+    "84a6fa"
+  ],
+  "dragonair": [
+    "72a4ea",
+    "dde0ec",
+    "4465c4"
+  ],
+  "dragonite": [
+    "e08a35",
+    "eedaa0",
+    "188685"
+  ],
+  "mewtwo": [
+    "d4cfdb",
+    "765398",
+    "50465b"
+  ],
+  "mew": [
+    "e5aebc",
+    "be7f9c",
+    "5e8fae"
+  ],
+  "chikorita": [
+    "bbeb86",
+    "67ac4a",
+    "831212"
+  ],
+  "bayleef": [
+    "e1c480",
+    "b49259",
+    "4b8f31"
+  ],
+  "meganium": [
+    "91e072",
+    "4e9e46",
+    "b83540"
+  ],
+  "cyndaquil": [
+    "cc432a",
+    "c6a077",
+    "193657"
+  ],
+  "quilava": [
+    "316b84",
+    "f3dc9f",
+    "cc432a"
+  ],
+  "typhlosion": [
+    "c6a077",
+    "445e9a",
+    "cd432a"
+  ],
+  "totodile": [
+    "69b3e6",
+    "4b75b9",
+    "cd3d1c"
+  ],
+  "croconaw": [
+    "4b75b9",
+    "c57733",
+    "69b3e6"
+  ],
+  "feraligatr": [
+    "4b74b9",
+    "69b3e6",
+    "f1bb50"
+  ],
+  "sentret": [
+    "906752",
+    "26221b",
+    "663f39"
+  ],
+  "furret": [
+    "ba9785",
+    "775043",
+    "eac6b3"
+  ],
+  "hoothoot": [
+    "ad723a",
+    "252323",
+    "d9b691"
+  ],
+  "noctowl": [
+    "a67462",
+    "5a3e34",
+    "e1d19c"
+  ],
+  "ledyba": [
+    "c4d3de",
+    "d3310f",
+    "73a35e"
+  ],
+  "ledian": [
+    "dc2e39",
+    "3b3737",
+    "73a35e"
+  ],
+  "spinarak": [
+    "79ce3a",
+    "282f24",
+    "c57f02"
+  ],
+  "ariados": [
+    "965bd4",
+    "f2cd3c",
+    "c52626"
+  ],
+  "crobat": [
+    "8851b3",
+    "21658d",
+    "601729"
+  ],
+  "chinchou": [
+    "6aa4e6",
+    "eec257",
+    "4c68b9"
+  ],
+  "lanturn": [
+    "6294e6",
+    "f0cf52",
+    "4458b9"
+  ],
+  "togepi": [
+    "c0c7cf",
+    "d6b283",
+    "bd3638"
+  ],
+  "mareep": [
+    "f6e291",
+    "4194ea",
+    "db9f09"
+  ],
+  "marill": [
+    "4982df",
+    "8ffcff",
+    "6ab5fc"
+  ],
+  "azumarill": [
+    "5a9cee",
+    "ddddf2",
+    "d13434"
+  ],
+  "aipom": [
+    "be7ddf",
+    "ffdfa6",
+    "6e2828"
+  ],
+  "sunkern": [
+    "ffed63",
+    "7fe854",
+    "49331c"
+  ],
+  "sunflora": [
+    "61a62d",
+    "ffffff",
+    "fce343"
+  ],
+  "yanma": [
+    "d14d3f",
+    "bdc4cf",
+    "78c348"
+  ],
+  "wooper": [
+    "97cbe6",
+    "6f90b9",
+    "273960"
+  ],
+  "quagsire": [
+    "5e95ba",
+    "7acadd",
+    "1d3153"
+  ],
+  "espeon": [
+    "cc7ec0",
+    "f2bae7",
+    "263366"
+  ],
+  "umbreon": [
+    "2a2c33",
+    "e5be2e",
+    "f8ea40"
+  ],
+  "murkrow": [
+    "08375e",
+    "eed55a",
+    "fdf971"
+  ],
+  "slowking": [
+    "cc636b",
+    "cfceba",
+    "df371d"
+  ],
+  "misdreavus": [
+    "28566d",
+    "44808c",
+    "a01f24"
+  ],
+  "wobbuffet": [
+    "3372bf",
+    "60bbe5",
+    "874b3c"
+  ],
+  "pineco": [
+    "318084",
+    "52b4a6",
+    "1a4345"
+  ],
+  "gligar": [
+    "e08fbd",
+    "5d89d6",
+    "551212"
+  ],
+  "steelix": [
+    "526882",
+    "99b2bb",
+    "7a96a7"
+  ],
+  "snubbull": [
+    "fda6b0",
+    "f27a88",
+    "be6d0c"
+  ],
+  "scizor": [
+    "9e2132",
+    "d54548",
+    "221f2c"
+  ],
+  "heracross": [
+    "396299",
+    "263f84",
+    "5089b5"
+  ],
+  "sneasel": [
+    "217794",
+    "e3e6ef",
+    "dd3f74"
+  ],
+  "teddiursa": [
+    "c64d21",
+    "e27a3d",
+    "ffc768"
+  ],
+  "ursaring": [
+    "77280e",
+    "a35e2c",
+    "f2b65e"
+  ],
+  "slugma": [
+    "f55a34",
+    "fb8336",
+    "ffe272"
+  ],
+  "magcargo": [
+    "e02d25",
+    "4e5168",
+    "f55234"
+  ],
+  "swinub": [
+    "a9775b",
+    "512e22",
+    "cd9c7b"
+  ],
+  "piloswine": [
+    "85523c",
+    "c19069",
+    "f234c1"
+  ],
+  "corsola": [
+    "f58f9f",
+    "8db7c9",
+    "c65c74"
+  ],
+  "remoraid": [
+    "8dc1bd",
+    "edeff2",
+    "832626"
+  ],
+  "delibird": [
+    "ddd7e5",
+    "db312b",
+    "e0bd66"
+  ],
+  "mantine": [
+    "324870",
+    "bbafcc",
+    "1d2854"
+  ],
+  "skarmory": [
+    "d3e4f8",
+    "98acce",
+    "8d1519"
+  ],
+  "houndour": [
+    "35353f",
+    "f28857",
+    "c5cae0"
+  ],
+  "houndoom": [
+    "35353f",
+    "dcdff0",
+    "e8764a"
+  ],
+  "kingdra": [
+    "5cabe7",
+    "81ddff",
+    "e2af34"
+  ],
+  "phanpy": [
+    "76c2c9",
+    "db4516",
+    "53989f"
+  ],
+  "donphan": [
+    "4c5662",
+    "9fb4c5",
+    "778b9b"
+  ],
+  "tyrogue": [
+    "debdd6",
+    "9e6a2c",
+    "b18dac"
+  ],
+  "hitmontop": [
+    "cfaa76",
+    "5886cf",
+    "f3f9f9"
+  ],
+  "smoochum": [
+    "e1ad2b",
+    "c8416c",
+    "ffe65a"
+  ],
+  "elekid": [
+    "ffcd31",
+    "d27e1a",
+    "232335"
+  ],
+  "magby": [
+    "c93e3e",
+    "9b3333",
+    "dfc13c"
+  ],
+  "miltank": [
+    "333333",
+    "e09a8f",
+    "cf7d7d"
+  ],
+  "blissey": [
+    "ffaec7",
+    "ccc0c0",
+    "ffffff"
+  ],
+  "raikou": [
+    "efcd43",
+    "282828",
+    "e45942"
+  ],
+  "entei": [
+    "b33431",
+    "ffffff",
+    "f3c949"
+  ],
+  "suicune": [
+    "7dbcc1",
+    "e4ebdd",
+    "415d73"
+  ],
+  "larvitar": [
+    "7a9f6c",
+    "a4c096",
+    "d44836"
+  ],
+  "pupitar": [
+    "5e80b1",
+    "8cabd8",
+    "272d3b"
+  ],
+  "tyranitar": [
+    "6b895c",
+    "95ad7c",
+    "282830"
+  ],
+  "lugia": [
+    "dce2f2",
+    "bcc5e5",
+    "353f97"
+  ],
+  "hooh": [
+    "e82825",
+    "e8a830",
+    "fff9b1"
+  ],
+  "celebi": [
+    "dbebc6",
+    "38373c",
+    "73a531"
+  ],
+  "treecko": [
+    "a8dd63",
+    "307c3c",
+    "db4b5d"
+  ],
+  "grovyle": [
+    "63ad4a",
+    "c53a42",
+    "315231"
+  ],
+  "sceptile": [
+    "57a03d",
+    "dcb330",
+    "24561f"
+  ],
+  "torchic": [
+    "f29a35",
+    "d1590e",
+    "ede19d"
+  ],
+  "combusken": [
+    "ffd562",
+    "ca5f3b",
+    "e88b4f"
+  ],
+  "blaziken": [
+    "e1d5b1",
+    "c82e29",
+    "ce9b3d"
+  ],
+  "mudkip": [
+    "3978bb",
+    "65c0eb",
+    "de7422"
+  ],
+  "marshtomp": [
+    "7bc2c8",
+    "faa83e",
+    "68212d"
+  ],
+  "swampert": [
+    "7b98d7",
+    "e08a35",
+    "5b1826"
+  ],
+  "wurmple": [
+    "ed405a",
+    "e0d6a6",
+    "f3b83a"
+  ],
+  "silcoon": [
+    "e9dfdc",
+    "d2b5b3",
+    "f94e71"
+  ],
+  "beautifly": [
+    "313440",
+    "d8dbf0",
+    "f3b83a"
+  ],
+  "cascoon": [
+    "f7d4f5",
+    "b88bc1",
+    "da3d5d"
+  ],
+  "dustox": [
+    "a974c3",
+    "85b948",
+    "247e23"
+  ],
+  "lotad": [
+    "4878be",
+    "66c640",
+    "f6d464"
+  ],
+  "lombre": [
+    "619625",
+    "76b681",
+    "f05f5f"
+  ],
+  "ludicolo": [
+    "79d046",
+    "e7e786",
+    "8a6a54"
+  ],
+  "taillow": [
+    "314a7b",
+    "c8cfdd",
+    "c25365"
+  ],
+  "swellow": [
+    "35476e",
+    "a8acc8",
+    "be415b"
+  ],
+  "wingull": [
+    "e4e4eb",
+    "709beb",
+    "c87b24"
+  ],
+  "pelipper": [
+    "d6d7de",
+    "854149",
+    "f9c639"
+  ],
+  "ralts": [
+    "e4e3ee",
+    "91d778",
+    "ba4b77"
+  ],
+  "kirlia": [
+    "e4e3ee",
+    "6fb067",
+    "b84266"
+  ],
+  "gardevoir": [
+    "7ac86b",
+    "e4e3ee",
+    "a9ea8a"
+  ],
+  "nincada": [
+    "bfcdba",
+    "f8f8ee",
+    "20251b"
+  ],
+  "ninjask": [
+    "2a2925",
+    "eac45f",
+    "c3475f"
+  ],
+  "shedinja": [
+    "deb473",
+    "131313",
+    "aa7551"
+  ],
+  "whismur": [
+    "ccb1d4",
+    "ecd86e",
+    "ceab5a"
+  ],
+  "loudred": [
+    "7874ae",
+    "ffde5a",
+    "8d2912"
+  ],
+  "exploud": [
+    "7b73b4",
+    "e1ba45",
+    "971716"
+  ],
+  "sableye": [
+    "6759aa",
+    "6c182c",
+    "a1e4ff"
+  ],
+  "mawile": [
+    "3d4047",
+    "d9b25f",
+    "b25575"
+  ],
+  "aron": [
+    "d5d8e0",
+    "2d2e34",
+    "63aef0"
+  ],
+  "lairon": [
+    "2d2d34",
+    "e8eaef",
+    "5e5e61"
+  ],
+  "aggron": [
+    "353744",
+    "e1e5e8",
+    "6a8394"
+  ],
+  "roselia": [
+    "4ca35e",
+    "d7e7b6",
+    "cd112c"
+  ],
+  "carvanha": [
+    "e1a123",
+    "e43441",
+    "3758af"
+  ],
+  "sharpedo": [
+    "395294",
+    "d4cadc",
+    "e66a7b"
+  ],
+  "torkoal": [
+    "db6b1d",
+    "52646e",
+    "bd430f"
+  ],
+  "trapinch": [
+    "ec7a4c",
+    "131313",
+    "c13c39"
+  ],
+  "vibrava": [
+    "6dbd6d",
+    "e3da96",
+    "252b22"
+  ],
+  "flygon": [
+    "a0d269",
+    "47845b",
+    "9b294b"
+  ],
+  "cacnea": [
+    "a7cf68",
+    "2f8d46",
+    "fbd22a"
+  ],
+  "cacturne": [
+    "a4d570",
+    "307c49",
+    "7eb455"
+  ],
+  "swablu": [
+    "f9f9f9",
+    "222222",
+    "46a9e2"
+  ],
+  "altaria": [
+    "d2e4ef",
+    "3a96d8",
+    "67cef7"
+  ],
+  "zangoose": [
+    "dee7f2",
+    "ee4666",
+    "283438"
+  ],
+  "seviper": [
+    "1b3745",
+    "eaa944",
+    "db3a5a"
+  ],
+  "lunatone": [
+    "cdbd88",
+    "ac946f",
+    "1e1c18"
+  ],
+  "solrock": [
+    "d4b765",
+    "bd4525",
+    "db7b2e"
+  ],
+  "barboach": [
+    "b0b0b7",
+    "d2d6db",
+    "5d7ca5"
+  ],
+  "whiscash": [
+    "495eaf",
+    "ab8f26",
+    "89bde3"
+  ],
+  "corphish": [
+    "f37042",
+    "e9ba9a",
+    "752721"
+  ],
+  "crawdaunt": [
+    "de4242",
+    "bbb1ab",
+    "4984cd"
+  ],
+  "feebas": [
+    "bf9f71",
+    "2a221c",
+    "8ab0d9"
+  ],
+  "milotic": [
+    "f1deaf",
+    "cb446b",
+    "0c8e9a"
+  ],
+  "castform": [
+    "ffffff",
+    "d7d8dc",
+    "131313"
+  ],
+  "duskull": [
+    "54544f",
+    "1a1a1a",
+    "d92e5a"
+  ],
+  "dusclops": [
+    "86847f",
+    "d0caba",
+    "575450"
+  ],
+  "tropius": [
+    "967555",
+    "55ae55",
+    "ffff6d"
+  ],
+  "snorunt": [
+    "eec66c",
+    "22242d",
+    "bf6a45"
+  ],
+  "glalie": [
+    "353539",
+    "cdcee3",
+    "717e8f"
+  ],
+  "spheal": [
+    "6a8bde",
+    "e8cfac",
+    "63132a"
+  ],
+  "sealeo": [
+    "6fb7ef",
+    "ffe6bd",
+    "5e88d9"
+  ],
+  "walrein": [
+    "5a8bc5",
+    "d7d9eb",
+    "486aa7"
+  ],
+  "clamperl": [
+    "6184c0",
+    "14171d",
+    "a6deff"
+  ],
+  "relicanth": [
+    "b89f8d",
+    "63514e",
+    "d6c4a5"
+  ],
+  "bagon": [
+    "6099d7",
+    "c1bbc9",
+    "7d3838"
+  ],
+  "shelgon": [
+    "b5b5bd",
+    "585e56",
+    "9e2049"
+  ],
+  "salamence": [
+    "519fd0",
+    "b54f6a",
+    "376db1"
+  ],
+  "beldum": [
+    "2a4e87",
+    "5eacc1",
+    "c84c4b"
+  ],
+  "metang": [
+    "336191",
+    "5eacc1",
+    "d5d8e1"
+  ],
+  "metagross": [
+    "336191",
+    "232227",
+    "63b1c6"
+  ],
+  "regirock": [
+    "cdbfaa",
+    "de7357",
+    "b33f4a"
+  ],
+  "regice": [
+    "88aae0",
+    "acddfd",
+    "6979b5"
+  ],
+  "registeel": [
+    "d4d4de",
+    "5b6565",
+    "a6a5ac"
+  ],
+  "latias": [
+    "de4967",
+    "eeeeff",
+    "ff7a7a"
+  ],
+  "latios": [
+    "4e90e3",
+    "e0dff0",
+    "3d67cf"
+  ],
+  "kyogre": [
+    "0277c8",
+    "ffffff",
+    "d7374c"
+  ],
+  "groudon": [
+    "bd3636",
+    "202223",
+    "867a6c"
+  ],
+  "rayquaza": [
+    "44a67d",
+    "282c30",
+    "f1cc2e"
+  ],
+  "jirachi": [
+    "f1de90",
+    "c1ac57",
+    "56becb"
+  ],
+  "deoxys": [
+    "ff734a",
+    "4095e1",
+    "c93d26"
+  ],
+  "turtwig": [
+    "a8be76",
+    "f0e05c",
+    "a56f49"
+  ],
+  "grotle": [
+    "f2d943",
+    "739843",
+    "acc562"
+  ],
+  "torterra": [
+    "40a840",
+    "183918",
+    "925b3e"
+  ],
+  "chimchar": [
+    "edd8a7",
+    "d87d2e",
+    "ba5220"
+  ],
+  "monferno": [
+    "cd8137",
+    "e3c7aa",
+    "af592a"
+  ],
+  "infernape": [
+    "cbcdd7",
+    "9f403a",
+    "ddab43"
+  ],
+  "piplup": [
+    "2362b8",
+    "9dd5f7",
+    "f5ce40"
+  ],
+  "prinplup": [
+    "244a94",
+    "a8d3f6",
+    "feda7a"
+  ],
+  "empoleon": [
+    "242e46",
+    "537bc6",
+    "e3ad66"
+  ],
+  "starly": [
+    "443c44",
+    "91777f",
+    "ea9b37"
+  ],
+  "staravia": [
+    "4b424b",
+    "91777f",
+    "ea9b37"
+  ],
+  "staraptor": [
+    "826871",
+    "2d272e",
+    "f3b243"
+  ],
+  "shinx": [
+    "75bbf4",
+    "30333c",
+    "fbe351"
+  ],
+  "luxio": [
+    "30333c",
+    "5596e0",
+    "fbe351"
+  ],
+  "luxray": [
+    "30333c",
+    "3d86cd",
+    "e6c64d"
+  ],
+  "cranidos": [
+    "7b8392",
+    "3358a2",
+    "4a83bd"
+  ],
+  "rampardos": [
+    "717174",
+    "413f47",
+    "3287e5"
+  ],
+  "shieldon": [
+    "65656d",
+    "d5a65a",
+    "ffcd7b"
+  ],
+  "bastiodon": [
+    "63636b",
+    "d6d6d6",
+    "c59a5a"
+  ],
+  "burmy": [
+    "494c48",
+    "709b45",
+    "f5c442"
+  ],
+  "wormadam": [
+    "608a39",
+    "494c48",
+    "436a2d"
+  ],
+  "combee": [
+    "f0ad00",
+    "3a303a",
+    "d14400"
+  ],
+  "vespiquen": [
+    "312032",
+    "e19600",
+    "d14400"
+  ],
+  "buneary": [
+    "e0ca93",
+    "9b5c46",
+    "c48f60"
+  ],
+  "lopunny": [
+    "eedea4",
+    "b87d53",
+    "d0b384"
+  ],
+  "mismagius": [
+    "48357a",
+    "7b589e",
+    "ba68b3"
+  ],
+  "spiritomb": [
+    "d0bc9f",
+    "a0856d",
+    "e5cdb3"
+  ],
+  "riolu": [
+    "2e2f38",
+    "2c91cb",
+    "124da2"
+  ],
+  "lucario": [
+    "3b3c42",
+    "327fc6",
+    "82edfc"
+  ],
+  "finneon": [
+    "a3eced",
+    "354c65",
+    "c54a94"
+  ],
+  "lumineon": [
+    "2e4060",
+    "72b9cf",
+    "a5eaf1"
+  ],
+  "snover": [
+    "c3d1db",
+    "77492f",
+    "3d8e85"
+  ],
+  "abomasnow": [
+    "d5dfe5",
+    "20705d",
+    "5caaaa"
+  ],
+  "electivire": [
+    "f1da39",
+    "2f2224",
+    "cd8c1b"
+  ],
+  "magmortar": [
+    "ad1311",
+    "ecd74d",
+    "ce676a"
+  ],
+  "togekiss": [
+    "dae3ed",
+    "b8c6db",
+    "f7fbfc"
+  ],
+  "yanmega": [
+    "2e4d31",
+    "ca2727",
+    "f46657"
+  ],
+  "leafeon": [
+    "d3ac76",
+    "319c73",
+    "875027"
+  ],
+  "glaceon": [
+    "7eb8c5",
+    "216c89",
+    "1ca6d8"
+  ],
+  "gliscor": [
+    "9e8eef",
+    "464655",
+    "750c00"
+  ],
+  "dusknoir": [
+    "3d343d",
+    "b8b4ab",
+    "be8f34"
+  ],
+  "rotom": [
+    "7adae7",
+    "f6803a",
+    "db372c"
+  ],
+  "uxie": [
+    "edce7f",
+    "b7d4ef",
+    "795c11"
+  ],
+  "mesprit": [
+    "b7d4ef",
+    "f1a8c3",
+    "d54f6a"
+  ],
+  "azelf": [
+    "fffffb",
+    "131313",
+    "cfb13a"
+  ],
+  "dialga": [
+    "33598a",
+    "d6dbd8",
+    "74e7df"
+  ],
+  "palkia": [
+    "f5edff",
+    "8a8c90",
+    "97f6b8"
+  ],
+  "heatran": [
+    "c6c6c6",
+    "ff5239",
+    "f5a117"
+  ],
+  "regigigas": [
+    "f1eef1",
+    "4a8b65",
+    "f8e366"
+  ],
+  "giratina": [
+    "c5ced6",
+    "f5cf08",
+    "323341"
+  ],
+  "cresselia": [
+    "f2ca8c",
+    "98b7d6",
+    "c07f9e"
+  ],
+  "phione": [
+    "71bce2",
+    "4d8cca",
+    "f05b78"
+  ],
+  "manaphy": [
+    "71bce2",
+    "f3c464",
+    "1f5f66"
+  ],
+  "darkrai": [
+    "2a2a2a",
+    "b9aea8",
+    "a3342d"
+  ],
+  "shaymin": [
+    "eeefee",
+    "df9f9b",
+    "27983b"
+  ],
+  "arceus": [
+    "646568",
+    "ceb649",
+    "20a35a"
+  ],
+  "snivy": [
+    "35bd37",
+    "e3da98",
+    "eec625"
+  ],
+  "servine": [
+    "41c84b",
+    "e3d198",
+    "023a17"
+  ],
+  "serperior": [
+    "129b49",
+    "8ac893",
+    "e3ab20"
+  ],
+  "tepig": [
+    "ee8339",
+    "4a3931",
+    "f4d610"
+  ],
+  "pignite": [
+    "ee7329",
+    "3c1f1d",
+    "f5dc47"
+  ],
+  "emboar": [
+    "282828",
+    "e63129",
+    "ed9a0d"
+  ],
+  "oshawott": [
+    "e2e4ec",
+    "3f7d9d",
+    "2e3463"
+  ],
+  "dewott": [
+    "4d8ab1",
+    "6ec8dd",
+    "363556"
+  ],
+  "samurott": [
+    "112b6e",
+    "d6c783",
+    "225b9b"
+  ],
+  "pansage": [
+    "118f50",
+    "ffcd7b",
+    "036547"
+  ],
+  "simisage": [
+    "0a7a4b",
+    "ffcd7b",
+    "2ebf55"
+  ],
+  "pansear": [
+    "d7303a",
+    "ffcd7b",
+    "a40531"
+  ],
+  "simisear": [
+    "d7303a",
+    "e9d0b1",
+    "a40531"
+  ],
+  "panpour": [
+    "1377c0",
+    "f6b76c",
+    "29b4de"
+  ],
+  "simipour": [
+    "1769a9",
+    "ead0a3",
+    "2aa9d8"
+  ],
+  "woobat": [
+    "9ecde5",
+    "6d96ae",
+    "383c48"
+  ],
+  "swoobat": [
+    "a9cce8",
+    "294790",
+    "4a7bbd"
+  ],
+  "drilbur": [
+    "e1e4ea",
+    "493f37",
+    "d4808d"
+  ],
+  "excadrill": [
+    "4f3e37",
+    "caccce",
+    "c84041"
+  ],
+  "dwebble": [
+    "e58442",
+    "6e6563",
+    "69290a"
+  ],
+  "crustle": [
+    "715b46",
+    "ac9c82",
+    "cd5142"
+  ],
+  "yamask": [
+    "303033",
+    "bf6811",
+    "d1020f"
+  ],
+  "cofagrigus": [
+    "131313",
+    "dc9a3c",
+    "3998b5"
+  ],
+  "tirtouga": [
+    "5a607e",
+    "709ed3",
+    "2e2d48"
+  ],
+  "carracosta": [
+    "565f7c",
+    "729ed1",
+    "252740"
+  ],
+  "zorua": [
+    "43486d",
+    "b11036",
+    "1e2338"
+  ],
+  "zoroark": [
+    "870617",
+    "222a38",
+    "56b4bb"
+  ],
+  "solosis": [
+    "bae8a4",
+    "4da679",
+    "73cf84"
+  ],
+  "duosion": [
+    "69c480",
+    "d2fdb6",
+    "2a4a37"
+  ],
+  "reuniclus": [
+    "69c480",
+    "d2fdb6",
+    "e53247"
+  ],
+  "deerling": [
+    "f28da2",
+    "f3e8b1",
+    "f0c84c"
+  ],
+  "sawsbuck": [
+    "6e4929",
+    "d4b570",
+    "d98337"
+  ],
+  "litwick": [
+    "b3a9c7",
+    "f8f6ff",
+    "fcdf3e"
+  ],
+  "lampent": [
+    "2b2d32",
+    "97a8bd",
+    "fde24a"
+  ],
+  "chandelure": [
+    "6d54e0",
+    "282a30",
+    "88b2fe"
+  ],
+  "axew": [
+    "748c59",
+    "e0ebd3",
+    "ae1a16"
+  ],
+  "fraxure": [
+    "54514e",
+    "dc4843",
+    "adada8"
+  ],
+  "haxorus": [
+    "9da217",
+    "2f2e3a",
+    "bf0c0c"
+  ],
+  "cubchoo": [
+    "9be5ff",
+    "dbe0ec",
+    "6dbbe0"
+  ],
+  "beartic": [
+    "bec8e0",
+    "edf0f5",
+    "7bc9eb"
+  ],
+  "golett": [
+    "40414c",
+    "ffd58e",
+    "32919a"
+  ],
+  "golurk": [
+    "5c89a5",
+    "fffffc",
+    "f4a749"
+  ],
+  "heatmor": [
+    "b33131",
+    "aa8d6e",
+    "f6ae34"
+  ],
+  "durant": [
+    "50535c",
+    "ababb1",
+    "898793"
+  ],
+  "cobalion": [
+    "bdd3de",
+    "273638",
+    "259db2"
+  ],
+  "terrakion": [
+    "cabba2",
+    "26221b",
+    "f19954"
+  ],
+  "virizion": [
+    "8be140",
+    "d3c2a0",
+    "cf556b"
+  ],
+  "tornadus": [
+    "4a9c41",
+    "cacacb",
+    "8341ac"
+  ],
+  "thundurus": [
+    "6cb9e5",
+    "4f4b5d",
+    "fdfdfd"
+  ],
+  "reshiram": [
+    "e2e5ed",
+    "f59608",
+    "ca0505"
+  ],
+  "zekrom": [
+    "2f3339",
+    "1f8fb1",
+    "80d2eb"
+  ],
+  "landorus": [
+    "605446",
+    "e6814d",
+    "e9f2f4"
+  ],
+  "kyurem": [
+    "6e7785",
+    "bde6ff",
+    "e7e262"
+  ],
+  "keldeo": [
+    "eb6038",
+    "fffcd9",
+    "226792"
+  ],
+  "meloetta": [
+    "6a7980",
+    "def1b4",
+    "8dc7ba"
+  ],
+  "genesect": [
+    "9c5ac5",
+    "c1a8f3",
+    "d64037"
+  ],
+  "inkay": [
+    "6197c1",
+    "deecef",
+    "c45a82"
+  ],
+  "malamar": [
+    "9bb6d2",
+    "594f77",
+    "009adb"
+  ],
+  "sylveon": [
+    "e8dee7",
+    "e079a1",
+    "53bbe8"
+  ],
+  "phantump": [
+    "252f3d",
+    "ad8b69",
+    "805e43"
+  ],
+  "trevenant": [
+    "805e43",
+    "ad8b69",
+    "2a8f62"
+  ],
+  "yveltal": [
+    "282326",
+    "a52130",
+    "d6423f"
+  ],
+  "zygarde": [
+    "282321",
+    "93bc3e",
+    "ffffff"
+  ],
+  "armarouge": [
+    "eaac44",
+    "7d292e",
+    "e83530"
+  ],
+  "ceruledge": [
+    "484290",
+    "9cd9f8",
+    "5f85dd"
+  ],
+  "cyclizar": [
+    "629776",
+    "292a2e",
+    "ced4c1"
+  ],
+  "koraidon": [
+    "ea4f3f",
+    "f0ef96",
+    "3d49ba"
+  ],
+  "miraidon": [
+    "2b2c34",
+    "b19be4",
+    "ede077"
+  ]
+}

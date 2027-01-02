@@ -1,0 +1,119 @@
+name: Verify spawn eggs and Pokémon ownership
+on:
+  push:
+    branches: [fix/minemon-2.31-spawn-eggs-and-ownership]
+    paths-ignore: ['docs/**']
+permissions:
+  contents: read
+env:
+  ALSOFT_DRIVERS: 'null'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  LP_NUM_THREADS: '3'
+jobs:
+  minecraft-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test real Creative trash and reopen the world with the stored Master Ball
+        run: |
+          set -euo pipefail
+          mkdir -p run-neo/ownership
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:4\nmaxFps:35\nenableVsync:false\n' > run-neo/ownership/options.txt
+          xvfb-run -a -s '-screen 0 1280x900x24 -ac' ./gradlew --max-workers=3 jar test runClient \
+            -PclientSmokeTest -PclientSmokeOwnership -PfixtureDir=ownership 2>&1 | tee ownership.log
+          grep -F 'PASS CREATIVE EGGS: 433 baked icons' run-neo/ownership/spawn-ownership.txt
+          grep -F 'PASS CREATIVE TRASH:' run-neo/ownership/spawn-ownership.txt
+          grep -F 'PASS CHEST UNLOAD:' run-neo/ownership/spawn-ownership.txt
+          xvfb-run -a -s '-screen 0 1280x900x24 -ac' ./gradlew --max-workers=3 runClient \
+            -PclientSmokeTest -PclientSmokeOwnershipReopen -PfixtureDir=ownership 2>&1 | tee reopen.log
+          grep -F 'PASS WORLD REOPEN:' run-neo/ownership/spawn-ownership.txt
+      - name: Build the complete comparison against the distributed 2.30 JAR
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -c 'import PIL' || sudo apt-get install -y python3-pil fonts-dejavu-core
+          curl -fsSL --retry 3 https://github.com/PetrickFaria/minemon/releases/download/minemon-v2.30/minemon-2.30-1.21.11-neoforge.jar -o baseline.jar
+          printf '%s  baseline.jar\n' 7922b0bda576e94b87fcc40f2876ad23043e459cd7ce7151dd98074a98245223 | sha256sum -c -
+          /usr/bin/python3 tools/compare_spawn_eggs.py baseline.jar build/libs/minemon-2.31-1.21.11-neoforge.jar egg-comparisons
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-2.31-client-evidence
+          path: |
+            ownership.log
+            reopen.log
+            run-neo/ownership/spawn-ownership.txt
+            run-neo/ownership/crash-reports
+            run-neo/ownership/screenshots
+            build/test-results/test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.31-spawn-egg-comparisons
+          path: egg-comparisons/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.31-tested-client-binary
+          path: build/libs/minemon-2.31-1.21.11-neoforge.jar
+          if-no-files-found: error
+
+  game-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Exercise capture, inventory clearing, damage, expiry and recovery
+        run: |
+          set -euo pipefail
+          ./gradlew --max-workers=3 runGameTestServer \
+            '-PtestFilter=creativetrashfreesstartercapacity|recoverlostballwithoutduplicatingpokemon|trainerlimitandballidentity|masterballstoresandrestoresserializablewildmobs' 2>&1 | tee ownership-gametests.log
+          grep -F 'All 4 required tests passed' ownership-gametests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-2.31-ownership-gametests
+          path: ownership-gametests.log
+
+  development:
+    needs: [minecraft-client, game-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: minemon-2.31-tested-client-binary
+          path: development
+      - name: Package the early playable build
+        run: |
+          set -euo pipefail
+          cd development
+          mv minemon-2.31-1.21.11-neoforge.jar minemon-2.31-1.21.11-neoforge-dev.jar
+          sha256sum *.jar > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.31-development
+          path: development/
+          if-no-files-found: error
+      - name: Publish the tested development JAR as a direct download
+        run: |
+          set -euo pipefail
+          if ! gh release view minemon-dev-2.31 >/dev/null 2>&1; then
+            gh release create minemon-dev-2.31 --target "$GITHUB_SHA" --prerelease --title 'Minemon 2.31 DEV' \
+              --notes 'Versão de desenvolvimento após os testes essenciais de cliente e servidor. A matriz completa continua em validação.'
+            gh release upload minemon-dev-2.31 development/*.jar development/SHA256SUMS
+          fi

@@ -3,6 +3,7 @@ package br.com.petrickfaria.minemon.item;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -37,11 +38,13 @@ public final class PokemonBallLedger extends SavedData {
     }
 
     /** The entity UUID is held across saves and across every dimension. */
-    public boolean reserve(UUID entity, UUID token, CompoundTag body) {
+    public boolean reserve(UUID entity, UUID token, UUID owner, boolean masterBall, CompoundTag body) {
         String key = entity.toString();
         if (storedBodies.contains(key) || dead.contains(entity) || isConsumed(token)) return false;
         CompoundTag entry = new CompoundTag();
-        entry.store("Token", net.minecraft.core.UUIDUtil.CODEC, token);
+        entry.store("Token", UUIDUtil.CODEC, token);
+        entry.store("Owner", UUIDUtil.CODEC, owner);
+        entry.putBoolean("MasterBall", masterBall);
         entry.put("Body", body.copy());
         storedBodies.put(key, entry);
         setDirty();
@@ -57,9 +60,17 @@ public final class PokemonBallLedger extends SavedData {
         return dead.contains(entity) || storedBodies.contains(entity.toString()) && !transitioning.contains(entity);
     }
 
+    public boolean isDestroyed(UUID entity) { return dead.contains(entity); }
+
     private CompoundTag matchingEntry(UUID entity, UUID token) {
         CompoundTag entry = storedBodies.getCompoundOrEmpty(entity.toString());
-        return entry.read("Token", net.minecraft.core.UUIDUtil.CODEC).filter(token::equals).isPresent() ? entry : null;
+        return entry.read("Token", UUIDUtil.CODEC).filter(token::equals).isPresent() ? entry : null;
+    }
+
+    boolean hasStoredRecord(UUID entity, UUID token, UUID owner) {
+        var entry = matchingEntry(entity, token);
+        return entry != null && !isConsumed(token) && !isDestroyed(entity) && !isReleasing(entity)
+                && entry.read("Owner", UUIDUtil.CODEC).map(owner::equals).orElse(true);
     }
 
     public CompoundTag body(UUID entity, UUID token, long gameTime) {
@@ -99,9 +110,33 @@ public final class PokemonBallLedger extends SavedData {
         return true;
     }
 
-    public boolean destroy(UUID entity, UUID token) {
-        if (dead.contains(entity) || !finish(entity, token)) return false;
+    public boolean destroy(UUID entity, UUID token, UUID owner) {
+        if (!hasStoredRecord(entity, token, owner) || !finish(entity, token)) return false;
         dead.add(entity);
+        setDirty();
+        return true;
+    }
+
+    record Recovery(UUID token, CompoundTag body, boolean masterBall) {}
+
+    Recovery recovery(UUID entity, UUID owner, long gameTime) {
+        var entry = storedBodies.getCompoundOrEmpty(entity.toString());
+        UUID token = entry.read("Token", UUIDUtil.CODEC).orElse(null);
+        if (token == null || !hasStoredRecord(entity, token, owner)) return null;
+        var snapshot = body(entity, token, gameTime);
+        if (snapshot == null || snapshot.isEmpty()) return null;
+        // Old tame Pokémon could use either kind. Wild captures required a Master Ball.
+        boolean masterBall = entry.getBooleanOr("MasterBall", !snapshot.contains("Owner"));
+        return new Recovery(token, snapshot, masterBall);
+    }
+
+    boolean rekey(UUID entity, UUID previous, UUID replacement, UUID owner, boolean masterBall) {
+        if (!hasStoredRecord(entity, previous, owner) || isConsumed(replacement)) return false;
+        var entry = matchingEntry(entity, previous);
+        if (!consume(previous)) return false;
+        entry.store("Token", UUIDUtil.CODEC, replacement);
+        entry.store("Owner", UUIDUtil.CODEC, owner);
+        entry.putBoolean("MasterBall", masterBall);
         setDirty();
         return true;
     }

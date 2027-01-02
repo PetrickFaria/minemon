@@ -1,5 +1,6 @@
 package br.com.petrickfaria.minemon.pokec;
 
+import br.com.petrickfaria.minemon.item.PokemonBallLedger;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -53,8 +54,21 @@ public final class ActivePokemonData extends SavedData {
     }
 
     public static boolean hasCapacity(ServerPlayer owner) {
-        return owner != null && owner.level() instanceof ServerLevel level
-                && get(level).hasCapacity(owner.getUUID(), PokecPlayerData.trainerLevel(owner));
+        if (owner == null) return false;
+        var roster = get(owner.level());
+        roster.reconcileDestroyed(owner.getUUID(), PokemonBallLedger.get(owner.level()));
+        return roster.hasCapacity(owner.getUUID(), PokecPlayerData.trainerLevel(owner));
+    }
+
+    /** Repairs saved rosters only when the world ledger recorded a final loss. */
+    public void reconcileDestroyed(UUID owner, PokemonBallLedger balls) {
+        for (var entry : capturedEntries(owner)) {
+            if (balls.isDestroyed(entry.id())) remove(owner, entry.id());
+        }
+    }
+
+    public boolean isStored(UUID owner, UUID pokemon) {
+        return owner != null && pokemon != null && record(owner, pokemon).getBooleanOr("stored", false);
     }
 
     public static void register(net.minecraft.world.entity.Entity entity) {
@@ -124,6 +138,7 @@ public final class ActivePokemonData extends SavedData {
     public List<CapturedPokemon> collection(ServerPlayer trainer) {
         var owner = trainer.getUUID();
         var world = trainer.level();
+        reconcileDestroyed(owner, PokemonBallLedger.get(world));
         return capturedEntries(owner).stream()
                 .filter(entry -> PokecSpecies.get(entry.species()) != null)
                 .map(entry -> collectionEntry(world, owner, entry)).toList();

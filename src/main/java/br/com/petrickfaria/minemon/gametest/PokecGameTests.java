@@ -492,6 +492,86 @@ public final class PokecGameTests {
         });
     }
 
+    public static void creativeTrashFreesStarterCapacity(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        var owner = player(h, h.absolutePos(new BlockPos(8, 1, 5)));
+        var starterItem = ModItems.EGGS.get("charmander").get();
+        check(PokecPlayerData.claimStarter(owner, "charmander"), "Claim a starter before capturing any other Pokémon");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, br.com.petrickfaria.minemon.item.PokecOwnedSpawnEggItem.ownedStack(
+                starterItem.getDefaultInstance(), owner.getUUID(), owner.getGameProfile().name()));
+        var floor = h.absolutePos(new BlockPos(5, 0, 5));
+        var hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, .5, 0), net.minecraft.core.Direction.UP, floor, false);
+        check(starterItem.useOn(new net.minecraft.world.item.context.UseOnContext(owner, InteractionHand.MAIN_HAND, hit))
+                .consumesAction(), "Hatch the starter");
+        var starter = level.getEntitiesOfClass(MinemonCreature.class, new net.minecraft.world.phys.AABB(floor).inflate(4),
+                pokemon -> pokemon.isOwnedBy(owner)).getFirst();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, PokeballItem.emptyBall());
+        check(storeFromHand(owner, starter).consumesAction(), "Recall the starter");
+        var ball = owner.getMainHandItem();
+        var record = PokeballItem.readStoredEntity(ball);
+        var roster = ActivePokemonData.get(level);
+        var other = h.spawn(ModEntities.SPECIES.get("pikachu").get(), new BlockPos(8, 1, 7));
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MASTER_BALL.get()));
+        check(!storeFromHand(owner, other).consumesAction(), "The stored starter must fill level one's capacity");
+        check(!PokeballItem.discardFromCreativeTrash(owner, -1, record.identity(), record.token()),
+                "A survival player cannot submit a Creative trash request");
+        owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        owner.getInventory().setItem(3, ball);
+        check(!PokeballItem.discardFromCreativeTrash(owner, 39, record.identity(), UUID.randomUUID()),
+                "The specific ball token must match");
+        check(!PokeballItem.discardFromCreativeTrash(owner, -1, record.identity(), record.token()),
+                "A cursor request cannot erase a ball that is still in a server slot");
+        check(PokeballItem.discardFromCreativeTrash(owner, 39, record.identity(), record.token()),
+                "Explicit Creative trash must clear the registered slot");
+        check(!PokeballItem.discardFromCreativeTrash(owner, -1, record.identity(), record.token())
+                && roster.capturedCount(owner.getUUID()) == 0 && roster.count(owner.getUUID()) == 0,
+                "A repeated deletion must not change capacity or active ownership");
+        owner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        check(storeFromHand(owner, other).consumesAction() && roster.capturedCount(owner.getUUID()) == 1,
+                "The Master Ball must capture again as soon as the legitimate slot is available");
+        owner.discard();
+        h.succeed();
+    }
+
+    public static void recoverLostBallWithoutDuplicatingPokemon(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        var owner = player(h, h.absolutePos(new BlockPos(8, 1, 5)));
+        var pokemon = h.spawn(ModEntities.SPECIES.get("pikachu").get(), new BlockPos(6, 1, 5));
+        pokemon.tame(owner);
+        pokemon.setPokemonLevel(5);
+        var identity = pokemon.getUUID();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MASTER_BALL.get()));
+        check(storeFromHand(owner, pokemon).consumesAction(), "Create the world snapshot before simulating the lost item");
+        var oldBall = owner.getMainHandItem().copy();
+        UUID oldToken = PokeballItem.readStoredEntity(oldBall).token();
+        var roster = ActivePokemonData.get(level);
+        check(!PokeballItem.recoverStoredPokemon(owner, identity), "A present ball must not be replaced");
+        // This simulates an old deletion that never notified the server. The
+        // identical saved state is also possible when a chest is unloaded.
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        var levelWithoutBall = PokemonBallLedger.get(level);
+        roster.reconcileDestroyed(owner.getUUID(), levelWithoutBall);
+        check(roster.capturedCount(owner.getUUID()) == 1, "Missing items must not unconditionally erase valid Pokémon");
+        check(PokeballItem.recoverStoredPokemon(owner, identity), "Explicit recovery should replace the missing ball");
+        var recovered = owner.getInventory().getNonEquipmentItems().stream().filter(PokeballItem::isOccupied)
+                .findFirst().orElseThrow();
+        check(recovered.is(ModItems.MASTER_BALL.get()) && levelWithoutBall.isConsumed(oldToken)
+                && PokeballItem.readStoredEntity(recovered).identity().equals(identity)
+                && PokeballItem.readStored(recovered).level() == 5,
+                "Recovery must retain ball type, UUID and level while invalidating the original token");
+        check(!PokeballItem.recoverStoredPokemon(owner, identity) && !PokeballItem.destroyStored(oldBall, level),
+                "Repeated recovery and destruction of an obsolete copy must not affect the current ball");
+        check(roster.capturedCount(owner.getUUID()) == 1, "Recovery cannot add a slot or a second Pokémon");
+        check(PokeballItem.destroyStored(recovered, level), "Explicit destruction of the recovered copy should succeed");
+        roster.store(owner.getUUID(), identity, "pikachu", 5);
+        check(ActivePokemonData.hasCapacity(owner) && !roster.isStored(owner.getUUID(), identity),
+                "The saved destruction marker repairs a stale roster");
+        owner.discard();
+        h.succeed();
+    }
+
     public static void kraftCityModEntity(GameTestHelper h) {
         floor(h);
         var level = h.getLevel();

@@ -288,6 +288,7 @@ public final class ClientSmokeTest {
   if(Boolean.getBoolean("minemon.clientSmokeGhostLinePersistence")){GhostLineClientSmokeTest.reopenTick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokeGhostLine")){GhostLineClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokePokemonManagement")){PokemonManagementClientSmokeTest.tick(event);return;}
+  if(Boolean.getBoolean("minemon.clientSmokeOwnership") || Boolean.getBoolean("minemon.clientSmokeOwnershipReopen")){SpawnOwnershipClientTest.tick();return;}
   if(Boolean.getBoolean("minemon.clientSmokeTreats")){PokemonTreatClientSmokeTest.tick(event);return;}
   if(Boolean.getBoolean("minemon.clientSmokeLegendary")){LegendaryAnimationClientTest.tick();return;}
   if (System.getProperty("minemon.animationShowcasePlan") != null) { AnimationShowcaseClientTest.tick(); return; }

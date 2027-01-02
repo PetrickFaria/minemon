@@ -21,7 +21,7 @@ import java.util.*;
 /** Directional play payloads. Only a playback cue crosses the wire for custom audio. */
 public final class MinemonNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("12");
+        var registrar = event.registrar("13");
         registrar.playToClient(PlayCreatureSound.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PlayCreatureSound msg) -> PlayCreatureSound.encode(msg, buffer), PlayCreatureSound::decode), PlayCreatureSound::handle);
         registrar.playToClient(PokecCollection.TYPE, StreamCodec.of(PokecCollection::encode, PokecCollection::decode), PokecCollection::handle);
         registrar.playToServer(PokecRequest.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokecRequest msg) -> PokecRequest.encode(msg, buffer), PokecRequest::decode), PokecRequest::handle);
@@ -35,6 +35,37 @@ public final class MinemonNetwork {
         registrar.playToServer(PokemonManagerMode.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokemonManagerMode msg) -> PokemonManagerMode.encode(msg, buffer), PokemonManagerMode::decode), PokemonManagerMode::handle);
         registrar.playToServer(PokemonForm.TYPE, StreamCodec.of(PokemonForm::encode, PokemonForm::decode), PokemonForm::handle);
         registrar.playToClient(PokemonManagerState.TYPE, StreamCodec.of((RegistryFriendlyByteBuf buffer, PokemonManagerState msg) -> PokemonManagerState.encode(msg, buffer), PokemonManagerState::decode), PokemonManagerState::handle);
+        registrar.playToServer(CreativeBallDiscard.TYPE, StreamCodec.of(CreativeBallDiscard::encode, CreativeBallDiscard::decode), CreativeBallDiscard::handle);
+    }
+
+    public static void discardCreativeBall(int slot, UUID identity, UUID token) {
+        ClientPacketDistributor.sendToServer(new CreativeBallDiscard(slot, identity, token));
+    }
+
+    private record CreativeBallDiscard(int slot, UUID identity, UUID token) implements CustomPacketPayload {
+        private static final Type<CreativeBallDiscard> TYPE = new Type<>(
+                Identifier.fromNamespaceAndPath(Minemon.MOD_ID, "creative_ball_discard"));
+
+        @Override public Type<CreativeBallDiscard> type() { return TYPE; }
+
+        static void encode(RegistryFriendlyByteBuf buffer, CreativeBallDiscard packet) {
+            buffer.writeVarInt(packet.slot);
+            buffer.writeUUID(packet.identity);
+            buffer.writeUUID(packet.token);
+        }
+
+        static CreativeBallDiscard decode(RegistryFriendlyByteBuf buffer) {
+            return new CreativeBallDiscard(buffer.readVarInt(), buffer.readUUID(), buffer.readUUID());
+        }
+
+        static void handle(CreativeBallDiscard packet, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    br.com.petrickfaria.minemon.item.PokeballItem.discardFromCreativeTrash(
+                            player, packet.slot, packet.identity, packet.token);
+                }
+            });
+        }
     }
 
     public static void requestPokemonManagement() { ClientPacketDistributor.sendToServer(new PokemonManagerRequest()); }

@@ -162,6 +162,8 @@ public final class MinemonTests {
         test("minemon_gen1", "pokeballcapturesonlyownersandrestorespokemondata", "default", 200, PokecGameTests::pokeballCapturesOnlyOwnersAndRestoresPokemonData);
         test("minemon_gen1", "pokeballsstoresleepinganddefeatedownedpokemonwithouthealing", "default", 100, PokecGameTests::pokeballsStoreSleepingAndDefeatedOwnedPokemonWithoutHealing);
         test("minemon_gen1", "trainerlimitandballidentity", "default", 200, PokecGameTests::trainerLimitAndBallIdentity);
+        test("minemon_gen1", "creativetrashfreesstartercapacity", "default", 100, PokecGameTests::creativeTrashFreesStarterCapacity);
+        test("minemon_gen1", "recoverlostballwithoutduplicatingpokemon", "default", 100, PokecGameTests::recoverLostBallWithoutDuplicatingPokemon);
         if (net.neoforged.fml.ModList.get().isLoaded("residenciasaldeoes")) {
             test("minemon_gen1", "kraftcityaquarist", "default", 200, PokecGameTests::kraftCityAquarist);
             if ("kraftcitystoreforrestart".equals(System.getProperty("minemon.testFilter")))

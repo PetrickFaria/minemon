@@ -34,7 +34,7 @@ neoForge {
              'clientSmokeAudio','clientSmokeAlakazamPose','clientSmokePatrol','clientSmokeGhostLine',
              'clientSmokeGhostLinePersistence','clientSmokeWildCapture','clientSmokeWildCaptureReopen','clientSmokeStates',
              'clientSmokePokemonManagement','clientSmokeRegions','clientSmokeRegionsReopen','clientSmokeRegionsMultiplayer',
-             'clientSmokeRegionsCatalog','clientSmokeAnimationAudit','clientSmokeLegendary','clientSmokeLegendaryBaseline','clientSmokeForms','clientSmokeFormsReopen','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession'].each { key ->
+             'clientSmokeRegionsCatalog','clientSmokeAnimationAudit','clientSmokeLegendary','clientSmokeLegendaryBaseline','clientSmokeForms','clientSmokeFormsReopen','clientSmokeTreats','clientSmokePokecBlock','clientSmokeRocketProfession','clientSmokeOwnership','clientSmokeOwnershipReopen'].each { key ->
                 systemProperty "minemon.$key", project.hasProperty(key).toString()
             }
             systemProperty 'minemon.referenceDir', project.file('tools/reference').absolutePath
@@ -90,7 +90,7 @@ def runtimeDefinitions = runtimeManifestFile.exists() ? new groovy.json.JsonSlur
 processResources {
     inputs.files 'tools/prepare_runtime_assets.py', 'tools/prepare_neoforge_resources.py', 'tools/kanto_animations.py', 'tools/legendary_animations.py', 'tools/avian_refinements.py', 'tools/aerial_quality.py', 'tools/johto_animations.py',
                  'tools/flight_refinements.py', 'tools/ground_water_refinements.py', 'tools/locomotion_refinements.py',
-                 'tools/rest_refinements.py', 'tools/travel_refinements.py', 'tools/preview_bounds.py'
+                 'tools/rest_refinements.py', 'tools/travel_refinements.py', 'tools/preview_bounds.py', 'tools/spawn_egg_visuals.py'
     inputs.property 'version', project.version
     filesMatching('META-INF/neoforge.mods.toml') {
         expand 'version': project.version
