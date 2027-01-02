@@ -1,0 +1,123 @@
+name: Publish the verified Minemon 2.30 JAR
+on:
+  push:
+    branches: [publish/minemon-2.30]
+    paths: [.github/workflows/minemon-release-final-230.yml]
+permissions:
+  actions: read
+  contents: read
+env:
+  GH_REPO: ${{ github.repository }}
+  MATRIX_RUN: '53227219915'
+  MATRIX_SHA: '8fc768e23906a5402e104522a922211b0a84bc42'
+  SLEEP_RUN: '53229137243'
+  RELEASE_SHA: 'e84e48a606eec85ed2d01cba2c5eea1e5df5f1d6'
+  VIDEOS_RUN: '53227357768'
+  BIRDS_RUN: '53228100502'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check all distribution cases and the corrected sleep and server runs
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$MATRIX_RUN" --json headSha --jq .headSha)" = "$MATRIX_SHA"
+          test "$(gh run view "$SLEEP_RUN" --json headSha --jq .headSha)" = "$RELEASE_SHA"
+          gh run watch "$MATRIX_RUN" --interval 20
+          gh run watch "$SLEEP_RUN" --interval 20 --exit-status
+          gh run watch "$BIRDS_RUN" --interval 20 --exit-status
+          gh api --paginate --slurp "repos/$GH_REPO/actions/runs/$MATRIX_RUN/jobs?per_page=100&filter=all" > matrix-jobs.json
+          gh api "repos/$GH_REPO/actions/runs/$VIDEOS_RUN/artifacts" > videos.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          latest = {}
+          for page in json.loads(Path("matrix-jobs.json").read_text()):
+              for job in page["jobs"]:
+                  name = job["name"]
+                  if name not in latest or job["id"] > latest[name]["id"]:
+                      latest[name] = job
+          expected = {"development", "server", "catalog-plan", "legendary-animation"}
+          expected.update(f"scenarios ({name})" for name in (
+              "PokemonManagement", "Treats", "Regions", "CatalogRegions", "MultiplayerRegions", "Forms",
+          ))
+          for prefix, count in (("catalog (",20), ("animation-roster (",8), ("johto-modes (",2)):
+              matches = {name for name in latest if name.startswith(prefix)}
+              assert len(matches) == count, (prefix, len(matches))
+              expected.update(matches)
+          assert len(expected) == 40
+          missing = sorted(name for name in expected if name not in latest or latest[name]["conclusion"] != "success")
+          assert not missing, missing
+          regions = {"kanto", "johto", "hoenn", "sinnoh"}
+          available = {a["name"] for a in json.loads(Path("videos.json").read_text())["artifacts"] if not a["expired"]}
+          assert {f"minemon-animations-{r}-comparativos" for r in regions} <= available
+          print("40 distribution checks passed. The corrected sleep and dedicated server checks passed.")
+          PY
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Pin the exact tested JAR and verify that production animation assets match the recordings
+        run: |
+          set -euo pipefail
+          gh run download "$MATRIX_RUN" --name Minemon-1.21.11-NeoForge-DEV-incomplete-validation --dir matrix
+          gh run download "$SLEEP_RUN" --name minemon-2.30-verified-sleep-binary --dir release
+          python3 - <<'PY'
+          import json
+          import tomllib
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          changed_classes = {
+              "br/com/petrickfaria/minemon/entity/MinemonCreature.class",
+              "br/com/petrickfaria/minemon/entity/MinemonAquaticCreature.class",
+          }
+          with ZipFile(next(Path("matrix").glob("*.jar"))) as before, ZipFile(next(Path("release").glob("*.jar"))) as after:
+              assert after.testzip() is None
+              files = {n for n in before.namelist() if not n.endswith("/")}
+              assert files == {n for n in after.namelist() if not n.endswith("/")}
+              for path in files - changed_classes - {"META-INF/MANIFEST.MF"}:
+                  original, revised = before.read(path), after.read(path)
+                  if original != revised:
+                      assert path.endswith(".json") and json.loads(original) == json.loads(revised), path
+              meta = tomllib.loads(after.read("META-INF/neoforge.mods.toml").decode())
+              mod, = meta["mods"]
+              assert mod["modId"] == "minemon_gen1" and mod["version"] == "2.30"
+              assert {d["modId"]: d["versionRange"] for d in meta["dependencies"][mod["modId"]]} == {
+                  "minecraft": "[1.21.11]", "neoforge": "[21.11.48]", "geckolib": "[5.4.7,6)",
+              }
+              assert not any("/gametest/" in path or path.endswith((".mp4", ".mkv", "test_arena.nbt")) for path in files)
+          PY
+          (cd release && sha256sum *.jar > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.30-1.21.11-neoforge
+          path: release/
+          if-no-files-found: error
+      - name: Publish the exact tested JAR as a direct download
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'MD'
+          Minemon 2.30 para Minecraft Java 1.21.11 e NeoForge 21.11.48. Requer Java 21 e GeckoLib 5.4.7.
+
+          Revisão de 41 clipes em 11 espécies. Articuno e Moltres receberam novas animações de voo, repouso, sono e ataque. Scyther, Yanma, Gligar, Celebi, Beautifly, Dustox, Wingull, Vibrava e Gliscor ganharam novos movimentos de voo. O cliente também zera a antiga inclinação do nado quando recebe o estado de sono. O catálogo mantém 433 espécies e três formas alternativas.
+
+          O Actions reuniu as verificações da matriz de distribuição e repetiu os testes de servidor, sono e reabertura no código que gerou este JAR. As gravações mostram o cliente real. Os MP4 têm 60 FPS na reprodução e foram renderizados com a simulação desacelerada.
+
+          - [Comparativos de Kanto, Johto, Hoenn e Sinnoh](https://github.com/PetrickFaria/minemon/actions/runs/53227357768#artifacts)
+          - [Articuno e Moltres em plano aberto e a pose do PokéC](https://github.com/PetrickFaria/minemon/actions/runs/53228100502#artifacts)
+          - [Matriz de distribuição](https://github.com/PetrickFaria/minemon/actions/runs/53227219915)
+          - [Testes na revisão exata do JAR](https://github.com/PetrickFaria/minemon/actions/runs/53229137243)
+          MD
+          gh release create minemon-v2.30 --target "$RELEASE_SHA" --title 'Minemon 2.30' --notes-file notes.md
+          gh release upload minemon-v2.30 release/minemon-2.30-1.21.11-neoforge.jar release/SHA256SUMS
