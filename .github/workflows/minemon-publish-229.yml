@@ -1,0 +1,107 @@
+name: Publish Minemon 2.29 builds and comparisons
+on:
+  push:
+    branches: [publish/minemon-2.29]
+    paths: [.github/workflows/minemon-publish-229.yml, tools/pair_animation_review.py]
+permissions:
+  actions: read
+  contents: read
+env:
+  GH_REPO: ${{ github.repository }}
+  DEV_RUN: '53224761877'
+  BASELINE_BIRDS_RUN: '53224132289'
+  VIDEO_RUN: '53225266611'
+  REVIEW_RUN: '53224831807'
+  DISTRIBUTION_RUN: '53225276568'
+  CANDIDATE_SHA: '88ea44f8e12bcdbf39262996f1cd02810a051e69'
+jobs:
+  development-download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.DEV_RUN }}
+          name: minemon-development
+          path: dev
+          github-token: ${{ github.token }}
+      - name: Publish the verified prerelease JAR
+        run: |
+          set -euo pipefail
+          (cd dev && sha256sum -c SHA256SUMS)
+          test "$(gh release view minemon-dev-2.29 --json isPrerelease --jq .isPrerelease)" = true
+          gh release upload minemon-dev-2.29 dev/minemon-2.29-1.21.11-neoforge-dev.jar dev/SHA256SUMS
+
+  comparisons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the full-resolution captures from the real clients
+        run: |
+          set -euo pipefail
+          gh run watch "$VIDEO_RUN" --interval 20 --exit-status
+          test "$(gh run view "$VIDEO_RUN" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
+          gh run download "$BASELINE_BIRDS_RUN" -p 'bird-review-*' --dir before
+          gh run download "$DEV_RUN" -p 'animation-review-*' --dir before
+          gh run download "$VIDEO_RUN" -p 'animation-review-*' --dir after
+          command -v ffmpeg || sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 tools/pair_animation_review.py before after comparisons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-animations-kanto-comparativos
+          path: comparisons/kanto/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-animations-johto-comparativos
+          path: comparisons/johto/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-animations-hoenn-comparativos
+          path: comparisons/hoenn/
+          if-no-files-found: error
+
+  release:
+    needs: comparisons
+    runs-on: ubuntu-latest
+    timeout-minutes: 44
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require full validation and verify the immutable build
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$DISTRIBUTION_RUN" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
+          test "$(gh run view "$REVIEW_RUN" --json headSha --jq .headSha)" = 3ed66a4273c500e593624fd55536328083a82a5d
+          gh run watch "$REVIEW_RUN" --interval 20 --exit-status
+          gh run watch "$DISTRIBUTION_RUN" --interval 20 --exit-status
+          gh run download "$DISTRIBUTION_RUN" --name minemon-2.29-1.21.11-neoforge --dir release
+          (cd release && sha256sum -c SHA256SUMS)
+      - name: Publish the exact tested JAR as an attachment
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'MD'
+          Minemon 2.29 para Minecraft Java 1.21.11 e NeoForge 21.11.48. Requer GeckoLib 5.4.7.
+
+          Articuno e Moltres têm novos movimentos de voo, repouso, sono e ataque. Gligar, Celebi, Dustox, Wingull e Vibrava têm ciclos de voo próprios para repouso e deslocamento em duas velocidades. O catálogo continua com 433 espécies e três formas alternativas.
+
+          O JAR e o arquivo SHA256SUMS correspondem ao binário da matriz de distribuição. Os comparativos são imagens nativas do Minecraft renderizadas com a simulação em ritmo reduzido e reproduzidas em MP4 de 60 quadros por segundo.
+
+          - [Matriz de distribuição](https://github.com/PetrickFaria/minemon/actions/runs/53225276568)
+          - [Revisão visual do catálogo](https://github.com/PetrickFaria/minemon/actions/runs/53224831807)
+          - [Vídeos comparativos por região](https://github.com/PetrickFaria/minemon/actions/runs/${{ github.run_id }})
+          MD
+          gh release create minemon-v2.29 --target "$CANDIDATE_SHA" --title 'Minemon 2.29' --notes-file notes.md
+          gh release upload minemon-v2.29 release/minemon-2.29-1.21.11-neoforge.jar release/SHA256SUMS
