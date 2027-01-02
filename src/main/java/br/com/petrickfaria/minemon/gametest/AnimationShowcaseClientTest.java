@@ -36,7 +36,7 @@ import java.util.function.Consumer;
 final class AnimationShowcaseClientTest {
     private enum Medium { GROUND, AIR, WATER }
     private enum State {
-        IDLE(0), TRAVEL(.10), FAST(.34), SIT(0), SLEEP(0);
+        IDLE(0), TRAVEL(.10), FAST(.34), ATTACK(0), SIT(0), SLEEP(0);
         final double speed;
         State(double speed) { this.speed = speed; }
     }
@@ -63,6 +63,7 @@ final class AnimationShowcaseClientTest {
     private static boolean opening, done, rendered, expected;
     private static int index = -1, elapsed, waiting, lastSample;
     private static String observedClip = "";
+    private static String joints = "";
     private static Marker camera;
     private static Framing framing;
 
@@ -117,7 +118,7 @@ final class AnimationShowcaseClientTest {
 
     private static void open(Minecraft client) {
         opening = true;
-        try { Files.writeString(FRAMES, "scene\twall_ms\ttick\tmatching_clip\tmedium_ok\tsample\tclip\n"); }
+        try { Files.writeString(FRAMES, "scene\twall_ms\ttick\tmatching_clip\tmedium_ok\tsample\tclip\tgrounded\tjoints\n"); }
         catch (IOException ex) { throw new UncheckedIOException(ex); }
         MinemonRenderer.validationInput = entity -> {
             if (!isSubject(entity) || phase() != 1) return;
@@ -133,6 +134,18 @@ final class AnimationShowcaseClientTest {
             rendered = true;
             observedClip = entity.getSelectedAnimationForValidation();
             expected = SCENES.get(index).clip().equals(observedClip);
+            if (System.getenv("MINEMON_COMPARE_ARTICULATION") != null) {
+                var values = new StringBuilder();
+                for (String name : List.of("body", "neck", "head", "tail", "tail_base", "tail6", "tail12",
+                        "wing_open_left", "wing_open_left3", "wing_open_right", "wing_open_right3",
+                        "wing_closed_left", "jaw", "head_fire2", "tail_fire_puff2")) {
+                    var bone = model.bone(name);
+                    if (bone != null && !bone.isHidden()) values.append(name).append(':')
+                            .append(bone.getRotX()).append(',').append(bone.getRotY()).append(',').append(bone.getRotZ())
+                            .append(',').append(bone.getTranslateY()).append(';');
+                }
+                joints = values.toString();
+            }
         };
         ValidationWorld.open(client, false);
     }
@@ -179,6 +192,8 @@ final class AnimationShowcaseClientTest {
             case "scyther" -> 4.25;
             case "seviper" -> 5.8;
             case "whiscash" -> 5.4;
+            case "articuno" -> 7.8;
+            case "moltres" -> 7.4;
             default -> distance;
         };
         double center = Math.max(ModelMetrics.bodyCenterY(slug) * definition.scale(), definition.height() * .35);
@@ -197,7 +212,12 @@ final class AnimationShowcaseClientTest {
         boolean submerged = SCENES.get(index).medium() == Medium.WATER;
         double distance = framing.distance();
         double lift = submerged ? Math.min(.55, distance * .15) : distance * .20;
-        var eye = center.add(distance * .42, lift, -distance * .91);
+        double azimuth = Math.toRadians(24);
+        if (System.getenv("MINEMON_COMPARE_ARTICULATION") != null) {
+            // Sweep between two oblique views so the beak and the full span are visible.
+            azimuth += Math.sin(elapsed * .026) * .38;
+        }
+        var eye = center.add(distance * Math.sin(azimuth), lift, -distance * Math.cos(azimuth));
         var direction = center.subtract(eye);
         float yaw = (float)Math.toDegrees(Math.atan2(-direction.x, direction.z));
         float pitch = (float)-Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()));
@@ -280,6 +300,9 @@ final class AnimationShowcaseClientTest {
             if (scene.state() == State.SIT) mob.setOrderedToSit(false);
             if (scene.state() == State.SLEEP) mob.setSleeping(false);
         }
+        if (state == State.ATTACK && (step - LEAD - 3) % 28 == 0) {
+            ownerAttackEvent(mob);
+        }
         mob.getNavigation().stop();
         mob.setSpontaneousRunForValidation(state == State.FAST);
         Vec3 center = current.center();
@@ -315,15 +338,23 @@ final class AnimationShowcaseClientTest {
             ShowcaseFrameRecorder.capture(client);
             lastSample = sample;
         }
-        boolean mediumOk = switch (SCENES.get(index).medium()) {
+        var scene = SCENES.get(index);
+        boolean mediumOk = switch (scene.medium()) {
             case GROUND -> !mob.isInWater() && !mob.isFlyingSpecies();
             case AIR -> mob.isFlyingSpecies();
             case WATER -> mob.isInWater();
         };
+        if (scene.state() == State.SIT && phase() == 1) mediumOk = mob.isOrderedToSit();
+        if (scene.state() == State.SLEEP && phase() == 1) mediumOk = mob.isSleeping();
         timeline.append(index).append('\t').append(System.currentTimeMillis()).append('\t').append(elapsed)
                 .append('\t').append(expected ? 1 : 0).append('\t').append(mediumOk ? 1 : 0)
-                .append('\t').append(sample).append('\t').append(observedClip).append('\n');
+                .append('\t').append(sample).append('\t').append(observedClip).append('\t')
+                .append(mob.onGround() ? 1 : 0).append('\t').append(joints).append('\n');
         rendered = false;
+    }
+
+    private static void ownerAttackEvent(MinemonCreature mob) {
+        ((net.minecraft.server.level.ServerLevel) mob.level()).broadcastEntityEvent(mob, (byte) 61);
     }
 
     private static void writeFrames() {

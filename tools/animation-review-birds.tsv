@@ -1,0 +1,13 @@
+region	part	dex	slug	name	medium	state	ticks	clip
+kanto	1	144	articuno	Articuno	AIR	IDLE	72	animation.articuno.minemon_air_idle
+kanto	1	144	articuno	Articuno	AIR	TRAVEL	72	animation.articuno.minemon_air_fly
+kanto	1	144	articuno	Articuno	AIR	FAST	72	animation.articuno.minemon_kanto_air_fast
+kanto	1	144	articuno	Articuno	AIR	ATTACK	60	animation.articuno.minemon_kanto_physical_attack
+kanto	1	144	articuno	Articuno	AIR	SIT	106	animation.articuno.minemon_awake_rest
+kanto	1	144	articuno	Articuno	AIR	SLEEP	106	animation.articuno.minemon_night_sleep
+kanto	1	146	moltres	Moltres	AIR	IDLE	72	animation.moltres.minemon_air_idle
+kanto	1	146	moltres	Moltres	AIR	TRAVEL	72	animation.moltres.minemon_air_fly
+kanto	1	146	moltres	Moltres	AIR	FAST	72	animation.moltres.minemon_kanto_air_fast
+kanto	1	146	moltres	Moltres	AIR	ATTACK	60	animation.moltres.minemon_kanto_physical_attack
+kanto	1	146	moltres	Moltres	AIR	SIT	106	animation.moltres.minemon_awake_rest
+kanto	1	146	moltres	Moltres	AIR	SLEEP	106	animation.moltres.minemon_night_sleep

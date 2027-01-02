@@ -35,7 +35,7 @@ def identify(scene, stage):
         return 'Despertar'
     if stage != 1:
         return LABELS[scene['medium']]['IDLE']
-    return {'SIT': 'Descanso acordado', 'SLEEP': 'Sono'}.get(scene['state']) or LABELS[scene['medium']][scene['state']]
+    return {'SIT': 'Descanso acordado', 'SLEEP': 'Sono', 'ATTACK': 'Ataque'}.get(scene['state']) or LABELS[scene['medium']][scene['state']]
 
 
 def prepare(work, scenes, width, height):
@@ -135,7 +135,13 @@ def measure(work, scenes, native):
         selected = [f for f in frames if LEAD_TICKS < int(f['tick']) <= state_end]
         correct = [f for f in selected if f['matching_clip'] == f['medium_ok'] == '1']
         ticks_shown = len({f['tick'] for f in correct})
-        verified = ticks_shown >= math.floor(int(scene['ticks']) * .78)
+        if scene['state'] == 'ATTACK':
+            start_ticks = [LEAD_TICKS + 3 + offset for offset in range(0, int(scene['ticks']) - 12, 28)]
+            displayed = {int(f['tick']) for f in correct}
+            verified = bool(start_ticks) and all(len(displayed.intersection(range(start, start + 15))) >= 7
+                                                 for start in start_ticks)
+        else:
+            verified = ticks_shown >= math.floor(int(scene['ticks']) * .78)
         actual_clips = sorted({f.get('clip', '') for f in selected})
         if native:
             wall_seconds = (int(frames[-1]['wall_ms']) - int(frames[0]['wall_ms'])) / 1000
@@ -236,6 +242,7 @@ def export(work, destination, name, measurements, native):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--part')
+    parser.add_argument('--plan', type=Path, default=PLAN)
     parser.add_argument('--selection', help='Comma-separated national Pokédex numbers for a pilot')
     parser.add_argument('--width', type=int, default=1920)
     parser.add_argument('--height', type=int, default=1080)
@@ -246,10 +253,10 @@ def main():
     args = parser.parse_args()
     native = args.native_tick_rate is not None
     work = args.work.resolve()
-    scenes = read_table(PLAN)
+    scenes = read_table(args.plan)
     if args.selection:
         scenes = [row for row in scenes if row['dex'] in args.selection.split(',')]
-    else:
+    elif args.part and args.plan == PLAN:
         scenes = [row for row in scenes if row['region'] + '-' + row['part'] == args.part]
     if not scenes:
         parser.error('The selected part contains no animation scenes')
