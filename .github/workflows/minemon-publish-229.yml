@@ -84,7 +84,7 @@ jobs:
           path: publisher
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.edition == 'antes' && 'df53f893' || env.CANDIDATE_SHA }}
+          ref: ${{ matrix.edition == 'antes' && 'df53f893da39a9bca36fa02e33049d99dec60bc3' || env.CANDIDATE_SHA }}
           path: game
       - uses: actions/setup-java@v4
         with:
