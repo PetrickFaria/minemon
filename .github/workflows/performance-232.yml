@@ -64,7 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew --max-workers=3 runGameTestServer \
-            '-PtestFilter=creativetrashfreesstartercapacity|recoverlostballwithoutduplicatingpokemon|trainerlimitandballidentity|masterballstoresandrestoresserializablewildmobs|spawnclockstarts|pidgeyreturnstoitsnaturalflightbandaftercombat|freeflyerreturnsthroughairwithoutteleport' 2>&1 | tee ownership-gametests.log
+            '-PtestFilter=creativetrashfreesstartercapacity|recoverlostballwithoutduplicatingpokemon|trainerlimitandballidentity|masterballstoresandrestoresserializablewildmobs|spawnclockstartsatunlockpauseswhendisabledandisindependentperplayer|pidgeyreturnstoitsnaturalflightbandaftercombat|freeflyerreturnsthroughairwithoutteleport' 2>&1 | tee ownership-gametests.log
           grep -F 'All 8 required tests passed' ownership-gametests.log
       - uses: actions/upload-artifact@v4
         if: always()
