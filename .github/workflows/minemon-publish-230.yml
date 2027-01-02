@@ -1,0 +1,115 @@
+name: Publish Minemon 2.30 and the complete regional comparisons
+on:
+  push:
+    branches: [publish/minemon-2.30]
+    paths: [.github/workflows/minemon-publish-230.yml, tools/pair_animation_review.py]
+permissions:
+  actions: read
+  contents: read
+env:
+  GH_REPO: ${{ github.repository }}
+  CANDIDATE_SHA: '8fc768e23906a5402e104522a922211b0a84bc42'
+  DISTRIBUTION_RUN: '53227219915'
+  BASE_DISTRIBUTION_RUN: '53225276568'
+  BASE_COMPARISONS_RUN: '53226599268'
+  FOLLOWUP_RUN: '53227208712'
+  VISUAL_RUN: '53226075750'
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 48
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export the before-and-after clips in regional groups
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$FOLLOWUP_RUN" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
+          gh run watch "$FOLLOWUP_RUN" --interval 20 --exit-status
+          gh run download "$FOLLOWUP_RUN" -p 'before-animation-*' --dir before
+          gh run download "$FOLLOWUP_RUN" -p 'after-animation-*' --dir after
+          command -v ffmpeg || sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 tools/pair_animation_review.py before after comparisons --edition 2.30 --dex 123 193 267 472
+          test "$(gh api "repos/$GH_REPO/actions/runs/$BASE_COMPARISONS_RUN/artifacts" --jq '[.artifacts[]|select(.name|endswith("-comparativos"))]|length')" = 3
+          for region in kanto johto hoenn; do
+            gh run download "$BASE_COMPARISONS_RUN" --name "minemon-animations-$region-comparativos" --dir "comparisons/$region"
+          done
+          test "$(find comparisons -name '*.mp4' | wc -l)" = 11
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-animations-kanto-comparativos
+          path: comparisons/kanto/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-animations-johto-comparativos
+          path: comparisons/johto/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-animations-hoenn-comparativos
+          path: comparisons/hoenn/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-animations-sinnoh-comparativos
+          path: comparisons/sinnoh/
+          if-no-files-found: error
+  release:
+    needs: videos
+    runs-on: ubuntu-latest
+    timeout-minutes: 53
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify the distribution build and retained recordings
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$DISTRIBUTION_RUN" --json headSha --jq .headSha)" = "$CANDIDATE_SHA"
+          gh run watch "$DISTRIBUTION_RUN" --interval 20 --exit-status
+          gh run download "$DISTRIBUTION_RUN" --name minemon-2.30-1.21.11-neoforge --dir release
+          gh run download "$BASE_DISTRIBUTION_RUN" --name minemon-2.29-1.21.11-neoforge --dir previous
+          (cd release && sha256sum -c SHA256SUMS)
+          (cd previous && sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          with ZipFile(next(Path('previous').glob('*.jar'))) as before, ZipFile(next(Path('release').glob('*.jar'))) as after:
+              paths = {p for p in before.namelist() if not p.endswith('/')}
+              assert paths == {p for p in after.namelist() if not p.endswith('/')}
+              clips = 0
+              changed = set()
+              for path in paths - {'META-INF/MANIFEST.MF', 'META-INF/neoforge.mods.toml'}:
+                  original, current = before.read(path), after.read(path)
+                  if original == current:
+                      continue
+                  assert path.endswith('.json'), path
+                  a, b = json.loads(original), json.loads(current)
+                  if a == b:
+                      continue
+                  slug = Path(path).name.removesuffix('.animation.json')
+                  assert '/geckolib/animations/' in path and slug in {'scyther', 'yanma', 'beautifly', 'gliscor'}, path
+                  changed.add(slug)
+                  clips += sum(a['animations'].get(k) != b['animations'].get(k) for k in a['animations'].keys() | b['animations'].keys())
+              assert changed == {'scyther', 'yanma', 'beautifly', 'gliscor'} and clips == 12, (changed, clips)
+          PY
+      - name: Publish the verified binary as a direct JAR download
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'MD'
+          Minemon 2.30 para Minecraft Java 1.21.11 e NeoForge 21.11.48. Requer Java 21 e GeckoLib 5.4.7.
+
+          Este pacote inclui a revisão de 41 clipes em 11 espécies. Articuno e Moltres receberam novos ciclos de voo, repouso e ataque. Scyther, Yanma, Gligar, Celebi, Beautifly, Dustox, Wingull, Vibrava e Gliscor exibem novos movimentos nos estados de voo. O catálogo continua com 433 espécies e três formas alternativas.
+
+          - [Validação de distribuição](https://github.com/PetrickFaria/minemon/actions/runs/53227219915)
+          - [Comparativos de Kanto, Johto, Hoenn e Sinnoh](https://github.com/PetrickFaria/minemon/actions/runs/${{ github.run_id }})
+          - [Quadros e medições da revisão do catálogo](https://github.com/PetrickFaria/minemon/actions/runs/53226075750)
+          MD
+          gh release create minemon-v2.30 --target "$CANDIDATE_SHA" --title 'Minemon 2.30' --notes-file notes.md
+          gh release upload minemon-v2.30 release/minemon-2.30-1.21.11-neoforge.jar release/SHA256SUMS
