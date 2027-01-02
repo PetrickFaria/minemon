@@ -71,13 +71,14 @@ jobs:
           path: comparisons/hoenn/
           if-no-files-found: error
 
-  perched-birds:
+  full-frame-birds:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         edition: [antes, depois]
+        dex: [144, 146]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,10 +91,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Film both foot-supported resting poses in the real client
+      - name: Retake the complete wing and tail span and film the foot-supported rest
         working-directory: game
         env:
           EDITION: ${{ matrix.edition }}
+          SPECIES: ${{ matrix.dex }}
           MINEMON_COMPARE_ARTICULATION: '1'
         run: |
           set -euo pipefail
@@ -103,24 +105,24 @@ jobs:
           import csv, os
           from pathlib import Path
           with open('tools/animation-review-birds.tsv') as original:
-              rows = [r for r in csv.DictReader(original, delimiter='\t') if r['state']=='IDLE']
-          assert len(rows)==2
-          for row in rows:
-              row['medium']='GROUND'
-              row['ticks']='100'
-              if os.environ['EDITION']=='depois':
-                  row['clip']=f"animation.{row['slug']}.ground_idle"
+              rows = [r for r in csv.DictReader(original, delimiter='\t') if r['dex']==os.environ['SPECIES']]
+          assert len(rows)==6
+          rest=rows[0].copy()
+          rest.update(medium='GROUND', ticks='100')
+          if os.environ['EDITION']=='depois':
+              rest['clip']=f"animation.{rest['slug']}.ground_idle"
+          rows.append(rest)
           with Path('ground.tsv').open('w', newline='') as table:
               writer=csv.DictWriter(table, fieldnames=rows[0], delimiter='\t')
               writer.writeheader()
               writer.writerows(rows)
           PY
           xvfb-run -a -s '-screen 0 1920x1080x24 -ac' python3 tools/record_animation_showcase.py \
-            --plan ground.tsv --part "kanto-repouso-$EDITION" --native-tick-rate 3.5 --work run-neo/perched --output video
+            --plan ground.tsv --part "kanto-$SPECIES-$EDITION" --native-tick-rate 3.5 --work run-neo/perched --output video
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: minemon-animations-kanto-repouso-${{ matrix.edition }}
+          name: minemon-animations-kanto-${{ matrix.dex }}-${{ matrix.edition }}-enquadramento-completo
           path: |
             game/video/
             game/run-neo/perched/showcase-frames.tsv
