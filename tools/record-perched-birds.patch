@@ -1,0 +1,45 @@
+diff --git a/src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java b/src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java
+index 3c631039..7289d041 100644
+--- a/src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java
++++ b/src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java
+@@ -122,7 +122,9 @@ final class AnimationShowcaseClientTest {
+         catch (IOException ex) { throw new UncheckedIOException(ex); }
+         MinemonRenderer.validationInput = entity -> {
+             if (!isSubject(entity) || phase() != 1) return;
+-            var state = SCENES.get(index).state();
++            var scene = SCENES.get(index);
++            var state = scene.state();
++            if (groundedBird(scene) && Math.abs(entity.getY() - FLOOR) < .12) entity.setOnGround(true);
+             if (state.speed > 0) {
+                 // Keep the input used by the clip selector precise between velocity packets.
+                 var delta = entity.getDeltaMovement();
+@@ -282,6 +284,10 @@ final class AnimationShowcaseClientTest {
+         return new Subject(number, mob, center, radius);
+     }
+ 
++    private static boolean groundedBird(Scene scene) {
++        return scene.medium() == Medium.GROUND && Set.of("articuno", "moltres").contains(scene.slug());
++    }
++
+     private static void drive(Subject current, Scene scene, int step) {
+         var mob = current.mob();
+         var state = step > LEAD && step <= LEAD + scene.duration() ? scene.state() : State.IDLE;
+@@ -308,6 +314,10 @@ final class AnimationShowcaseClientTest {
+         Vec3 center = current.center();
+         Vec3 pos = mob.position();
+         double vertical = scene.medium() == Medium.GROUND ? mob.getDeltaMovement().y : (center.y - pos.y) * .4;
++        if (groundedBird(scene)) {
++            mob.setNoGravity(false);
++            vertical = -.12;
++        }
+         double x = (center.x - pos.x) * .14, z = (center.z - pos.z) * .14;
+         if (state.speed > 0) {
+             double turn = (step - LEAD) * state.speed / current.radius();
+@@ -344,6 +354,7 @@ final class AnimationShowcaseClientTest {
+             case AIR -> mob.isFlyingSpecies();
+             case WATER -> mob.isInWater();
+         };
++        if (groundedBird(scene)) mediumOk = mob.onGround() && Math.abs(mob.getY() - FLOOR) < .12;
+         if (scene.state() == State.SIT && phase() == 1) mediumOk = mob.isOrderedToSit();
+         if (scene.state() == State.SLEEP && phase() == 1) mediumOk = mob.isSleeping();
+         timeline.append(index).append('\t').append(System.currentTimeMillis()).append('\t').append(elapsed)

@@ -39,7 +39,7 @@ def encode(before, after, destination, name):
     subprocess.run(
         ["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(video_a), "-i", str(video_b), "-filter_complex_threads", "2",
          "-filter_complex", "".join(filters), "-map", "[out]", "-an", "-c:v", "libx264", "-threads", "3",
-         "-r", "60", "-enc_time_base", "1:60", "-fps_mode", "passthrough", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(destination)],
+         "-r", "60", "-enc_time_base", "1:60", "-fps_mode", "cfr", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(destination)],
         check=True,
     )
     probe = subprocess.check_output(
