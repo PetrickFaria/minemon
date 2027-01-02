@@ -35,6 +35,7 @@ jobs:
           set -euo pipefail
           (cd dev && sha256sum -c SHA256SUMS)
           test "$(gh release view minemon-dev-2.29 --json isPrerelease --jq .isPrerelease)" = true
+          if gh release view minemon-dev-2.29 --json assets --jq '.assets[].name' | grep -Fxq SHA256SUMS; then exit 0; fi
           gh release upload minemon-dev-2.29 dev/minemon-2.29-1.21.11-neoforge-dev.jar dev/SHA256SUMS
 
   comparisons:

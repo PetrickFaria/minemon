@@ -35,11 +35,11 @@ def encode(before, after, destination, name):
             f"drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:"
             f"text='{name}':x=(w-tw)/2:y=87:fontsize=45:fontcolor=white[s{i}];"
         )
-    filters.append("".join(f"[s{i}]" for i in range(len(scenes_a))) + f"concat=n={len(scenes_a)}:v=1:a=0[out]")
+    filters.append("".join(f"[s{i}]" for i in range(len(scenes_a))) + f"concat=n={len(scenes_a)}:v=1:a=0,settb=1/60,setpts=N[out]")
     subprocess.run(
         ["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(video_a), "-i", str(video_b), "-filter_complex_threads", "2",
          "-filter_complex", "".join(filters), "-map", "[out]", "-an", "-c:v", "libx264", "-threads", "3",
-         "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(destination)],
+         "-r", "60", "-enc_time_base", "1:60", "-fps_mode", "passthrough", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(destination)],
         check=True,
     )
     probe = subprocess.check_output(
