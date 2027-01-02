@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dex: [144, 146]
+        dex: ${{ fromJSON(contains(github.event.head_commit.message, '[secondary]') && '[207,251,269,278,329]' || '[144,146,207,251,269,278,329]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -30,13 +30,15 @@ jobs:
         run: |
           set -euo pipefail
           command -v ffmpeg && command -v xvfb-run || sudo apt-get install -y ffmpeg xvfb xauth fonts-dejavu-core
+          plan=tools/animation-review-birds.tsv
+          if [ "$DEX" -gt 146 ]; then plan=tools/animation-review-flight.tsv; fi
           xvfb-run -a -s '-screen 0 1920x1080x24 -ac' python3 tools/record_animation_showcase.py \
-            --plan tools/animation-review-birds.tsv --selection "$DEX" --part "$(python3 tools/minemon_version.py)-$DEX" \
+            --plan "$plan" --selection "$DEX" --part "$(python3 tools/minemon_version.py)-$DEX" \
             --native-tick-rate 3.5 --work run-neo/review-video --output video
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bird-review-${{ matrix.dex }}
+          name: animation-review-${{ matrix.dex }}
           path: |
             video/
             run-neo/review-video/showcase-frames.tsv

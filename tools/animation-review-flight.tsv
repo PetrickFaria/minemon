@@ -1,0 +1,16 @@
+region	part	dex	slug	name	medium	state	ticks	clip
+johto	1	207	gligar	Gligar	AIR	IDLE	88	animation.gligar.minemon_johto_air_idle
+johto	1	207	gligar	Gligar	AIR	TRAVEL	88	animation.gligar.minemon_johto_air_fly
+johto	1	207	gligar	Gligar	AIR	FAST	88	animation.gligar.minemon_johto_air_fast
+johto	1	251	celebi	Celebi	AIR	IDLE	88	animation.celebi.minemon_regional_air_idle
+johto	1	251	celebi	Celebi	AIR	TRAVEL	88	animation.celebi.air_fly
+johto	1	251	celebi	Celebi	AIR	FAST	88	animation.celebi.minemon_regional_air_fast
+hoenn	1	278	wingull	Wingull	AIR	IDLE	88	animation.wingull.air_idle
+hoenn	1	278	wingull	Wingull	AIR	TRAVEL	88	animation.wingull.air_fly
+hoenn	1	278	wingull	Wingull	AIR	FAST	88	animation.wingull.minemon_regional_air_fast
+hoenn	1	269	dustox	Dustox	AIR	IDLE	88	animation.dustox.minemon_regional_air_idle
+hoenn	1	269	dustox	Dustox	AIR	TRAVEL	88	animation.dustox.minemon_regional_air_fly
+hoenn	1	269	dustox	Dustox	AIR	FAST	88	animation.dustox.minemon_regional_air_fast
+hoenn	1	329	vibrava	Vibrava	AIR	IDLE	88	animation.vibrava.minemon_regional_air_idle
+hoenn	1	329	vibrava	Vibrava	AIR	TRAVEL	88	animation.vibrava.minemon_regional_air_fly
+hoenn	1	329	vibrava	Vibrava	AIR	FAST	88	animation.vibrava.minemon_regional_air_fast

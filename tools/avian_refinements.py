@@ -75,9 +75,9 @@ def flame_motion(clip, rate, intensity):
                z=wave((2.6+index*.18)*intensity, rate*.88, 30+41*index))
 
 
-def rest(clip, slug, asleep):
+def rest(clip, slug, resting):
     ice = slug == 'articuno'
-    amount = .45 if asleep else 1
+    amount = .56 if resting else 1
     rhythm = .32 if ice else .49
     rotate(clip, 'chest', x=wave(3.3*amount,rhythm))
     rotate(clip, 'neck', x=wave(3.8*amount,rhythm,-45), y=wave(2.8*amount,.23,64))
@@ -91,7 +91,7 @@ def rest(clip, slug, asleep):
             rotate(clip, f'tail{index}', x=wave(.75*amount,.39,-16*index), y=wave(.64*amount,.28,-16*index))
     else:
         rotate(clip, 'neck2', x=wave(-2.4*amount,rhythm,-55))
-        flame_motion(clip, .78 if asleep else 1.11, .63 if asleep else 1)
+        flame_motion(clip, .78 if resting else 1.11, .63 if resting else 1)
 
 
 def eased_keys(clip, bone, channel, points):
@@ -149,7 +149,7 @@ def refine_avians(data, geometry, definition):
         animations[name] = clip
     for key in ('ground_idle','minemon_awake_rest','minemon_night_sleep'):
         clip = animations[prefix+key]
-        rest(clip,slug,key=='minemon_night_sleep')
+        rest(clip,slug,key!='ground_idle')
     clip = pose(animations,prefix+'air_idle',.60,False)
     strike(clip,slug)
     animations[definition['supplementalClips']['physical_attack']] = clip
