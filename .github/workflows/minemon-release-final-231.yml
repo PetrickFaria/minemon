@@ -1,0 +1,80 @@
+name: Publish the verified Minemon 2.31 JAR
+on:
+  push:
+    branches: [publish/minemon-2.31]
+    paths: [.github/workflows/minemon-release-final-231.yml]
+permissions:
+  actions: read
+  contents: write
+env:
+  GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  MATRIX_RUN: '53236679329'
+  MATRIX_SHA: 'a42007414cc480de8ea3af8b749d0b44c0e5f76c'
+  OWNERSHIP_RUN: '53237179576'
+  RELEASE_SHA: '6e649f7e2f5f5443afced022eddb7fa097b4f2ec'
+  JAR_NAME: minemon-2.31-1.21.11-neoforge.jar
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - name: Wait for the full matrix and real-client ownership checks
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$MATRIX_RUN" --json headSha --jq .headSha)" = "$MATRIX_SHA"
+          test "$(gh run view "$OWNERSHIP_RUN" --json headSha --jq .headSha)" = "$RELEASE_SHA"
+          gh run watch "$MATRIX_RUN" --interval 20 --exit-status
+          test "$(gh run view "$MATRIX_RUN" --json jobs --jq '.jobs[] | select(.name == "distribution") | .conclusion')" = success
+          gh run watch "$OWNERSHIP_RUN" --interval 20 --exit-status
+      - name: Match the distribution JAR to the build validated in the ownership workflow
+        run: |
+          set -euo pipefail
+          gh run download "$MATRIX_RUN" --name minemon-2.31-1.21.11-neoforge --dir distribution
+          gh run download "$OWNERSHIP_RUN" --name minemon-2.31-tested-client-binary --dir ownership
+          (cd distribution && sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import json
+          import os
+          import tomllib
+          from zipfile import ZipFile
+
+          jar = os.environ["JAR_NAME"]
+          with ZipFile("distribution/" + jar) as matrix, ZipFile("ownership/" + jar) as client:
+              assert matrix.testzip() is None and client.testzip() is None
+              matrix_files = {name for name in matrix.namelist() if not name.endswith("/")}
+              client_files = {name for name in client.namelist() if not name.endswith("/")}
+              assert matrix_files == client_files
+              for name in matrix_files:
+                  before, after = matrix.read(name), client.read(name)
+                  if before != after:
+                      assert name.endswith(".json") and json.loads(before) == json.loads(after), name
+              meta = tomllib.loads(matrix.read("META-INF/neoforge.mods.toml").decode())
+              mod, = meta["mods"]
+              assert mod["modId"] == "minemon_gen1" and mod["version"] == "2.31"
+              assert not any("/gametest/" in name or name.endswith("test_arena.nbt") for name in matrix_files)
+              print(f"Validated {len(matrix_files)} production files against the client build.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.31-1.21.11-neoforge
+          path: distribution/
+          if-no-files-found: error
+      - name: Publish the verified JAR as a direct download
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'MD'
+          Minemon 2.31 para Minecraft Java 1.21.11, NeoForge 21.11.48, Java 21 e GeckoLib 5.4.7.
+
+          Redesenho dos 433 ovos de spawn com paletas de três cores por espécie e pixel art de 16 × 16. A destruição confirmada de uma Pokébola ocupada no Criativo libera a vaga de captura. Pokébolas guardadas em contêineres preservam o Pokémon. Em mundos com registros antigos, `/pokec recuperar` lista os Pokémon recolhidos que têm registro de posse e permite recuperar os que têm cópia persistente, com invalidação do item anterior.
+
+          MD
+          {
+            printf '\n- [Comparativos regionais, paletas e evidências do cliente](https://github.com/%s/actions/runs/%s#artifacts)\n' "$GH_REPO" "$OWNERSHIP_RUN"
+            printf '%s\n' "- [Matriz de distribuição](https://github.com/$GH_REPO/actions/runs/$MATRIX_RUN)"
+          } >> notes.md
+          if ! gh release view minemon-v2.31 >/dev/null 2>&1; then
+            gh release create minemon-v2.31 --target "$RELEASE_SHA" --title 'Minemon 2.31' --draft --notes-file notes.md
+          fi
+          gh release upload minemon-v2.31 "distribution/$JAR_NAME" distribution/SHA256SUMS
+          gh release edit minemon-v2.31 --draft=false
