@@ -102,8 +102,18 @@ final class RosterAnimationClientTest {
             for (boolean nocturnal : new boolean[]{false, true}) {
                 var active = subjects.stream()
                         .filter(subject -> SpeciesBehaviorProfiles.isNocturnal(subject.slug()) == nocturnal).toList();
-                for (int start = 0; start < active.size(); start += GROUP_SIZE) {
-                    result.add(List.copyOf(active.subList(start, Math.min(active.size(), start+GROUP_SIZE))));
+                for (int start = 0; start < active.size();) {
+                    int end = Math.min(active.size(), start + GROUP_SIZE);
+                    if (QUALITY_REVIEW) {
+                        double size = visibleSize(active.get(start));
+                        int comparable = start + 1;
+                        while (comparable < end && visibleSize(active.get(comparable)) <= Math.min(4.6, size * 1.7)) {
+                            comparable++;
+                        }
+                        end = comparable;
+                    }
+                    result.add(List.copyOf(active.subList(start, end)));
+                    start = end;
                 }
             }
         }
@@ -227,7 +237,10 @@ final class RosterAnimationClientTest {
             }
             double distance = Math.max(3.5, width * .92 + size * 1.6);
             double cameraY = y + Math.max(.30, size*.30);
-            double cameraZ = z - distance;
+            // Keep the server player near the subjects for entity tracking.
+            // The client marker can be much further away when a large rig
+            // needs room for its wings, tails or fins.
+            double cameraZ = z - (QUALITY_REVIEW ? 5.0 : distance);
             // A new camera position can fall outside the arena floor, especially
             // for large rigs. Support it before the client receives the teleport.
             var platform = BlockPos.containing(0, Math.floor(cameraY)-1, cameraZ);
