@@ -48,7 +48,7 @@ final class SpawnOwnershipClientTest {
     private static final Path REPORT = Path.of("spawn-ownership.txt");
     private static final Path CHEST_OWNER = Path.of("spawn-ownership-chest.txt");
     private static final BlockPos CHEST = new BlockPos(288, 102, 8);
-    private enum Step { OPEN, WORLD, STARTER, GALLERY, CREATIVE, CURSOR, DELETED, UNLOAD, DONE }
+    private enum Step { OPEN, WORLD, STARTER, GALLERY, CREATIVE, CURSOR, DELETED, UNLOAD, ARRIVE_AT_CHEST, DONE }
     private static volatile Step step = Step.OPEN;
     private static volatile RuntimeException failure;
     private static volatile boolean pending;
@@ -70,7 +70,7 @@ final class SpawnOwnershipClientTest {
         switch (step) {
             case WORLD -> {
                 if (mc.screen != null) return;
-                if (reopen) submit(mc, SpawnOwnershipClientTest::reopenChest);
+                if (reopen) submit(mc, SpawnOwnershipClientTest::arriveAtChest);
                 else submit(mc, SpawnOwnershipClientTest::prepareStarter);
             }
             case STARTER -> {
@@ -115,6 +115,7 @@ final class SpawnOwnershipClientTest {
                 go(Step.DONE);
                 mc.execute(mc::stop);
             });
+            case ARRIVE_AT_CHEST -> submit(mc, SpawnOwnershipClientTest::reopenChest);
             default -> { }
         }
     }
@@ -172,31 +173,41 @@ final class SpawnOwnershipClientTest {
         go(Step.UNLOAD);
     }
 
-    private static void reopenChest(ServerPlayer owner) {
-        var mc = Minecraft.getInstance();
+    private static void arriveAtChest(ServerPlayer owner) {
         var lines = read(CHEST_OWNER);
         require(owner.getUUID().equals(UUID.fromString(lines.get(0))), "The same trainer must reopen the world");
-        UUID identity = UUID.fromString(lines.get(1));
+        chestId = UUID.fromString(lines.get(1));
         var level = owner.level();
         var ledger = PokemonBallLedger.get(level);
         var roster = ActivePokemonData.get(level);
-        require(!level.hasChunkAt(CHEST) && roster.capturedCount(owner.getUUID()) == 1 && ledger.blocksJoin(identity),
+        require(!level.hasChunkAt(CHEST) && roster.capturedCount(owner.getUUID()) == 1 && ledger.blocksJoin(chestId),
                 "Reopening before loading the chest must preserve the capture and reserve the original UUID");
         level.getChunkAt(CHEST);
         owner.teleportTo(290.5D, 102, 8.5D);
+        go(Step.ARRIVE_AT_CHEST);
+    }
+
+    private static void reopenChest(ServerPlayer owner) {
+        var level = owner.level();
+        var feet = new BlockPos(289, 102, 7);
+        // A forced terrain load is not enough for entity tracking immediately
+        // after teleporting. Wait until a real player could interact here.
+        if (!level.isPositionEntityTicking(feet)) return;
         var chest = (ChestBlockEntity) level.getBlockEntity(CHEST);
         var ball = chest.removeItem(0, 1);
         var copy = ball.copy();
-        require(PokeballItem.readStoredEntity(ball).identity().equals(identity), "The original ball must still be in the chest");
+        require(PokeballItem.readStoredEntity(ball).identity().equals(chestId), "The original ball must still be in the chest");
         owner.setItemInHand(InteractionHand.MAIN_HAND, ball);
-        var context = new UseOnContext(owner, InteractionHand.MAIN_HAND, onTop(new BlockPos(289, 101, 7)));
-        require(ModItems.MASTER_BALL.get().useOn(context).consumesAction() && level.getEntity(identity) != null,
-                "The restored chest item must release the same entity UUID");
+        var context = new UseOnContext(owner, InteractionHand.MAIN_HAND, onTop(feet.below()));
+        var released = ModItems.MASTER_BALL.get().useOn(context);
+        require(released.consumesAction(), "The restored Master Ball must release in the reloaded chunk: " + released);
+        require(level.getEntity(chestId) != null, "The original UUID must be tracked after release");
         owner.setItemInHand(InteractionHand.MAIN_HAND, copy);
         require(!ModItems.MASTER_BALL.get().useOn(context).consumesAction(),
                 "A copy of the used token must not duplicate the entity");
         log("PASS WORLD REOPEN: recovered Master Ball from a saved chest, released UUID once");
         go(Step.DONE);
+        var mc = Minecraft.getInstance();
         mc.execute(mc::stop);
     }
 

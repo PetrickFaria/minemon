@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p run-neo/ownership
-          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:4\nmaxFps:35\nenableVsync:false\n' > run-neo/ownership/options.txt
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\nmaxFps:35\nenableVsync:false\n' > run-neo/ownership/options.txt
           xvfb-run -a -s '-screen 0 1280x900x24 -ac' ./gradlew --max-workers=3 jar test runClient \
             -PclientSmokeTest -PclientSmokeOwnership -PfixtureDir=ownership 2>&1 | tee ownership.log
           grep -F 'PASS CREATIVE EGGS: 433 baked icons' run-neo/ownership/spawn-ownership.txt
