@@ -81,6 +81,13 @@ jobs:
           changed_classes = {
               "br/com/petrickfaria/minemon/entity/MinemonCreature.class",
               "br/com/petrickfaria/minemon/entity/MinemonAquaticCreature.class",
+              # Existing anonymous classes in the edited sources also get new
+              # javac line tables when their declarations move.
+              "br/com/petrickfaria/minemon/entity/MinemonAquaticCreature$3.class",
+              "br/com/petrickfaria/minemon/entity/MinemonCreature$2.class",
+              "br/com/petrickfaria/minemon/entity/MinemonCreature$3.class",
+              "br/com/petrickfaria/minemon/entity/MinemonCreature$4.class",
+              "br/com/petrickfaria/minemon/entity/MinemonCreature$5.class",
           }
           with ZipFile(next(Path("matrix").glob("*.jar"))) as before, ZipFile(next(Path("release").glob("*.jar"))) as after:
               assert after.testzip() is None
