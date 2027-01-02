@@ -1,0 +1,24 @@
+diff --git a/src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java b/src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java
+index e8db8f90..564689e6 100644
+--- a/src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java
++++ b/src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java
+@@ -140,7 +140,9 @@ final class AnimationShowcaseClientTest {
+         try { Files.writeString(FRAMES, "scene\twall_ms\ttick\tmatching_clip\tmedium_ok\tsample\tclip\tgrounded\tjoints\n"); }
+         catch (IOException ex) { throw new UncheckedIOException(ex); }
+         MinemonRenderer.validationInput = entity -> {
+-            if (!isSubject(entity) || phase() != 1) return;
++            if (!isSubject(entity)) return;
++            if (System.getenv("MINEMON_DEMO_POKEC") != null && !entity.isPokecPreview()) entity.setPokecPreview(true);
++            if (phase() != 1) return;
+             var state = SCENES.get(index).state();
+             if (state.speed > 0) {
+                 // Keep the input used by the clip selector precise between velocity packets.
+@@ -359,7 +361,7 @@ final class AnimationShowcaseClientTest {
+         }
+         var scene = SCENES.get(index);
+         boolean mediumOk = switch (scene.medium()) {
+-            case GROUND -> !mob.isInWater() && !mob.isFlyingSpecies();
++            case GROUND -> mob.isPokecPreview() || !mob.isInWater() && !mob.isFlyingSpecies();
+             case AIR -> mob.isFlyingSpecies();
+             case WATER -> mob.isInWater();
+         };

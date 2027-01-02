@@ -1,0 +1,102 @@
+name: Verify complete legendary flight and PokéC resting poses
+on:
+  push:
+    branches: [publish/minemon-2.30]
+    paths: [.github/workflows/minemon-bird-video-230.yml, tools/visual-proof/pokec-review.patch]
+permissions:
+  actions: read
+  contents: read
+env:
+  GH_REPO: ${{ github.repository }}
+  WIDE_SOURCE: '53226599268'
+jobs:
+  wide-flight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pair the verified wide shots, keeping the complete wing and tail view
+        run: |
+          set -euo pipefail
+          command -v ffmpeg || sudo apt-get install -y ffmpeg fonts-dejavu-core
+          for dex in 144 146; do
+            for edition in antes depois; do
+              name="minemon-animations-kanto-$dex-$edition-enquadramento-completo"
+              directory="$edition/bird-$dex"
+              gh run download "$WIDE_SOURCE" --name "$name" --dir "$directory"
+              python3 - "$directory" <<'PY'
+          import json, sys
+          from pathlib import Path
+          manifest, = Path(sys.argv[1]).glob("video/*.json")
+          data = json.loads(manifest.read_text())
+          data['scenes'] = [scene for scene in data['scenes'] if scene['medium'] == 'AIR']
+          assert len(data['scenes']) == 6 and all(scene['verified_clip'] for scene in data['scenes'])
+          manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+          PY
+            done
+          done
+          python3 tools/pair_animation_review.py antes depois wide --edition 2.30 --dex 144 146
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-animations-kanto-articuno-moltres-enquadramento-completo
+          path: wide/kanto/
+          if-no-files-found: error
+  pokec-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [antes, depois]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.edition == 'antes' && 'df53f893da39a9bca36fa02e33049d99dec60bc3' || '8fc768e23906a5402e104522a922211b0a84bc42' }}
+          path: game
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Film the real PokéC animation selection in the client
+        working-directory: game
+        env:
+          EDITION: ${{ matrix.edition }}
+          MINEMON_DEMO_POKEC: '1'
+          MINEMON_COMPARE_ARTICULATION: '1'
+        run: |
+          set -euo pipefail
+          command -v ffmpeg && command -v xvfb-run || sudo apt-get install -y ffmpeg xvfb xauth fonts-dejavu-core
+          git apply ../publisher/tools/visual-proof/pokec-review.patch
+          sed -i "s/'GROUND': {'IDLE': 'Repouso'/'GROUND': {'IDLE': 'Pose de repouso do PokéC'/" tools/record_animation_showcase.py
+          python3 - <<'PY'
+          import csv, json, os
+          from pathlib import Path
+
+          roster = {r['slug']:r for r in json.loads(Path('src/main/resources/data/minemon_gen1/runtime_species.json').read_text())}
+          with open('tools/animation-review-birds.tsv') as source:
+              rows = [row for row in csv.DictReader(source, delimiter='\t') if row['state']=='IDLE']
+          assert {row['slug'] for row in rows} == {'articuno','moltres'}
+          for row in rows:
+              species = roster[row['slug']]
+              row.update(medium='GROUND', ticks='100',
+                         clip=species['idle'] if os.environ['EDITION']=='antes' else species['clips']['ground_idle'])
+          with open('preview.tsv','w',newline='') as target:
+              writer = csv.DictWriter(target, fieldnames=rows[0], delimiter='\t')
+              writer.writeheader()
+              writer.writerows(rows)
+          PY
+          xvfb-run -a -s '-screen 0 1920x1080x24 -ac' python3 tools/record_animation_showcase.py \
+            --plan preview.tsv --part "kanto-pokec-$EDITION" --native-tick-rate 3.5 --work run-neo/preview --output video
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-animations-kanto-pokec-${{ matrix.edition }}
+          path: |
+            game/video/
+            game/run-neo/preview/showcase-frames.tsv
+            game/run-neo/preview/client.log
