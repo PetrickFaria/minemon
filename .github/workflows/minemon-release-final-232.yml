@@ -1,0 +1,79 @@
+name: Publish the verified Minemon 2.32 JAR
+on:
+  push:
+    branches: [publish/minemon-2.32]
+    paths: [.github/workflows/minemon-release-final-232.yml]
+permissions:
+  actions: read
+  contents: write
+env:
+  GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  MATRIX_RUN: '53241821617'
+  MATRIX_SHA: '6d1c40608b83958363e431e9fda0e5780524d9f6'
+  OWNERSHIP_RUN: '53241978523'
+  RELEASE_SHA: '5e51b70425d1fc14c0b9bca402461ac9f81585e1'
+  JAR_NAME: minemon-2.32-1.21.11-neoforge.jar
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - name: Wait for the full matrix and real-client ownership checks
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$MATRIX_RUN" --json headSha --jq .headSha)" = "$MATRIX_SHA"
+          test "$(gh run view "$OWNERSHIP_RUN" --json headSha --jq .headSha)" = "$RELEASE_SHA"
+          gh run watch "$MATRIX_RUN" --interval 20 --exit-status
+          test "$(gh run view "$MATRIX_RUN" --json jobs --jq '.jobs[] | select(.name == "distribution") | .conclusion')" = success
+          gh run watch "$OWNERSHIP_RUN" --interval 20 --exit-status
+      - name: Match the distribution JAR to the build validated in the ownership workflow
+        run: |
+          set -euo pipefail
+          gh run download "$MATRIX_RUN" --name minemon-2.32-1.21.11-neoforge --dir distribution
+          gh run download "$OWNERSHIP_RUN" --name minemon-2.32-tested-client-binary --dir ownership
+          (cd distribution && sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import json
+          import os
+          import tomllib
+          from zipfile import ZipFile
+
+          jar = os.environ["JAR_NAME"]
+          with ZipFile("distribution/" + jar) as matrix, ZipFile("ownership/" + jar) as client:
+              assert matrix.testzip() is None and client.testzip() is None
+              matrix_files = {name for name in matrix.namelist() if not name.endswith("/")}
+              client_files = {name for name in client.namelist() if not name.endswith("/")}
+              assert matrix_files == client_files
+              for name in matrix_files:
+                  before, after = matrix.read(name), client.read(name)
+                  if before != after:
+                      assert name.endswith(".json") and json.loads(before) == json.loads(after), name
+              meta = tomllib.loads(matrix.read("META-INF/neoforge.mods.toml").decode())
+              mod, = meta["mods"]
+              assert mod["modId"] == "minemon_gen1" and mod["version"] == "2.32"
+              assert not any("/gametest/" in name or name.endswith("test_arena.nbt") for name in matrix_files)
+              print(f"Validated {len(matrix_files)} production files against the client build.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.32-1.21.11-neoforge
+          path: distribution/
+          if-no-files-found: error
+      - name: Publish the verified JAR as a direct download
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'MD'
+          Minemon 2.32 para Minecraft Java 1.21.11, NeoForge 21.11.48, Java 21 e GeckoLib 5.4.7.
+
+          Correção de desempenho no PokéC, na posse de Pokémon, nas Pokébolas e na patrulha aérea. As espécies habilitadas são calculadas quando a disponibilidade muda. Consultas de posse evitam reconstruir os registros do treinador. Itens já registrados evitam copiar o corpo salvo durante verificações periódicas. A patrulha aérea compartilha a busca de rotas entre destinos de uma mesma tentativa. A série mantém 433 espécies e três formas alternativas.
+          MD
+          {
+            printf '\n- [Testes de captura, descarte e reabertura do mundo](https://github.com/%s/actions/runs/%s#artifacts)\n' "$GH_REPO" "$OWNERSHIP_RUN"
+            printf '%s\n' "- [Matriz de distribuição](https://github.com/$GH_REPO/actions/runs/$MATRIX_RUN)"
+          } >> notes.md
+          if ! gh release view minemon-v2.32 >/dev/null 2>&1; then
+            gh release create minemon-v2.32 --target "$RELEASE_SHA" --title 'Minemon 2.32' --draft --notes-file notes.md
+          fi
+          gh release upload minemon-v2.32 "distribution/$JAR_NAME" distribution/SHA256SUMS
+          gh release edit minemon-v2.32 --draft=false
