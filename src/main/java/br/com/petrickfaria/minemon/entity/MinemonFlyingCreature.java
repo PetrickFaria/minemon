@@ -76,8 +76,7 @@ public final class MinemonFlyingCreature extends MinemonCreature {
  }
  private void updateLocomotion(){
   boolean landing=this.wantsNaturalLanding() && (this.commandLanding() || this.isNightResting() || this.isSleeping());
-  var feet=BlockPos.containing(this.getX(),this.naturalSurface(),this.getZ());
-  boolean dry=WaterMovementGoal.safeLandingBelow(this)&&!NaturalMovementGoals.nightWaterSetbackRequired(this);
+  boolean dry=landing&&WaterMovementGoal.safeLandingBelow(this)&&!NaturalMovementGoals.nightWaterSetbackRequired(this);
   boolean alakazamCycle=this.getSpeciesSlug().equals("alakazam")
       &&(this.naturalCycle().phase()==BehaviorCycle.Phase.TAKEOFF||this.naturalCycle().phase()==BehaviorCycle.Phase.AIR
       ||this.naturalCycle().phase()==BehaviorCycle.Phase.LANDING)&&this.naturalBehaviorActive();

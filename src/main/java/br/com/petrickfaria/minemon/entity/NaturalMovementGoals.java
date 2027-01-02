@@ -10,6 +10,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -470,8 +471,16 @@ public final class NaturalMovementGoals {
 
         private boolean chooseDestination() {
             BlockPos origin = this.mob.blockPosition();
+            var navigation = this.mob.getNavigation();
+            if (!(navigation instanceof FlyingPathNavigation)) {
+                for (int attempt = 0; attempt < 12; attempt++) {
+                    var candidate = sampleDestination(origin, attempt);
+                    if (candidate != null && selectPath(navigation.createPath(candidate, 0))) return true;
+                }
+                return false;
+            }
             var first = sampleDestination(origin, 0);
-            if (first != null && findPath(Set.of(first))) return true;
+            if (first != null && selectPath(navigation.createPath(first, 0))) return true;
 
             // Prefer the original wide patrol (or forward pass for ghosts).
             // One search can explore all its remaining destinations together.
@@ -490,8 +499,10 @@ public final class NaturalMovementGoals {
         }
 
         private boolean findPath(Set<BlockPos> candidates) {
-            if (candidates.isEmpty()) return false;
-            Path path = this.mob.getNavigation().createPath(candidates, 0);
+            return !candidates.isEmpty() && selectPath(this.mob.getNavigation().createPath(candidates, 0));
+        }
+
+        private boolean selectPath(Path path) {
             if (path == null || path.isDone() || !path.canReach()) return false;
             this.selectedPath = path;
             return true;
