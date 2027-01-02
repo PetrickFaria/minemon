@@ -427,6 +427,11 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
         super.onSyncedDataUpdated(accessor);
+        if (SLEEPING.equals(accessor) && this instanceof MinemonAquaticCreature aquatic) {
+            // The flag can arrive between client ticks, before the ordinary
+            // sleeping update clears the last swim waypoint's pitch.
+            aquatic.alignSwimmingSleepPitch();
+        }
         if (!TEXTURE_FORM.equals(accessor)) return;
         var base = SpeciesDefinitions.get(getSpeciesSlug());
         if (!base.modelForms().isEmpty()) refreshDimensions();

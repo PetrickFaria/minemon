@@ -151,14 +151,19 @@ public final class MinemonAquaticCreature extends MinemonCreature {
         }
         return best;
     }
-    @Override public void tick(){
-        super.tick();
+    void alignSwimmingSleepPitch() {
         // SmoothSwimmingMoveControl pitches the whole entity while following
         // vertical waypoints. Swimming sleepers keep their animated fins, but
         // must not retain that locomotion pitch in the resting pose.
-        if(this.isSleeping()&&SpeciesBehaviorProfiles.usesSwimmingSleepAnimation(this.getSpeciesSlug())){
-            this.setXRot(0.0F);this.xRotO=0.0F;
+        if (this.isSleeping() && SpeciesBehaviorProfiles.usesSwimmingSleepAnimation(this.getSpeciesSlug())) {
+            this.setXRot(0.0F);
+            this.xRotO = 0.0F;
         }
+    }
+
+    @Override public void tick(){
+        super.tick();
+        alignSwimmingSleepPitch();
         if(this.isSleeping()&&this.isInWater()){
             this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             this.setNoGravity(true);this.fallDistance=0;

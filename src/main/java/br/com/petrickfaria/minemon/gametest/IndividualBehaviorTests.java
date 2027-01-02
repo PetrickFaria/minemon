@@ -363,6 +363,9 @@ public final class IndividualBehaviorTests {
  public static void seakingScaleAndNaturalCycleStatePersist(GameTestHelper h){
   arena(h,false);var fish=spawn(h,"seaking",5,1,5);
   check(h,Math.abs(fish.getBbWidth()-br.com.petrickfaria.minemon.entity.ModelMetrics.width("seaking",br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get("seaking").scale()))<.0001D&&Math.abs(fish.getBbHeight()-br.com.petrickfaria.minemon.entity.ModelMetrics.height("seaking",br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get("seaking").scale()))<.0001D,"Seaking hitbox must be 75 percent of the approved dimensions");
+  fish.setXRot(13.125F);
+  fish.setSleeping(true);
+  check(h, fish.getXRot() == 0.0F, "Seaking must clear swim pitch when the sleeping flag changes, before the next tick");
   var dragon=spawn(h,"charizard",9,1,9);restore(dragon,"AIR",437,0);
   CompoundTag tag=new CompoundTag();FixtureData.save(dragon,tag);var copy=ModEntities.SPECIES.get("charizard").get().create(h.getLevel(),net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);FixtureData.load(copy,tag);
   check(h,copy.naturalCycle().phase()==AIR&&copy.naturalCycle().ticks()==437&&copy.isFlyingSpecies(),"NBT must preserve phase, elapsed ticks and synchronized flight mode");h.succeed();

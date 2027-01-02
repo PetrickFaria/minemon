@@ -1,0 +1,69 @@
+name: Verify Minemon 2.30 sleep synchronization
+on:
+  push:
+    branches: [animation-review/minemon-2.30]
+    paths:
+      - '.github/workflows/animation-sleep-sync.yml'
+      - 'src/main/java/br/com/petrickfaria/minemon/entity/MinemonAquaticCreature.java'
+permissions:
+  contents: read
+env:
+  ALSOFT_DRIVERS: 'null'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+jobs:
+  aquatic-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, check the initial sleep render, and reopen the same world
+        run: |
+          set -euo pipefail
+          mkdir -p run-neo
+          printf 'onboardAccessibility:false\nrenderDistance:4\nenableVsync:false\nmaxFps:40\n' > run-neo/options.txt
+          xvfb-run -a ./gradlew --max-workers=3 jar test runClient -PclientSmokeTest -PclientSmokeSleep 2>&1 | tee sleep.log
+          grep -F 'PASS NIGHT RENDER seaking' run-neo/client-validation-night.txt
+          xvfb-run -a ./gradlew --max-workers=3 runClient -PclientSmokeTest -PclientSmokeReopen -PclientSmokeSleep 2>&1 | tee reopen.log
+          grep -F 'PASS CLIENT WORLD REOPEN: cloyster' run-neo/client-world-reopen-pass.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-230-sleep-evidence
+          path: |
+            *.log
+            run-neo/client-validation*.txt
+            run-neo/client-world-reopen-pass.txt
+            run-neo/screenshots
+            run-neo/*seaking*.png
+            run-neo/crash-reports
+            build/test-results/test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.30-verified-sleep-binary
+          path: build/libs/minemon-2.30-1.21.11-neoforge.jar
+          if-no-files-found: error
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run required GameTests on the corrected source
+        run: |
+          set -euo pipefail
+          ./gradlew --max-workers=3 runGameTestServer -Pvalidation 2>&1 | tee server.log
+          grep -F 'All 179 required tests passed' server.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-230-corrected-server
+          path: server.log
