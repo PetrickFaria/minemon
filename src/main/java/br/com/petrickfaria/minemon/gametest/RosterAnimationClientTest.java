@@ -3,6 +3,7 @@ package br.com.petrickfaria.minemon.gametest;
 import br.com.petrickfaria.minemon.client.MinemonModel;
 import br.com.petrickfaria.minemon.client.MinemonRenderer;
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
+import br.com.petrickfaria.minemon.entity.ModelMetrics;
 import br.com.petrickfaria.minemon.entity.SpeciesBehaviorProfiles;
 import br.com.petrickfaria.minemon.entity.SpeciesDefinitions;
 import br.com.petrickfaria.minemon.registry.ModEntities;
@@ -13,7 +14,11 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Marker;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -74,6 +79,7 @@ final class RosterAnimationClientTest {
     private static boolean opening, done;
     private static int group = -1, phaseIndex, tick, waiting;
     private static String pendingCapture;
+    private static Marker camera;
 
     private static List<List<Subject>> groups() {
         String selection = System.getProperty("minemon.clientSmokeSpecies", "");
@@ -89,7 +95,8 @@ final class RosterAnimationClientTest {
                 addIfApplicable(subjects, d, d, "", medium);
                 d.modelForms().forEach((form, appearance) -> addIfApplicable(subjects, d, appearance, form, medium));
             }
-            subjects.sort(Comparator.comparingDouble(s -> Math.max(s.definition().width(), s.definition().height())));
+            subjects.sort(Comparator.comparingDouble(s -> QUALITY_REVIEW ? visibleSize(s)
+                    : Math.max(s.definition().width(), s.definition().height())));
             // Daytime rest is a real behaviour for nocturnal species. Use
             // separate groups so a travel scene runs in each animal's active hours.
             for (boolean nocturnal : new boolean[]{false, true}) {
@@ -182,15 +189,18 @@ final class RosterAnimationClientTest {
                 for (var pos : BlockPos.betweenClosed(-30, FLOOR-1, -9, 30, FLOOR-1, 38)) {
                     level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());
                 }
-                for (var pos : BlockPos.betweenClosed(-30, FLOOR, WATER_Z-6, 30, FLOOR+2, WATER_Z+8)) {
-                    boolean wall = Math.abs(pos.getX()) == 30 || pos.getZ() == WATER_Z-6 || pos.getZ() == WATER_Z+8;
+                if (QUALITY_REVIEW) owner.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 0, false, false));
+                int nearBank = WATER_Z - (QUALITY_REVIEW ? 17 : 6);
+                for (var pos : BlockPos.betweenClosed(-30, FLOOR, nearBank, 30, FLOOR+2, WATER_Z+8)) {
+                    boolean wall = Math.abs(pos.getX()) == 30 || pos.getZ() == nearBank || pos.getZ() == WATER_Z+8;
                     level.setBlock(pos, (wall ? Blocks.GLASS : Blocks.WATER).defaultBlockState(), 2);
                 }
             }
             level.setDayTime(SpeciesBehaviorProfiles.isNocturnal(batch.getFirst().slug()) ? 18000 : 6000);
             var medium = batch.getFirst().medium();
-            double size = batch.stream().mapToDouble(s -> Math.max(s.definition().width(), s.definition().height())).max().orElse(1);
-            double gap = Math.max(.61, size * 1.25);
+            double size = batch.stream().mapToDouble(s -> QUALITY_REVIEW ? visibleSize(s)
+                    : Math.max(s.definition().width(), s.definition().height())).max().orElse(1);
+            double gap = Math.max(.61, size * (QUALITY_REVIEW ? 1.52 : 1.25));
             double width = (batch.size()-1) * gap;
             double x = -width/2;
             double y = FLOOR + (medium == Medium.AIR ? Math.max(1.4, size * .40) : medium == Medium.WATER ? .45 : 0);
@@ -265,6 +275,47 @@ final class RosterAnimationClientTest {
                 owner.level().broadcastEntityEvent(mob, (byte)61);
             }
         }
+    }
+
+    private static double visibleSize(Subject subject) {
+        var definition = subject.definition();
+        if (!subject.form().isEmpty()) return Math.max(definition.width(), definition.height());
+        return Math.max(ModelMetrics.bodyWidth(subject.slug()), ModelMetrics.bodyHeight(subject.slug())) * definition.scale();
+    }
+
+    static void prepareCamera() {
+        if (!QUALITY_REVIEW || done || group < 0 || serverGroup != group) return;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || tracked.isEmpty()) return;
+        double halfWidth = 0, low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY, depth = 0;
+        float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        for (var item : tracked) {
+            if (!(mc.level.getEntity(item.entity().getUUID()) instanceof MinemonCreature mob)) return;
+            var definition = item.subject().definition();
+            var pos = mob.getPosition(partialTick);
+            double size = visibleSize(item.subject());
+            double center = pos.y + (item.subject().form().isEmpty()
+                    ? ModelMetrics.bodyCenterY(item.subject().slug()) * definition.scale()
+                        + ModelMetrics.floatOffset(item.subject().slug(), definition.scale())
+                    : definition.height() * .50);
+            low = Math.min(low, center - size * .51);
+            high = Math.max(high, center + size * .51);
+            halfWidth = Math.max(halfWidth, Math.abs(pos.x) + size * .75);
+            depth = Math.max(depth, item.anchor().z - pos.z);
+        }
+        var medium = tracked.getFirst().subject().medium();
+        double targetY = (low + high) * .5;
+        double distance = Math.max(1.32, Math.max(halfWidth * 1.20, (high - low) * 1.46) + depth);
+        double lift = medium == Medium.WATER ? 0 : Math.min(1.1, distance * .16);
+        double centerZ = tracked.getFirst().anchor().z;
+        if (medium == Medium.WATER) {
+            distance = Math.min(16, distance);
+            targetY = Math.clamp(targetY, FLOOR + .38, FLOOR + 2.80);
+        }
+        if (camera == null || camera.level() != mc.level) camera = new Marker(EntityType.MARKER, mc.level);
+        camera.snapTo(0, targetY + lift, centerZ - distance, 0, (float)Math.toDegrees(Math.atan2(lift, distance)));
+        camera.setOldPosAndRot();
+        if (mc.getCameraEntity() != camera) mc.setCameraEntity(camera);
     }
 
     private static void open(Minecraft mc) {

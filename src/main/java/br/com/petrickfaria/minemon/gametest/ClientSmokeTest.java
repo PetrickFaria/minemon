@@ -912,6 +912,7 @@ public final class ClientSmokeTest {
  }
  @SubscribeEvent public static void prepareAnimationShowcaseCamera(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
   if (System.getProperty("minemon.animationShowcasePlan") != null) AnimationShowcaseClientTest.prepareCamera();
+  if (Boolean.getBoolean("minemon.clientSmokeAnimationAudit")) RosterAnimationClientTest.prepareCamera();
  }
   private static void applyValidationInput(Minecraft mc,int phase) {
     mc.getSingleplayerServer().execute(()->{
