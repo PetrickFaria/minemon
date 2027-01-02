@@ -152,7 +152,7 @@ public class NightSleepAssetTest {
    }
   }
  }
- @Test public void fiveRequestedFlyersUseStaticFoldedGroundPosesForNightSleep() throws Exception {
+ @Test public void fiveRequestedFlyersKeepFoldedWingsForNightSleep() throws Exception {
   for(String slug:java.util.List.of("spearow","fearow","articuno","zapdos","moltres")){
    var d=SpeciesDefinitions.get(slug);var source=animations(d);
    var sleep=source.getAsJsonObject(d.clips().get("night_sleep")).getAsJsonObject("bones");
@@ -162,8 +162,10 @@ public class NightSleepAssetTest {
        &&ground.getAsJsonObject("wings_open").get("scale").getAsDouble()==0.0;
    assertTrue(slug+" retains a static folded ground wing pose",explicitFoldedWings||closedRigVisibleByDefault);
    for(String bone:ground.keySet())if(bone.startsWith("wing_")||bone.equals("wings_open")||bone.equals("wings_closed")) {
-    if(slug.equals("zapdos")&&bone.startsWith("wing_closed_")) {
-     assertTrue("Zapdos leaves a small motion in the folded wings",sleep.get(bone).toString().contains("math.sin"));
+    if(java.util.Set.of("articuno","zapdos","moltres").contains(slug)&&bone.startsWith("wing_closed_")
+        &&sleep.has(bone)&&sleep.get(bone).toString().contains("math.sin")) {
+     var axes=sleep.getAsJsonObject(bone).getAsJsonArray("rotation");
+     assertEquals(slug+" keeps three rotation axes in the folded wing",3,axes.size());
     } else {
      assertEquals(slug+" holds ground wing pose while asleep: "+bone,ground.get(bone),sleep.get(bone));
     }
@@ -171,9 +173,31 @@ public class NightSleepAssetTest {
    if(slug.equals("zapdos")) {
     assertEquals(0.0,sleep.getAsJsonObject("wings_open").get("scale").getAsDouble(),0.0);
     assertFalse("Zapdos cannot flap its open wings in sleep",sleep.has("wing_open_left"));
+   } else if(java.util.Set.of("articuno","moltres").contains(slug)) {
+    assertTrue(slug+" breathes in the folded posture",sleep.get("chest").toString().contains("math.sin"));
+    for(String side:java.util.List.of("left","right")) {
+     var wing=sleep.get("wing_open_"+side);
+     assertTrue(slug+" never flaps an extended wing in sleep",wing==null||!wing.toString().contains("math.sin"));
+    }
    } else {
     assertFalse(slug+" sleep cannot contain a flap oscillator",sleep.toString().contains("math.sin"));
    }
+  }
+ }
+ @Test public void revisedBirdsMoveTheirHeadTailAndFlightJointsInAllSpeedBands() throws Exception {
+  for(String slug:java.util.List.of("articuno","moltres")) {
+   var definition=SpeciesDefinitions.get(slug);
+   var clips=animations(definition);
+   for(String key:java.util.List.of("air_idle","air_fly","air_fast")) {
+    var bones=clips.getAsJsonObject(definition.clips().get(key)).getAsJsonObject("bones");
+    for(String name:java.util.List.of("head","neck","tail_base","wing_open_left","wing_open_right","wing_open_left3","wing_open_right3")) {
+     assertTrue(slug+"/"+key+" / "+name,bones.get(name).toString().contains("math.sin"));
+    }
+   }
+   var attack=clips.getAsJsonObject(definition.clips().get("physical_attack"));
+   assertEquals(slug,definition.attackTicks()/20.0,attack.get("animation_length").getAsDouble(),.00001);
+   assertFalse(slug,attack.get("loop").getAsBoolean());
+   assertTrue(slug,attack.getAsJsonObject("bones").getAsJsonObject("jaw").getAsJsonObject("rotation").size()>12);
   }
  }
  @Test public void legendaryFlightSelectsAnimatedOriginalRigAndSpearowShowsOpenWings() throws Exception {

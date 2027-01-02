@@ -155,7 +155,7 @@ public final class PokemonTreatClientSmokeTest {
                 var appearance = br.com.petrickfaria.minemon.entity.SpeciesDefinitions.get(slug);
                 // These approved previews keep their authored grounded pose in the PokéC.
                 String expected = switch (slug) {
-                    case "zapdos", "mewtwo" -> appearance.clips().get("ground_idle");
+                    case "articuno", "moltres", "zapdos", "mewtwo" -> appearance.clips().get("ground_idle");
                     default -> appearance.idle();
                 };
                 String selected=screen.previewAnimationForSmokeTest(slug);

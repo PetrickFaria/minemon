@@ -1730,7 +1730,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         boolean loop = true;
         var definition=appearance();
         boolean legendary = definition.clips().getOrDefault("physical_attack", "").contains(".minemon_legendary_");
-        boolean groundedPose = legendary && this.onGround() && !this.isInWater();
+        boolean authoredBird = slug.equals("articuno") || slug.equals("moltres");
+        boolean expressiveFlight = legendary || authoredBird;
+        boolean groundedPose = expressiveFlight && this.onGround() && !this.isInWater();
         boolean airbornePose = this.isFlyingSpecies() && !groundedPose;
         String visualRun = definition.clips().get("visual_ground_run");
         if (visualRun != null) {
@@ -1738,7 +1740,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             authoredGaitMovingForRender = animationHorizontalSpeedSquared() > exitOrEntrySpeed;
         }
         boolean moving = visualRun == null ? this.isMoving(event) : authoredGaitMovingForRender;
-        if (legendary) {
+        if (expressiveFlight) {
             double speed = animationHorizontalSpeedSquared();
             legendaryMovingForRender = speed > (legendaryMovingForRender ? .00053 : .00185);
             legendaryFastForRender = this.isFollowingRun() || this.isSpontaneouslyRunning()
@@ -1754,7 +1756,7 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
         if (this.pokecPreview) {
             // Keep the selector on this species' own idle clip even though its
             // detached preview entity does not participate in normal world AI.
-            clip=legendary ? definition.clips().getOrDefault("ground_idle",definition.idle()) : definition.idle();
+            clip=expressiveFlight ? definition.clips().getOrDefault("ground_idle",definition.idle()) : definition.idle();
             // The preview smoke test verifies the selected idle clip directly.
             // GeckoLib can report Stopped between render updates even while
             // that loop is selected, so controller state is not a reliable
@@ -1822,9 +1824,9 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             String key=GeodudeLocomotion.clipKey(this.isMoving(event),
                     this.isSpontaneouslyRunning() || this.isFollowingRun());
             clip=SpeciesAssetIndex.clip(definition,key,key);
-        } else if (legendary ? legendaryMovingForRender : moving) {
+        } else if (expressiveFlight ? legendaryMovingForRender : moving) {
             if (airbornePose) {
-                String fly = (legendary ? legendaryFastForRender : usesFastTravelClip()) ? definition.clips().get("air_fast") : null;
+                String fly = (expressiveFlight ? legendaryFastForRender : usesFastTravelClip()) ? definition.clips().get("air_fast") : null;
                 if (fly == null) fly = firstClip(definition, "air_fly", "air_glide", "air_idle");
                 clip = fly != null ? fly : definition.walk();
             } else {
@@ -1842,10 +1844,10 @@ public class MinemonCreature extends TamableAnimal implements GeoEntity {
             clip = airIdle != null ? airIdle : groundedPose
                     ? definition.clips().getOrDefault("ground_idle",definition.idle()) : definition.idle();
         }
-        if (legendary && !java.util.Objects.equals(legendaryClipForRender, clip)) {
+        if (expressiveFlight && !java.util.Objects.equals(legendaryClipForRender, clip)) {
             boolean sleepBlend = this.isSleeping() || legendaryClipForRender != null
                     && legendaryClipForRender.endsWith(".minemon_night_sleep");
-            controller.setTransitionTicks(pokecPreview ? 0 : !loop ? 2 : sleepBlend ? 7 : 5);
+            controller.setTransitionTicks(pokecPreview ? 0 : !loop ? (authoredBird ? 1 : 2) : sleepBlend ? 7 : 5);
             legendaryClipForRender = clip;
         }
         if (clip != null) controller.setAnimation(loop ? RawAnimation.begin().thenLoop(clip) : RawAnimation.begin().thenPlay(clip));

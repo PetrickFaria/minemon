@@ -286,6 +286,7 @@ public class MinemonModel extends GeoModel<MinemonCreature> {
     private void applyNaturalBodyMotion(MinemonCreature entity) {
         if(entity.isOrderedToSit()||entity.isDefeated())return;
         String slug=entity.getSpeciesSlug();
+        if (slug.equals("articuno") || slug.equals("moltres")) return;
         boolean alakazamHover=slug.equals("alakazam")
                 &&entity.naturalPhaseForRender()==br.com.petrickfaria.minemon.entity.BehaviorCycle.Phase.AIR;
         boolean hoveringRest=entity.isSleeping()
