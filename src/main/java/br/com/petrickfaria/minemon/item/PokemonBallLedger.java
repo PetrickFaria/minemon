@@ -62,6 +62,9 @@ public final class PokemonBallLedger extends SavedData {
 
     public boolean isDestroyed(UUID entity) { return dead.contains(entity); }
 
+    /** The death set only grows within the lifetime of this world data. */
+    public int destroyedCount() { return dead.size(); }
+
     private CompoundTag matchingEntry(UUID entity, UUID token) {
         CompoundTag entry = storedBodies.getCompoundOrEmpty(entity.toString());
         return entry.read("Token", UUIDUtil.CODEC).filter(token::equals).isPresent() ? entry : null;

@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -155,16 +154,11 @@ public final class WildEncounterManager {
         WildEncounterData encounterData = WildEncounterData.get(level);
         int active = encounterData.count(player.getUUID(), "active");
         var pd = player.getPersistentData();
-        List<PokecSpecies.Entry> candidates = PokecPlayerData.unlocked(player).stream()
-                .map(PokecSpecies::get).filter(java.util.Objects::nonNull)
-                .filter(entry -> ModEntities.SPECIES.containsKey(entry.slug()))
-                .filter(entry -> PokecPlayerData.spawnEnabled(player,entry.slug()))
-                .sorted(Comparator.comparingInt(PokecSpecies.Entry::number)).toList();
+        List<PokecSpecies.Entry> candidates = PokecPlayerData.spawnCandidates(player);
         // This method runs on each online player tick. Advance only species that
         // are currently unlocked and enabled in the normal spawn system.
         if (active < MAX_ACTIVE) {
-            for (PokecSpecies.Entry candidate : candidates)
-                SpawnChanceProgression.tick(pd, candidate.slug());
+            SpawnChanceProgression.tickCandidates(pd, candidates);
         }
         if (now - pd.getLongOr("MinemonWildSpawnAttempt", 0L) < CHECK_INTERVAL) return;
         pd.putLong("MinemonWildSpawnAttempt", now);

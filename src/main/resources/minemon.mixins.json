@@ -4,6 +4,7 @@
   "package": "br.com.petrickfaria.minemon.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CustomDataAccessor",
     "InventoryMixin",
     "ItemEntityMixin"
   ],

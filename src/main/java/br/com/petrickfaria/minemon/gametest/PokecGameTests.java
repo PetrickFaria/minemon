@@ -545,7 +545,11 @@ public final class PokecGameTests {
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MASTER_BALL.get()));
         check(storeFromHand(owner, pokemon).consumesAction(), "Create the world snapshot before simulating the lost item");
         var oldBall = owner.getMainHandItem().copy();
-        UUID oldToken = PokeballItem.readStoredEntity(oldBall).token();
+        var firstRead = PokeballItem.readStoredEntity(oldBall);
+        UUID oldToken = firstRead.token();
+        firstRead.entityData().remove("UUID");
+        check(PokeballItem.readStoredEntity(oldBall).identity().equals(identity),
+                "Reading and editing a snapshot must not mutate the original item data");
         var roster = ActivePokemonData.get(level);
         check(!PokeballItem.recoverStoredPokemon(owner, identity), "A present ball must not be replaced");
         // This simulates an old deletion that never notified the server. The
@@ -564,8 +568,15 @@ public final class PokecGameTests {
         check(!PokeballItem.recoverStoredPokemon(owner, identity) && !PokeballItem.destroyStored(oldBall, level),
                 "Repeated recovery and destruction of an obsolete copy must not affect the current ball");
         check(roster.capturedCount(owner.getUUID()) == 1, "Recovery cannot add a slot or a second Pokémon");
+        UUID anotherCapture = UUID.randomUUID();
+        roster.store(owner.getUUID(), anotherCapture, "eevee", 2);
         check(PokeballItem.destroyStored(recovered, level), "Explicit destruction of the recovered copy should succeed");
+        roster.reconcileDestroyed(owner.getUUID(), levelWithoutBall);
         roster.store(owner.getUUID(), identity, "pikachu", 5);
+        roster.reconcileDestroyed(owner.getUUID(), levelWithoutBall);
+        check(roster.isStored(owner.getUUID(), anotherCapture) && !roster.isStored(owner.getUUID(), identity),
+                "Inserting a stale identity invalidates the previous reconciliation for that trainer");
+        roster.remove(owner.getUUID(), anotherCapture);
         check(ActivePokemonData.hasCapacity(owner) && !roster.isStored(owner.getUUID(), identity),
                 "The saved destruction marker repairs a stale roster");
         owner.discard();

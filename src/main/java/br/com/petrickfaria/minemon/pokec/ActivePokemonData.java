@@ -10,6 +10,8 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Durable owner-to-entity index; unloaded chunks continue to occupy a trainer slot. */
 public final class ActivePokemonData extends SavedData {
@@ -18,6 +20,7 @@ public final class ActivePokemonData extends SavedData {
                     CompoundTag.CODEC.xmap(ActivePokemonData::load, data -> data.save(new CompoundTag())));
     private static final String STORAGE_KEY = "minemon_active_pokemon";
     private final CompoundTag owners = new CompoundTag();
+    private final Map<UUID, Integer> reconciledDeaths = new HashMap<>();
     private long rosterRevision;
     public record Entry(UUID id, String species, String name, int level, String behavior) { }
 
@@ -62,9 +65,18 @@ public final class ActivePokemonData extends SavedData {
 
     /** Repairs saved rosters only when the world ledger recorded a final loss. */
     public void reconcileDestroyed(UUID owner, PokemonBallLedger balls) {
-        for (var entry : capturedEntries(owner)) {
-            if (balls.isDestroyed(entry.id())) remove(owner, entry.id());
+        int knownDeaths = balls.destroyedCount();
+        if (owner == null || knownDeaths == 0 || reconciledDeaths.getOrDefault(owner, -1) == knownDeaths) return;
+        var entries = owners.getCompoundOrEmpty(owner.toString());
+        for (var idText : List.copyOf(entries.keySet())) {
+            try {
+                var id = UUID.fromString(idText);
+                if (balls.isDestroyed(id)) remove(owner, id);
+            } catch (IllegalArgumentException ignored) {
+                // Preserve undocumented keys from older or externally edited worlds.
+            }
         }
+        if (!entries.isEmpty()) reconciledDeaths.put(owner, knownDeaths);
     }
 
     public boolean isStored(UUID owner, UUID pokemon) {
@@ -211,8 +223,11 @@ public final class ActivePokemonData extends SavedData {
 
     private void putRecord(UUID owner, UUID pokemon, CompoundTag value) {
         CompoundTag all = owners.getCompoundOrEmpty(owner.toString());
-        if (value.equals(all.get(pokemon.toString()))) return;
-        all.put(pokemon.toString(), value);
+        String key = pokemon.toString();
+        var previous = all.get(key);
+        if (value.equals(previous)) return;
+        if (previous == null) reconciledDeaths.remove(owner);
+        all.put(key, value);
         owners.put(owner.toString(), all);
         rosterRevision++;
         setDirty();
@@ -228,6 +243,7 @@ public final class ActivePokemonData extends SavedData {
         if (owner == null || pokemon == null) return;
         CompoundTag entities = owners.getCompoundOrEmpty(owner.toString());
         if (entities.contains(pokemon.toString())) return;
+        reconciledDeaths.remove(owner);
         rosterRevision++;
         entities.putBoolean(pokemon.toString(), true);
         owners.put(owner.toString(), entities);
@@ -240,7 +256,10 @@ public final class ActivePokemonData extends SavedData {
         if (!entities.contains(pokemon.toString())) return;
         rosterRevision++;
         entities.remove(pokemon.toString());
-        if (entities.isEmpty()) owners.remove(owner.toString());
+        if (entities.isEmpty()) {
+            owners.remove(owner.toString());
+            reconciledDeaths.remove(owner);
+        }
         else owners.put(owner.toString(), entities);
         setDirty();
     }

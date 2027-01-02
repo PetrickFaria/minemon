@@ -1,6 +1,7 @@
 package br.com.petrickfaria.minemon.item;
 
 import br.com.petrickfaria.minemon.entity.MinemonCreature;
+import br.com.petrickfaria.minemon.mixin.CustomDataAccessor;
 import br.com.petrickfaria.minemon.pokec.PokecSpecies;
 import br.com.petrickfaria.minemon.registry.ModEntities;
 import br.com.petrickfaria.minemon.pokec.ActivePokemonData;
@@ -55,6 +56,8 @@ public final class PokeballItem extends Item {
         public UUID identity() { return entityData.read("UUID", UUIDUtil.CODEC).orElse(null); }
     }
 
+    private record StoredHeader(Identifier type, UUID owner, UUID token) {}
+
     public PokeballItem(Properties properties) { this(properties, false); }
     public PokeballItem(Properties properties, boolean masterBall) { super(properties); this.masterBall = masterBall; }
     public boolean isMasterBall() { return masterBall; }
@@ -67,32 +70,50 @@ public final class PokeballItem extends Item {
                 && stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(DATA_KEY);
     }
 
+    /** The returned stack data must not be modified. */
+    private static CompoundTag storedTag(ItemStack stack) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof PokeballItem)) return null;
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null || !data.contains(DATA_KEY)) return null;
+        return ((CustomDataAccessor) (Object) data).minemon$readOnlyTag().getCompoundOrEmpty(DATA_KEY);
+    }
+
     public static StoredPokemon readStored(ItemStack stack) {
-        if (!isOccupied(stack)) return null;
-        CompoundTag data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(DATA_KEY);
+        CompoundTag data = storedTag(stack);
+        if (data == null) return null;
         CompoundTag entityData = data.getCompoundOrEmpty(POKEMON_KEY);
-        if (!data.read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).isPresent() || !data.read(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC).isPresent() || entityData.isEmpty()) return null;
+        var owner = data.read(OWNER_KEY, UUIDUtil.CODEC).orElse(null);
+        var token = data.read(TOKEN_KEY, UUIDUtil.CODEC).orElse(null);
+        if (owner == null || token == null || entityData.isEmpty()) return null;
         String species = data.getStringOr(SLUG_KEY, "");
         if (PokecSpecies.get(species) == null || !ModEntities.SPECIES.containsKey(species)) return null;
-        return new StoredPokemon(species, data.read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).orElse(null), data.getStringOr(OWNER_NAME_KEY, ""),
-                data.read(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC).orElse(null), Math.max(1, data.getIntOr("Level", 0)),
+        return new StoredPokemon(species, owner, data.getStringOr(OWNER_NAME_KEY, ""),
+                token, Math.max(1, data.getIntOr("Level", 0)),
                 data.getFloatOr(HEALTH_KEY, 0F), data.getFloatOr(MAX_HEALTH_KEY, 0F), entityData.copy());
     }
 
+    private static StoredHeader storedHeader(CompoundTag data) {
+        if (data == null || data.getCompoundOrEmpty(POKEMON_KEY).isEmpty()) return null;
+        String typeName = data.getStringOr("EntityType", "");
+        if (typeName.isBlank()) return null;
+        var type = Identifier.tryParse(typeName);
+        if (type == null || net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(type) == null) return null;
+        var owner = data.read(OWNER_KEY, UUIDUtil.CODEC).orElse(null);
+        var token = data.read(TOKEN_KEY, UUIDUtil.CODEC).orElse(null);
+        return owner == null || token == null ? null : new StoredHeader(type, owner, token);
+    }
+
     public static StoredEntity readStoredEntity(ItemStack stack) {
-        if (!isOccupied(stack)) return null;
-        CompoundTag data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(DATA_KEY);
-        CompoundTag entityData = data.getCompoundOrEmpty(POKEMON_KEY);
-        String entityType = data.getStringOr("EntityType", "");
-        if (entityType.isBlank() || !data.read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).isPresent() || !data.read(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC).isPresent() || entityData.isEmpty()) return null;
-        Identifier id = Identifier.tryParse(entityType);
-        if (id == null || net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(id) == null) return null;
-        CompoundTag restoredData = entityData.copy();
+        CompoundTag data = storedTag(stack);
+        var header = storedHeader(data);
+        if (header == null) return null;
+        CompoundTag restoredData = data.getCompoundOrEmpty(POKEMON_KEY).copy();
         // The ball record is the durable snapshot. Apply its canonical values after
         // copying the entity payload so health/sleep survive item-stack NBT reloads.
         if (data.contains(HEALTH_KEY)) restoredData.putFloat("Health", data.getFloatOr(HEALTH_KEY, 0F));
         if (data.contains(SLEEPING_KEY)) restoredData.putBoolean("MinemonSleeping", data.getBooleanOr(SLEEPING_KEY, false));
-        return new StoredEntity(entityType, data.read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).orElse(null), data.getStringOr(OWNER_NAME_KEY, ""), data.read(TOKEN_KEY, net.minecraft.core.UUIDUtil.CODEC).orElse(null), restoredData);
+        return new StoredEntity(data.getStringOr("EntityType", ""), header.owner(), data.getStringOr(OWNER_NAME_KEY, ""),
+                header.token(), restoredData);
     }
 
     public static ItemStack emptyBall() { return new ItemStack(br.com.petrickfaria.minemon.registry.ModItems.POKEBALL.get()); }
@@ -350,13 +371,19 @@ public final class PokeballItem extends Item {
     }
 
     private static void adoptLegacy(ItemStack ball, ServerLevel level) {
-        StoredEntity record = readStoredEntity(ball);
-        if (record == null || record.identity() == null || exists(level, record.identity())) return;
+        CompoundTag data = storedTag(ball);
+        if (data == null) return;
+        UUID identity = data.getCompoundOrEmpty(POKEMON_KEY).read("UUID", UUIDUtil.CODEC).orElse(null);
+        if (identity == null) return;
+        var ledger = PokemonBallLedger.get(level);
+        if (ledger.blocksJoin(identity)) return;
+        UUID token = data.read(TOKEN_KEY, UUIDUtil.CODEC).orElse(null);
+        if (token == null || ledger.isConsumed(token) || exists(level, identity)) return;
         registerStored(ball, level);
     }
 
     @Override public void inventoryTick(ItemStack stack, ServerLevel level, Entity holder, net.minecraft.world.entity.EquipmentSlot slot) {
-        if (holder.tickCount % 40 == 0 && isOccupied(stack)) adoptLegacy(stack, level);
+        if (holder.tickCount % 40 == 0) adoptLegacy(stack, level);
     }
 
     /** Consumes only a matching record, shared by PokéC and confirmed item loss. */
@@ -490,12 +517,15 @@ public final class PokeballItem extends Item {
     }
 
     @Override public Component getName(ItemStack stack) {
-        StoredEntity stored = readStoredEntity(stack);
-        if (stored == null) return Component.translatable(masterBall ? "item.minemon.master_ball" : "item.minemon.pokeball");
-        StoredPokemon pokemon = readStored(stack);
-        if (pokemon != null) { PokecSpecies.Entry species = PokecSpecies.get(pokemon.species()); return Component.translatable(masterBall ? "item.minemon.master_ball.stored" : "item.minemon.pokeball.stored", species == null ? pokemon.species() : species.name()); }
-        Identifier id = Identifier.tryParse(stored.entityType());
-        return Component.translatable("item.minemon.ball.stored_mob", id == null ? stored.entityType() : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(id).getDescription().getString());
+        CompoundTag data = storedTag(stack);
+        var header = storedHeader(data);
+        if (header == null) return Component.translatable(masterBall ? "item.minemon.master_ball" : "item.minemon.pokeball");
+        String slug = data.getStringOr(SLUG_KEY, "");
+        var species = PokecSpecies.get(slug);
+        if (species != null && ModEntities.SPECIES.containsKey(slug))
+            return Component.translatable(masterBall ? "item.minemon.master_ball.stored" : "item.minemon.pokeball.stored", species.name());
+        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(header.type());
+        return Component.translatable("item.minemon.ball.stored_mob", type.getDescription().getString());
     }
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {

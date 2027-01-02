@@ -1,5 +1,6 @@
 package br.com.petrickfaria.minemon.pokec;
 
+import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 
 /** Per-player, per-species additive wild encounter chance progression. */
@@ -16,9 +17,20 @@ public final class SpawnChanceProgression {
 
     public static void tick(CompoundTag playerData, String species) {
         CompoundTag progress = playerData.getCompoundOrEmpty(ROOT);
+        advance(progress, species);
+        playerData.put(ROOT, progress);
+    }
+
+    static void tickCandidates(CompoundTag playerData, List<PokecSpecies.Entry> candidates) {
+        if (candidates.isEmpty()) return;
+        CompoundTag progress = playerData.getCompoundOrEmpty(ROOT);
+        for (var candidate : candidates) advance(progress, candidate.slug());
+        playerData.put(ROOT, progress);
+    }
+
+    private static void advance(CompoundTag progress, String species) {
         long current = Math.max(0L, progress.getLongOr(species, 0L));
         if (current < Long.MAX_VALUE) progress.putLong(species, current + 1L);
-        playerData.put(ROOT, progress);
     }
 
     public static void reset(CompoundTag playerData, String species) {

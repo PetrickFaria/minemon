@@ -42,6 +42,13 @@ public final class SixIngameCorrectionGameTests {
         check(SpawnChanceProgression.elapsedTicks(first.getPersistentData(),slug)==1201,"Reactivation retains progress without disabled-time catchup");
         SpawnChanceProgression.reset(first.getPersistentData(),slug);
         check(SpawnChanceProgression.elapsedTicks(first.getPersistentData(),slug)==0,"Success reset removes this species' progress");
+        String depositSpecies = "caterpie";
+        int price = PokecEconomy.get().souls(depositSpecies);
+        for (int paid = 0; paid < price; paid++) PokecPlayerData.addDeposit(first, depositSpecies);
+        WildEncounterManager.tickPlayer(first);
+        check(PokecPlayerData.isUnlocked(first, depositSpecies)
+                && SpawnChanceProgression.elapsedTicks(first.getPersistentData(), depositSpecies) == 1,
+                "Reaching the deposit threshold refreshes the spawn candidates on the next tick");
         first.discard();second.discard();h.succeed();
     }
 

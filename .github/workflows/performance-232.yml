@@ -1,0 +1,107 @@
+name: Verify Minemon 2.32 performance and persistence
+on:
+  push:
+    branches: [fix/minemon-2.32-tick-performance]
+    paths-ignore: ['docs/**']
+permissions:
+  contents: read
+env:
+  ALSOFT_DRIVERS: 'null'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  LP_NUM_THREADS: '3'
+jobs:
+  minecraft-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test real Creative trash and reopen the world with the stored Master Ball
+        run: |
+          set -euo pipefail
+          mkdir -p run-neo/ownership
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\nmaxFps:35\nenableVsync:false\n' > run-neo/ownership/options.txt
+          xvfb-run -a -s '-screen 0 1280x900x24 -ac' ./gradlew --max-workers=3 jar test runClient \
+            -PclientSmokeTest -PclientSmokeOwnership -PfixtureDir=ownership 2>&1 | tee ownership.log
+          grep -F 'PASS CREATIVE EGGS: 433 baked icons' run-neo/ownership/spawn-ownership.txt
+          grep -F 'PASS CREATIVE TRASH:' run-neo/ownership/spawn-ownership.txt
+          grep -F 'PASS CHEST UNLOAD:' run-neo/ownership/spawn-ownership.txt
+          xvfb-run -a -s '-screen 0 1280x900x24 -ac' ./gradlew --max-workers=3 runClient \
+            -PclientSmokeTest -PclientSmokeOwnershipReopen -PfixtureDir=ownership 2>&1 | tee reopen.log
+          grep -F 'PASS WORLD REOPEN:' run-neo/ownership/spawn-ownership.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-2.32-client-evidence
+          path: |
+            ownership.log
+            reopen.log
+            run-neo/ownership/spawn-ownership.txt
+            run-neo/ownership/crash-reports
+            run-neo/ownership/screenshots
+            build/test-results/test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.32-tested-client-binary
+          path: build/libs/minemon-2.32-1.21.11-neoforge.jar
+          if-no-files-found: error
+
+  game-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Exercise capture, recovery, flight and wild progression
+        run: |
+          set -euo pipefail
+          ./gradlew --max-workers=3 runGameTestServer \
+            '-PtestFilter=creativetrashfreesstartercapacity|recoverlostballwithoutduplicatingpokemon|trainerlimitandballidentity|masterballstoresandrestoresserializablewildmobs|spawnclockstarts|pidgeyreturnstoitsnaturalflightbandaftercombat|freeflyerreturnsthroughairwithoutteleport' 2>&1 | tee ownership-gametests.log
+          grep -F 'All 8 required tests passed' ownership-gametests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minemon-2.32-ownership-gametests
+          path: ownership-gametests.log
+
+  development:
+    needs: [minecraft-client, game-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: minemon-2.32-tested-client-binary
+          path: development
+      - name: Package the early playable build
+        run: |
+          set -euo pipefail
+          cd development
+          mv minemon-2.32-1.21.11-neoforge.jar minemon-2.32-1.21.11-neoforge-dev.jar
+          sha256sum *.jar > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minemon-2.32-development
+          path: development/
+          if-no-files-found: error
+      - name: Publish the tested development JAR as a direct download
+        run: |
+          set -euo pipefail
+          if ! gh release view minemon-dev-2.32 >/dev/null 2>&1; then
+            gh release create minemon-dev-2.32 --target "$GITHUB_SHA" --prerelease --title 'Minemon 2.32 DEV' \
+              --notes 'Versão de desenvolvimento da correção de desempenho. Passou nos testes específicos de cliente e servidor. A matriz de regressão e as medições comparativas continuam em validação.'
+            gh release upload minemon-dev-2.32 development/*.jar development/SHA256SUMS
+          fi

@@ -2,7 +2,9 @@ package br.com.petrickfaria.minemon.entity;
 
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -401,7 +403,6 @@ public final class NaturalMovementGoals {
 
     static final class AirPatrol extends Goal {
         private final MinemonCreature mob;
-        private BlockPos destination;
         private int nextPatrolTick;
         private Path selectedPath;
         private net.minecraft.world.phys.Vec3 progressPosition;
@@ -453,7 +454,6 @@ public final class NaturalMovementGoals {
         @Override public void stop() {
             if(this.mob.getSpeciesSlug().equals("haunter"))this.mob.getNavigation().stop();
             this.selectedPath=null;
-            this.destination = null;
             boolean progressed = progressPosition != null && mob.position().distanceToSqr(progressPosition) > .0625D;
             this.nextPatrolTick = mob.tickCount + (fluidFloater() ? 1+mob.getRandom().nextInt(5)
                     : progressed ? 70+mob.getRandom().nextInt(150) : 20);
@@ -469,37 +469,61 @@ public final class NaturalMovementGoals {
         }
 
         private boolean chooseDestination() {
-            int x0 = this.mob.blockPosition().getX();
-            int z0 = this.mob.blockPosition().getZ();
-            for (int attempt = 0; attempt < 12; attempt++) {
-                int x,z;
-                if(fluidFloater()){
-                    double offset=this.mob.getSpeciesSlug().equals("haunter")&&attempt>=6
-                            ?this.mob.getRandom().nextInt(360)-180:this.mob.getRandom().nextInt(61)-30;
-                    double yaw=Math.toRadians(this.mob.getYRot()+offset);
-                    int distance=8+this.mob.getRandom().nextInt(9);
-                    x=x0+(int)Math.round(-Math.sin(yaw)*distance);
-                    z=z0+(int)Math.round(Math.cos(yaw)*distance);
-                }else{
-                    int radius = attempt < 8 ? 12 : 4;
-                    x=x0+this.mob.getRandom().nextInt(radius*2+1)-radius;
-                    z=z0+this.mob.getRandom().nextInt(radius*2+1)-radius;
-                    if (Math.abs(x-x0)+Math.abs(z-z0)<2) continue;
-                }
-                if (!this.mob.level().hasChunkAt(BlockPos.containing(x, this.mob.blockPosition().getY(), z))) continue;
-                int surfaceY = this.mob.level().getHeight(
-                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                int low=(int)this.mob.naturalCycle().minimumAltitude(),high=(int)this.mob.naturalCycle().maximumAltitude();
-                int altitude=low+this.mob.getRandom().nextInt(high-low+1);
-                int y = Math.min(this.mob.level().getMaxY()+1 - 2, surfaceY + altitude);
-                BlockPos candidate = BlockPos.containing(x, y, z);
-                if (!this.mob.level().hasChunkAt(candidate)
-                        || !this.mob.level().noCollision(this.mob, this.mob.getBoundingBox().move(
-                                x + 0.5D - this.mob.getX(), y - this.mob.getY(), z + 0.5D - this.mob.getZ()))) continue;
-                Path path = this.mob.getNavigation().createPath(candidate, 0);
-                if (path != null && !path.isDone() && path.canReach()) { this.destination = candidate; this.selectedPath=path; return true; }
+            BlockPos origin = this.mob.blockPosition();
+            var first = sampleDestination(origin, 0);
+            if (first != null && findPath(Set.of(first))) return true;
+
+            // Prefer the original wide patrol (or forward pass for ghosts).
+            // One search can explore all its remaining destinations together.
+            int fallback = fluidFloater() ? 6 : 8;
+            return findPath(destinations(origin, 1, fallback))
+                    || findPath(destinations(origin, fallback, 12));
+        }
+
+        private Set<BlockPos> destinations(BlockPos origin, int start, int end) {
+            Set<BlockPos> candidates = new LinkedHashSet<>();
+            for (int attempt = start; attempt < end; attempt++) {
+                var candidate = sampleDestination(origin, attempt);
+                if (candidate != null) candidates.add(candidate);
             }
-            return false;
+            return candidates;
+        }
+
+        private boolean findPath(Set<BlockPos> candidates) {
+            if (candidates.isEmpty()) return false;
+            Path path = this.mob.getNavigation().createPath(candidates, 0);
+            if (path == null || path.isDone() || !path.canReach()) return false;
+            this.selectedPath = path;
+            return true;
+        }
+
+        private BlockPos sampleDestination(BlockPos origin, int attempt) {
+            int x0 = origin.getX();
+            int z0 = origin.getZ();
+            int x, z;
+            if (fluidFloater()) {
+                double offset = this.mob.getSpeciesSlug().equals("haunter") && attempt >= 6
+                        ? this.mob.getRandom().nextInt(360) - 180 : this.mob.getRandom().nextInt(61) - 30;
+                double yaw = Math.toRadians(this.mob.getYRot() + offset);
+                int distance = 8 + this.mob.getRandom().nextInt(9);
+                x = x0 + (int) Math.round(-Math.sin(yaw) * distance);
+                z = z0 + (int) Math.round(Math.cos(yaw) * distance);
+            } else {
+                int radius = attempt < 8 ? 12 : 4;
+                x = x0 + this.mob.getRandom().nextInt(radius * 2 + 1) - radius;
+                z = z0 + this.mob.getRandom().nextInt(radius * 2 + 1) - radius;
+                if (Math.abs(x - x0) + Math.abs(z - z0) < 2) return null;
+            }
+            if (!this.mob.level().hasChunkAt(new BlockPos(x, origin.getY(), z))) return null;
+            int surfaceY = this.mob.level().getHeight(
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            int low = (int) this.mob.naturalCycle().minimumAltitude();
+            int high = (int) this.mob.naturalCycle().maximumAltitude();
+            int altitude = low + this.mob.getRandom().nextInt(high - low + 1);
+            int y = Math.min(this.mob.level().getMaxY() - 1, surfaceY + altitude);
+            BlockPos candidate = new BlockPos(x, y, z);
+            return this.mob.level().noCollision(this.mob, this.mob.getBoundingBox().move(
+                    x + 0.5D - this.mob.getX(), y - this.mob.getY(), z + 0.5D - this.mob.getZ())) ? candidate : null;
         }
     }
 
