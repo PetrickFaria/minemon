@@ -1,0 +1,79 @@
+name: Inspect the Minemon roster in Minecraft
+on:
+  push:
+    branches: [animation-review/minemon-2.29]
+    paths:
+      - '.github/workflows/animation-visual-review.yml'
+      - 'src/main/java/br/com/petrickfaria/minemon/gametest/RosterAnimationClientTest.java'
+permissions:
+  contents: read
+env:
+  ALSOFT_DRIVERS: 'null'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  LP_NUM_THREADS: '3'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.groups.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: groups
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          roster = json.loads(Path('src/main/resources/data/minemon_gen1/runtime_species.json').read_text())
+          dex = sorted(row['nationalPokedexNumber'] for row in roster)
+          assert len(dex) == len(set(dex)) == 433
+          batches = [','.join(map(str, dex[i:i+28])) for i in range(0,len(dex),28)]
+          print('parts=' + json.dumps(batches, separators=(',', ':')))
+          PY
+  visual-roster:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    strategy:
+      fail-fast: false
+      matrix:
+        species: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Exercise the render states and record their evidence
+        env:
+          SPECIES: ${{ matrix.species }}
+        run: |
+          set -euo pipefail
+          mkdir -p run-neo/quality
+          printf 'onboardAccessibility:false\nrenderDistance:3\nsimulationDistance:5\nenableVsync:false\nmaxFps:40\nentityShadows:false\n' > run-neo/quality/options.txt
+          xvfb-run -a -s '-screen 0 1280x720x24 -ac' ./gradlew --max-workers=3 runClient \
+            -PfixtureDir=quality -PclientSmokeTest -PclientSmokeAnimationAudit -PanimationQualityReview=true \
+            -PanimationAuditGroupSize=3 -PanimationAuditScreenshots=true "-PclientSmokeSpecies=$SPECIES" 2>&1 | tee quality.log
+          grep -F 'PASS ANIMATION ROSTER CAPTURE' quality.log
+          python3 - <<'PY'
+          import csv, json, os
+          from pathlib import Path
+          dex = {int(v) for v in os.environ['SPECIES'].split(',')}
+          manifest = json.loads(Path('src/main/resources/data/minemon_gen1/runtime_species.json').read_text())
+          expected = {r['slug'] for r in manifest if r['nationalPokedexNumber'] in dex}
+          with open('run-neo/quality/client-validation-animation-roster.tsv') as file:
+              rows = list(csv.DictReader(file, delimiter='\t'))
+          assert {r['species'] for r in rows} == expected
+          assert {r['phase'] for r in rows} == {'IDLE','TRAVEL','FAST','ATTACK','SIT','SLEEP','WAKE'}
+          assert all(int(r['invalid_values'])==0 for r in rows)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-state-evidence-${{ strategy.job-index }}
+          path: |
+            quality.log
+            run-neo/quality/client-validation-animation-roster.tsv
+            run-neo/quality/screenshots/animation-roster
+            run-neo/quality/crash-reports
+          compression-level: 0

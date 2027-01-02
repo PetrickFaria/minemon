@@ -38,10 +38,18 @@ import java.util.UUID;
 final class RosterAnimationClientTest {
     private enum Medium { GROUND, AIR, WATER }
     private enum Phase {
-        IDLE(40, 0), TRAVEL(26, .095), FAST(26, .32), ATTACK(26, 0), SLEEP(36, 0), WAKE(22, 0);
+        IDLE(40, 0), TRAVEL(26, .095), FAST(26, .32), ATTACK(26, 0), SIT(40, 0), SLEEP(36, 0), WAKE(22, 0);
         final int duration;
         final double speed;
         Phase(int duration, double speed) { this.duration = duration; this.speed = speed; }
+        int reviewDuration() {
+            return switch (this) {
+                case IDLE, SIT, SLEEP -> 86;
+                case TRAVEL, FAST -> 64;
+                case ATTACK -> 48;
+                case WAKE -> 35;
+            };
+        }
     }
     private record Subject(SpeciesDefinitions.Definition base, SpeciesDefinitions.Definition definition,
                            String form, Medium medium) {
@@ -53,7 +61,9 @@ final class RosterAnimationClientTest {
     private static final int GROUP_SIZE = Integer.getInteger("minemon.animationAuditGroupSize", 6);
     private static final int FLOOR = 102;
     private static final int WATER_Z = 26;
-    private static final List<Phase> PHASES = List.of(Phase.values());
+    private static final boolean QUALITY_REVIEW = Boolean.getBoolean("minemon.animationQualityReview");
+    private static final List<Phase> PHASES = QUALITY_REVIEW ? List.of(Phase.values())
+            : List.of(Phase.IDLE, Phase.TRAVEL, Phase.FAST, Phase.ATTACK, Phase.SLEEP, Phase.WAKE);
     private static final boolean SCREENSHOTS = Boolean.getBoolean("minemon.animationAuditScreenshots");
     private static final List<List<Subject>> GROUPS = groups();
     private static final Map<String, List<String>> BONES = new HashMap<>();
@@ -136,10 +146,10 @@ final class RosterAnimationClientTest {
         int frame = ++tick;
         if (frame == 1) System.out.printf(Locale.ROOT, "AUDIT start %s %s %d%n", group + 1, phase, System.currentTimeMillis());
         onServer(mc, owner -> drive(owner, phase, frame));
-        if (SCREENSHOTS && (frame == 10 || frame == 19)) {
+        if (SCREENSHOTS && (QUALITY_REVIEW ? reviewFrame(phase, frame) : frame == 10 || frame == 19)) {
             pendingCapture = String.format(Locale.ROOT, "%03d-%s-%02d.png", group + 1, phase.name().toLowerCase(Locale.ROOT), frame);
         }
-        if (frame < phase.duration) return;
+        if (frame < (QUALITY_REVIEW ? phase.reviewDuration() : phase.duration)) return;
         writePhase(phase);
         tick = 0;
         if (++phaseIndex == PHASES.size()) {
@@ -150,6 +160,12 @@ final class RosterAnimationClientTest {
                 mc.stop();
             }
         }
+    }
+
+    private static boolean reviewFrame(Phase phase, int frame) {
+        if (phase == Phase.ATTACK) return frame == 6 || frame == 10 || frame == 14 || frame == 32;
+        if (phase == Phase.WAKE) return frame == 3 || frame == 9 || frame == 17 || frame == 29;
+        return frame == 5 || frame == 17 || frame == 27 || frame == 41 || frame == 58;
     }
 
     private static void begin(Minecraft mc, int next) {
@@ -193,7 +209,7 @@ final class RosterAnimationClientTest {
                 mob.goalSelector.removeAllGoals(goal -> true);
                 mob.targetSelector.removeAllGoals(goal -> true);
                 var point = new Vec3(x, y, z);
-                mob.snapTo(x, y, z, 155, 0);
+                mob.snapTo(x, y, z, QUALITY_REVIEW ? -48 : 155, 0);
                 mob.setNoGravity(medium != Medium.GROUND);
                 level.addFreshEntity(mob);
                 mobs.add(new Tracked(mob, subject, point));
@@ -219,6 +235,8 @@ final class RosterAnimationClientTest {
         for (var item : tracked) {
             var mob = item.entity();
             mob.getNavigation().stop();
+            if (frame == 1 && phase == Phase.SIT) mob.setOrderedToSit(true);
+            if (frame == 1 && phase == Phase.SLEEP && mob.isOrderedToSit()) mob.setOrderedToSit(false);
             if (frame == 1 && phase == Phase.WAKE) mob.setSleeping(false);
             if (phase == Phase.SLEEP) mob.setSleeping(true);
             double travel = phase.speed * Math.cos(frame*.21);
@@ -229,7 +247,7 @@ final class RosterAnimationClientTest {
                     travel + (item.anchor().z-position.z)*.12);
             mob.needsSync = true;
             if (phase == Phase.TRAVEL || phase == Phase.FAST) {
-                float yaw = 155 + (float)(Math.sin(frame * .16) * 22);
+                float yaw = (QUALITY_REVIEW ? -60 : 155) + (float)(Math.sin(frame * .16) * 22);
                 mob.setYRot(yaw);
                 mob.yBodyRot = yaw;
                 mob.yHeadRot = yaw;
@@ -238,12 +256,12 @@ final class RosterAnimationClientTest {
                 var cycle = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);
                 mob.naturalCycle().save(cycle);
                 cycle.putBoolean("NaturalGaitWalking", true);
-                cycle.putInt("NaturalGaitTicks", 100);
+                cycle.putInt("NaturalGaitTicks", 140);
                 mob.naturalCycle().restore(net.minecraft.world.level.storage.TagValueInput.create(
                         net.minecraft.util.ProblemReporter.DISCARDING, mob.registryAccess(), cycle.buildResult()));
             }
             mob.setSpontaneousRunForValidation(phase == Phase.FAST);
-            if (phase == Phase.ATTACK && frame == 4) {
+            if (phase == Phase.ATTACK && (frame == 4 || QUALITY_REVIEW && frame == 30)) {
                 owner.level().broadcastEntityEvent(mob, (byte)61);
             }
         }
@@ -252,7 +270,8 @@ final class RosterAnimationClientTest {
     private static void open(Minecraft mc) {
         opening = true;
         try {
-            Files.writeString(REPORT, "group\tspecies\tform\tmedium\tphase\trenders\tclips\tsettled_joints\trotation_deg\ttranslation\tscale\tinvalid_values\tgrounded_samples\tairborne_samples\tsubmerged_samples\n");
+            Files.writeString(REPORT, "group\tspecies\tform\tmedium\tphase\trenders\tclips\tsettled_joints\trotation_deg\ttranslation\tscale\tinvalid_values\tgrounded_samples\tairborne_samples\tsubmerged_samples"
+                    + (QUALITY_REVIEW ? "\tsettled_clips\tattack_samples\tsleep_samples\tsit_samples\tjoint_rotations_deg" : "") + "\n");
             if (SCREENSHOTS) Files.createDirectories(FRAMES);
         } catch (IOException failure) { throw new UncheckedIOException(failure); }
         MinemonRenderer.validationInput = entity -> {
@@ -278,6 +297,13 @@ final class RosterAnimationClientTest {
         if (clip != null) sample.clips.merge(clip, 1, Integer::sum);
         Phase phase = PHASES.get(phaseIndex);
         if (tick < (phase == Phase.ATTACK ? 4 : 8)) return;
+        if (QUALITY_REVIEW) {
+            if (phase == Phase.ATTACK && !entity.isAttackAnimationActive()) return;
+            if (clip != null) sample.settledClips.merge(clip, 1, Integer::sum);
+            if (entity.isAttackAnimationActive()) sample.attack++;
+            if (entity.isSleeping()) sample.sleep++;
+            if (entity.isOrderedToSit()) sample.sit++;
+        }
         var bones = BONES.computeIfAbsent(entity.appearance().model(), RosterAnimationClientTest::boneNames);
         for (var name : bones) {
             var bone = model.bone(name);
@@ -314,20 +340,28 @@ final class RosterAnimationClientTest {
             var subject = item.subject();
             double rotation = 0, translation = 0, scale = 0;
             var joints = new java.util.TreeSet<String>();
+            var articulation = new StringBuilder();
             for (var entry : sample.joints.entrySet()) {
                 var range = entry.getValue();
                 double r = Math.toDegrees(range.largest(0));
                 double p = range.largest(3);
                 double s = range.largest(6);
                 if (r >= 1.0 || p >= .1 || s >= .025) joints.add(entry.getKey());
+                if (QUALITY_REVIEW && r >= .25) {
+                    if (!articulation.isEmpty()) articulation.append(',');
+                    articulation.append(entry.getKey()).append('=').append(Math.round(r*10.0)/10.0);
+                }
                 rotation = Math.max(rotation, r);
                 translation = Math.max(translation, p);
                 scale = Math.max(scale, s);
             }
-            rows.append(String.format(Locale.ROOT, "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%.3f\t%.3f\t%.3f\t%d\t%d\t%d\t%d%n",
+            rows.append(String.format(Locale.ROOT, "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%.3f\t%.3f\t%.3f\t%d\t%d\t%d\t%d",
                     group+1, subject.slug(), subject.form(), subject.medium(), phase, sample.renders,
                     sample.clips, String.join(",", joints), rotation, translation, scale, sample.invalid,
                     sample.grounded, sample.airborne, sample.submerged));
+            if (QUALITY_REVIEW) rows.append('\t').append(sample.settledClips).append('\t').append(sample.attack)
+                    .append('\t').append(sample.sleep).append('\t').append(sample.sit).append('\t').append(articulation);
+            rows.append('\n');
         }
         try { Files.writeString(REPORT, rows, StandardOpenOption.APPEND); }
         catch (IOException failure) { throw new UncheckedIOException(failure); }
@@ -355,8 +389,9 @@ final class RosterAnimationClientTest {
     }
 
     private static final class Samples {
-        int renders, invalid, grounded, airborne, submerged;
+        int renders, invalid, grounded, airborne, submerged, attack, sleep, sit;
         final Map<String, Integer> clips = new TreeMap<>();
+        final Map<String, Integer> settledClips = new TreeMap<>();
         final Map<String, Range> joints = new HashMap<>();
     }
 
