@@ -1,0 +1,56 @@
+name: Record additional Minemon animation fixes
+on:
+  push:
+    branches: [animation-review/minemon-2.30]
+    paths: ['tools/**', '.github/workflows/animation-followup.yml']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        dex: [123, 193, 267, 472]
+        edition: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: review
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.edition == 'before' && '88ea44f8e12bcdbf39262996f1cd02810a051e69' || github.sha }}
+          path: game
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check unit tests while preparing the updated capture build
+        if: matrix.edition == 'after' && matrix.dex == 267
+        working-directory: game
+        run: ./gradlew --max-workers=3 test
+      - name: Capture the three flight states in the real client
+        working-directory: game
+        env:
+          EDITION: ${{ matrix.edition }}
+          DEX: ${{ matrix.dex }}
+          MINEMON_COMPARE_ARTICULATION: '1'
+        run: |
+          set -euo pipefail
+          command -v ffmpeg && command -v xvfb-run || sudo apt-get install -y ffmpeg xvfb xauth fonts-dejavu-core
+          fixture=src/main/java/br/com/petrickfaria/minemon/gametest/AnimationShowcaseClientTest.java
+          cp "../review/$fixture" "$fixture"
+          cp ../review/tools/animation-review-followup.tsv ./plan.tsv
+          xvfb-run -a -s '-screen 0 1920x1080x24 -ac' python3 tools/record_animation_showcase.py \
+            --plan plan.tsv --selection "$DEX" --part "$EDITION-$DEX" --native-tick-rate 3.5 \
+            --work run-neo/followup-video --output video
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.edition }}-animation-${{ matrix.dex }}
+          path: |
+            game/video/
+            game/run-neo/followup-video/client.log
+            game/run-neo/followup-video/showcase-frames.tsv

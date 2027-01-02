@@ -93,7 +93,87 @@ def celebi(clip, band):
     rotate(clip,'ant',x=wave(7.2,rate*.57,-115))
 
 
-FLIGHT_REVISIONS = {'wingull': wingull, 'gligar': gligar, 'dustox': dustox, 'vibrava': vibrava, 'celebi': celebi}
+def beautifly(clip, band):
+    rate = (1.62, 1.94, 2.37)[band]
+    stroke = (46, 42, 34)[band]
+    set_track(clip, 'body', 'rotation', (f'{(1, 8, 16)[band]}+{wave(3.3, rate, -54)}', 0, banking(-.43)))
+    set_track(clip, 'body', 'position', (0, wave((.95, .66, .42)[band], rate, -77), 0))
+    rotate(clip, 'head', x=wave(-4.3, rate, -92), y=wave(3.6, .48, 44))
+    for side, sign in (('left', 1), ('right', -1)):
+        set_track(clip, f'wings_{side}', 'rotation', (
+            wave(6.1, rate, -46), f'{-27 * sign}+{wave(stroke * sign, rate)}', wave(5.1 * sign, rate, -64)))
+        rotate(clip, f'wing_top_{side}', y=wave(8.7 * sign, rate, -33))
+        rotate(clip, f'wing_bottom_{side}', y=wave(11 * sign, rate, -71))
+        for index, suffix in enumerate(('', '2', '3', '4')):
+            rotate(clip, f'wing_bottom_string_{side}{suffix}',
+                   x=wave(4.3 + index, rate, -107 - index * 24), y=wave(3.5 * sign, rate, -92 - index * 28))
+        rotate(clip, f'antenna_{side}', x=wave(4.6, rate * .54, -116), z=wave(sign * 3.4, rate * .48, 23))
+        rotate(clip, f'antenna_{side}3', x=wave(6.4, rate * .54, -152))
+        set_track(clip, f'arm_{side}', 'rotation', (wave(4.2, rate * .50, -75), 0, wave(sign * 6.2, rate, -78)))
+
+
+def gliscor(clip, band):
+    rate = (1.05, .77, .93)[band]
+    set_track(clip, 'body', 'rotation', (f'{(0, 9, 17)[band]}+{wave(3.2, rate, -39)}', 0, banking(-.64)))
+    set_track(clip, 'body', 'position', (0, wave((.70, .44, .28)[band], rate, -82), 0))
+    rotate(clip, 'flying_membrane', x=wave(5.0, rate, -38))
+    rotate(clip, 'upper_torso', x=wave(-4.6, rate, -74))
+    rotate(clip, 'head', x=wave(5.2, rate, -104), y=wave(4.2, .46, 15))
+    for side, sign in (('left', 1), ('right', -1)):
+        rotate(clip, f'{side}_upper_arm', z=wave(sign * (13, 9, 6)[band], rate, -4))
+        rotate(clip, f'{side}_lower_arm', y=wave(sign * 5.8, rate, -45))
+        for index, section in enumerate(('top', 'middle', 'bottom')):
+            rotate(clip, f'{section}_{side}_membrane',
+                   z=wave(sign * (13 - 2 * index), rate, -35 - index * 37),
+                   x=wave(4.1, rate, -47 - index * 29))
+        rotate(clip, f'tail_{side}_stinger', y=wave(sign * 4.8, rate * .68, -153))
+    for index, joint in enumerate(('tail_segment_1', 'tail_segment_2', 'tail_segment_3',
+                                   'tail_segment_4', 'tail_segment_end')):
+        rotate(clip, joint, x=wave(5.7 + index * .5, rate * .76, -64 - index * 27),
+               y=wave(5.2, rate * .62, -38 - index * 34))
+
+
+def yanma(clip, band):
+    rate = (3.26, 3.94, 4.62)[band]
+    set_track(clip, 'body', 'rotation', (f'{(0, 10, 20)[band]}+{wave(2.6, rate * .44, -60)}', 0, banking(-.38)))
+    set_track(clip, 'body', 'position', (0, wave((.67, .45, .30)[band], rate * .52, -64), 0))
+    rotate(clip, 'head', x=wave(-4.1, rate * .54, -78), y=wave(3.7, .66, 17))
+    for side, sign in (('left', 1), ('right', -1)):
+        for index, phase in ((1, 0), (2, 118)):
+            set_track(clip, f'wing_{side}{index}', 'rotation', (
+                wave(4.4, rate, phase - 50), wave(sign * 5.0, rate, phase - 36),
+                wave(sign * (29, 24, 21)[band], rate, phase)))
+        rotate(clip, f'atenna_{side}', x=wave(5.4, rate * .49, -95))
+    for index, joint in enumerate(('tail1', 'tail2', 'tail3', 'tail_end')):
+        rotate(clip, joint, x=wave(4.7 + index * .55, rate * .36, -62 - 33 * index),
+               y=wave(3.9, .64, -52 - 34 * index))
+
+
+def scyther(clip, band):
+    # Keep the source wing beats and arm poses. The thorax and blade arms now
+    # balance the thrust, with a smaller delayed response at the head and abdomen.
+    rate = (1.12, 1.34, 1.62)[band]
+    rotate(clip, 'thorax', x=wave(3.8, rate, -48), z=banking(-.37))
+    rotate(clip, 'neck', x=wave(-4.7, rate, -77))
+    rotate(clip, 'head', x=wave(3.3, rate, -97), y=wave(4.0, .55, 44))
+    rotate(clip, 'abdomen', x=wave(5.4, rate, -105), y=wave(3.5, .62, -115))
+    for side, sign in (('left', 1), ('right', -1)):
+        rotate(clip, f'{side}_arm', z=wave(sign * 4.4, rate, -81))
+        rotate(clip, f'{side}_scythe', x=wave(3.6, rate, -95))
+        rotate(clip, f'{side}_lower_leg', x=wave(4.7, rate * .72, -130))
+
+
+FLIGHT_REVISIONS = {
+    'scyther': scyther,
+    'yanma': yanma,
+    'gligar': gligar,
+    'celebi': celebi,
+    'beautifly': beautifly,
+    'dustox': dustox,
+    'wingull': wingull,
+    'vibrava': vibrava,
+    'gliscor': gliscor,
+}
 
 
 def refine_aerial_quality(data, geometry, definition):
@@ -106,7 +186,10 @@ def refine_aerial_quality(data, geometry, definition):
     upright = pose(animations, keys['air_idle'], 4.0) if slug == 'celebi' else None
     for band, state in enumerate(('air_idle','air_fly','air_fast')):
         selected = keys[state]
-        clip = deepcopy(upright) if upright is not None else pose(animations, selected, 4.0)
+        if slug == 'scyther':
+            clip = deepcopy(animations[selected])
+        else:
+            clip = deepcopy(upright) if upright is not None else pose(animations, selected, 4.0)
         author(clip,band)
         if unknown := set(clip['bones']) - skeleton:
             raise ValueError(f'{selected}: unknown joints {sorted(unknown)}')

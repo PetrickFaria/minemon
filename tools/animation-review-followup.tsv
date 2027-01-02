@@ -1,0 +1,13 @@
+region	part	dex	slug	name	medium	state	ticks	clip
+kanto	1	123	scyther	Scyther	AIR	IDLE	88	animation.scyther.air_idle
+kanto	1	123	scyther	Scyther	AIR	TRAVEL	88	animation.scyther.minemon_kanto_air_fly
+kanto	1	123	scyther	Scyther	AIR	FAST	88	animation.scyther.minemon_kanto_air_fast
+johto	1	193	yanma	Yanma	AIR	IDLE	88	animation.yanma.minemon_johto_air_idle
+johto	1	193	yanma	Yanma	AIR	TRAVEL	88	animation.yanma.minemon_johto_air_fly
+johto	1	193	yanma	Yanma	AIR	FAST	88	animation.yanma.minemon_johto_air_fast
+hoenn	1	267	beautifly	Beautifly	AIR	IDLE	88	animation.beautifly.minemon_regional_air_idle
+hoenn	1	267	beautifly	Beautifly	AIR	TRAVEL	88	animation.beautifly.minemon_regional_air_fly
+hoenn	1	267	beautifly	Beautifly	AIR	FAST	88	animation.beautifly.minemon_regional_air_fast
+sinnoh	1	472	gliscor	Gliscor	AIR	IDLE	88	animation.gliscor.minemon_regional_air_idle
+sinnoh	1	472	gliscor	Gliscor	AIR	TRAVEL	88	animation.gliscor.minemon_regional_air_fly
+sinnoh	1	472	gliscor	Gliscor	AIR	FAST	88	animation.gliscor.minemon_regional_air_fast

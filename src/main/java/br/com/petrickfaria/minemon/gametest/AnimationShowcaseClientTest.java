@@ -34,6 +34,25 @@ import java.util.function.Consumer;
 
 /** Records production animation selection and frame times in an integrated client world. */
 final class AnimationShowcaseClientTest {
+    private static final List<String> BIRD_JOINTS = List.of("body", "neck", "head", "tail", "tail_base", "tail6", "tail12",
+            "wing_open_left", "wing_open_left3", "wing_open_right", "wing_open_right3",
+            "wing_closed_left", "jaw", "head_fire2", "tail_fire_puff2");
+
+    private static List<String> comparisonJoints(String slug) {
+        return switch (slug) {
+            case "scyther" -> List.of("thorax", "neck", "head", "abdomen", "left_arm", "right_scythe",
+                    "left_wing", "right_wing", "left_lower_wing");
+            case "yanma" -> List.of("head", "body", "tail1", "tail2", "tail3", "tail_end",
+                    "wing_left1", "wing_left2", "wing_right1", "wing_right2", "atenna_left");
+            case "beautifly" -> List.of("head", "body", "wings_left", "wings_right", "wing_top_left",
+                    "wing_bottom_left", "wing_bottom_string_left3", "antenna_left", "arm_left");
+            case "gliscor" -> List.of("body", "head", "flying_membrane", "top_left_membrane",
+                    "middle_left_membrane", "bottom_right_membrane", "left_upper_arm",
+                    "tail_segment_1", "tail_segment_3", "tail_segment_end", "tail_left_stinger");
+            default -> BIRD_JOINTS;
+        };
+    }
+
     private enum Medium { GROUND, AIR, WATER }
     private enum State {
         IDLE(0), TRAVEL(.10), FAST(.34), ATTACK(0), SIT(0), SLEEP(0);
@@ -136,9 +155,7 @@ final class AnimationShowcaseClientTest {
             expected = SCENES.get(index).clip().equals(observedClip);
             if (System.getenv("MINEMON_COMPARE_ARTICULATION") != null) {
                 var values = new StringBuilder();
-                for (String name : List.of("body", "neck", "head", "tail", "tail_base", "tail6", "tail12",
-                        "wing_open_left", "wing_open_left3", "wing_open_right", "wing_open_right3",
-                        "wing_closed_left", "jaw", "head_fire2", "tail_fire_puff2")) {
+                for (String name : comparisonJoints(entity.getSpeciesSlug())) {
                     var bone = model.bone(name);
                     if (bone != null && !bone.isHidden()) values.append(name).append(':')
                             .append(bone.getRotX()).append(',').append(bone.getRotY()).append(',').append(bone.getRotZ())
@@ -190,6 +207,8 @@ final class AnimationShowcaseClientTest {
             case "ninetales" -> 6.3;
             case "golbat" -> 4.75;
             case "scyther" -> 4.25;
+            case "beautifly", "yanma" -> 3.0;
+            case "gliscor" -> 6.0;
             case "seviper" -> 5.8;
             case "whiscash" -> 5.4;
             case "articuno" -> 7.8;
